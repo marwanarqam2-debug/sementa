@@ -1,0 +1,59 @@
+[build-system]
+requires = ["hatchling>=1.11"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sementa"
+version = "0.1.0"
+description = "Operations CLI for seed banks and plant genetic resources collections"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Ziad Yasser", email = "Yziad845@gmail.com" }]
+keywords = ["seed-bank", "genebank", "accessions", "viability", "cli", "sqlite"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Bio-Informatics"
+]
+dependencies = []
+
+[project.scripts]
+sementa = "sementa.cli:main"
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7.2",
+  "pytest-cov>=4.0",
+  "mypy>=0.991",
+  "pip-audit>=2.4"
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sementa"]
+
+
+
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+mypy_path = "src"
+files = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["sementa"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
