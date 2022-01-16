@@ -1,0 +1,185 @@
+"""Input validation shared by every domain module.
+
+Nothing here silently clamps, defaults, or corrects: a value that is
+out of range, fractional where integers are required, or unparseable
+fails loudly with :class:`ValidationError` naming the field.
+"""
+
+from __future__ import annotations
+
+import datetime
+import decimal
+import re
+
+from sementa.errors import ValidationError
+
+_CODE_PATTERN = re.compile(r"^[A-Z0-9][A-Z0-9._-]{0,63}$")
+_COUNTRY_PATTERN = re.compile(r"^[A-Z]{2}$")
+_NAME_PATTERN = re.compile(r"^[A-Z][a-z]+(?:-[a-z]+)?$")
+
+
+def require_text(field: str, value: str | None, *, max_length: int = 200) -> str:
+    """Return the stripped text, refusing blank or over-long values."""
+    if value is None or not value.strip():
+        raise ValidationError(f"{field} must not be blank")
+    text = value.strip()
+    if len(text) > max_length:
+        raise ValidationError(f"{field} must be at most {max_length} characters")
+    return text
+
+
+def optional_text(field: str, value: str | None, *, max_length: int = 500) -> str:
+    """Return stripped text or empty string; blank input means absent."""
+    if value is None:
+        return ""
+    text = value.strip()
+    if len(text) > max_length:
+        raise ValidationError(f"{field} must be at most {max_length} characters")
+    return text
+
+
+def require_code(field: str, value: str | None) -> str:
+    """Identifiers such as accession numbers: uppercase, no spaces."""
+    text = require_text(field, value, max_length=64)
+    if not _CODE_PATTERN.match(text):
+        raise ValidationError(
+            f"{field} must be uppercase letters, digits, '.', '_' or '-': {text!r}"
+        )
+    return text
+
+
+def require_country(field: str, value: str | None) -> str:
+    """ISO 3166-1 alpha-2 country code, uppercase."""
+    text = require_text(field, value, max_length=2)
+    if not _COUNTRY_PATTERN.match(text):
+        raise ValidationError(f"{field} must be a two-letter country code: {text!r}")
+    return text
+
+
+def optional_country(field: str, value: str | None) -> str:
+    if value is None or not value.strip():
+        return ""
+    return require_country(field, value)
+
+
+def require_latin_name(field: str, value: str | None) -> str:
+    """Genus/family style names: capitalised single word, optional hyphen."""
+    text = require_text(field, value, max_length=80)
+    if not _NAME_PATTERN.match(text):
+        raise ValidationError(f"{field} must be a capitalised Latin name: {text!r}")
+    return text
+
+
+def require_epithet(field: str, value: str | None) -> str:
+    """Species epithet: lowercase word, optional hyphen."""
+    text = require_text(field, value, max_length=80)
+    if not re.match(r"^[a-z][a-z]+(?:-[a-z]+)?$", text):
+        raise ValidationError(f"{field} must be a lowercase species epithet: {text!r}")
+    return text
+
+
+def require_int(
+    field: str, value: int | None, *, minimum: int, maximum: int | None = None
+) -> int:
+    if value is None or isinstance(value, bool) or not isinstance(value, int):
+        raise ValidationError(f"{field} must be an integer")
+    if value < minimum:
+        raise ValidationError(f"{field} must be at least {minimum}: {value}")
+    if maximum is not None and value > maximum:
+        raise ValidationError(f"{field} must be at most {maximum}: {value}")
+    return value
+
+
+def require_number(
+    field: str, value: float | None, *, minimum: float, maximum: float
+) -> float:
+    if value is None or isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValidationError(f"{field} must be a number")
+    number = float(value)
+    if number != number or number in (float("inf"), float("-inf")):
+        raise ValidationError(f"{field} must be finite")
+    if number < minimum or number > maximum:
+        raise ValidationError(f"{field} must be between {minimum} and {maximum}: {number}")
+    return number
+
+
+def optional_number(
+    field: str, value: float | None, *, minimum: float, maximum: float
+) -> float | None:
+    if value is None:
+        return None
+    return require_number(field, value, minimum=minimum, maximum=maximum)
+
+
+def parse_date(field: str, value: str | datetime.date | None) -> datetime.date:
+    """Strict ISO calendar date; datetimes and other formats are refused."""
+    if isinstance(value, datetime.date) and not isinstance(value, datetime.datetime):
+        return value
+    text = require_text(field, value if isinstance(value, str) else None, max_length=10)
+    try:
+        parsed = datetime.date.fromisoformat(text)
+    except ValueError:
+        raise ValidationError(f"{field} must be an ISO date (YYYY-MM-DD): {text!r}") from None
+    if parsed.isoformat() != text:
+        raise ValidationError(f"{field} must be an ISO date (YYYY-MM-DD): {text!r}")
+    return parsed
+
+
+def optional_date(field: str, value: str | datetime.date | None) -> datetime.date | None:
+    if value is None or (isinstance(value, str) and not value.strip()):
+        return None
+    return parse_date(field, value)
+
+
+def parse_money_cents(field: str, value: str) -> int:
+    """Parse a USD amount exactly into integer cents.
+
+    Fractional cents are refused rather than rounded: money entering
+    the system must be representable exactly.
+    """
+    text = require_text(field, value, max_length=32)
+    try:
+        amount = decimal.Decimal(text)
+    except decimal.InvalidOperation:
+        raise ValidationError(f"{field} must be a decimal amount: {text!r}") from None
+    if not amount.is_finite():
+        raise ValidationError(f"{field} must be finite: {text!r}")
+    cents = amount * 100
+    if cents != cents.to_integral_value():
+        raise ValidationError(f"{field} has fractional cents: {text!r}")
+    if cents < 0:
+        raise ValidationError(f"{field} must not be negative: {text!r}")
+    return int(cents)
+
+
+def format_money(cents: int) -> str:
+    """Render integer cents as a plain USD amount string."""
+    sign = "-" if cents < 0 else ""
+    whole, fraction = divmod(abs(cents), 100)
+    return f"{sign}{whole}.{fraction:02d}"
+
+
+def require_choice(field: str, value: str | None, choices: tuple[str, ...]) -> str:
+    text = require_text(field, value, max_length=64)
+    if text not in choices:
+        raise ValidationError(f"{field} must be one of {', '.join(choices)}: {text!r}")
+    return text
+
+
+def require_coordinates(
+    latitude: float | None, longitude: float | None
+) -> tuple[float | None, float | None]:
+    """Collecting-site coordinates come as a pair or not at all."""
+    if (latitude is None) != (longitude is None):
+        raise ValidationError("latitude and longitude must be given together")
+    if latitude is None:
+        return None, None
+    return (
+        require_number("latitude", latitude, minimum=-90.0, maximum=90.0),
+        require_number("longitude", longitude, minimum=-180.0, maximum=180.0),
+    )
+
+
+def require_actor(value: str | None) -> str:
+    """Every mutation is attributed; a blank actor is unusable input."""
+    return require_text("actor", value, max_length=80)
