@@ -78,9 +78,7 @@ def require_epithet(field: str, value: str | None) -> str:
     return text
 
 
-def require_int(
-    field: str, value: int | None, *, minimum: int, maximum: int | None = None
-) -> int:
+def require_int(field: str, value: int | None, *, minimum: int, maximum: int | None = None) -> int:
     if value is None or isinstance(value, bool) or not isinstance(value, int):
         raise ValidationError(f"{field} must be an integer")
     if value < minimum:
@@ -90,10 +88,8 @@ def require_int(
     return value
 
 
-def require_number(
-    field: str, value: float | None, *, minimum: float, maximum: float
-) -> float:
-    if value is None or isinstance(value, bool) or not isinstance(value, (int, float)):
+def require_number(field: str, value: float | None, *, minimum: float, maximum: float) -> float:
+    if value is None or isinstance(value, bool) or not isinstance(value, int | float):
         raise ValidationError(f"{field} must be a number")
     number = float(value)
     if number != number or number in (float("inf"), float("-inf")):
