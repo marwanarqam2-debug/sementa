@@ -100,9 +100,10 @@ def create_accession(
     if source == "donation" and donor_id is None:
         raise ValidationError("a donated accession must name its donor_id")
     lat, lon = require_coordinates(latitude, longitude)
+    checked_taxon_id = require_int("taxon_id", taxon_id, minimum=1)
     values = {
         "number": require_code("number", number),
-        "taxon_id": require_int("taxon_id", taxon_id, minimum=1),
+        "taxon_id": checked_taxon_id,
         "donor_id": donor_id,
         "mission_id": mission_id,
         "acquisition_source": source,
@@ -121,7 +122,7 @@ def create_accession(
     with store.transaction():
         # Reference checks re-read inside the write lock so a concurrent
         # delete cannot slip between check and insert.
-        store.require_row("taxon", "taxa", int(values["taxon_id"]))
+        store.require_row("taxon", "taxa", checked_taxon_id)
         if donor_id is not None:
             store.require_row("donor", "donors", donor_id)
         if mission_id is not None:
