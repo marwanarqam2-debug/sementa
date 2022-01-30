@@ -1,0 +1,94 @@
+"""Sementa command-line entry point.
+
+Exit-code contract (every handler, no exceptions):
+0 = answered, 1 = negative or partial answer, 2 = unusable input
+or environment. Typed domain errors carry their own exit status;
+argparse usage errors exit 2, matching the contract.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from collections.abc import Callable, Sequence
+
+from sementa import __version__, cli_operations, cli_registry
+from sementa.cli_registry import HandlerResult
+from sementa.errors import SementaError
+from sementa.render import render_json, render_payload
+from sementa.store import Store
+
+Handler = Callable[[Store, argparse.Namespace], HandlerResult]
+
+HANDLERS: dict[str, Handler] = {
+    "taxon": cli_registry.handle_taxon,
+    "donor": cli_registry.handle_donor,
+    "mission": cli_registry.handle_mission,
+    "accession": cli_registry.handle_accession,
+    "chamber": cli_registry.handle_chamber,
+    "lot": cli_operations.handle_lot,
+    "viability": cli_operations.handle_viability,
+    "report": cli_operations.handle_report,
+    "export": cli_operations.handle_export,
+    "import": cli_operations.handle_import,
+    "backup": cli_operations.handle_backup,
+    "restore": cli_operations.handle_restore,
+    "audit": cli_operations.handle_audit,
+}
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="sementa",
+        description="Seed bank and plant genetic resources operations.",
+    )
+    parser.add_argument("--version", action="version", version=f"sementa {__version__}")
+    parser.add_argument("--db", default="sementa.db", help="database path (default sementa.db)")
+    parser.add_argument(
+        "--actor",
+        default="local",
+        help="actor recorded in the audit trail for mutations (default local)",
+    )
+    parser.add_argument("--json", action="store_true", help="emit JSON instead of text")
+    subparsers = parser.add_subparsers(dest="command", required=True)
+    subparsers.add_parser("init", help="create or migrate the database")
+    subparsers.add_parser("health", help="report database and schema status")
+    cli_registry.add_registry_commands(subparsers)
+    cli_operations.add_operation_commands(subparsers)
+    return parser
+
+
+def _emit(payload: object, *, as_json: bool) -> None:
+    print(render_json(payload) if as_json else render_payload(payload))
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        with Store(args.db, actor=args.actor) as store:
+            if args.command in ("init", "health"):
+                payload: object = {
+                    "database": str(store.path),
+                    "schema_version": store.schema_version,
+                    "version": __version__,
+                    "status": "ok",
+                }
+                _emit(payload, as_json=args.json)
+                return 0
+            handler = HANDLERS[args.command]
+            payload, exit_status = handler(store, args)
+            _emit(payload, as_json=args.json)
+            return exit_status
+    except SementaError as exc:
+        if args.json:
+            print(render_json(exc.as_dict()), file=sys.stderr)
+        else:
+            print(f"error [{exc.code.value}]: {exc.message}", file=sys.stderr)
+        return exc.exit_status
+    except BrokenPipeError:  # pragma: no cover - shell pipeline closed early
+        return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
