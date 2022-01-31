@@ -11,12 +11,12 @@ from __future__ import annotations
 
 import dataclasses
 import datetime
-import sqlite3
 
 from sementa import declarations
 from sementa.accessions import get_accession
 from sementa.chambers import chamber_occupancy, get_chamber
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
+from sementa.records import record_from_row, records_from_rows
 from sementa.store import Store, utc_now
 from sementa.taxa import get_taxon
 from sementa.validation import (
@@ -53,29 +53,6 @@ class SeedLot:
         data = dataclasses.asdict(self)
         data["estimated_weight_g"] = self.estimated_weight_g
         return data
-
-
-def _from_row(row: sqlite3.Row) -> SeedLot:
-    return SeedLot(
-        id=int(row["id"]),
-        code=str(row["code"]),
-        accession_id=int(row["accession_id"]),
-        chamber_id=int(row["chamber_id"]) if row["chamber_id"] is not None else None,
-        parent_lot_id=int(row["parent_lot_id"]) if row["parent_lot_id"] is not None else None,
-        harvest_year=int(row["harvest_year"]),
-        quantity_seeds=int(row["quantity_seeds"]),
-        thousand_seed_weight_g=(
-            float(row["thousand_seed_weight_g"])
-            if row["thousand_seed_weight_g"] is not None
-            else None
-        ),
-        moisture_percent=(
-            float(row["moisture_percent"]) if row["moisture_percent"] is not None else None
-        ),
-        container_type=str(row["container_type"]),
-        status=str(row["status"]),
-        created_at=str(row["created_at"]),
-    )
 
 
 def _check_placement(store: Store, accession_id: int, chamber_id: int | None) -> None:
@@ -145,14 +122,14 @@ def create_lot(
 
 
 def get_lot(store: Store, lot_id: int) -> SeedLot:
-    return _from_row(store.require_row("seed lot", "seed_lots", lot_id))
+    return record_from_row(SeedLot, store.require_row("seed lot", "seed_lots", lot_id))
 
 
 def get_lot_by_code(store: Store, code: str) -> SeedLot:
     row = store.fetch_one("SELECT * FROM seed_lots WHERE code = ?", (require_code("code", code),))
     if row is None:
         raise NotFoundError("seed lot", code)
-    return _from_row(row)
+    return record_from_row(SeedLot, row)
 
 
 def list_lots(
@@ -175,7 +152,7 @@ def list_lots(
         " ORDER BY code, id LIMIT ? OFFSET ?",
         (accession_id, accession_id, chamber_id, chamber_id, wanted, wanted, limit, offset),
     )
-    return [_from_row(row) for row in rows]
+    return records_from_rows(SeedLot, rows)
 
 
 def split_lot(

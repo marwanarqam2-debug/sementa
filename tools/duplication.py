@@ -108,8 +108,8 @@ def near_duplicate_pairs(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=pathlib.Path)
-    parser.add_argument("--max-duplicate-percent", type=float, default=31.0)
-    parser.add_argument("--max-filtered-percent", type=float, default=19.5)
+    parser.add_argument("--max-duplicate-percent", type=float, default=30.7)
+    parser.add_argument("--max-filtered-percent", type=float, default=18.5)
     parser.add_argument("--max-repeated-blocks", type=int, default=29)
     parser.add_argument("--max-near-duplicate-pairs", type=int, default=0)
     args = parser.parse_args(argv)
@@ -129,8 +129,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(f"repeated 6-line blocks: {blocks} (ceiling {args.max_repeated_blocks})")
     print(
-        f"near-duplicate function pairs: {len(pairs)}"
-        f" (ceiling {args.max_near_duplicate_pairs})"
+        f"near-duplicate function pairs: {len(pairs)}" f" (ceiling {args.max_near_duplicate_pairs})"
     )
     for name_a, name_b, ratio in pairs:
         print(f"  {ratio:.2f}  {name_a}  ~  {name_b}")

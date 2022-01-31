@@ -11,10 +11,10 @@ from __future__ import annotations
 
 import dataclasses
 import datetime
-import sqlite3
 
 from sementa import declarations
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
+from sementa.records import record_from_row, records_from_rows
 from sementa.store import Store, utc_now
 from sementa.validation import (
     optional_country,
@@ -50,26 +50,6 @@ class Accession:
         data = dataclasses.asdict(self)
         data["acquisition_date"] = self.acquisition_date.isoformat()
         return data
-
-
-def _from_row(row: sqlite3.Row) -> Accession:
-    return Accession(
-        id=int(row["id"]),
-        number=str(row["number"]),
-        taxon_id=int(row["taxon_id"]),
-        donor_id=int(row["donor_id"]) if row["donor_id"] is not None else None,
-        mission_id=int(row["mission_id"]) if row["mission_id"] is not None else None,
-        acquisition_source=str(row["acquisition_source"]),
-        acquisition_date=datetime.date.fromisoformat(str(row["acquisition_date"])),
-        origin_country=str(row["origin_country"]),
-        biological_status=str(row["biological_status"]),
-        collecting_number=str(row["collecting_number"]),
-        latitude=float(row["latitude"]) if row["latitude"] is not None else None,
-        longitude=float(row["longitude"]) if row["longitude"] is not None else None,
-        status=str(row["status"]),
-        deaccession_reason=str(row["deaccession_reason"]),
-        created_at=str(row["created_at"]),
-    )
 
 
 def create_accession(
@@ -138,7 +118,7 @@ def create_accession(
 
 
 def get_accession(store: Store, accession_id: int) -> Accession:
-    return _from_row(store.require_row("accession", "accessions", accession_id))
+    return record_from_row(Accession, store.require_row("accession", "accessions", accession_id))
 
 
 def get_accession_by_number(store: Store, number: str) -> Accession:
@@ -147,7 +127,7 @@ def get_accession_by_number(store: Store, number: str) -> Accession:
     )
     if row is None:
         raise NotFoundError("accession", number)
-    return _from_row(row)
+    return record_from_row(Accession, row)
 
 
 def list_accessions(
@@ -173,7 +153,7 @@ def list_accessions(
         " ORDER BY number, id LIMIT ? OFFSET ?",
         (taxon_id, taxon_id, wanted_status, wanted_status, country, country, limit, offset),
     )
-    return [_from_row(row) for row in rows]
+    return records_from_rows(Accession, rows)
 
 
 def set_accession_status(

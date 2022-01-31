@@ -9,10 +9,10 @@ from __future__ import annotations
 
 import dataclasses
 import re
-import sqlite3
 
 from sementa import declarations
 from sementa.errors import ConflictError, NotFoundError, ValidationError
+from sementa.records import record_from_row, records_from_rows
 from sementa.store import Store, utc_now
 from sementa.validation import (
     optional_country,
@@ -38,19 +38,6 @@ class Donor:
 
     def as_dict(self) -> dict[str, object]:
         return dataclasses.asdict(self)
-
-
-def _from_row(row: sqlite3.Row) -> Donor:
-    return Donor(
-        id=int(row["id"]),
-        code=str(row["code"]),
-        name=str(row["name"]),
-        donor_type=str(row["donor_type"]),
-        country=str(row["country"]),
-        contact_email=str(row["contact_email"]),
-        agreement_status=str(row["agreement_status"]),
-        created_at=str(row["created_at"]),
-    )
 
 
 def _validate_email(value: str) -> str:
@@ -91,14 +78,14 @@ def create_donor(
 
 
 def get_donor(store: Store, donor_id: int) -> Donor:
-    return _from_row(store.require_row("donor", "donors", donor_id))
+    return record_from_row(Donor, store.require_row("donor", "donors", donor_id))
 
 
 def get_donor_by_code(store: Store, code: str) -> Donor:
     row = store.fetch_one("SELECT * FROM donors WHERE code = ?", (require_code("code", code),))
     if row is None:
         raise NotFoundError("donor", code)
-    return _from_row(row)
+    return record_from_row(Donor, row)
 
 
 def list_donors(
@@ -114,7 +101,7 @@ def list_donors(
         " ORDER BY code, id LIMIT ? OFFSET ?",
         (status, status, limit, offset),
     )
-    return [_from_row(row) for row in rows]
+    return records_from_rows(Donor, rows)
 
 
 def set_agreement_status(store: Store, donor_id: int, agreement_status: str) -> Donor:

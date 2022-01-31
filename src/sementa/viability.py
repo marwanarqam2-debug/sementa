@@ -14,11 +14,11 @@ from __future__ import annotations
 import dataclasses
 import datetime
 import math
-import sqlite3
 
 from sementa import declarations
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import get_lot
+from sementa.records import record_from_row, records_from_rows
 from sementa.store import Store, utc_now
 from sementa.validation import optional_text, parse_date, require_choice, require_int, require_text
 
@@ -93,25 +93,6 @@ def wilson_interval(successes: int, trials: int, z: float = 1.96) -> tuple[float
     return max(0.0, (centre - margin) * 100.0), min(100.0, (centre + margin) * 100.0)
 
 
-def _from_row(row: sqlite3.Row) -> ViabilityTest:
-    return ViabilityTest(
-        id=int(row["id"]),
-        lot_id=int(row["lot_id"]),
-        test_date=datetime.date.fromisoformat(str(row["test_date"])),
-        method=str(row["method"]),
-        purpose=str(row["purpose"]),
-        replicates=int(row["replicates"]),
-        seeds_tested=int(row["seeds_tested"]),
-        normal_seedlings=int(row["normal_seedlings"]),
-        abnormal_seedlings=int(row["abnormal_seedlings"]),
-        dormant_seeds=int(row["dormant_seeds"]),
-        dead_seeds=int(row["dead_seeds"]),
-        analyst=str(row["analyst"]),
-        notes=str(row["notes"]),
-        created_at=str(row["created_at"]),
-    )
-
-
 def record_test(
     store: Store,
     *,
@@ -175,7 +156,9 @@ def record_test(
 
 
 def get_test(store: Store, test_id: int) -> ViabilityTest:
-    return _from_row(store.require_row("viability test", "viability_tests", test_id))
+    return record_from_row(
+        ViabilityTest, store.require_row("viability test", "viability_tests", test_id)
+    )
 
 
 def list_tests(
@@ -186,7 +169,7 @@ def list_tests(
         " ORDER BY test_date DESC, id DESC LIMIT ? OFFSET ?",
         (lot_id, lot_id, limit, offset),
     )
-    return [_from_row(row) for row in rows]
+    return records_from_rows(ViabilityTest, rows)
 
 
 def latest_test(store: Store, lot_id: int) -> ViabilityTest | None:
@@ -196,7 +179,7 @@ def latest_test(store: Store, lot_id: int) -> ViabilityTest | None:
         " ORDER BY test_date DESC, id DESC LIMIT 1",
         (lot_id,),
     )
-    return _from_row(row) if row is not None else None
+    return record_from_row(ViabilityTest, row) if row is not None else None
 
 
 def retest_interval_years(germination_percent: float, storage_behaviour: str) -> float:

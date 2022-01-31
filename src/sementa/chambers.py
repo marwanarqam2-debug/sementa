@@ -10,10 +10,10 @@ temperature and quietly poison every longevity estimate downstream.
 from __future__ import annotations
 
 import dataclasses
-import sqlite3
 
 from sementa import declarations
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError
+from sementa.records import record_from_row, records_from_rows
 from sementa.store import Store, utc_now
 from sementa.validation import (
     require_choice,
@@ -48,20 +48,6 @@ class Chamber:
 
     def as_dict(self) -> dict[str, object]:
         return dataclasses.asdict(self)
-
-
-def _from_row(row: sqlite3.Row) -> Chamber:
-    return Chamber(
-        id=int(row["id"]),
-        code=str(row["code"]),
-        name=str(row["name"]),
-        chamber_type=str(row["chamber_type"]),
-        temperature_c=float(row["temperature_c"]),
-        relative_humidity=float(row["relative_humidity"]),
-        capacity_lots=int(row["capacity_lots"]),
-        status=str(row["status"]),
-        created_at=str(row["created_at"]),
-    )
 
 
 def create_chamber(
@@ -100,14 +86,14 @@ def create_chamber(
 
 
 def get_chamber(store: Store, chamber_id: int) -> Chamber:
-    return _from_row(store.require_row("chamber", "chambers", chamber_id))
+    return record_from_row(Chamber, store.require_row("chamber", "chambers", chamber_id))
 
 
 def get_chamber_by_code(store: Store, code: str) -> Chamber:
     row = store.fetch_one("SELECT * FROM chambers WHERE code = ?", (require_code("code", code),))
     if row is None:
         raise NotFoundError("chamber", code)
-    return _from_row(row)
+    return record_from_row(Chamber, row)
 
 
 def list_chambers(
@@ -123,7 +109,7 @@ def list_chambers(
         " ORDER BY code, id LIMIT ? OFFSET ?",
         (wanted, wanted, limit, offset),
     )
-    return [_from_row(row) for row in rows]
+    return records_from_rows(Chamber, rows)
 
 
 def chamber_occupancy(store: Store, chamber_id: int) -> tuple[int, int]:

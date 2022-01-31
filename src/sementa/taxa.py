@@ -9,10 +9,10 @@ viability scheduling consult this record rather than re-asking.
 from __future__ import annotations
 
 import dataclasses
-import sqlite3
 
 from sementa import declarations
 from sementa.errors import ConflictError
+from sementa.records import record_from_row, records_from_rows
 from sementa.store import Store, utc_now
 from sementa.validation import (
     optional_text,
@@ -45,21 +45,6 @@ class Taxon:
         data = dataclasses.asdict(self)
         data["binomial"] = self.binomial
         return data
-
-
-def _from_row(row: sqlite3.Row) -> Taxon:
-    return Taxon(
-        id=int(row["id"]),
-        genus=str(row["genus"]),
-        species=str(row["species"]),
-        authority=str(row["authority"]),
-        family=str(row["family"]),
-        common_name=str(row["common_name"]),
-        life_form=str(row["life_form"]),
-        mating_system=str(row["mating_system"]),
-        storage_behaviour=str(row["storage_behaviour"]),
-        created_at=str(row["created_at"]),
-    )
 
 
 def create_taxon(
@@ -105,7 +90,7 @@ def create_taxon(
 
 
 def get_taxon(store: Store, taxon_id: int) -> Taxon:
-    return _from_row(store.require_row("taxon", "taxa", taxon_id))
+    return record_from_row(Taxon, store.require_row("taxon", "taxa", taxon_id))
 
 
 def find_taxon(store: Store, genus: str, species: str) -> Taxon | None:
@@ -113,7 +98,7 @@ def find_taxon(store: Store, genus: str, species: str) -> Taxon | None:
         "SELECT * FROM taxa WHERE genus = ? AND species = ? ORDER BY authority, id LIMIT 1",
         (require_latin_name("genus", genus), require_epithet("species", species)),
     )
-    return _from_row(row) if row is not None else None
+    return record_from_row(Taxon, row) if row is not None else None
 
 
 def list_taxa(
@@ -151,7 +136,7 @@ def list_taxa(
         " ORDER BY genus, species, id LIMIT ? OFFSET ?",
         (family, family, behaviour, behaviour, pattern, pattern, pattern, pattern, limit, offset),
     )
-    return [_from_row(row) for row in rows]
+    return records_from_rows(Taxon, rows)
 
 
 def count_taxa(store: Store) -> int:

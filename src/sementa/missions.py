@@ -10,10 +10,10 @@ from __future__ import annotations
 
 import dataclasses
 import datetime
-import sqlite3
 
 from sementa import declarations
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
+from sementa.records import record_from_row, records_from_rows
 from sementa.store import Store, utc_now
 from sementa.validation import (
     optional_country,
@@ -49,22 +49,6 @@ class Mission:
         data["end_date"] = self.end_date.isoformat()
         data["duration_days"] = self.duration_days
         return data
-
-
-def _from_row(row: sqlite3.Row) -> Mission:
-    return Mission(
-        id=int(row["id"]),
-        code=str(row["code"]),
-        title=str(row["title"]),
-        lead_collector=str(row["lead_collector"]),
-        region=str(row["region"]),
-        country=str(row["country"]),
-        start_date=datetime.date.fromisoformat(str(row["start_date"])),
-        end_date=datetime.date.fromisoformat(str(row["end_date"])),
-        permit_reference=str(row["permit_reference"]),
-        status=str(row["status"]),
-        created_at=str(row["created_at"]),
-    )
 
 
 def create_mission(
@@ -105,14 +89,14 @@ def create_mission(
 
 
 def get_mission(store: Store, mission_id: int) -> Mission:
-    return _from_row(store.require_row("mission", "missions", mission_id))
+    return record_from_row(Mission, store.require_row("mission", "missions", mission_id))
 
 
 def get_mission_by_code(store: Store, code: str) -> Mission:
     row = store.fetch_one("SELECT * FROM missions WHERE code = ?", (require_code("code", code),))
     if row is None:
         raise NotFoundError("mission", code)
-    return _from_row(row)
+    return record_from_row(Mission, row)
 
 
 def list_missions(
@@ -128,7 +112,7 @@ def list_missions(
         " ORDER BY start_date, code, id LIMIT ? OFFSET ?",
         (wanted, wanted, limit, offset),
     )
-    return [_from_row(row) for row in rows]
+    return records_from_rows(Mission, rows)
 
 
 def transition_mission(
