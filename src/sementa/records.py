@@ -1,0 +1,57 @@
+"""Row-to-record mapping shared by every domain module.
+
+Each entity is a frozen dataclass whose field names match its table
+columns. This mapper converts a sqlite row to the dataclass using
+the field type hints (int, float, str, date, and Optional forms),
+so domain modules declare their record shape once instead of
+hand-writing the same conversion per entity. A column that does not
+match a field, or a value that cannot convert, fails loudly.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import datetime
+import sqlite3
+import types
+import typing
+
+from sementa.errors import StoreError
+
+RecordT = typing.TypeVar("RecordT")
+
+
+def _convert(field: str, hint: object, value: object) -> object:
+    if value is None:
+        return None
+    origin = typing.get_origin(hint)
+    if origin is types.UnionType or origin is typing.Union:
+        options = [option for option in typing.get_args(hint) if option is not type(None)]
+        if len(options) == 1:
+            return _convert(field, options[0], value)
+        raise StoreError(f"unsupported type for field {field}: {hint!r}")
+    if hint is int:
+        return int(str(value))
+    if hint is float:
+        return float(str(value))
+    if hint is str:
+        return str(value)
+    if hint is datetime.date:
+        return datetime.date.fromisoformat(str(value))
+    raise StoreError(f"unsupported type for field {field}: {hint!r}")
+
+
+def record_from_row(record_type: type[RecordT], row: sqlite3.Row) -> RecordT:
+    if not dataclasses.is_dataclass(record_type):
+        raise StoreError(f"{record_type!r} is not a dataclass")
+    hints = typing.get_type_hints(record_type)
+    values: dict[str, object] = {}
+    for field in dataclasses.fields(record_type):
+        if field.name not in set(row.keys()):
+            raise StoreError(f"row has no column for field {field.name}")
+        values[field.name] = _convert(field.name, hints[field.name], row[field.name])
+    return record_type(**values)  # type: ignore[return-value]
+
+
+def records_from_rows(record_type: type[RecordT], rows: list[sqlite3.Row]) -> list[RecordT]:
+    return [record_from_row(record_type, row) for row in rows]

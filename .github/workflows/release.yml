@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-python@v4
+        with:
+          python-version: "3.12"
+      - name: Tag must match package version
+        run: |
+          echo "Installing deps..."
+          pip install -e ".[dev]"
+          version=$(uv run python -c "import sementa; print(sementa.__version__)")
+          test "v$version" = "$GITHUB_REF_NAME"
+      - name: Re-run tests
+        run: pytest --cov
+      - name: Build sdist and wheel
+        run: uv build
+      - name: Build and smoke-test container
+        run: |
+          docker build -t sementa:release .
+          docker run --rm sementa:release --db /tmp/smoke.db health
+      - name: Publish via OIDC trusted publishing
+        uses: pypa/gh-action-pypi-publish@76f52bc884231f62d9e9420e2f1c1fa3173e0f47 # v1.12.4

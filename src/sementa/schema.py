@@ -1,0 +1,177 @@
+"""Append-only schema migrations.
+
+Migrations are never edited after release: a correction is a new
+migration. The store checks contiguity (versions 1..N with no gaps)
+before applying anything, and applies each migration atomically.
+"""
+
+from __future__ import annotations
+
+Migration = tuple[int, str, tuple[str, ...]]
+
+MIGRATIONS: tuple[Migration, ...] = (
+    (
+        1,
+        "core collection tables",
+        (
+            """
+            CREATE TABLE taxa (
+                id INTEGER PRIMARY KEY,
+                genus TEXT NOT NULL,
+                species TEXT NOT NULL,
+                authority TEXT NOT NULL DEFAULT '',
+                family TEXT NOT NULL,
+                common_name TEXT NOT NULL DEFAULT '',
+                life_form TEXT NOT NULL DEFAULT 'unknown'
+                    CHECK (life_form IN ('annual','biennial','perennial','unknown')),
+                mating_system TEXT NOT NULL DEFAULT 'unknown'
+                    CHECK (mating_system IN
+                        ('selfing','outcrossing','mixed','apomictic','unknown')),
+                storage_behaviour TEXT NOT NULL DEFAULT 'unknown'
+                    CHECK (storage_behaviour IN
+                        ('orthodox','recalcitrant','intermediate','unknown')),
+                created_at TEXT NOT NULL,
+                UNIQUE (genus, species, authority)
+            )
+            """,
+            """
+            CREATE TABLE donors (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                donor_type TEXT NOT NULL
+                    CHECK (donor_type IN ('institution','person','expedition','company')),
+                country TEXT NOT NULL DEFAULT '',
+                contact_email TEXT NOT NULL DEFAULT '',
+                agreement_status TEXT NOT NULL DEFAULT 'none'
+                    CHECK (agreement_status IN ('none','pending','signed','expired')),
+                created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE missions (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                title TEXT NOT NULL,
+                lead_collector TEXT NOT NULL,
+                region TEXT NOT NULL DEFAULT '',
+                country TEXT NOT NULL DEFAULT '',
+                start_date TEXT NOT NULL,
+                end_date TEXT NOT NULL,
+                permit_reference TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'planned'
+                    CHECK (status IN ('planned','active','completed','cancelled')),
+                created_at TEXT NOT NULL,
+                CHECK (end_date >= start_date)
+            )
+            """,
+            """
+            CREATE TABLE accessions (
+                id INTEGER PRIMARY KEY,
+                number TEXT NOT NULL UNIQUE,
+                taxon_id INTEGER NOT NULL REFERENCES taxa(id),
+                donor_id INTEGER REFERENCES donors(id),
+                mission_id INTEGER REFERENCES missions(id),
+                acquisition_source TEXT NOT NULL
+                    CHECK (acquisition_source IN
+                        ('collecting','donation','exchange','purchase','regeneration')),
+                acquisition_date TEXT NOT NULL,
+                origin_country TEXT NOT NULL DEFAULT '',
+                biological_status TEXT NOT NULL DEFAULT 'unknown'
+                    CHECK (biological_status IN
+                        ('wild','weedy','landrace','cultivar','breeding_line',
+                         'research_material','unknown')),
+                collecting_number TEXT NOT NULL DEFAULT '',
+                latitude REAL,
+                longitude REAL,
+                status TEXT NOT NULL DEFAULT 'active'
+                    CHECK (status IN ('active','quarantine','deaccessioned')),
+                deaccession_reason TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                CHECK ((latitude IS NULL) = (longitude IS NULL))
+            )
+            """,
+            """
+            CREATE TABLE chambers (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                chamber_type TEXT NOT NULL
+                    CHECK (chamber_type IN ('base','active','temporary','drying')),
+                temperature_c REAL NOT NULL,
+                relative_humidity REAL NOT NULL,
+                capacity_lots INTEGER NOT NULL CHECK (capacity_lots > 0),
+                status TEXT NOT NULL DEFAULT 'operational'
+                    CHECK (status IN ('operational','maintenance','decommissioned')),
+                created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE seed_lots (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                accession_id INTEGER NOT NULL REFERENCES accessions(id),
+                chamber_id INTEGER REFERENCES chambers(id),
+                parent_lot_id INTEGER REFERENCES seed_lots(id),
+                harvest_year INTEGER NOT NULL,
+                quantity_seeds INTEGER NOT NULL CHECK (quantity_seeds >= 0),
+                thousand_seed_weight_g REAL,
+                moisture_percent REAL,
+                container_type TEXT NOT NULL DEFAULT 'foil_pouch'
+                    CHECK (container_type IN
+                        ('foil_pouch','glass_jar','plastic_box','paper_envelope','can')),
+                status TEXT NOT NULL DEFAULT 'available'
+                    CHECK (status IN ('available','reserved','depleted','discarded')),
+                created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE viability_tests (
+                id INTEGER PRIMARY KEY,
+                lot_id INTEGER NOT NULL REFERENCES seed_lots(id),
+                test_date TEXT NOT NULL,
+                method TEXT NOT NULL DEFAULT 'germination'
+                    CHECK (method IN ('germination','tetrazolium','cut_test','xray')),
+                purpose TEXT NOT NULL DEFAULT 'monitoring'
+                    CHECK (purpose IN
+                        ('initial','monitoring','pre_distribution','post_regeneration')),
+                replicates INTEGER NOT NULL CHECK (replicates > 0),
+                seeds_tested INTEGER NOT NULL CHECK (seeds_tested > 0),
+                normal_seedlings INTEGER NOT NULL CHECK (normal_seedlings >= 0),
+                abnormal_seedlings INTEGER NOT NULL DEFAULT 0
+                    CHECK (abnormal_seedlings >= 0),
+                dormant_seeds INTEGER NOT NULL DEFAULT 0 CHECK (dormant_seeds >= 0),
+                dead_seeds INTEGER NOT NULL DEFAULT 0 CHECK (dead_seeds >= 0),
+                analyst TEXT NOT NULL,
+                notes TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                CHECK (normal_seedlings + abnormal_seedlings
+                       + dormant_seeds + dead_seeds <= seeds_tested)
+            )
+            """,
+            """
+            CREATE TABLE audit_log (
+                id INTEGER PRIMARY KEY,
+                actor TEXT NOT NULL,
+                action TEXT NOT NULL,
+                entity TEXT NOT NULL,
+                entity_id INTEGER NOT NULL,
+                detail TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL
+            )
+            """,
+            "CREATE INDEX idx_accessions_taxon ON accessions(taxon_id)",
+            "CREATE INDEX idx_lots_accession ON seed_lots(accession_id)",
+            "CREATE INDEX idx_lots_chamber ON seed_lots(chamber_id)",
+            "CREATE INDEX idx_tests_lot ON viability_tests(lot_id, test_date)",
+            "CREATE INDEX idx_audit_entity ON audit_log(entity, entity_id)",
+        ),
+    ),
+)
+
+
+def check_contiguous(migrations: tuple[Migration, ...] = MIGRATIONS) -> None:
+    """Refuse a migration list with gaps, duplicates, or reordering."""
+    versions = [version for version, _name, _statements in migrations]
+    if versions != list(range(1, len(versions) + 1)):
+        raise ValueError(f"migration versions must be contiguous from 1: {versions}")
