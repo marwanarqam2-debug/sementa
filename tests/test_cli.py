@@ -253,3 +253,30 @@ def test_json_error_shape(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     assert code == 1
     err = json.loads(capsys.readouterr().err)
     assert err["error"] == "not_found"
+
+
+def test_list_and_status_commands(db: str, capsys: pytest.CaptureFixture[str]) -> None:
+    seed(db)
+    for argv in (
+        ("donor", "list"),
+        ("donor", "agreement", "1", "expired"),
+        ("mission", "list"),
+        ("accession", "list", "--status", "active"),
+        ("accession", "status", "1", "quarantine"),
+        ("accession", "status", "1", "active"),
+        ("chamber", "list"),
+        ("chamber", "status", "1", "maintenance"),
+        ("chamber", "status", "1", "operational"),
+        ("lot", "list", "--status", "available"),
+        ("viability", "list"),
+        ("report", "chambers"),
+        ("report", "without-lots"),
+        ("taxon", "show", "1"),
+    ):
+        assert run(db, *argv) == 0, argv
+    capsys.readouterr()
+    assert run(db, "lot", "move", "1") == 0
+    assert run(db, "lot", "discard", "1", "--reason", "mould") == 0
+    code, payload = run_json(db, capsys, "lot", "list", "--status", "discarded")
+    assert code == 0
+    assert isinstance(payload, list) and len(payload) == 1
