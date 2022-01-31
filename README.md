@@ -1,28 +1,51 @@
 # Sementa
 
 Sementa is a command-line operations system for seed banks and plant
-genetic resources collections. It tracks taxa, donors, collecting
-missions, accessions, storage chambers, seed lots, and viability
-(germination) testing, with an audit trail for every mutation.
+genetic resources collections: taxa, donors, collecting missions,
+accessions, storage chambers, seed lots, and viability (germination)
+testing, with cross-entity rules, reporting, CSV import/export,
+verified backup/restore, and an audit trail for every mutation.
 
-The database is a single SQLite file created with owner-only
-permissions. Sementa has no runtime dependencies beyond the Python
-3.10+ standard library.
+It is built for a small genebank team running a real collection from
+one SQLite file: no server, no runtime dependencies beyond the
+Python 3.10+ standard library, database created owner-only.
 
 ## Quick start
+
+Global options (`--db`, `--actor`, `--json`) come before the command.
 
 ```bash
 sementa --db collection.db --actor curator init
 sementa --db collection.db --actor curator taxon add \
-  --genus Triticum --species aestivum --family Poaceae
+  --genus Triticum --species aestivum --family Poaceae \
+  --storage-behaviour orthodox
+sementa --db collection.db --actor curator donor add \
+  --code DNR-1 --name Institute --type institution \
+  --agreement-status signed
 sementa --db collection.db --actor curator accession add \
-  --number ACC-0001 --taxon-id 1 --acquisition-date 2022-01-15
+  --number ACC-0001 --taxon-id 1 --donor-id 1 \
+  --acquisition-date 2022-01-15
 sementa --db collection.db report summary
 ```
 
 Every command accepts `--json` for machine-readable output. Exit
-codes are stable: `0` answered, `1` negative or partial answer,
-`2` unusable input or environment.
+codes are stable: `0` answered, `1` negative or partial answer
+(not found, conflict, partial import, retests due), `2` unusable
+input or environment.
+
+## What it enforces
+
+- Provenance: donations name a donor, collected material names its
+  mission, missions cannot start without a permit reference.
+- Storage: chamber condition envelopes per type, capacity limits,
+  and recalcitrant seed refused in base chambers.
+- Quantities: splits conserve seed; adjustments require reasons;
+  deaccessioning and discarding are recorded states, never deletes.
+- Viability: raw counts in, derived percentages and Wilson
+  confidence intervals out; retest intervals compress as
+  germination approaches the 85% regeneration floor.
+- Audit: every mutation attributed to an actor in the same
+  transaction. Attribution, not authentication — see `SECURITY.md`.
 
 ## Dependency policy
 
