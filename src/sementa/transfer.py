@@ -151,6 +151,8 @@ def backup_database(store: Store, destination: str | pathlib.Path) -> pathlib.Pa
             snapshot.close()
         os.chmod(target, 0o600)
     except (sqlite3.Error, OSError) as exc:
+        # Never leave a partial snapshot that looks like a backup.
+        target.unlink(missing_ok=True)
         raise StoreError(f"backup failed: {exc}") from exc
     return target
 
@@ -188,5 +190,6 @@ def restore_database(source: str | pathlib.Path, destination: str | pathlib.Path
             source_connection.close()
         os.chmod(target, 0o600)
     except (sqlite3.Error, OSError) as exc:
+        target.unlink(missing_ok=True)
         raise StoreError(f"restore failed: {exc}") from exc
     return target

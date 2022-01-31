@@ -21,7 +21,7 @@ from collections.abc import Iterator, Sequence
 from typing import Any
 
 from sementa import schema
-from sementa.errors import NotFoundError, StoreError
+from sementa.errors import ConflictError, NotFoundError, StoreError
 from sementa.validation import require_actor
 
 # Identifiers cannot be bound parameters, so ordering goes through
@@ -57,14 +57,16 @@ class Store:
         self.path = pathlib.Path(path)
         self.actor = require_actor(actor)
         self._depth = 0
-        existed = self.path.exists()
         try:
             self.connection = sqlite3.connect(str(self.path))
         except sqlite3.Error as exc:
             raise StoreError(f"cannot open database {self.path}: {exc}") from exc
         self.connection.row_factory = sqlite3.Row
         self.connection.execute("PRAGMA foreign_keys = ON")
-        if not existed and str(self.path) != ":memory:":
+        if str(self.path) != ":memory:":
+            # Tighten on every open: a pre-existing loose-permission
+            # file must not stay world-readable just because it
+            # predates Sementa.
             with contextlib.suppress(OSError):
                 os.chmod(self.path, 0o600)
         self._migrate()
@@ -123,8 +125,10 @@ class Store:
     def execute(self, sql: str, parameters: Sequence[Any] = ()) -> sqlite3.Cursor:
         try:
             return self.connection.execute(sql, tuple(parameters))
-        except sqlite3.IntegrityError:
-            raise
+        except sqlite3.IntegrityError as exc:
+            # A constraint that slips past domain validation is a
+            # conflict with existing state, not a traceback.
+            raise ConflictError(f"integrity conflict: {exc}") from exc
         except sqlite3.Error as exc:
             raise StoreError(f"database operation failed: {exc}") from exc
 

@@ -5,6 +5,7 @@ import/export, backup/restore, and the audit trail.
 from __future__ import annotations
 
 import argparse
+import os
 import pathlib
 import sys
 
@@ -183,7 +184,11 @@ def handle_export(store: Store, args: argparse.Namespace) -> HandlerResult:
     text = transfer.export_accessions_csv(store)
     if args.output:
         try:
-            pathlib.Path(args.output).write_text(text, encoding="utf-8")
+            output_path = pathlib.Path(args.output)
+            output_path.write_text(text, encoding="utf-8")
+            # Exports carry collection data; same owner-only policy
+            # as the database and backups.
+            os.chmod(output_path, 0o600)
         except OSError as exc:
             raise ValidationError(f"cannot write export file: {exc}") from exc
         return {"output": args.output, "bytes": len(text.encode("utf-8"))}, 0
