@@ -11,6 +11,7 @@ import datetime
 
 from sementa import declarations
 from sementa.store import Store
+from sementa.validation import require_pagination
 from sementa.viability import lots_due_for_retest
 
 
@@ -163,6 +164,7 @@ def audit_trail(
     limit: int = 100,
     offset: int = 0,
 ) -> list[dict[str, object]]:
+    limit, offset = require_pagination(limit, offset)
     rows = store.fetch_all(
         "SELECT * FROM audit_log"
         " WHERE (? IS NULL OR entity = ?)"

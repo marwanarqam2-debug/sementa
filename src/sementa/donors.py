@@ -19,6 +19,7 @@ from sementa.validation import (
     optional_text,
     require_choice,
     require_code,
+    require_pagination,
     require_text,
 )
 
@@ -91,6 +92,7 @@ def get_donor_by_code(store: Store, code: str) -> Donor:
 def list_donors(
     store: Store, *, agreement_status: str | None = None, limit: int = 500, offset: int = 0
 ) -> list[Donor]:
+    limit, offset = require_pagination(limit, offset)
     status = (
         require_choice("agreement_status", agreement_status, declarations.AGREEMENT_STATUSES)
         if agreement_status is not None

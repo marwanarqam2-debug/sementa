@@ -24,6 +24,7 @@ from sementa.validation import (
     require_choice,
     require_code,
     require_int,
+    require_pagination,
     require_text,
 )
 
@@ -141,6 +142,7 @@ def list_lots(
     limit: int = 500,
     offset: int = 0,
 ) -> list[SeedLot]:
+    limit, offset = require_pagination(limit, offset)
     wanted = (
         require_choice("status", status, declarations.LOT_STATUSES) if status is not None else None
     )

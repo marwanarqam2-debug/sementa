@@ -20,7 +20,14 @@ from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import get_lot
 from sementa.records import record_from_row, records_from_rows
 from sementa.store import Store, utc_now
-from sementa.validation import optional_text, parse_date, require_choice, require_int, require_text
+from sementa.validation import (
+    optional_text,
+    parse_date,
+    require_choice,
+    require_int,
+    require_pagination,
+    require_text,
+)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -164,6 +171,7 @@ def get_test(store: Store, test_id: int) -> ViabilityTest:
 def list_tests(
     store: Store, *, lot_id: int | None = None, limit: int = 500, offset: int = 0
 ) -> list[ViabilityTest]:
+    limit, offset = require_pagination(limit, offset)
     rows = store.fetch_all(
         "SELECT * FROM viability_tests WHERE (? IS NULL OR lot_id = ?)"
         " ORDER BY test_date DESC, id DESC LIMIT ? OFFSET ?",

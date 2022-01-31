@@ -179,3 +179,11 @@ def require_coordinates(
 def require_actor(value: str | None) -> str:
     """Every mutation is attributed; a blank actor is unusable input."""
     return require_text("actor", value, max_length=80)
+
+
+def require_pagination(limit: int, offset: int) -> tuple[int, int]:
+    """Listing bounds: a negative limit must never reach SQLite, where
+    LIMIT -1 silently means 'no limit'."""
+    checked_limit = require_int("limit", limit, minimum=1, maximum=10000)
+    checked_offset = require_int("offset", offset, minimum=0)
+    return checked_limit, checked_offset

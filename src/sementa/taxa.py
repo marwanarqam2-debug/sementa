@@ -19,6 +19,7 @@ from sementa.validation import (
     require_choice,
     require_epithet,
     require_latin_name,
+    require_pagination,
     require_text,
 )
 
@@ -111,8 +112,7 @@ def list_taxa(
     offset: int = 0,
 ) -> list[Taxon]:
     """Filtered listing; LIKE wildcards in ``search`` are escaped."""
-    if limit < 1 or offset < 0:
-        raise ConflictError("limit must be positive and offset non-negative")
+    limit, offset = require_pagination(limit, offset)
     behaviour = (
         require_choice("storage_behaviour", storage_behaviour, declarations.STORAGE_BEHAVIOURS)
         if storage_behaviour is not None
