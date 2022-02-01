@@ -51,3 +51,39 @@ TEST_PURPOSES = ("initial", "monitoring", "pre_distribution", "post_regeneration
 # both numbers so curators see the distinction.
 DISTRIBUTION_VIABILITY_FLOOR = 85.0
 REGENERATION_VIABILITY_FLOOR = 85.0
+
+RECIPIENT_TYPES = (
+    "institution",
+    "researcher",
+    "breeder",
+    "farmer_organisation",
+    "company",
+)
+RECIPIENT_STATUSES = ("active", "suspended")
+DISTRIBUTION_PURPOSES = (
+    "research",
+    "breeding",
+    "conservation",
+    "education",
+    "commercial",
+)
+REQUEST_STATUSES = (
+    "draft",
+    "submitted",
+    "approved",
+    "shipped",
+    "received",
+    "rejected",
+    "cancelled",
+)
+REQUEST_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "draft": ("submitted", "cancelled"),
+    "submitted": ("approved", "rejected", "cancelled"),
+    "approved": ("shipped", "cancelled"),
+    "shipped": ("received",),
+    "received": (),
+    "rejected": (),
+    "cancelled": (),
+}
+MTA_STATUSES = ("none", "pending", "signed")
+PAYMENT_STATUSES = ("unpaid", "paid", "waived")

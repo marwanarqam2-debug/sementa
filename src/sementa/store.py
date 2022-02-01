@@ -35,6 +35,9 @@ ORDERABLE_COLUMNS: dict[str, frozenset[str]] = {
     "seed_lots": frozenset({"id", "code", "harvest_year", "status"}),
     "viability_tests": frozenset({"id", "test_date"}),
     "audit_log": frozenset({"id", "created_at"}),
+    "recipients": frozenset({"id", "code", "name"}),
+    "distribution_requests": frozenset({"id", "code", "requested_date", "status"}),
+    "distribution_items": frozenset({"id", "request_id"}),
 }
 
 

@@ -167,6 +167,69 @@ MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_audit_entity ON audit_log(entity, entity_id)",
         ),
     ),
+    (
+        2,
+        "distribution tables",
+        (
+            """
+            CREATE TABLE recipients (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                recipient_type TEXT NOT NULL
+                    CHECK (recipient_type IN
+                        ('institution','researcher','breeder',
+                         'farmer_organisation','company')),
+                country TEXT NOT NULL DEFAULT '',
+                contact_email TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'active'
+                    CHECK (status IN ('active','suspended')),
+                created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE distribution_requests (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                recipient_id INTEGER NOT NULL REFERENCES recipients(id),
+                purpose TEXT NOT NULL
+                    CHECK (purpose IN
+                        ('research','breeding','conservation',
+                         'education','commercial')),
+                status TEXT NOT NULL DEFAULT 'draft'
+                    CHECK (status IN
+                        ('draft','submitted','approved','shipped',
+                         'received','rejected','cancelled')),
+                mta_reference TEXT NOT NULL DEFAULT '',
+                mta_status TEXT NOT NULL DEFAULT 'none'
+                    CHECK (mta_status IN ('none','pending','signed')),
+                fee_per_item_cents INTEGER NOT NULL DEFAULT 0
+                    CHECK (fee_per_item_cents >= 0),
+                shipping_cents INTEGER NOT NULL DEFAULT 0
+                    CHECK (shipping_cents >= 0),
+                payment_status TEXT NOT NULL DEFAULT 'unpaid'
+                    CHECK (payment_status IN ('unpaid','paid','waived')),
+                waiver_reason TEXT NOT NULL DEFAULT '',
+                requested_date TEXT NOT NULL,
+                shipped_date TEXT,
+                created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE distribution_items (
+                id INTEGER PRIMARY KEY,
+                request_id INTEGER NOT NULL
+                    REFERENCES distribution_requests(id),
+                lot_id INTEGER NOT NULL REFERENCES seed_lots(id),
+                quantity_seeds INTEGER NOT NULL CHECK (quantity_seeds > 0),
+                UNIQUE (request_id, lot_id)
+            )
+            """,
+            "CREATE INDEX idx_items_request ON distribution_items(request_id)",
+            "CREATE INDEX idx_items_lot ON distribution_items(lot_id)",
+            "CREATE INDEX idx_requests_recipient" " ON distribution_requests(recipient_id)",
+        ),
+    ),
 )
 
 
