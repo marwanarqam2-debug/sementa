@@ -34,6 +34,8 @@ HANDLERS: dict[str, Handler] = {
     "backup": cli_operations.handle_backup,
     "restore": cli_operations.handle_restore,
     "audit": cli_operations.handle_audit,
+    "recipient": cli_operations.handle_recipient,
+    "distribution": cli_operations.handle_distribution,
 }
 
 
