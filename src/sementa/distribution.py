@@ -17,8 +17,7 @@ import dataclasses
 import datetime
 
 from sementa import declarations
-from sementa.accessions import get_accession
-from sementa.donors import get_donor
+from sementa.distribution_rules import check_approvable, move_seed
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.lots import get_lot
 from sementa.recipients import get_recipient
@@ -34,7 +33,6 @@ from sementa.validation import (
     require_int,
     require_pagination,
 )
-from sementa.viability import latest_test
 
 
 @dataclasses.dataclass(frozen=True)
@@ -227,68 +225,6 @@ def remove_item(store: Store, request_id: int, item_id: int) -> None:
         )
 
 
-def _check_approvable(store: Store, request: DistributionRequest, waiver_reason: str) -> None:
-    """Every approval rule, re-read inside the write transaction."""
-    recipient = get_recipient(store, request.recipient_id)
-    if recipient.status != "active":
-        raise RuleRefusedError(f"recipient {recipient.code} is {recipient.status}")
-    items = list_items(store, request.id)
-    if not items:
-        raise RuleRefusedError(f"request {request.code} has no items to approve")
-    for item in items:
-        lot = get_lot(store, item.lot_id)
-        if lot.status not in ("available", "reserved"):
-            raise RuleRefusedError(f"lot {lot.code} is {lot.status}")
-        if item.quantity_seeds > lot.quantity_seeds:
-            raise RuleRefusedError(
-                f"lot {lot.code} holds {lot.quantity_seeds} seeds,"
-                f" request needs {item.quantity_seeds}"
-            )
-        accession = get_accession(store, lot.accession_id)
-        if accession.status != "active":
-            raise RuleRefusedError(
-                f"accession {accession.number} is {accession.status}" " and cannot be distributed"
-            )
-        if accession.donor_id is not None:
-            donor = get_donor(store, accession.donor_id)
-            if donor.agreement_status == "expired":
-                raise RuleRefusedError(
-                    f"donor {donor.code} agreement is expired;"
-                    f" accession {accession.number} cannot be distributed"
-                )
-        test = latest_test(store, lot.id)
-        if test is None and not waiver_reason:
-            raise RuleRefusedError(
-                f"lot {lot.code} has no viability test; test it or record a waiver reason"
-            )
-        if (
-            test is not None
-            and test.germination_percent < declarations.DISTRIBUTION_VIABILITY_FLOOR
-            and not waiver_reason
-        ):
-            raise RuleRefusedError(
-                f"lot {lot.code} germination {test.germination_percent:.1f}% is below"
-                f" the {declarations.DISTRIBUTION_VIABILITY_FLOOR:.0f}% distribution"
-                " floor; regenerate or record a waiver reason"
-            )
-
-
-def _move_seed(store: Store, request: DistributionRequest, sign: int) -> None:
-    """Deduct (sign=-1) or return (sign=+1) every item's seed."""
-    for item in list_items(store, request.id):
-        lot = get_lot(store, item.lot_id)
-        new_quantity = lot.quantity_seeds + sign * item.quantity_seeds
-        new_status = lot.status
-        if new_quantity == 0 and lot.status in ("available", "reserved"):
-            new_status = "depleted"
-        elif new_quantity > 0 and lot.status == "depleted":
-            new_status = "available"
-        store.execute(
-            "UPDATE seed_lots SET quantity_seeds = ?, status = ? WHERE id = ?",
-            (new_quantity, new_status, lot.id),
-        )
-
-
 def transition_request(
     store: Store,
     request_id: int,
@@ -310,15 +246,15 @@ def transition_request(
         if target == "submitted" and not list_items(store, request_id):
             raise RuleRefusedError(f"request {request.code} has no items to submit")
         if target == "approved":
-            _check_approvable(store, request, waiver)
-            _move_seed(store, request, sign=-1)
+            check_approvable(store, request, list_items(store, request_id), waiver)
+            move_seed(store, list_items(store, request_id), sign=-1)
             if waiver:
                 store.execute(
                     "UPDATE distribution_requests SET waiver_reason = ? WHERE id = ?",
                     (waiver, request_id),
                 )
         if target == "cancelled" and request.status == "approved":
-            _move_seed(store, request, sign=+1)
+            move_seed(store, list_items(store, request_id), sign=+1)
         if target == "shipped":
             if request.mta_status != "signed":
                 raise RuleRefusedError(
