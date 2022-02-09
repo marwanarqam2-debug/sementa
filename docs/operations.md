@@ -42,3 +42,18 @@ imports with per-row errors reported by line and a partial result
 exiting 1. Taxa must already exist; import never invents them.
 `backup DEST` snapshots the database; `restore SRC DEST` verifies
 integrity and refuses to overwrite.
+
+## Distribution
+
+Register recipients (`recipient add`), open a request in draft
+(`distribution add`), add lots (`distribution add-item`), then
+`transition submitted` and `transition approved`. Approval deducts
+the seed and refuses quarantined accessions, expired donor
+agreements, suspended recipients, and lots below the 85% viability
+floor or never tested — unless a `--waiver-reason` is recorded.
+Record the MTA (`distribution mta --reference REF --status signed`)
+and payment (`distribution payment paid` or `waived`); only then
+can the request ship. Fees are exact USD amounts
+(`--fee-per-item 12.50 --shipping 30.00`); `distribution show`
+prints the derived total. Cancelling an approved request returns
+the seed to its lots.

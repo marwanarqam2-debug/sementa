@@ -5,6 +5,27 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.2.0] - 2023-12-22
+
+### Added
+
+- Recipients and distribution requests with a draft -> submitted ->
+  approved -> shipped -> received lifecycle.
+- Approval rules: viability floor with recorded waivers, quarantine
+  and donor-agreement blocks, recipient suspension, seed deduction
+  on approval and return on cancellation.
+- Material transfer agreement and payment states gating shipment;
+  fees in exact USD cents with derived totals.
+
+### Fixed
+
+- Pagination bounds validated in every listing (a negative limit no
+  longer reaches SQLite as "unlimited").
+- Integrity conflicts surface as typed errors, not tracebacks.
+- Pre-existing database files are tightened to owner-only on open;
+  failed backup/restore leaves no partial file; CSV exports are
+  written owner-only.
+
 ## [0.1.0] - 2023-12-22
 
 ### Added

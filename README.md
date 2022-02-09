@@ -2,13 +2,25 @@
 
 Sementa is a command-line operations system for seed banks and plant
 genetic resources collections: taxa, donors, collecting missions,
-accessions, storage chambers, seed lots, and viability (germination)
-testing, with cross-entity rules, reporting, CSV import/export,
+accessions, storage chambers, seed lots, viability (germination)
+testing, and distribution under material transfer agreements, with cross-entity rules, reporting, CSV import/export,
 verified backup/restore, and an audit trail for every mutation.
 
 It is built for a small genebank team running a real collection from
 one SQLite file: no server, no runtime dependencies beyond the
 Python 3.10+ standard library, database created owner-only.
+
+## Install
+
+```bash
+git clone <repository-url> sementa && cd sementa
+python3 -m venv .venv
+.venv/bin/pip install -e .
+.venv/bin/sementa --version
+```
+
+Or build the container: `docker build -t sementa .` and run it with
+a volume on `/data` for the collection database.
 
 ## Quick start
 
