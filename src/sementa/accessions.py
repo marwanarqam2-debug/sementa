@@ -24,6 +24,7 @@ from sementa.validation import (
     require_code,
     require_coordinates,
     require_int,
+    require_pagination,
     require_text,
 )
 
@@ -139,6 +140,7 @@ def list_accessions(
     limit: int = 500,
     offset: int = 0,
 ) -> list[Accession]:
+    limit, offset = require_pagination(limit, offset)
     wanted_status = (
         require_choice("status", status, declarations.ACCESSION_STATUSES)
         if status is not None

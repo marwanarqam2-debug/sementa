@@ -20,6 +20,7 @@ from sementa.validation import (
     require_code,
     require_int,
     require_number,
+    require_pagination,
     require_text,
 )
 
@@ -99,6 +100,7 @@ def get_chamber_by_code(store: Store, code: str) -> Chamber:
 def list_chambers(
     store: Store, *, status: str | None = None, limit: int = 500, offset: int = 0
 ) -> list[Chamber]:
+    limit, offset = require_pagination(limit, offset)
     wanted = (
         require_choice("status", status, declarations.CHAMBER_STATUSES)
         if status is not None

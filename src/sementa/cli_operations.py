@@ -5,10 +5,11 @@ import/export, backup/restore, and the audit trail.
 from __future__ import annotations
 
 import argparse
+import os
 import pathlib
 import sys
 
-from sementa import declarations, lots, reports, transfer, viability
+from sementa import declarations, distribution, lots, recipients, reports, transfer, viability
 from sementa.cli_registry import HandlerResult
 from sementa.errors import ValidationError
 from sementa.store import Store
@@ -97,6 +98,59 @@ def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.Argum
     audit.add_argument("--limit", type=int, default=100)
     audit.add_argument("--offset", type=int, default=0)
 
+    recipient = subparsers.add_parser("recipient", help="manage distribution recipients")
+    recipient_sub = recipient.add_subparsers(dest="recipient_command", required=True)
+    add = recipient_sub.add_parser("add", help="register a recipient")
+    add.add_argument("--code", required=True)
+    add.add_argument("--name", required=True)
+    add.add_argument(
+        "--type", required=True, choices=declarations.RECIPIENT_TYPES, dest="recipient_type"
+    )
+    add.add_argument("--country", default="")
+    add.add_argument("--contact-email", default="")
+    listing = recipient_sub.add_parser("list", help="list recipients")
+    listing.add_argument("--status", choices=declarations.RECIPIENT_STATUSES)
+    listing.add_argument("--limit", type=int, default=500)
+    listing.add_argument("--offset", type=int, default=0)
+    status = recipient_sub.add_parser("status", help="activate or suspend a recipient")
+    status.add_argument("recipient_id", type=int)
+    status.add_argument("status", choices=declarations.RECIPIENT_STATUSES)
+
+    request = subparsers.add_parser("distribution", help="distribution requests")
+    request_sub = request.add_subparsers(dest="distribution_command", required=True)
+    add = request_sub.add_parser("add", help="open a distribution request")
+    add.add_argument("--code", required=True)
+    add.add_argument("--recipient-id", required=True, type=int)
+    add.add_argument("--purpose", required=True, choices=declarations.DISTRIBUTION_PURPOSES)
+    add.add_argument("--requested-date", required=True)
+    add.add_argument("--fee-per-item", default="0", help="USD amount, exact cents")
+    add.add_argument("--shipping", default="0", help="USD amount, exact cents")
+    listing = request_sub.add_parser("list", help="list distribution requests")
+    listing.add_argument("--status", choices=declarations.REQUEST_STATUSES)
+    listing.add_argument("--recipient-id", type=int)
+    listing.add_argument("--limit", type=int, default=500)
+    listing.add_argument("--offset", type=int, default=0)
+    show = request_sub.add_parser("show", help="show a request with items and total")
+    show.add_argument("request_id", type=int)
+    item = request_sub.add_parser("add-item", help="add a seed lot to a draft request")
+    item.add_argument("request_id", type=int)
+    item.add_argument("--lot-id", required=True, type=int)
+    item.add_argument("--quantity-seeds", required=True, type=int)
+    remove = request_sub.add_parser("remove-item", help="remove an item from a draft")
+    remove.add_argument("request_id", type=int)
+    remove.add_argument("item_id", type=int)
+    transition = request_sub.add_parser("transition", help="move a request's status")
+    transition.add_argument("request_id", type=int)
+    transition.add_argument("status", choices=declarations.REQUEST_STATUSES)
+    transition.add_argument("--waiver-reason", default="")
+    mta = request_sub.add_parser("mta", help="record material transfer agreement state")
+    mta.add_argument("request_id", type=int)
+    mta.add_argument("--reference", default="")
+    mta.add_argument("--status", required=True, choices=declarations.MTA_STATUSES)
+    payment = request_sub.add_parser("payment", help="record payment state")
+    payment.add_argument("request_id", type=int)
+    payment.add_argument("payment_status", choices=declarations.PAYMENT_STATUSES)
+
 
 def handle_lot(store: Store, args: argparse.Namespace) -> HandlerResult:
     if args.lot_command == "add":
@@ -183,7 +237,11 @@ def handle_export(store: Store, args: argparse.Namespace) -> HandlerResult:
     text = transfer.export_accessions_csv(store)
     if args.output:
         try:
-            pathlib.Path(args.output).write_text(text, encoding="utf-8")
+            output_path = pathlib.Path(args.output)
+            output_path.write_text(text, encoding="utf-8")
+            # Exports carry collection data; same owner-only policy
+            # as the database and backups.
+            os.chmod(output_path, 0o600)
         except OSError as exc:
             raise ValidationError(f"cannot write export file: {exc}") from exc
         return {"output": args.output, "bytes": len(text.encode("utf-8"))}, 0
@@ -217,3 +275,68 @@ def handle_audit(store: Store, args: argparse.Namespace) -> HandlerResult:
         store, entity=args.entity, actor=args.by_actor, limit=args.limit, offset=args.offset
     )
     return rows, 0
+
+
+def handle_recipient(store: Store, args: argparse.Namespace) -> HandlerResult:
+    if args.recipient_command == "add":
+        recipient = recipients.create_recipient(
+            store,
+            code=args.code,
+            name=args.name,
+            recipient_type=args.recipient_type,
+            country=args.country,
+            contact_email=args.contact_email,
+        )
+        return recipient.as_dict(), 0
+    if args.recipient_command == "list":
+        rows = recipients.list_recipients(
+            store, status=args.status, limit=args.limit, offset=args.offset
+        )
+        return [row.as_dict() for row in rows], 0
+    recipient = recipients.set_recipient_status(store, args.recipient_id, args.status)
+    return recipient.as_dict(), 0
+
+
+def handle_distribution(store: Store, args: argparse.Namespace) -> HandlerResult:
+    if args.distribution_command == "add":
+        request = distribution.create_request(
+            store,
+            code=args.code,
+            recipient_id=args.recipient_id,
+            purpose=args.purpose,
+            requested_date=args.requested_date,
+            fee_per_item=args.fee_per_item,
+            shipping=args.shipping,
+        )
+        return request.as_dict(item_count=0), 0
+    if args.distribution_command == "list":
+        rows = distribution.list_requests(
+            store,
+            status=args.status,
+            recipient_id=args.recipient_id,
+            limit=args.limit,
+            offset=args.offset,
+        )
+        return [row.as_dict() for row in rows], 0
+    if args.distribution_command == "show":
+        return distribution.request_summary(store, args.request_id), 0
+    if args.distribution_command == "add-item":
+        item = distribution.add_item(
+            store, args.request_id, lot_id=args.lot_id, quantity_seeds=args.quantity_seeds
+        )
+        return item.as_dict(), 0
+    if args.distribution_command == "remove-item":
+        distribution.remove_item(store, args.request_id, args.item_id)
+        return {"removed_item": args.item_id}, 0
+    if args.distribution_command == "transition":
+        request = distribution.transition_request(
+            store, args.request_id, args.status, waiver_reason=args.waiver_reason
+        )
+        return distribution.request_summary(store, request.id), 0
+    if args.distribution_command == "mta":
+        request = distribution.set_mta(
+            store, args.request_id, reference=args.reference, status=args.status
+        )
+        return request.as_dict(), 0
+    request = distribution.set_payment(store, args.request_id, args.payment_status)
+    return distribution.request_summary(store, request.id), 0

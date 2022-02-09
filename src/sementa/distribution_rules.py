@@ -1,0 +1,89 @@
+"""Approval rules and seed movement for distribution requests.
+
+Kept apart from the request lifecycle so the commitment-point
+checks (quantity, accession status, viability floor, donor
+agreement, recipient standing) can be read and tested as one
+policy unit.
+"""
+
+from __future__ import annotations
+
+import typing
+
+from sementa import declarations
+from sementa.accessions import get_accession
+from sementa.donors import get_donor
+from sementa.errors import RuleRefusedError
+from sementa.lots import get_lot
+from sementa.recipients import get_recipient
+from sementa.store import Store
+from sementa.viability import latest_test
+
+if typing.TYPE_CHECKING:
+    from sementa.distribution import DistributionItem, DistributionRequest
+
+
+def check_approvable(
+    store: Store,
+    request: DistributionRequest,
+    items: list[DistributionItem],
+    waiver_reason: str,
+) -> None:
+    """Every approval rule, re-read inside the write transaction."""
+    recipient = get_recipient(store, request.recipient_id)
+    if recipient.status != "active":
+        raise RuleRefusedError(f"recipient {recipient.code} is {recipient.status}")
+    if not items:
+        raise RuleRefusedError(f"request {request.code} has no items to approve")
+    for item in items:
+        lot = get_lot(store, item.lot_id)
+        if lot.status not in ("available", "reserved"):
+            raise RuleRefusedError(f"lot {lot.code} is {lot.status}")
+        if item.quantity_seeds > lot.quantity_seeds:
+            raise RuleRefusedError(
+                f"lot {lot.code} holds {lot.quantity_seeds} seeds,"
+                f" request needs {item.quantity_seeds}"
+            )
+        accession = get_accession(store, lot.accession_id)
+        if accession.status != "active":
+            raise RuleRefusedError(
+                f"accession {accession.number} is {accession.status}" " and cannot be distributed"
+            )
+        if accession.donor_id is not None:
+            donor = get_donor(store, accession.donor_id)
+            if donor.agreement_status == "expired":
+                raise RuleRefusedError(
+                    f"donor {donor.code} agreement is expired;"
+                    f" accession {accession.number} cannot be distributed"
+                )
+        test = latest_test(store, lot.id)
+        if test is None and not waiver_reason:
+            raise RuleRefusedError(
+                f"lot {lot.code} has no viability test; test it or record a waiver reason"
+            )
+        if (
+            test is not None
+            and test.germination_percent < declarations.DISTRIBUTION_VIABILITY_FLOOR
+            and not waiver_reason
+        ):
+            raise RuleRefusedError(
+                f"lot {lot.code} germination {test.germination_percent:.1f}% is below"
+                f" the {declarations.DISTRIBUTION_VIABILITY_FLOOR:.0f}% distribution"
+                " floor; regenerate or record a waiver reason"
+            )
+
+
+def move_seed(store: Store, items: list[DistributionItem], sign: int) -> None:
+    """Deduct (sign=-1) or return (sign=+1) every item's seed."""
+    for item in items:
+        lot = get_lot(store, item.lot_id)
+        new_quantity = lot.quantity_seeds + sign * item.quantity_seeds
+        new_status = lot.status
+        if new_quantity == 0 and lot.status in ("available", "reserved"):
+            new_status = "depleted"
+        elif new_quantity > 0 and lot.status == "depleted":
+            new_status = "available"
+        store.execute(
+            "UPDATE seed_lots SET quantity_seeds = ?, status = ? WHERE id = ?",
+            (new_quantity, new_status, lot.id),
+        )

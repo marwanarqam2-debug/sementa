@@ -280,3 +280,74 @@ def test_list_and_status_commands(db: str, capsys: pytest.CaptureFixture[str]) -
     code, payload = run_json(db, capsys, "lot", "list", "--status", "discarded")
     assert code == 0
     assert isinstance(payload, list) and len(payload) == 1
+
+
+def test_distribution_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) -> None:
+    seed(db)
+    assert (
+        run(
+            db,
+            "recipient",
+            "add",
+            "--code",
+            "RCP-1",
+            "--name",
+            "University",
+            "--type",
+            "institution",
+            "--country",
+            "KE",
+        )
+        == 0
+    )
+    assert (
+        run(
+            db,
+            "viability",
+            "record",
+            "--lot-id",
+            "1",
+            "--test-date",
+            "2026-05-01",
+            "--seeds-tested",
+            "200",
+            "--normal-seedlings",
+            "190",
+            "--analyst",
+            "lab",
+        )
+        == 0
+    )
+    assert (
+        run(
+            db,
+            "distribution",
+            "add",
+            "--code",
+            "REQ-1",
+            "--recipient-id",
+            "1",
+            "--purpose",
+            "research",
+            "--requested-date",
+            "2026-05-20",
+            "--fee-per-item",
+            "12.50",
+            "--shipping",
+            "30.00",
+        )
+        == 0
+    )
+    assert run(db, "distribution", "add-item", "1", "--lot-id", "1", "--quantity-seeds", "200") == 0
+    code, payload = run_json(db, capsys, "distribution", "show", "1")
+    assert code == 0
+    assert isinstance(payload, dict) and payload["total_usd"] == "42.50"
+    assert run(db, "distribution", "transition", "1", "submitted") == 0
+    assert run(db, "distribution", "transition", "1", "approved") == 0
+    # Shipping is refused until MTA and payment settle: exit 1.
+    assert run(db, "distribution", "transition", "1", "shipped") == 1
+    assert run(db, "distribution", "mta", "1", "--reference", "MTA-9", "--status", "signed") == 0
+    assert run(db, "distribution", "payment", "1", "paid") == 0
+    assert run(db, "distribution", "transition", "1", "shipped") == 0
+    assert run(db, "recipient", "list") == 0
+    assert run(db, "distribution", "list", "--status", "shipped") == 0

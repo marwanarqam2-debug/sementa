@@ -124,3 +124,13 @@ def test_choices_coordinates_actor() -> None:
     assert require_actor(" curator ") == "curator"
     with pytest.raises(ValidationError):
         require_actor(" ")
+
+
+def test_pagination_bounds() -> None:
+    from sementa.validation import require_pagination
+
+    assert require_pagination(10, 0) == (10, 0)
+    with pytest.raises(ValidationError, match="limit"):
+        require_pagination(-1, 0)
+    with pytest.raises(ValidationError, match="offset"):
+        require_pagination(10, -5)

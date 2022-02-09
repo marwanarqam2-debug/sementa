@@ -21,6 +21,7 @@ from sementa.validation import (
     parse_date,
     require_choice,
     require_code,
+    require_pagination,
     require_text,
 )
 
@@ -102,6 +103,7 @@ def get_mission_by_code(store: Store, code: str) -> Mission:
 def list_missions(
     store: Store, *, status: str | None = None, limit: int = 500, offset: int = 0
 ) -> list[Mission]:
+    limit, offset = require_pagination(limit, offset)
     wanted = (
         require_choice("status", status, declarations.MISSION_STATUSES)
         if status is not None

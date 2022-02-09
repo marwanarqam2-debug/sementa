@@ -1,12 +1,11 @@
 import os
 import pathlib
-import sqlite3
 import stat
 
 import pytest
 
 from sementa import schema
-from sementa.errors import NotFoundError, StoreError, ValidationError
+from sementa.errors import ConflictError, NotFoundError, StoreError, ValidationError
 from sementa.store import Store, order_clause
 
 
@@ -83,7 +82,7 @@ def test_require_row_and_allowlist(store: Store) -> None:
 
 
 def test_foreign_keys_enforced(store: Store) -> None:
-    with pytest.raises(sqlite3.IntegrityError), store.transaction():
+    with pytest.raises(ConflictError, match="integrity conflict"), store.transaction():
         store.insert(
             "accessions",
             {
@@ -106,3 +105,13 @@ def test_unopenable_path_is_store_error(tmp_path: pathlib.Path) -> None:
     with pytest.raises(StoreError, match="cannot open"):
         Store(tmp_path / "missing-dir" / "c.db", actor="curator")
     assert os.path.exists(tmp_path)
+
+
+def test_preexisting_loose_database_is_tightened(tmp_path: pathlib.Path) -> None:
+    path = tmp_path / "loose.db"
+    with Store(path, actor="curator"):
+        pass
+    path.chmod(0o644)
+    with Store(path, actor="curator"):
+        pass
+    assert stat.S_IMODE(path.stat().st_mode) == 0o600

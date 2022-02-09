@@ -8,21 +8,19 @@ anything leaves the collection.
 from __future__ import annotations
 
 import dataclasses
-import re
 
 from sementa import declarations
-from sementa.errors import ConflictError, NotFoundError, ValidationError
+from sementa.errors import ConflictError, NotFoundError
 from sementa.records import record_from_row, records_from_rows
 from sementa.store import Store, utc_now
 from sementa.validation import (
     optional_country,
-    optional_text,
+    optional_email,
     require_choice,
     require_code,
+    require_pagination,
     require_text,
 )
-
-_EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -40,13 +38,6 @@ class Donor:
         return dataclasses.asdict(self)
 
 
-def _validate_email(value: str) -> str:
-    email = optional_text("contact_email", value, max_length=160)
-    if email and not _EMAIL_PATTERN.match(email):
-        raise ValidationError(f"contact_email is not an email address: {email!r}")
-    return email
-
-
 def create_donor(
     store: Store,
     *,
@@ -62,7 +53,7 @@ def create_donor(
         "name": require_text("name", name, max_length=160),
         "donor_type": require_choice("donor_type", donor_type, declarations.DONOR_TYPES),
         "country": optional_country("country", country),
-        "contact_email": _validate_email(contact_email),
+        "contact_email": optional_email("contact_email", contact_email),
         "agreement_status": require_choice(
             "agreement_status", agreement_status, declarations.AGREEMENT_STATUSES
         ),
@@ -91,6 +82,7 @@ def get_donor_by_code(store: Store, code: str) -> Donor:
 def list_donors(
     store: Store, *, agreement_status: str | None = None, limit: int = 500, offset: int = 0
 ) -> list[Donor]:
+    limit, offset = require_pagination(limit, offset)
     status = (
         require_choice("agreement_status", agreement_status, declarations.AGREEMENT_STATUSES)
         if agreement_status is not None

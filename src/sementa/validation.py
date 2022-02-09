@@ -179,3 +179,22 @@ def require_coordinates(
 def require_actor(value: str | None) -> str:
     """Every mutation is attributed; a blank actor is unusable input."""
     return require_text("actor", value, max_length=80)
+
+
+def require_pagination(limit: int, offset: int) -> tuple[int, int]:
+    """Listing bounds: a negative limit must never reach SQLite, where
+    LIMIT -1 silently means 'no limit'."""
+    checked_limit = require_int("limit", limit, minimum=1, maximum=10000)
+    checked_offset = require_int("offset", offset, minimum=0)
+    return checked_limit, checked_offset
+
+
+_EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def optional_email(field: str, value: str | None) -> str:
+    """Blank means absent; a present value must look like an address."""
+    email = optional_text(field, value, max_length=160)
+    if email and not _EMAIL_PATTERN.match(email):
+        raise ValidationError(f"{field} is not an email address: {email!r}")
+    return email
