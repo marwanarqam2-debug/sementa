@@ -9,8 +9,8 @@ from __future__ import annotations
 import dataclasses
 
 from sementa import declarations
-from sementa.errors import ConflictError, NotFoundError
-from sementa.records import record_from_row, records_from_rows
+from sementa.errors import ConflictError
+from sementa.records import Record, record_from_row, records_from_rows
 from sementa.store import Store, utc_now
 from sementa.validation import (
     optional_country,
@@ -23,7 +23,7 @@ from sementa.validation import (
 
 
 @dataclasses.dataclass(frozen=True)
-class Recipient:
+class Recipient(Record):
     id: int
     code: str
     name: str
@@ -32,9 +32,6 @@ class Recipient:
     contact_email: str
     status: str
     created_at: str
-
-    def as_dict(self) -> dict[str, object]:
-        return dataclasses.asdict(self)
 
 
 def create_recipient(
@@ -58,11 +55,10 @@ def create_recipient(
         "created_at": utc_now(),
     }
     with store.transaction():
-        duplicate = store.fetch_one("SELECT id FROM recipients WHERE code = ?", (values["code"],))
-        if duplicate is not None:
-            raise ConflictError(f"recipient code already exists: {values['code']}")
-        recipient_id = store.insert("recipients", values)
-        store.audit("recipient.create", "recipient", recipient_id, f"code={values['code']}")
+        store.ensure_unique_code("recipients", str(values["code"]), "recipient")
+        recipient_id = store.create_record(
+            "recipients", values, "recipient.create", "recipient", f"code={values['code']}"
+        )
     return get_recipient(store, recipient_id)
 
 
@@ -71,9 +67,7 @@ def get_recipient(store: Store, recipient_id: int) -> Recipient:
 
 
 def get_recipient_by_code(store: Store, code: str) -> Recipient:
-    row = store.fetch_one("SELECT * FROM recipients WHERE code = ?", (require_code("code", code),))
-    if row is None:
-        raise NotFoundError("recipient", code)
+    row = store.require_by_code("recipient", "recipients", require_code("code", code))
     return record_from_row(Recipient, row)
 
 

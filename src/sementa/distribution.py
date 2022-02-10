@@ -21,7 +21,7 @@ from sementa.distribution_rules import check_approvable, move_seed
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.lots import get_lot
 from sementa.recipients import get_recipient
-from sementa.records import record_from_row, records_from_rows
+from sementa.records import Record, record_from_row, records_from_rows
 from sementa.store import Store, utc_now
 from sementa.validation import (
     format_money,
@@ -32,6 +32,7 @@ from sementa.validation import (
     require_code,
     require_int,
     require_pagination,
+    resolve_today,
 )
 
 
@@ -67,14 +68,11 @@ class DistributionRequest:
 
 
 @dataclasses.dataclass(frozen=True)
-class DistributionItem:
+class DistributionItem(Record):
     id: int
     request_id: int
     lot_id: int
     quantity_seeds: int
-
-    def as_dict(self) -> dict[str, object]:
-        return dataclasses.asdict(self)
 
 
 def create_request(
@@ -89,7 +87,7 @@ def create_request(
     today: datetime.date | None = None,
 ) -> DistributionRequest:
     requested = parse_date("requested_date", requested_date)
-    effective_today = today if today is not None else datetime.date.today()
+    effective_today = resolve_today(today)
     if requested > effective_today:
         raise ValidationError(f"requested_date {requested} is in the future")
     values = {
@@ -111,13 +109,16 @@ def create_request(
         recipient = get_recipient(store, recipient_id)
         if recipient.status != "active":
             raise RuleRefusedError(f"recipient {recipient.code} is {recipient.status}")
-        duplicate = store.fetch_one(
-            "SELECT id FROM distribution_requests WHERE code = ?", (values["code"],)
+        store.ensure_unique_code(
+            "distribution_requests", str(values["code"]), "distribution request"
         )
-        if duplicate is not None:
-            raise ConflictError(f"distribution request code already exists: {values['code']}")
-        request_id = store.insert("distribution_requests", values)
-        store.audit("distribution.create", "distribution_request", request_id, f"code={code}")
+        request_id = store.create_record(
+            "distribution_requests",
+            values,
+            "distribution.create",
+            "distribution_request",
+            f"code={code}",
+        )
     return get_request(store, request_id)
 
 
@@ -129,11 +130,9 @@ def get_request(store: Store, request_id: int) -> DistributionRequest:
 
 
 def get_request_by_code(store: Store, code: str) -> DistributionRequest:
-    row = store.fetch_one(
-        "SELECT * FROM distribution_requests WHERE code = ?", (require_code("code", code),)
+    row = store.require_by_code(
+        "distribution request", "distribution_requests", require_code("code", code)
     )
-    if row is None:
-        raise NotFoundError("distribution request", code)
     return record_from_row(DistributionRequest, row)
 
 
@@ -235,7 +234,7 @@ def transition_request(
 ) -> DistributionRequest:
     target = require_choice("status", new_status, declarations.REQUEST_STATUSES)
     waiver = optional_text("waiver_reason", waiver_reason, max_length=300)
-    effective_today = today if today is not None else datetime.date.today()
+    effective_today = resolve_today(today)
     with store.transaction():
         request = get_request(store, request_id)
         allowed = declarations.REQUEST_TRANSITIONS[request.status]

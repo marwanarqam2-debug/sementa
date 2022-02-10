@@ -11,7 +11,7 @@ import datetime
 
 from sementa import declarations
 from sementa.store import Store
-from sementa.validation import require_pagination
+from sementa.validation import require_pagination, resolve_today
 from sementa.viability import lots_due_for_retest
 
 
@@ -21,7 +21,7 @@ def _grouped_counts(store: Store, sql: str) -> dict[str, int]:
 
 def collection_summary(store: Store, *, today: datetime.date | None = None) -> dict[str, object]:
     """Headline numbers a curator checks weekly."""
-    effective_today = today if today is not None else datetime.date.today()
+    effective_today = resolve_today(today)
     accession_status = _grouped_counts(
         store, "SELECT status AS key, COUNT(*) AS n FROM accessions GROUP BY status"
     )

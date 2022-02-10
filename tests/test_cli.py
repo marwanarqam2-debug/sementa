@@ -15,6 +15,10 @@ def run(db: str, *args: str) -> int:
     return main(["--db", db, "--actor", "curator", *args])
 
 
+def run_ok(db: str, *args: str) -> None:
+    assert run(db, *args) == 0, args
+
+
 def run_json(db: str, capsys: pytest.CaptureFixture[str], *args: str) -> tuple[int, object]:
     capsys.readouterr()
     code = main(["--db", db, "--actor", "curator", "--json", *args])
@@ -23,96 +27,99 @@ def run_json(db: str, capsys: pytest.CaptureFixture[str], *args: str) -> tuple[i
 
 
 def seed(db: str) -> None:
-    assert run(db, "init") == 0
-    assert (
-        run(
-            db,
-            "taxon",
-            "add",
-            "--genus",
-            "Triticum",
-            "--species",
-            "aestivum",
-            "--family",
-            "Poaceae",
-            "--storage-behaviour",
-            "orthodox",
-        )
-        == 0
+    run_ok(db, "init")
+    run_ok(
+        db,
+        "taxon",
+        "add",
+        "--genus",
+        "Triticum",
+        "--species",
+        "aestivum",
+        "--family",
+        "Poaceae",
+        "--storage-behaviour",
+        "orthodox",
     )
-    assert (
-        run(
-            db,
-            "donor",
-            "add",
-            "--code",
-            "DNR-1",
-            "--name",
-            "Institute",
-            "--type",
-            "institution",
-            "--agreement-status",
-            "signed",
-        )
-        == 0
+    run_ok(
+        db,
+        "donor",
+        "add",
+        "--code",
+        "DNR-1",
+        "--name",
+        "Institute",
+        "--type",
+        "institution",
+        "--agreement-status",
+        "signed",
     )
-    assert (
-        run(
-            db,
-            "accession",
-            "add",
-            "--number",
-            "ACC-0001",
-            "--taxon-id",
-            "1",
-            "--donor-id",
-            "1",
-            "--acquisition-date",
-            "2022-01-15",
-            "--origin-country",
-            "EG",
-            "--biological-status",
-            "landrace",
-        )
-        == 0
+    run_ok(
+        db,
+        "accession",
+        "add",
+        "--number",
+        "ACC-0001",
+        "--taxon-id",
+        "1",
+        "--donor-id",
+        "1",
+        "--acquisition-date",
+        "2022-01-15",
+        "--origin-country",
+        "EG",
+        "--biological-status",
+        "landrace",
     )
-    assert (
-        run(
-            db,
-            "chamber",
-            "add",
-            "--code",
-            "BASE-1",
-            "--name",
-            "Base vault",
-            "--type",
-            "base",
-            "--temperature-c",
-            "-18",
-            "--relative-humidity",
-            "15",
-            "--capacity-lots",
-            "100",
-        )
-        == 0
+    run_ok(
+        db,
+        "chamber",
+        "add",
+        "--code",
+        "BASE-1",
+        "--name",
+        "Base vault",
+        "--type",
+        "base",
+        "--temperature-c",
+        "-18",
+        "--relative-humidity",
+        "15",
+        "--capacity-lots",
+        "100",
     )
-    assert (
-        run(
-            db,
-            "lot",
-            "add",
-            "--code",
-            "LOT-1",
-            "--accession-id",
-            "1",
-            "--chamber-id",
-            "1",
-            "--harvest-year",
-            "2025",
-            "--quantity-seeds",
-            "5000",
-        )
-        == 0
+    run_ok(
+        db,
+        "lot",
+        "add",
+        "--code",
+        "LOT-1",
+        "--accession-id",
+        "1",
+        "--chamber-id",
+        "1",
+        "--harvest-year",
+        "2025",
+        "--quantity-seeds",
+        "5000",
+    )
+
+
+def record_viability(db: str, normal: str = "196") -> None:
+    run_ok(
+        db,
+        "viability",
+        "record",
+        "--lot-id",
+        "1",
+        "--test-date",
+        "2026-05-01",
+        "--seeds-tested",
+        "200",
+        "--normal-seedlings",
+        normal,
+        "--analyst",
+        "lab",
     )
 
 
@@ -142,10 +149,10 @@ def test_full_workflow_text_and_json(db: str, capsys: pytest.CaptureFixture[str]
     code, payload = run_json(db, capsys, "report", "summary")
     assert code == 0
     assert isinstance(payload, dict) and payload["accessions_total"] == 1
-    assert run(db, "taxon", "list") == 0
+    run_ok(db, "taxon", "list")
     out = capsys.readouterr().out
     assert "Triticum" in out
-    assert run(db, "health") == 0
+    run_ok(db, "health")
     assert "schema_version" in capsys.readouterr().out
 
 
@@ -173,27 +180,10 @@ def test_exit_code_contract(db: str, capsys: pytest.CaptureFixture[str]) -> None
     assert run(db, "donor", "add", "--code", "DNR-1", "--name", "Again", "--type", "person") == 1
     # Untested lot is due -> 1; after a fresh test -> 0.
     assert run(db, "viability", "due") == 1
-    assert (
-        run(
-            db,
-            "viability",
-            "record",
-            "--lot-id",
-            "1",
-            "--test-date",
-            "2026-05-01",
-            "--seeds-tested",
-            "200",
-            "--normal-seedlings",
-            "196",
-            "--analyst",
-            "lab",
-        )
-        == 0
-    )
+    record_viability(db, "196")
     assert run(db, "viability", "due") == 0
     # Below-floor report with no rows -> 0.
-    assert run(db, "report", "below-floor") == 0
+    run_ok(db, "report", "below-floor")
 
 
 def test_mission_and_lot_operations(db: str, capsys: pytest.CaptureFixture[str]) -> None:
@@ -218,13 +208,13 @@ def test_mission_and_lot_operations(db: str, capsys: pytest.CaptureFixture[str])
         )
         == 0
     )
-    assert run(db, "mission", "transition", "1", "active") == 0
-    assert run(db, "lot", "split", "1", "--new-code", "LOT-1B", "--quantity-seeds", "1000") == 0
-    assert run(db, "lot", "adjust", "1", "--delta", "-100", "--reason", "sample") == 0
+    run_ok(db, "mission", "transition", "1", "active")
+    run_ok(db, "lot", "split", "1", "--new-code", "LOT-1B", "--quantity-seeds", "1000")
+    run_ok(db, "lot", "adjust", "1", "--delta", "-100", "--reason", "sample")
     code, payload = run_json(db, capsys, "lot", "show", "LOT-1")
     assert code == 0
     assert isinstance(payload, dict) and payload["quantity_seeds"] == 3900
-    assert run(db, "audit", "--entity", "seed_lot") == 0
+    run_ok(db, "audit", "--entity", "seed_lot")
     assert "lot.split" in capsys.readouterr().out
 
 
@@ -233,16 +223,16 @@ def test_export_import_backup_restore(
 ) -> None:
     seed(db)
     export_file = tmp_path / "accessions.csv"
-    assert run(db, "export", "--output", str(export_file)) == 0
+    run_ok(db, "export", "--output", str(export_file))
     assert "ACC-0001" in export_file.read_text()
-    assert run(db, "export") == 0
+    run_ok(db, "export")
     assert "number,genus" in capsys.readouterr().out
     # Re-importing the same numbers is a partial result -> exit 1.
     assert run(db, "import", str(export_file), "--donor-id", "1") == 1
     backup = tmp_path / "backup.db"
     assert run(db, "backup", str(backup)) == 0
     restored = tmp_path / "restored.db"
-    assert run(db, "restore", str(backup), str(restored)) == 0
+    run_ok(db, "restore", str(backup), str(restored))
     assert main(["--db", str(restored), "--actor", "curator", "accession", "show", "ACC-0001"]) == 0
 
 
@@ -273,10 +263,10 @@ def test_list_and_status_commands(db: str, capsys: pytest.CaptureFixture[str]) -
         ("report", "without-lots"),
         ("taxon", "show", "1"),
     ):
-        assert run(db, *argv) == 0, argv
+        run_ok(db, *argv), argv
     capsys.readouterr()
-    assert run(db, "lot", "move", "1") == 0
-    assert run(db, "lot", "discard", "1", "--reason", "mould") == 0
+    run_ok(db, "lot", "move", "1")
+    run_ok(db, "lot", "discard", "1", "--reason", "mould")
     code, payload = run_json(db, capsys, "lot", "list", "--status", "discarded")
     assert code == 0
     assert isinstance(payload, list) and len(payload) == 1
@@ -300,24 +290,7 @@ def test_distribution_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) 
         )
         == 0
     )
-    assert (
-        run(
-            db,
-            "viability",
-            "record",
-            "--lot-id",
-            "1",
-            "--test-date",
-            "2026-05-01",
-            "--seeds-tested",
-            "200",
-            "--normal-seedlings",
-            "190",
-            "--analyst",
-            "lab",
-        )
-        == 0
-    )
+    record_viability(db, "190")
     assert (
         run(
             db,
@@ -338,16 +311,16 @@ def test_distribution_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) 
         )
         == 0
     )
-    assert run(db, "distribution", "add-item", "1", "--lot-id", "1", "--quantity-seeds", "200") == 0
+    run_ok(db, "distribution", "add-item", "1", "--lot-id", "1", "--quantity-seeds", "200")
     code, payload = run_json(db, capsys, "distribution", "show", "1")
     assert code == 0
     assert isinstance(payload, dict) and payload["total_usd"] == "42.50"
-    assert run(db, "distribution", "transition", "1", "submitted") == 0
-    assert run(db, "distribution", "transition", "1", "approved") == 0
+    run_ok(db, "distribution", "transition", "1", "submitted")
+    run_ok(db, "distribution", "transition", "1", "approved")
     # Shipping is refused until MTA and payment settle: exit 1.
     assert run(db, "distribution", "transition", "1", "shipped") == 1
     assert run(db, "distribution", "mta", "1", "--reference", "MTA-9", "--status", "signed") == 0
-    assert run(db, "distribution", "payment", "1", "paid") == 0
-    assert run(db, "distribution", "transition", "1", "shipped") == 0
-    assert run(db, "recipient", "list") == 0
-    assert run(db, "distribution", "list", "--status", "shipped") == 0
+    run_ok(db, "distribution", "payment", "1", "paid")
+    run_ok(db, "distribution", "transition", "1", "shipped")
+    run_ok(db, "recipient", "list")
+    run_ok(db, "distribution", "list", "--status", "shipped")

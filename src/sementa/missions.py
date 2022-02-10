@@ -12,8 +12,8 @@ import dataclasses
 import datetime
 
 from sementa import declarations
-from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
-from sementa.records import record_from_row, records_from_rows
+from sementa.errors import RuleRefusedError, ValidationError
+from sementa.records import Record, record_from_row, records_from_rows
 from sementa.store import Store, utc_now
 from sementa.validation import (
     optional_country,
@@ -23,11 +23,12 @@ from sementa.validation import (
     require_code,
     require_pagination,
     require_text,
+    resolve_today,
 )
 
 
 @dataclasses.dataclass(frozen=True)
-class Mission:
+class Mission(Record):
     id: int
     code: str
     title: str
@@ -81,11 +82,10 @@ def create_mission(
         "created_at": utc_now(),
     }
     with store.transaction():
-        duplicate = store.fetch_one("SELECT id FROM missions WHERE code = ?", (values["code"],))
-        if duplicate is not None:
-            raise ConflictError(f"mission code already exists: {values['code']}")
-        mission_id = store.insert("missions", values)
-        store.audit("mission.create", "mission", mission_id, f"code={values['code']}")
+        store.ensure_unique_code("missions", str(values["code"]), "mission")
+        mission_id = store.create_record(
+            "missions", values, "mission.create", "mission", f"code={values['code']}"
+        )
     return get_mission(store, mission_id)
 
 
@@ -94,9 +94,7 @@ def get_mission(store: Store, mission_id: int) -> Mission:
 
 
 def get_mission_by_code(store: Store, code: str) -> Mission:
-    row = store.fetch_one("SELECT * FROM missions WHERE code = ?", (require_code("code", code),))
-    if row is None:
-        raise NotFoundError("mission", code)
+    row = store.require_by_code("mission", "missions", require_code("code", code))
     return record_from_row(Mission, row)
 
 
@@ -126,7 +124,7 @@ def transition_mission(
     depending on the wall clock; production callers omit it.
     """
     target = require_choice("status", new_status, declarations.MISSION_STATUSES)
-    effective_today = today if today is not None else datetime.date.today()
+    effective_today = resolve_today(today)
     with store.transaction():
         mission = get_mission(store, mission_id)
         allowed = declarations.MISSION_TRANSITIONS[mission.status]

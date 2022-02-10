@@ -2,13 +2,10 @@ import datetime
 
 import pytest
 
-from sementa.accessions import create_accession
-from sementa.chambers import create_chamber
-from sementa.donors import create_donor
+from conftest import TODAY
 from sementa.errors import RuleRefusedError, ValidationError
-from sementa.lots import create_lot, discard_lot
+from sementa.lots import discard_lot
 from sementa.store import Store
-from sementa.taxa import create_taxon
 from sementa.viability import (
     latest_test,
     list_tests,
@@ -19,45 +16,10 @@ from sementa.viability import (
     wilson_interval,
 )
 
-TODAY = datetime.date(2026, 6, 1)
-
 
 @pytest.fixture()
-def lot_id(store: Store) -> int:
-    taxon = create_taxon(
-        store,
-        genus="Triticum",
-        species="aestivum",
-        family="Poaceae",
-        storage_behaviour="orthodox",
-    )
-    donor = create_donor(store, code="DNR-1", name="Institute", donor_type="institution")
-    accession = create_accession(
-        store,
-        number="ACC-0001",
-        taxon_id=taxon.id,
-        donor_id=donor.id,
-        acquisition_date="2020-01-15",
-        today=TODAY,
-    )
-    chamber = create_chamber(
-        store,
-        code="BASE-1",
-        name="Base vault",
-        chamber_type="base",
-        temperature_c=-18.0,
-        relative_humidity=15.0,
-        capacity_lots=10,
-    )
-    return create_lot(
-        store,
-        code="LOT-1",
-        accession_id=accession.id,
-        chamber_id=chamber.id,
-        harvest_year=2020,
-        quantity_seeds=5000,
-        today=TODAY,
-    ).id
+def lot_id(seeded_ids: dict[str, int]) -> int:
+    return seeded_ids["lot"]
 
 
 def test_record_test_derives_percentages(store: Store, lot_id: int) -> None:

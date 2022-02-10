@@ -1,7 +1,6 @@
-import datetime
-
 import pytest
 
+from conftest import TODAY, make_accession, make_chamber, make_donor, make_taxon
 from sementa.accessions import create_accession, set_accession_status
 from sementa.chambers import create_chamber, set_chamber_status
 from sementa.donors import create_donor
@@ -20,40 +19,15 @@ from sementa.lots import (
 from sementa.store import Store
 from sementa.taxa import create_taxon
 
-TODAY = datetime.date(2026, 6, 1)
-
 
 @pytest.fixture()
 def accession_id(store: Store) -> int:
-    taxon = create_taxon(
-        store,
-        genus="Triticum",
-        species="aestivum",
-        family="Poaceae",
-        storage_behaviour="orthodox",
-    )
-    donor = create_donor(store, code="DNR-1", name="Institute", donor_type="institution")
-    return create_accession(
-        store,
-        number="ACC-0001",
-        taxon_id=taxon.id,
-        donor_id=donor.id,
-        acquisition_date="2022-01-15",
-        today=TODAY,
-    ).id
+    return make_accession(store, make_taxon(store), make_donor(store))
 
 
 @pytest.fixture()
 def chamber_id(store: Store) -> int:
-    return create_chamber(
-        store,
-        code="BASE-1",
-        name="Base vault",
-        chamber_type="base",
-        temperature_c=-18.0,
-        relative_humidity=15.0,
-        capacity_lots=2,
-    ).id
+    return make_chamber(store, capacity_lots=2)
 
 
 def make_lot(store: Store, accession_id: int, chamber_id: int, code: str = "LOT-1") -> int:

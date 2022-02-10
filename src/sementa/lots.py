@@ -15,8 +15,8 @@ import datetime
 from sementa import declarations
 from sementa.accessions import get_accession
 from sementa.chambers import chamber_occupancy, get_chamber
-from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
-from sementa.records import record_from_row, records_from_rows
+from sementa.errors import ConflictError, RuleRefusedError, ValidationError
+from sementa.records import Record, record_from_row, records_from_rows
 from sementa.store import Store, utc_now
 from sementa.taxa import get_taxon
 from sementa.validation import (
@@ -26,11 +26,12 @@ from sementa.validation import (
     require_int,
     require_pagination,
     require_text,
+    resolve_today,
 )
 
 
 @dataclasses.dataclass(frozen=True)
-class SeedLot:
+class SeedLot(Record):
     id: int
     code: str
     accession_id: int
@@ -91,7 +92,7 @@ def create_lot(
     container_type: str = "foil_pouch",
     today: datetime.date | None = None,
 ) -> SeedLot:
-    effective_today = today if today is not None else datetime.date.today()
+    effective_today = resolve_today(today)
     year = require_int("harvest_year", harvest_year, minimum=1900, maximum=effective_today.year)
     values = {
         "code": require_code("code", code),
@@ -114,11 +115,10 @@ def create_lot(
     }
     with store.transaction():
         _check_placement(store, accession_id, chamber_id)
-        duplicate = store.fetch_one("SELECT id FROM seed_lots WHERE code = ?", (values["code"],))
-        if duplicate is not None:
-            raise ConflictError(f"seed lot code already exists: {values['code']}")
-        lot_id = store.insert("seed_lots", values)
-        store.audit("lot.create", "seed_lot", lot_id, f"code={values['code']}")
+        store.ensure_unique_code("seed_lots", str(values["code"]), "seed lot")
+        lot_id = store.create_record(
+            "seed_lots", values, "lot.create", "seed_lot", f"code={values['code']}"
+        )
     return get_lot(store, lot_id)
 
 
@@ -127,9 +127,7 @@ def get_lot(store: Store, lot_id: int) -> SeedLot:
 
 
 def get_lot_by_code(store: Store, code: str) -> SeedLot:
-    row = store.fetch_one("SELECT * FROM seed_lots WHERE code = ?", (require_code("code", code),))
-    if row is None:
-        raise NotFoundError("seed lot", code)
+    row = store.require_by_code("seed lot", "seed_lots", require_code("code", code))
     return record_from_row(SeedLot, row)
 
 

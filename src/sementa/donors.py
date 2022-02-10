@@ -10,8 +10,8 @@ from __future__ import annotations
 import dataclasses
 
 from sementa import declarations
-from sementa.errors import ConflictError, NotFoundError
-from sementa.records import record_from_row, records_from_rows
+from sementa.errors import ConflictError
+from sementa.records import Record, record_from_row, records_from_rows
 from sementa.store import Store, utc_now
 from sementa.validation import (
     optional_country,
@@ -24,7 +24,7 @@ from sementa.validation import (
 
 
 @dataclasses.dataclass(frozen=True)
-class Donor:
+class Donor(Record):
     id: int
     code: str
     name: str
@@ -33,9 +33,6 @@ class Donor:
     contact_email: str
     agreement_status: str
     created_at: str
-
-    def as_dict(self) -> dict[str, object]:
-        return dataclasses.asdict(self)
 
 
 def create_donor(
@@ -60,11 +57,10 @@ def create_donor(
         "created_at": utc_now(),
     }
     with store.transaction():
-        duplicate = store.fetch_one("SELECT id FROM donors WHERE code = ?", (values["code"],))
-        if duplicate is not None:
-            raise ConflictError(f"donor code already exists: {values['code']}")
-        donor_id = store.insert("donors", values)
-        store.audit("donor.create", "donor", donor_id, f"code={values['code']}")
+        store.ensure_unique_code("donors", str(values["code"]), "donor")
+        donor_id = store.create_record(
+            "donors", values, "donor.create", "donor", f"code={values['code']}"
+        )
     return get_donor(store, donor_id)
 
 
@@ -73,9 +69,7 @@ def get_donor(store: Store, donor_id: int) -> Donor:
 
 
 def get_donor_by_code(store: Store, code: str) -> Donor:
-    row = store.fetch_one("SELECT * FROM donors WHERE code = ?", (require_code("code", code),))
-    if row is None:
-        raise NotFoundError("donor", code)
+    row = store.require_by_code("donor", "donors", require_code("code", code))
     return record_from_row(Donor, row)
 
 

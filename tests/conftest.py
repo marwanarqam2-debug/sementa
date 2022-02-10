@@ -1,8 +1,16 @@
+import datetime
 import pathlib
 
 import pytest
 
+from sementa.accessions import create_accession
+from sementa.chambers import create_chamber
+from sementa.donors import create_donor
+from sementa.lots import create_lot
 from sementa.store import Store
+from sementa.taxa import create_taxon
+
+TODAY = datetime.date(2026, 6, 1)
 
 
 @pytest.fixture()
@@ -10,3 +18,80 @@ def store(tmp_path: pathlib.Path) -> Store:
     instance = Store(tmp_path / "collection.db", actor="curator")
     yield instance
     instance.close()
+
+
+def make_taxon(store: Store, **overrides: str) -> int:
+    fields = {
+        "genus": "Triticum",
+        "species": "aestivum",
+        "family": "Poaceae",
+        "storage_behaviour": "orthodox",
+    }
+    fields.update(overrides)
+    return create_taxon(store, **fields).id
+
+
+def make_donor(store: Store, **overrides: str) -> int:
+    fields = {
+        "code": "DNR-1",
+        "name": "Institute",
+        "donor_type": "institution",
+        "agreement_status": "signed",
+    }
+    fields.update(overrides)
+    return create_donor(store, **fields).id
+
+
+def make_chamber(store: Store, **overrides: object) -> int:
+    fields: dict[str, object] = {
+        "code": "BASE-1",
+        "name": "Base vault",
+        "chamber_type": "base",
+        "temperature_c": -18.0,
+        "relative_humidity": 15.0,
+        "capacity_lots": 100,
+    }
+    fields.update(overrides)
+    return create_chamber(store, **fields).id  # type: ignore[arg-type]
+
+
+def make_accession(store: Store, taxon_id: int, donor_id: int, **overrides: object) -> int:
+    fields: dict[str, object] = {
+        "number": "ACC-0001",
+        "taxon_id": taxon_id,
+        "donor_id": donor_id,
+        "acquisition_date": "2022-01-15",
+        "today": TODAY,
+    }
+    fields.update(overrides)
+    return create_accession(store, **fields).id  # type: ignore[arg-type]
+
+
+def make_lot(store: Store, accession_id: int, chamber_id: int | None, **overrides: object) -> int:
+    fields: dict[str, object] = {
+        "code": "LOT-1",
+        "accession_id": accession_id,
+        "chamber_id": chamber_id,
+        "harvest_year": 2025,
+        "quantity_seeds": 5000,
+        "today": TODAY,
+    }
+    fields.update(overrides)
+    return create_lot(store, **fields).id  # type: ignore[arg-type]
+
+
+@pytest.fixture()
+def seeded_ids(store: Store) -> dict[str, int]:
+    """Taxon + donor + accession + chamber + lot, ready to use."""
+    taxon_id = make_taxon(store)
+    donor_id = make_donor(store)
+    accession_id = make_accession(store, taxon_id, donor_id)
+    chamber_id = make_chamber(store)
+    lot_id = make_lot(store, accession_id, chamber_id)
+    return {
+        "taxon": taxon_id,
+        "donor": donor_id,
+        "accession": accession_id,
+        "chamber": chamber_id,
+        "lot": lot_id,
+    }

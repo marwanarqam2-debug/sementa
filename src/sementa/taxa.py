@@ -12,7 +12,7 @@ import dataclasses
 
 from sementa import declarations
 from sementa.errors import ConflictError
-from sementa.records import record_from_row, records_from_rows
+from sementa.records import Record, record_from_row, records_from_rows
 from sementa.store import Store, utc_now
 from sementa.validation import (
     optional_text,
@@ -25,7 +25,7 @@ from sementa.validation import (
 
 
 @dataclasses.dataclass(frozen=True)
-class Taxon:
+class Taxon(Record):
     id: int
     genus: str
     species: str
@@ -85,8 +85,9 @@ def create_taxon(
                 f"taxon already exists: {values['genus']} {values['species']}"
                 f" (id {duplicate['id']})"
             )
-        taxon_id = store.insert("taxa", values)
-        store.audit("taxon.create", "taxon", taxon_id, f"{values['genus']} {values['species']}")
+        taxon_id = store.create_record(
+            "taxa", values, "taxon.create", "taxon", f"{values['genus']} {values['species']}"
+        )
     return get_taxon(store, taxon_id)
 
 

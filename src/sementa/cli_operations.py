@@ -10,7 +10,7 @@ import pathlib
 import sys
 
 from sementa import declarations, distribution, lots, recipients, reports, transfer, viability
-from sementa.cli_registry import HandlerResult
+from sementa.cli_registry import HandlerResult, add_pagination_arguments, listing_payload
 from sementa.errors import ValidationError
 from sementa.store import Store
 
@@ -31,8 +31,7 @@ def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.Argum
     listing.add_argument("--accession-id", type=int)
     listing.add_argument("--chamber-id", type=int)
     listing.add_argument("--status", choices=declarations.LOT_STATUSES)
-    listing.add_argument("--limit", type=int, default=500)
-    listing.add_argument("--offset", type=int, default=0)
+    add_pagination_arguments(listing)
     show = lot_sub.add_parser("show", help="show one seed lot by code")
     show.add_argument("code")
     split = lot_sub.add_parser("split", help="split off a child lot")
@@ -68,8 +67,7 @@ def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.Argum
     record.add_argument("--notes", default="")
     listing = test_sub.add_parser("list", help="list viability tests")
     listing.add_argument("--lot-id", type=int)
-    listing.add_argument("--limit", type=int, default=500)
-    listing.add_argument("--offset", type=int, default=0)
+    add_pagination_arguments(listing)
     due = test_sub.add_parser("due", help="lots due for retest (exit 1 if any)")
     due.add_argument("--tested-only", action="store_true", help="exclude never-tested lots")
 
@@ -95,8 +93,7 @@ def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.Argum
     audit = subparsers.add_parser("audit", help="audit trail")
     audit.add_argument("--entity")
     audit.add_argument("--by-actor", help="only entries by this actor")
-    audit.add_argument("--limit", type=int, default=100)
-    audit.add_argument("--offset", type=int, default=0)
+    add_pagination_arguments(audit)
 
     recipient = subparsers.add_parser("recipient", help="manage distribution recipients")
     recipient_sub = recipient.add_subparsers(dest="recipient_command", required=True)
@@ -110,8 +107,7 @@ def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.Argum
     add.add_argument("--contact-email", default="")
     listing = recipient_sub.add_parser("list", help="list recipients")
     listing.add_argument("--status", choices=declarations.RECIPIENT_STATUSES)
-    listing.add_argument("--limit", type=int, default=500)
-    listing.add_argument("--offset", type=int, default=0)
+    add_pagination_arguments(listing)
     status = recipient_sub.add_parser("status", help="activate or suspend a recipient")
     status.add_argument("recipient_id", type=int)
     status.add_argument("status", choices=declarations.RECIPIENT_STATUSES)
@@ -128,8 +124,7 @@ def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.Argum
     listing = request_sub.add_parser("list", help="list distribution requests")
     listing.add_argument("--status", choices=declarations.REQUEST_STATUSES)
     listing.add_argument("--recipient-id", type=int)
-    listing.add_argument("--limit", type=int, default=500)
-    listing.add_argument("--offset", type=int, default=0)
+    add_pagination_arguments(listing)
     show = request_sub.add_parser("show", help="show a request with items and total")
     show.add_argument("request_id", type=int)
     item = request_sub.add_parser("add-item", help="add a seed lot to a draft request")
@@ -175,7 +170,7 @@ def handle_lot(store: Store, args: argparse.Namespace) -> HandlerResult:
             limit=args.limit,
             offset=args.offset,
         )
-        return [row.as_dict() for row in rows], 0
+        return listing_payload(rows)
     if args.lot_command == "show":
         return lots.get_lot_by_code(store, args.code).as_dict(), 0
     if args.lot_command == "split":
@@ -216,7 +211,7 @@ def handle_viability(store: Store, args: argparse.Namespace) -> HandlerResult:
         return test.as_dict(), 0
     if args.viability_command == "list":
         rows = viability.list_tests(store, lot_id=args.lot_id, limit=args.limit, offset=args.offset)
-        return [row.as_dict() for row in rows], 0
+        return listing_payload(rows)
     due = viability.lots_due_for_retest(store, include_untested=not args.tested_only)
     return [item.as_dict() for item in due], 1 if due else 0
 
@@ -292,7 +287,7 @@ def handle_recipient(store: Store, args: argparse.Namespace) -> HandlerResult:
         rows = recipients.list_recipients(
             store, status=args.status, limit=args.limit, offset=args.offset
         )
-        return [row.as_dict() for row in rows], 0
+        return listing_payload(rows)
     recipient = recipients.set_recipient_status(store, args.recipient_id, args.status)
     return recipient.as_dict(), 0
 
@@ -317,7 +312,7 @@ def handle_distribution(store: Store, args: argparse.Namespace) -> HandlerResult
             limit=args.limit,
             offset=args.offset,
         )
-        return [row.as_dict() for row in rows], 0
+        return listing_payload(rows)
     if args.distribution_command == "show":
         return distribution.request_summary(store, args.request_id), 0
     if args.distribution_command == "add-item":
