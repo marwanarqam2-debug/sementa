@@ -13,8 +13,8 @@ import typing
 from sementa import declarations
 from sementa.accessions import get_accession
 from sementa.donors import get_donor
-from sementa.errors import RuleRefusedError
-from sementa.lots import get_lot
+from sementa.errors import RuleRefusedError, ValidationError
+from sementa.lots import get_lot, status_after_quantity
 from sementa.recipients import get_recipient
 from sementa.store import Store
 from sementa.viability import latest_test
@@ -75,14 +75,25 @@ def check_approvable(
 
 def move_seed(store: Store, items: list[DistributionItem], sign: int) -> None:
     """Deduct (sign=-1) or return (sign=+1) every item's seed."""
+    if sign not in (-1, 1):
+        raise ValidationError(f"seed movement sign must be -1 or +1: {sign}")
     for item in items:
         lot = get_lot(store, item.lot_id)
+        if lot.status == "discarded":
+            # Returning seed onto a discarded lot would resurrect
+            # stock the curator recorded as destroyed; refusing the
+            # whole movement keeps cancellation atomic and honest.
+            raise RuleRefusedError(
+                f"lot {lot.code} is discarded; seed cannot move "
+                f"{'back onto' if sign > 0 else 'off'} it"
+            )
         new_quantity = lot.quantity_seeds + sign * item.quantity_seeds
-        new_status = lot.status
-        if new_quantity == 0 and lot.status in ("available", "reserved"):
-            new_status = "depleted"
-        elif new_quantity > 0 and lot.status == "depleted":
-            new_status = "available"
+        if new_quantity < 0:
+            raise RuleRefusedError(
+                f"lot {lot.code} holds {lot.quantity_seeds} seeds, "
+                f"movement needs {item.quantity_seeds}"
+            )
+        new_status = status_after_quantity(lot, new_quantity)
         store.execute(
             "UPDATE seed_lots SET quantity_seeds = ?, status = ? WHERE id = ?",
             (new_quantity, new_status, lot.id),
