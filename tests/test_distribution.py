@@ -2,8 +2,7 @@ import datetime
 
 import pytest
 
-from sementa.accessions import create_accession, set_accession_status
-from sementa.chambers import create_chamber
+from sementa.accessions import set_accession_status
 from sementa.distribution import (
     add_item,
     create_request,
@@ -16,62 +15,21 @@ from sementa.distribution import (
     set_payment,
     transition_request,
 )
-from sementa.donors import create_donor, set_agreement_status
+from sementa.donors import set_agreement_status
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.lots import create_lot, get_lot
 from sementa.recipients import create_recipient, set_recipient_status
 from sementa.store import Store
-from sementa.taxa import create_taxon
 from sementa.viability import record_test
 
 TODAY = datetime.date(2026, 6, 1)
 
 
 @pytest.fixture()
-def seeded(store: Store) -> dict[str, int]:
-    taxon = create_taxon(
-        store,
-        genus="Triticum",
-        species="aestivum",
-        family="Poaceae",
-        storage_behaviour="orthodox",
-    )
-    donor = create_donor(
-        store,
-        code="DNR-1",
-        name="Institute",
-        donor_type="institution",
-        agreement_status="signed",
-    )
-    accession = create_accession(
-        store,
-        number="ACC-0001",
-        taxon_id=taxon.id,
-        donor_id=donor.id,
-        acquisition_date="2022-01-15",
-        today=TODAY,
-    )
-    chamber = create_chamber(
-        store,
-        code="BASE-1",
-        name="Base vault",
-        chamber_type="base",
-        temperature_c=-18.0,
-        relative_humidity=15.0,
-        capacity_lots=10,
-    )
-    lot = create_lot(
-        store,
-        code="LOT-1",
-        accession_id=accession.id,
-        chamber_id=chamber.id,
-        harvest_year=2025,
-        quantity_seeds=5000,
-        today=TODAY,
-    )
+def seeded(store: Store, seeded_ids: dict[str, int]) -> dict[str, int]:
     record_test(
         store,
-        lot_id=lot.id,
+        lot_id=seeded_ids["lot"],
         test_date="2026-05-01",
         seeds_tested=200,
         normal_seedlings=184,
@@ -85,13 +43,7 @@ def seeded(store: Store) -> dict[str, int]:
         recipient_type="institution",
         country="KE",
     )
-    return {
-        "taxon": taxon.id,
-        "donor": donor.id,
-        "accession": accession.id,
-        "lot": lot.id,
-        "recipient": recipient.id,
-    }
+    return {**seeded_ids, "recipient": recipient.id}
 
 
 def make_request(store: Store, seeded: dict[str, int]) -> int:
@@ -229,3 +181,98 @@ def test_fee_parsing_is_exact_cents(store: Store, seeded: dict[str, int]) -> Non
     request = get_request(store, make_request(store, seeded))
     assert request.fee_per_item_cents == 1250
     assert request.shipping_cents == 3000
+
+
+def test_recipient_registry(store: Store) -> None:
+    from sementa.errors import NotFoundError
+    from sementa.recipients import (
+        create_recipient,
+        get_recipient_by_code,
+        list_recipients,
+        set_recipient_status,
+    )
+
+    recipient = create_recipient(
+        store,
+        code="RCP-9",
+        name="Seed Network",
+        recipient_type="farmer_organisation",
+        country="UG",
+        contact_email="seed@example.org",
+    )
+    assert get_recipient_by_code(store, "RCP-9").id == recipient.id
+    with pytest.raises(ConflictError, match="already exists"):
+        create_recipient(store, code="RCP-9", name="Again", recipient_type="institution")
+    with pytest.raises(NotFoundError):
+        get_recipient_by_code(store, "RCP-404")
+    suspended = set_recipient_status(store, recipient.id, "suspended")
+    assert suspended.status == "suspended"
+    with pytest.raises(ConflictError, match="already suspended"):
+        set_recipient_status(store, recipient.id, "suspended")
+    assert [r.code for r in list_recipients(store, status="suspended")] == ["RCP-9"]
+    # A suspended recipient cannot open new requests.
+    with pytest.raises(RuleRefusedError, match="suspended"):
+        create_request(
+            store,
+            code="REQ-9",
+            recipient_id=recipient.id,
+            purpose="research",
+            requested_date="2026-05-20",
+            today=TODAY,
+        )
+
+
+def test_untested_lot_needs_waiver(store: Store, seeded: dict[str, int]) -> None:
+    lot = create_lot(
+        store,
+        code="LOT-2",
+        accession_id=seeded["accession"],
+        harvest_year=2025,
+        quantity_seeds=1000,
+        today=TODAY,
+    )
+    request = create_request(
+        store,
+        code="REQ-2",
+        recipient_id=seeded["recipient"],
+        purpose="conservation",
+        requested_date="2026-05-20",
+        today=TODAY,
+    )
+    add_item(store, request.id, lot_id=lot.id, quantity_seeds=100)
+    transition_request(store, request.id, "submitted")
+    with pytest.raises(RuleRefusedError, match="no viability test"):
+        transition_request(store, request.id, "approved")
+    approved = transition_request(
+        store, request.id, "approved", waiver_reason="emergency safety duplication"
+    )
+    assert approved.status == "approved"
+
+
+def test_mta_and_payment_edges(store: Store, seeded: dict[str, int]) -> None:
+    request_id = make_request(store, seeded)
+    with pytest.raises(ValidationError, match="needs its reference"):
+        set_mta(store, request_id, reference="", status="signed")
+    with pytest.raises(ConflictError, match="already unpaid"):
+        set_payment(store, request_id, "unpaid")
+    transition_request(store, request_id, "submitted")
+    transition_request(store, request_id, "rejected")
+    with pytest.raises(RuleRefusedError, match="MTA is frozen"):
+        set_mta(store, request_id, reference="MTA-1", status="signed")
+
+
+def test_remove_item_from_wrong_request(store: Store, seeded: dict[str, int]) -> None:
+    from sementa.errors import NotFoundError
+
+    request_id = make_request(store, seeded)
+    item = list_items(store, request_id)[0]
+    other = create_request(
+        store,
+        code="REQ-3",
+        recipient_id=seeded["recipient"],
+        purpose="research",
+        requested_date="2026-05-20",
+        today=TODAY,
+    )
+    with pytest.raises(NotFoundError):
+        remove_item(store, other.id, item.id)

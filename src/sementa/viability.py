@@ -18,7 +18,7 @@ import math
 from sementa import declarations
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import get_lot
-from sementa.records import record_from_row, records_from_rows
+from sementa.records import Record, record_from_row, records_from_rows
 from sementa.store import Store, utc_now
 from sementa.validation import (
     optional_text,
@@ -27,11 +27,12 @@ from sementa.validation import (
     require_int,
     require_pagination,
     require_text,
+    resolve_today,
 )
 
 
 @dataclasses.dataclass(frozen=True)
-class ViabilityTest:
+class ViabilityTest(Record):
     id: int
     lot_id: int
     test_date: datetime.date
@@ -118,7 +119,7 @@ def record_test(
     today: datetime.date | None = None,
 ) -> ViabilityTest:
     tested_on = parse_date("test_date", test_date)
-    effective_today = today if today is not None else datetime.date.today()
+    effective_today = resolve_today(today)
     if tested_on > effective_today:
         raise ValidationError(f"test_date {tested_on} is in the future")
     tested = require_int("seeds_tested", seeds_tested, minimum=1)
@@ -247,7 +248,7 @@ def lots_due_for_retest(
     arithmetic then runs per lot in Python because the interval rule
     is domain logic, not aggregation.
     """
-    effective_today = today if today is not None else datetime.date.today()
+    effective_today = resolve_today(today)
     rows = store.fetch_all(
         """
         SELECT lot.id AS lot_id, lot.code AS lot_code,

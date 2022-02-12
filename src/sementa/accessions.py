@@ -14,7 +14,7 @@ import datetime
 
 from sementa import declarations
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
-from sementa.records import record_from_row, records_from_rows
+from sementa.records import Record, record_from_row, records_from_rows
 from sementa.store import Store, utc_now
 from sementa.validation import (
     optional_country,
@@ -26,11 +26,12 @@ from sementa.validation import (
     require_int,
     require_pagination,
     require_text,
+    resolve_today,
 )
 
 
 @dataclasses.dataclass(frozen=True)
-class Accession:
+class Accession(Record):
     id: int
     number: str
     taxon_id: int
@@ -70,7 +71,7 @@ def create_accession(
     today: datetime.date | None = None,
 ) -> Accession:
     acquired = parse_date("acquisition_date", acquisition_date)
-    effective_today = today if today is not None else datetime.date.today()
+    effective_today = resolve_today(today)
     if acquired > effective_today:
         raise ValidationError(f"acquisition_date {acquired} is in the future")
     source = require_choice(
@@ -113,8 +114,9 @@ def create_accession(
         )
         if duplicate is not None:
             raise ConflictError(f"accession number already exists: {values['number']}")
-        accession_id = store.insert("accessions", values)
-        store.audit("accession.create", "accession", accession_id, f"number={values['number']}")
+        accession_id = store.create_record(
+            "accessions", values, "accession.create", "accession", f"number={values['number']}"
+        )
     return get_accession(store, accession_id)
 
 

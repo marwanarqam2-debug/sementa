@@ -156,6 +156,31 @@ class Store:
             raise NotFoundError(entity, row_id)
         return row
 
+    def require_by_code(self, entity: str, table: str, code: str) -> sqlite3.Row:
+        """Fetch by unique code or raise a typed not-found answer."""
+        if table not in ORDERABLE_COLUMNS:
+            raise StoreError(f"unknown table: {table}")
+        row = self.fetch_one(f"SELECT * FROM {table} WHERE code = ?", (code,))
+        if row is None:
+            raise NotFoundError(entity, code)
+        return row
+
+    def ensure_unique_code(self, table: str, code: str, label: str) -> None:
+        """Refuse a duplicate code inside the caller's transaction."""
+        if table not in ORDERABLE_COLUMNS:
+            raise StoreError(f"unknown table: {table}")
+        duplicate = self.fetch_one(f"SELECT id FROM {table} WHERE code = ?", (code,))
+        if duplicate is not None:
+            raise ConflictError(f"{label} code already exists: {code}")
+
+    def create_record(
+        self, table: str, values: dict[str, Any], action: str, entity: str, detail: str
+    ) -> int:
+        """Insert plus its audit entry; call inside a transaction."""
+        row_id = self.insert(table, values)
+        self.audit(action, entity, row_id, detail)
+        return row_id
+
     def audit(self, action: str, entity: str, entity_id: int, detail: str = "") -> None:
         """Record a mutation; call inside the mutation's transaction."""
         self.execute(

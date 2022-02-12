@@ -21,6 +21,17 @@ from sementa.errors import StoreError
 RecordT = typing.TypeVar("RecordT")
 
 
+class Record:
+    """Base for entity dataclasses: plain as_dict for free.
+
+    Entities with derived fields override as_dict and extend the
+    plain mapping; entities without them inherit it unchanged.
+    """
+
+    def as_dict(self) -> dict[str, object]:
+        return dataclasses.asdict(self)  # type: ignore[call-overload, no-any-return]
+
+
 def _convert(field: str, hint: object, value: object) -> object:
     if value is None:
         return None

@@ -1,9 +1,4 @@
-import datetime
-
-from sementa.accessions import create_accession
-from sementa.chambers import create_chamber
-from sementa.donors import create_donor
-from sementa.lots import create_lot
+from conftest import TODAY, make_accession, make_chamber, make_donor, make_lot, make_taxon
 from sementa.reports import (
     accessions_without_live_lots,
     audit_trail,
@@ -12,64 +7,25 @@ from sementa.reports import (
     lots_below_viability_floor,
 )
 from sementa.store import Store
-from sementa.taxa import create_taxon
 from sementa.viability import record_test
-
-TODAY = datetime.date(2026, 6, 1)
 
 
 def seed_collection(store: Store) -> None:
-    taxon = create_taxon(
-        store,
-        genus="Triticum",
-        species="aestivum",
-        family="Poaceae",
-        storage_behaviour="orthodox",
-    )
-    donor = create_donor(store, code="DNR-1", name="Institute", donor_type="institution")
-    chamber = create_chamber(
-        store,
-        code="BASE-1",
-        name="Base vault",
-        chamber_type="base",
-        temperature_c=-18.0,
-        relative_humidity=15.0,
-        capacity_lots=4,
-    )
-    accession = create_accession(
-        store,
-        number="ACC-0001",
-        taxon_id=taxon.id,
-        donor_id=donor.id,
-        acquisition_date="2020-01-15",
-        today=TODAY,
-    )
-    lot = create_lot(
-        store,
-        code="LOT-1",
-        accession_id=accession.id,
-        chamber_id=chamber.id,
-        harvest_year=2020,
-        quantity_seeds=5000,
-        today=TODAY,
-    )
+    taxon_id = make_taxon(store)
+    donor_id = make_donor(store)
+    chamber_id = make_chamber(store, capacity_lots=4)
+    accession_id = make_accession(store, taxon_id, donor_id, acquisition_date="2020-01-15")
+    lot_id = make_lot(store, accession_id, chamber_id, harvest_year=2020)
     record_test(
         store,
-        lot_id=lot.id,
+        lot_id=lot_id,
         test_date="2026-05-01",
         seeds_tested=200,
         normal_seedlings=150,
         analyst="lab",
         today=TODAY,
     )
-    create_accession(
-        store,
-        number="ACC-0002",
-        taxon_id=taxon.id,
-        donor_id=donor.id,
-        acquisition_date="2026-02-01",
-        today=TODAY,
-    )
+    make_accession(store, taxon_id, donor_id, number="ACC-0002", acquisition_date="2026-02-01")
 
 
 def test_collection_summary(store: Store) -> None:

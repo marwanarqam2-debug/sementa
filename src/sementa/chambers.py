@@ -12,8 +12,8 @@ from __future__ import annotations
 import dataclasses
 
 from sementa import declarations
-from sementa.errors import ConflictError, NotFoundError, RuleRefusedError
-from sementa.records import record_from_row, records_from_rows
+from sementa.errors import ConflictError, RuleRefusedError
+from sementa.records import Record, record_from_row, records_from_rows
 from sementa.store import Store, utc_now
 from sementa.validation import (
     require_choice,
@@ -36,7 +36,7 @@ CONDITION_ENVELOPES: dict[str, tuple[float, float, float]] = {
 
 
 @dataclasses.dataclass(frozen=True)
-class Chamber:
+class Chamber(Record):
     id: int
     code: str
     name: str
@@ -46,9 +46,6 @@ class Chamber:
     capacity_lots: int
     status: str
     created_at: str
-
-    def as_dict(self) -> dict[str, object]:
-        return dataclasses.asdict(self)
 
 
 def create_chamber(
@@ -78,11 +75,10 @@ def create_chamber(
         "created_at": utc_now(),
     }
     with store.transaction():
-        duplicate = store.fetch_one("SELECT id FROM chambers WHERE code = ?", (values["code"],))
-        if duplicate is not None:
-            raise ConflictError(f"chamber code already exists: {values['code']}")
-        chamber_id = store.insert("chambers", values)
-        store.audit("chamber.create", "chamber", chamber_id, f"code={values['code']}")
+        store.ensure_unique_code("chambers", str(values["code"]), "chamber")
+        chamber_id = store.create_record(
+            "chambers", values, "chamber.create", "chamber", f"code={values['code']}"
+        )
     return get_chamber(store, chamber_id)
 
 
@@ -91,9 +87,7 @@ def get_chamber(store: Store, chamber_id: int) -> Chamber:
 
 
 def get_chamber_by_code(store: Store, code: str) -> Chamber:
-    row = store.fetch_one("SELECT * FROM chambers WHERE code = ?", (require_code("code", code),))
-    if row is None:
-        raise NotFoundError("chamber", code)
+    row = store.require_by_code("chamber", "chambers", require_code("code", code))
     return record_from_row(Chamber, row)
 
 

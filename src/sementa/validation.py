@@ -198,3 +198,8 @@ def optional_email(field: str, value: str | None) -> str:
     if email and not _EMAIL_PATTERN.match(email):
         raise ValidationError(f"{field} is not an email address: {email!r}")
     return email
+
+
+def resolve_today(today: datetime.date | None) -> datetime.date:
+    """Injectable clock: tests pass a date, production omits it."""
+    return today if today is not None else datetime.date.today()

@@ -6,11 +6,27 @@ every rule lives in the domain module behind them.
 from __future__ import annotations
 
 import argparse
+import typing
 
 from sementa import accessions, chambers, declarations, donors, missions, taxa
 from sementa.store import Store
 
 HandlerResult = tuple[object, int]
+
+
+class RecordLike(typing.Protocol):
+    def as_dict(self) -> dict[str, object]: ...
+
+
+def listing_payload(rows: typing.Sequence[RecordLike]) -> HandlerResult:
+    """Uniform list answer: records as dicts, exit 0."""
+    return [row.as_dict() for row in rows], 0
+
+
+def add_pagination_arguments(parser: argparse.ArgumentParser) -> None:
+    """Shared listing bounds; domain validation rejects bad values."""
+    parser.add_argument("--limit", type=int, default=500)
+    parser.add_argument("--offset", type=int, default=0)
 
 
 def add_registry_commands(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
@@ -31,8 +47,7 @@ def add_registry_commands(subparsers: argparse._SubParsersAction[argparse.Argume
     listing.add_argument("--family")
     listing.add_argument("--storage-behaviour", choices=declarations.STORAGE_BEHAVIOURS)
     listing.add_argument("--search")
-    listing.add_argument("--limit", type=int, default=500)
-    listing.add_argument("--offset", type=int, default=0)
+    add_pagination_arguments(listing)
     show = taxon_sub.add_parser("show", help="show one taxon")
     show.add_argument("taxon_id", type=int)
 
@@ -47,8 +62,7 @@ def add_registry_commands(subparsers: argparse._SubParsersAction[argparse.Argume
     add.add_argument("--agreement-status", default="none", choices=declarations.AGREEMENT_STATUSES)
     listing = donor_sub.add_parser("list", help="list donors")
     listing.add_argument("--agreement-status", choices=declarations.AGREEMENT_STATUSES)
-    listing.add_argument("--limit", type=int, default=500)
-    listing.add_argument("--offset", type=int, default=0)
+    add_pagination_arguments(listing)
     agreement = donor_sub.add_parser("agreement", help="set agreement status")
     agreement.add_argument("donor_id", type=int)
     agreement.add_argument("agreement_status", choices=declarations.AGREEMENT_STATUSES)
@@ -66,8 +80,7 @@ def add_registry_commands(subparsers: argparse._SubParsersAction[argparse.Argume
     add.add_argument("--permit-reference", default="")
     listing = mission_sub.add_parser("list", help="list missions")
     listing.add_argument("--status", choices=declarations.MISSION_STATUSES)
-    listing.add_argument("--limit", type=int, default=500)
-    listing.add_argument("--offset", type=int, default=0)
+    add_pagination_arguments(listing)
     transition = mission_sub.add_parser("transition", help="move a mission's status")
     transition.add_argument("mission_id", type=int)
     transition.add_argument("status", choices=declarations.MISSION_STATUSES)
@@ -97,8 +110,7 @@ def add_registry_commands(subparsers: argparse._SubParsersAction[argparse.Argume
     listing.add_argument("--taxon-id", type=int)
     listing.add_argument("--status", choices=declarations.ACCESSION_STATUSES)
     listing.add_argument("--origin-country")
-    listing.add_argument("--limit", type=int, default=500)
-    listing.add_argument("--offset", type=int, default=0)
+    add_pagination_arguments(listing)
     show = accession_sub.add_parser("show", help="show one accession by number")
     show.add_argument("number")
     status = accession_sub.add_parser("status", help="quarantine, release, or deaccession")
@@ -119,8 +131,7 @@ def add_registry_commands(subparsers: argparse._SubParsersAction[argparse.Argume
     add.add_argument("--capacity-lots", required=True, type=int)
     listing = chamber_sub.add_parser("list", help="list chambers")
     listing.add_argument("--status", choices=declarations.CHAMBER_STATUSES)
-    listing.add_argument("--limit", type=int, default=500)
-    listing.add_argument("--offset", type=int, default=0)
+    add_pagination_arguments(listing)
     status = chamber_sub.add_parser("status", help="set chamber status")
     status.add_argument("chamber_id", type=int)
     status.add_argument("status", choices=declarations.CHAMBER_STATUSES)
@@ -149,7 +160,7 @@ def handle_taxon(store: Store, args: argparse.Namespace) -> HandlerResult:
             limit=args.limit,
             offset=args.offset,
         )
-        return [row.as_dict() for row in rows], 0
+        return listing_payload(rows)
     return taxa.get_taxon(store, args.taxon_id).as_dict(), 0
 
 
@@ -169,7 +180,7 @@ def handle_donor(store: Store, args: argparse.Namespace) -> HandlerResult:
         rows = donors.list_donors(
             store, agreement_status=args.agreement_status, limit=args.limit, offset=args.offset
         )
-        return [row.as_dict() for row in rows], 0
+        return listing_payload(rows)
     donor = donors.set_agreement_status(store, args.donor_id, args.agreement_status)
     return donor.as_dict(), 0
 
@@ -192,7 +203,7 @@ def handle_mission(store: Store, args: argparse.Namespace) -> HandlerResult:
         rows = missions.list_missions(
             store, status=args.status, limit=args.limit, offset=args.offset
         )
-        return [row.as_dict() for row in rows], 0
+        return listing_payload(rows)
     mission = missions.transition_mission(store, args.mission_id, args.status)
     return mission.as_dict(), 0
 
@@ -223,7 +234,7 @@ def handle_accession(store: Store, args: argparse.Namespace) -> HandlerResult:
             limit=args.limit,
             offset=args.offset,
         )
-        return [row.as_dict() for row in rows], 0
+        return listing_payload(rows)
     if args.accession_command == "show":
         return accessions.get_accession_by_number(store, args.number).as_dict(), 0
     accession = accessions.set_accession_status(
@@ -248,6 +259,6 @@ def handle_chamber(store: Store, args: argparse.Namespace) -> HandlerResult:
         rows = chambers.list_chambers(
             store, status=args.status, limit=args.limit, offset=args.offset
         )
-        return [row.as_dict() for row in rows], 0
+        return listing_payload(rows)
     chamber = chambers.set_chamber_status(store, args.chamber_id, args.status)
     return chamber.as_dict(), 0

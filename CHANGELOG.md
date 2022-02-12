@@ -5,6 +5,15 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.2.1] - 2023-12-22
+
+### Fixed
+
+- Coverage and duplication gates restored after the distribution
+  round: shared test fixtures, unified code-lookup/duplicate-check/
+  insert-and-audit/listing patterns, and branch tests for
+  recipients and distribution edges.
+
 ## [0.2.0] - 2023-12-22
 
 ### Added
