@@ -263,7 +263,7 @@ def test_list_and_status_commands(db: str, capsys: pytest.CaptureFixture[str]) -
         ("report", "without-lots"),
         ("taxon", "show", "1"),
     ):
-        run_ok(db, *argv), argv
+        run_ok(db, *argv)
     capsys.readouterr()
     run_ok(db, "lot", "move", "1")
     run_ok(db, "lot", "discard", "1", "--reason", "mould")

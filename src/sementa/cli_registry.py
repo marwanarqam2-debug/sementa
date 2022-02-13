@@ -8,7 +8,7 @@ from __future__ import annotations
 import argparse
 import typing
 
-from sementa import accessions, chambers, declarations, donors, missions, taxa
+from sementa import accessions, chambers, declarations, donors, lots, missions, taxa
 from sementa.store import Store
 
 HandlerResult = tuple[object, int]
@@ -81,6 +81,8 @@ def add_registry_commands(subparsers: argparse._SubParsersAction[argparse.Argume
     listing = mission_sub.add_parser("list", help="list missions")
     listing.add_argument("--status", choices=declarations.MISSION_STATUSES)
     add_pagination_arguments(listing)
+    show = mission_sub.add_parser("show", help="show a mission with its accession count")
+    show.add_argument("mission_id", type=int)
     transition = mission_sub.add_parser("transition", help="move a mission's status")
     transition.add_argument("mission_id", type=int)
     transition.add_argument("status", choices=declarations.MISSION_STATUSES)
@@ -199,6 +201,11 @@ def handle_mission(store: Store, args: argparse.Namespace) -> HandlerResult:
             permit_reference=args.permit_reference,
         )
         return mission.as_dict(), 0
+    if args.mission_command == "show":
+        mission = missions.get_mission(store, args.mission_id)
+        payload = mission.as_dict()
+        payload["accession_count"] = missions.mission_accession_count(store, mission.id)
+        return payload, 0
     if args.mission_command == "list":
         rows = missions.list_missions(
             store, status=args.status, limit=args.limit, offset=args.offset
@@ -236,7 +243,10 @@ def handle_accession(store: Store, args: argparse.Namespace) -> HandlerResult:
         )
         return listing_payload(rows)
     if args.accession_command == "show":
-        return accessions.get_accession_by_number(store, args.number).as_dict(), 0
+        accession = accessions.get_accession_by_number(store, args.number)
+        payload = accession.as_dict()
+        payload["seeds_in_live_lots"] = lots.accession_seed_total(store, accession.id)
+        return payload, 0
     accession = accessions.set_accession_status(
         store, args.accession_id, args.status, reason=args.reason
     )

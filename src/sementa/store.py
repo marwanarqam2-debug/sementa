@@ -24,21 +24,25 @@ from sementa import schema
 from sementa.errors import ConflictError, NotFoundError, StoreError
 from sementa.validation import require_actor
 
-# Identifiers cannot be bound parameters, so ordering goes through
-# this closed allowlist; anything else is refused, never interpolated.
-ORDERABLE_COLUMNS: dict[str, frozenset[str]] = {
-    "taxa": frozenset({"id", "genus", "species", "family"}),
-    "donors": frozenset({"id", "code", "name"}),
-    "missions": frozenset({"id", "code", "start_date", "status"}),
-    "accessions": frozenset({"id", "number", "acquisition_date", "status"}),
-    "chambers": frozenset({"id", "code", "name"}),
-    "seed_lots": frozenset({"id", "code", "harvest_year", "status"}),
-    "viability_tests": frozenset({"id", "test_date"}),
-    "audit_log": frozenset({"id", "created_at"}),
-    "recipients": frozenset({"id", "code", "name"}),
-    "distribution_requests": frozenset({"id", "code", "requested_date", "status"}),
-    "distribution_items": frozenset({"id", "request_id"}),
-}
+# Identifiers cannot be bound parameters, so table names interpolated
+# by the helpers below must come from this closed set; anything else
+# is refused, never interpolated. New tables join the set in the same
+# commit as their migration.
+KNOWN_TABLES: frozenset[str] = frozenset(
+    {
+        "taxa",
+        "donors",
+        "missions",
+        "accessions",
+        "chambers",
+        "seed_lots",
+        "viability_tests",
+        "audit_log",
+        "recipients",
+        "distribution_requests",
+        "distribution_items",
+    }
+)
 
 
 def utc_now() -> str:
@@ -46,11 +50,32 @@ def utc_now() -> str:
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def order_clause(table: str, column: str) -> str:
-    allowed = ORDERABLE_COLUMNS.get(table)
-    if allowed is None or column not in allowed:
-        raise StoreError(f"ordering by {table}.{column} is not allowed")
-    return f"ORDER BY {column}, id"
+def create_owner_only_file(path: pathlib.Path) -> None:
+    """Create ``path`` empty with mode 0600, refusing if it exists.
+
+    Creating with the final mode (rather than chmod after writing)
+    leaves no window where collection data sits world-readable.
+    """
+    descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    os.close(descriptor)
+
+
+def write_owner_only_text(path: pathlib.Path, text: str) -> int:
+    """Write text to ``path`` owner-only from the first byte.
+
+    An existing file is tightened before truncation, so a loose
+    pre-existing export target never holds new data at loose modes.
+    Returns the byte count written.
+    """
+    descriptor = os.open(path, os.O_CREAT | os.O_WRONLY, 0o600)
+    try:
+        os.fchmod(descriptor, 0o600)
+        os.ftruncate(descriptor, 0)
+        data = text.encode("utf-8")
+        os.write(descriptor, data)
+        return len(data)
+    finally:
+        os.close(descriptor)
 
 
 class Store:
@@ -60,6 +85,12 @@ class Store:
         self.path = pathlib.Path(path)
         self.actor = require_actor(actor)
         self._depth = 0
+        if str(self.path) != ":memory:" and not self.path.exists():
+            try:
+                with contextlib.suppress(FileExistsError):
+                    create_owner_only_file(self.path)
+            except OSError as exc:
+                raise StoreError(f"cannot open database {self.path}: {exc}") from exc
         try:
             self.connection = sqlite3.connect(str(self.path))
         except sqlite3.Error as exc:
@@ -149,7 +180,7 @@ class Store:
         checked against the allowlist so a stray caller cannot smuggle
         an identifier through it.
         """
-        if table not in ORDERABLE_COLUMNS:
+        if table not in KNOWN_TABLES:
             raise StoreError(f"unknown table: {table}")
         row = self.fetch_one(f"SELECT * FROM {table} WHERE id = ?", (row_id,))
         if row is None:
@@ -158,7 +189,7 @@ class Store:
 
     def require_by_code(self, entity: str, table: str, code: str) -> sqlite3.Row:
         """Fetch by unique code or raise a typed not-found answer."""
-        if table not in ORDERABLE_COLUMNS:
+        if table not in KNOWN_TABLES:
             raise StoreError(f"unknown table: {table}")
         row = self.fetch_one(f"SELECT * FROM {table} WHERE code = ?", (code,))
         if row is None:
@@ -167,7 +198,7 @@ class Store:
 
     def ensure_unique_code(self, table: str, code: str, label: str) -> None:
         """Refuse a duplicate code inside the caller's transaction."""
-        if table not in ORDERABLE_COLUMNS:
+        if table not in KNOWN_TABLES:
             raise StoreError(f"unknown table: {table}")
         duplicate = self.fetch_one(f"SELECT id FROM {table} WHERE code = ?", (code,))
         if duplicate is not None:
@@ -195,7 +226,7 @@ class Store:
         Column names come from domain-module literals, but are still
         validated as plain identifiers before interpolation.
         """
-        if table not in ORDERABLE_COLUMNS:
+        if table not in KNOWN_TABLES:
             raise StoreError(f"unknown table: {table}")
         columns = list(values)
         for column in columns:

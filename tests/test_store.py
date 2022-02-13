@@ -6,7 +6,7 @@ import pytest
 
 from sementa import schema
 from sementa.errors import ConflictError, NotFoundError, StoreError, ValidationError
-from sementa.store import Store, order_clause
+from sementa.store import Store
 
 
 def insert_donor(store: Store, code: str = "DNR-1") -> int:
@@ -76,9 +76,8 @@ def test_require_row_and_allowlist(store: Store) -> None:
         store.require_row("taxon", "taxa", 99)
     with pytest.raises(StoreError, match="unknown table"):
         store.require_row("taxon", "taxa; DROP TABLE taxa", 1)
-    assert order_clause("taxa", "genus") == "ORDER BY genus, id"
-    with pytest.raises(StoreError, match="not allowed"):
-        order_clause("taxa", "created_at; DROP TABLE taxa")
+    with pytest.raises(StoreError, match="unknown table"):
+        store.insert("taxa; DROP TABLE taxa", {"genus": "X"})
 
 
 def test_foreign_keys_enforced(store: Store) -> None:
@@ -115,3 +114,21 @@ def test_preexisting_loose_database_is_tightened(tmp_path: pathlib.Path) -> None
     with Store(path, actor="curator"):
         pass
     assert stat.S_IMODE(path.stat().st_mode) == 0o600
+
+
+def test_owner_only_file_helpers(tmp_path: pathlib.Path) -> None:
+    from sementa.store import create_owner_only_file, write_owner_only_text
+
+    target = tmp_path / "export.csv"
+    assert write_owner_only_text(target, "a,b\n1,2\n") == 8
+    assert stat.S_IMODE(target.stat().st_mode) == 0o600
+    # A pre-existing loose file is tightened before new content lands.
+    os.chmod(target, 0o644)
+    assert write_owner_only_text(target, "x\n") == 2
+    assert target.read_text() == "x\n"
+    assert stat.S_IMODE(target.stat().st_mode) == 0o600
+    fresh = tmp_path / "backup.db"
+    create_owner_only_file(fresh)
+    assert stat.S_IMODE(fresh.stat().st_mode) == 0o600
+    with pytest.raises(FileExistsError):
+        create_owner_only_file(fresh)

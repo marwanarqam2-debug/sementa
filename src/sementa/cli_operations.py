@@ -5,14 +5,13 @@ import/export, backup/restore, and the audit trail.
 from __future__ import annotations
 
 import argparse
-import os
 import pathlib
 import sys
 
 from sementa import declarations, distribution, lots, recipients, reports, transfer, viability
 from sementa.cli_registry import HandlerResult, add_pagination_arguments, listing_payload
 from sementa.errors import ValidationError
-from sementa.store import Store
+from sementa.store import Store, write_owner_only_text
 
 
 def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
@@ -126,7 +125,7 @@ def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.Argum
     listing.add_argument("--recipient-id", type=int)
     add_pagination_arguments(listing)
     show = request_sub.add_parser("show", help="show a request with items and total")
-    show.add_argument("request_id", type=int)
+    show.add_argument("request", help="request id or code")
     item = request_sub.add_parser("add-item", help="add a seed lot to a draft request")
     item.add_argument("request_id", type=int)
     item.add_argument("--lot-id", required=True, type=int)
@@ -232,14 +231,12 @@ def handle_export(store: Store, args: argparse.Namespace) -> HandlerResult:
     text = transfer.export_accessions_csv(store)
     if args.output:
         try:
-            output_path = pathlib.Path(args.output)
-            output_path.write_text(text, encoding="utf-8")
-            # Exports carry collection data; same owner-only policy
-            # as the database and backups.
-            os.chmod(output_path, 0o600)
+            # Exports carry collection data; created owner-only so
+            # there is no world-readable window (see store.py).
+            written = write_owner_only_text(pathlib.Path(args.output), text)
         except OSError as exc:
             raise ValidationError(f"cannot write export file: {exc}") from exc
-        return {"output": args.output, "bytes": len(text.encode("utf-8"))}, 0
+        return {"output": args.output, "bytes": written}, 0
     return text.rstrip("\n"), 0
 
 
@@ -314,7 +311,12 @@ def handle_distribution(store: Store, args: argparse.Namespace) -> HandlerResult
         )
         return listing_payload(rows)
     if args.distribution_command == "show":
-        return distribution.request_summary(store, args.request_id), 0
+        request_id = (
+            int(args.request)
+            if str(args.request).isdigit()
+            else distribution.get_request_by_code(store, args.request).id
+        )
+        return distribution.request_summary(store, request_id), 0
     if args.distribution_command == "add-item":
         item = distribution.add_item(
             store, args.request_id, lot_id=args.lot_id, quantity_seeds=args.quantity_seeds

@@ -12,13 +12,12 @@ from __future__ import annotations
 import csv
 import dataclasses
 import io
-import os
 import pathlib
 import sqlite3
 
 from sementa.accessions import create_accession
 from sementa.errors import SementaError, StoreError, ValidationError
-from sementa.store import Store
+from sementa.store import Store, create_owner_only_file
 from sementa.taxa import find_taxon
 
 ACCESSION_COLUMNS = (
@@ -144,12 +143,12 @@ def backup_database(store: Store, destination: str | pathlib.Path) -> pathlib.Pa
     if target.exists():
         raise StoreError(f"backup destination already exists: {target}")
     try:
+        create_owner_only_file(target)
         snapshot = sqlite3.connect(str(target))
         try:
             store.connection.backup(snapshot)
         finally:
             snapshot.close()
-        os.chmod(target, 0o600)
     except (sqlite3.Error, OSError) as exc:
         # Never leave a partial snapshot that looks like a backup.
         target.unlink(missing_ok=True)
@@ -179,6 +178,7 @@ def restore_database(source: str | pathlib.Path, destination: str | pathlib.Path
     if version < 1:
         raise StoreError("backup has no Sementa schema version")
     try:
+        create_owner_only_file(target)
         source_connection = sqlite3.connect(f"file:{source_path}?mode=ro", uri=True)
         try:
             target_connection = sqlite3.connect(str(target))
@@ -188,7 +188,6 @@ def restore_database(source: str | pathlib.Path, destination: str | pathlib.Path
                 target_connection.close()
         finally:
             source_connection.close()
-        os.chmod(target, 0o600)
     except (sqlite3.Error, OSError) as exc:
         target.unlink(missing_ok=True)
         raise StoreError(f"restore failed: {exc}") from exc
