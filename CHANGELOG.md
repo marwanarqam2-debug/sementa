@@ -5,6 +5,14 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.2.2] - 2023-12-22
+
+### Fixed
+
+- Payment and MTA state freeze on rejected/cancelled distribution requests; cancelling an approved request whose lot was discarded is refused atomically instead of resurrecting destroyed stock.
+- Database, backup, restore, and export files are created owner-only (0600) from the first byte, with no chmod-after-write window.
+- Dead helpers wired in or removed (request-by-code, count helpers, mission/accession totals in CLI show output; unused ordering helper deleted); direct renderer tests added.
+
 ## [0.2.1] - 2023-12-22
 
 ### Fixed

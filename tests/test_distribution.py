@@ -7,6 +7,7 @@ from sementa.distribution import (
     add_item,
     create_request,
     get_request,
+    get_request_by_code,
     list_items,
     list_requests,
     remove_item,
@@ -17,7 +18,7 @@ from sementa.distribution import (
 )
 from sementa.donors import set_agreement_status
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
-from sementa.lots import create_lot, get_lot
+from sementa.lots import create_lot, discard_lot, get_lot
 from sementa.recipients import create_recipient, set_recipient_status
 from sementa.store import Store
 from sementa.viability import record_test
@@ -46,10 +47,12 @@ def seeded(store: Store, seeded_ids: dict[str, int]) -> dict[str, int]:
     return {**seeded_ids, "recipient": recipient.id}
 
 
-def make_request(store: Store, seeded: dict[str, int]) -> int:
+def make_request(
+    store: Store, seeded: dict[str, int], code: str = "REQ-1", *, with_item: bool = True
+) -> int:
     request = create_request(
         store,
-        code="REQ-1",
+        code=code,
         recipient_id=seeded["recipient"],
         purpose="research",
         requested_date="2026-05-20",
@@ -57,7 +60,8 @@ def make_request(store: Store, seeded: dict[str, int]) -> int:
         shipping="30.00",
         today=TODAY,
     )
-    add_item(store, request.id, lot_id=seeded["lot"], quantity_seeds=200)
+    if with_item:
+        add_item(store, request.id, lot_id=seeded["lot"], quantity_seeds=200)
     return request.id
 
 
@@ -266,13 +270,35 @@ def test_remove_item_from_wrong_request(store: Store, seeded: dict[str, int]) ->
 
     request_id = make_request(store, seeded)
     item = list_items(store, request_id)[0]
-    other = create_request(
-        store,
-        code="REQ-3",
-        recipient_id=seeded["recipient"],
-        purpose="research",
-        requested_date="2026-05-20",
-        today=TODAY,
-    )
+    other = get_request(store, make_request(store, seeded, "REQ-3", with_item=False))
     with pytest.raises(NotFoundError):
         remove_item(store, other.id, item.id)
+
+
+def test_payment_frozen_on_terminal_requests(store: Store, seeded: dict[str, int]) -> None:
+    request_id = make_request(store, seeded)
+    assert get_request_by_code(store, "REQ-1").id == request_id
+    transition_request(store, request_id, "submitted")
+    transition_request(store, request_id, "rejected")
+    with pytest.raises(RuleRefusedError, match="payment is frozen"):
+        set_payment(store, request_id, "paid")
+    cancelled_id = make_request(store, seeded, "REQ-9", with_item=False)
+    transition_request(store, cancelled_id, "cancelled")
+    with pytest.raises(RuleRefusedError, match="payment is frozen"):
+        set_payment(store, cancelled_id, "waived")
+
+
+def test_cancel_refused_when_lot_discarded_after_approval(
+    store: Store, seeded: dict[str, int]
+) -> None:
+    request_id = make_request(store, seeded)
+    transition_request(store, request_id, "submitted")
+    transition_request(store, request_id, "approved")
+    discard_lot(store, seeded["lot"], reason="mould found in store")
+    with pytest.raises(RuleRefusedError, match="discarded"):
+        transition_request(store, request_id, "cancelled")
+    # Refusal is atomic: request stays approved, lot stays discarded
+    # with its post-approval quantity, never resurrected stock.
+    assert get_request(store, request_id).status == "approved"
+    lot = get_lot(store, seeded["lot"])
+    assert lot.status == "discarded" and lot.quantity_seeds == 4800

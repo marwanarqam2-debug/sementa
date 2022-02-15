@@ -10,7 +10,9 @@ from __future__ import annotations
 import datetime
 
 from sementa import declarations
+from sementa.accessions import count_accessions
 from sementa.store import Store
+from sementa.taxa import count_taxa
 from sementa.validation import require_pagination, resolve_today
 from sementa.viability import lots_due_for_retest
 
@@ -38,7 +40,6 @@ def collection_summary(store: Store, *, today: datetime.date | None = None) -> d
         "SELECT COALESCE(SUM(quantity_seeds), 0) AS total FROM seed_lots"
         " WHERE status IN ('available', 'reserved')"
     )
-    taxa_row = store.fetch_one("SELECT COUNT(*) AS n FROM taxa")
     untested_row = store.fetch_one(
         "SELECT COUNT(*) AS n FROM seed_lots AS lot"
         " WHERE lot.status IN ('available', 'reserved')"
@@ -48,9 +49,9 @@ def collection_summary(store: Store, *, today: datetime.date | None = None) -> d
     due = lots_due_for_retest(store, today=effective_today)
     return {
         "generated_on": effective_today.isoformat(),
-        "taxa": int(taxa_row["n"]) if taxa_row is not None else 0,
+        "taxa": count_taxa(store),
         "accessions_by_status": accession_status,
-        "accessions_total": sum(accession_status.values()),
+        "accessions_total": count_accessions(store),
         "lots_by_status": lot_status,
         "lots_total": sum(lot_status.values()),
         "seeds_in_live_lots": int(seed_row["total"]) if seed_row is not None else 0,

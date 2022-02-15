@@ -57,6 +57,20 @@ class SeedLot(Record):
         return data
 
 
+def status_after_quantity(lot: SeedLot, new_quantity: int) -> str:
+    """Live/depleted status implied by a quantity change.
+
+    The one home for this rule: adjustments, splits, and
+    distribution seed movement all consult it instead of restating
+    the available/reserved/depleted transitions.
+    """
+    if new_quantity == 0 and lot.status in ("available", "reserved"):
+        return "depleted"
+    if new_quantity > 0 and lot.status == "depleted":
+        return "available"
+    return lot.status
+
+
 def _check_placement(store: Store, accession_id: int, chamber_id: int | None) -> None:
     """Placement rules re-read inside the caller's write transaction."""
     accession = get_accession(store, accession_id)
@@ -216,11 +230,7 @@ def adjust_lot_quantity(store: Store, lot_id: int, *, delta: int, reason: str) -
                 f"adjustment {change} would take lot {lot.code} below zero"
                 f" ({lot.quantity_seeds} seeds)"
             )
-        new_status = lot.status
-        if new_quantity == 0 and lot.status in ("available", "reserved"):
-            new_status = "depleted"
-        elif new_quantity > 0 and lot.status == "depleted":
-            new_status = "available"
+        new_status = status_after_quantity(lot, new_quantity)
         store.execute(
             "UPDATE seed_lots SET quantity_seeds = ?, status = ? WHERE id = ?",
             (new_quantity, new_status, lot_id),

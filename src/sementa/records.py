@@ -29,7 +29,9 @@ class Record:
     """
 
     def as_dict(self) -> dict[str, object]:
-        return dataclasses.asdict(self)  # type: ignore[call-overload, no-any-return]
+        if not dataclasses.is_dataclass(self):
+            raise StoreError(f"{type(self).__name__} is not a dataclass record")
+        return typing.cast(dict[str, object], dataclasses.asdict(self))
 
 
 def _convert(field: str, hint: object, value: object) -> object:
@@ -61,7 +63,7 @@ def record_from_row(record_type: type[RecordT], row: sqlite3.Row) -> RecordT:
         if field.name not in set(row.keys()):
             raise StoreError(f"row has no column for field {field.name}")
         values[field.name] = _convert(field.name, hints[field.name], row[field.name])
-    return record_type(**values)  # type: ignore[return-value]
+    return typing.cast(RecordT, record_type(**values))
 
 
 def records_from_rows(record_type: type[RecordT], rows: list[sqlite3.Row]) -> list[RecordT]:
