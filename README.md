@@ -15,7 +15,7 @@ Python 3.10+ standard library, database created owner-only.
 ```bash
 git clone <repository-url> sementa && cd sementa
 python3 -m venv .venv
-.venv/bin/pip install -e .
+.venv/bin/pip install -e '.[dev]'
 .venv/bin/sementa --version
 ```
 
@@ -58,6 +58,18 @@ input or environment.
   germination approaches the 85% regeneration floor.
 - Audit: every mutation attributed to an actor in the same
   transaction. Attribution, not authentication — see `SECURITY.md`.
+
+## Tests
+
+```bash
+.venv/bin/python -m pytest --cov
+.venv/bin/ruff check src tests tools && .venv/bin/ruff format --check src tests tools
+.venv/bin/mypy src
+python3 tools/duplication.py src tests
+```
+
+Coverage is gated at the measured level in `pyproject.toml`;
+see `CONTRIBUTING.md` for the full gate.
 
 ## Dependency policy
 

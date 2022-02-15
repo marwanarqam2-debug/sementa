@@ -56,4 +56,9 @@ and payment (`distribution payment paid` or `waived`); only then
 can the request ship. Fees are exact USD amounts
 (`--fee-per-item 12.50 --shipping 30.00`); `distribution show`
 prints the derived total. Cancelling an approved request returns
-the seed to its lots.
+the seed to its lots, unless a lot was discarded after approval —
+then cancellation is refused rather than resurrecting destroyed
+stock. Payment and MTA state freeze on rejected/cancelled
+requests. `distribution show` accepts a request id or its code;
+`mission show ID` reports the mission's accession count and
+`accession show NUMBER` its seeds in live lots.
