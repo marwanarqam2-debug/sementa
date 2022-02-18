@@ -63,7 +63,7 @@ input or environment.
 
 ```bash
 .venv/bin/python -m pytest
-.venv/bin/ruff check src tests tools && .venv/bin/ruff format --check src tests tools
+.venv/bin/ruff check src tests tools
 .venv/bin/mypy src
 python3 tools/duplication.py src tests
 ```
