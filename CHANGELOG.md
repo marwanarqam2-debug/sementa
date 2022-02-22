@@ -5,6 +5,12 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.2.3] - 2023-12-22
+
+### Fixed
+
+- README test commands no longer name a flag the CLI parser does not provide (docs-examples gate).
+
 ## [0.2.2] - 2023-12-22
 
 ### Fixed

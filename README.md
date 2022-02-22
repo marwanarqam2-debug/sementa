@@ -62,13 +62,14 @@ input or environment.
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest --cov
-.venv/bin/ruff check src tests tools && .venv/bin/ruff format --check src tests tools
+.venv/bin/python -m pytest
+.venv/bin/ruff check src tests tools
 .venv/bin/mypy src
 python3 tools/duplication.py src tests
 ```
 
-Coverage is gated at the measured level in `pyproject.toml`;
+Coverage is gated at the measured level in `pyproject.toml`
+(run pytest with its coverage plugin to see the report);
 see `CONTRIBUTING.md` for the full gate.
 
 ## Dependency policy
