@@ -302,3 +302,14 @@ def test_cancel_refused_when_lot_discarded_after_approval(
     assert get_request(store, request_id).status == "approved"
     lot = get_lot(store, seeded["lot"])
     assert lot.status == "discarded" and lot.quantity_seeds == 4800
+
+
+def test_payment_frozen_after_shipment(store: Store, seeded: dict[str, int]) -> None:
+    request_id = make_request(store, seeded)
+    transition_request(store, request_id, "submitted")
+    transition_request(store, request_id, "approved")
+    set_mta(store, request_id, reference="MTA-7", status="signed")
+    set_payment(store, request_id, "paid")
+    transition_request(store, request_id, "shipped", today=TODAY)
+    with pytest.raises(RuleRefusedError, match="payment is frozen"):
+        set_payment(store, request_id, "unpaid")

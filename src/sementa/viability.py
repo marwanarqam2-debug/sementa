@@ -149,7 +149,7 @@ def record_test(
         lot = get_lot(store, lot_id)
         if lot.status == "discarded":
             raise RuleRefusedError(f"lot {lot.code} is discarded and cannot be tested")
-        if tested > lot.quantity_seeds and lot.quantity_seeds > 0:
+        if tested > lot.quantity_seeds:
             raise ValidationError(
                 f"seeds_tested {tested} exceeds lot {lot.code} quantity" f" {lot.quantity_seeds}"
             )

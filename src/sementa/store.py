@@ -72,7 +72,9 @@ def write_owner_only_text(path: pathlib.Path, text: str) -> int:
         os.fchmod(descriptor, 0o600)
         os.ftruncate(descriptor, 0)
         data = text.encode("utf-8")
-        os.write(descriptor, data)
+        view = memoryview(data)
+        while view:  # os.write may accept only part of the buffer
+            view = view[os.write(descriptor, view) :]
         return len(data)
     finally:
         os.close(descriptor)

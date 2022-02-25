@@ -306,7 +306,7 @@ def set_payment(store: Store, request_id: int, payment_status: str) -> Distribut
     target = require_choice("payment_status", payment_status, declarations.PAYMENT_STATUSES)
     with store.transaction():
         request = get_request(store, request_id)
-        if request.status in ("rejected", "cancelled"):
+        if request.status in ("shipped", "received", "rejected", "cancelled"):
             raise RuleRefusedError(f"request {request.code} is {request.status}; payment is frozen")
         if request.payment_status == target:
             raise ConflictError(f"request {request.code} payment is already {target}")

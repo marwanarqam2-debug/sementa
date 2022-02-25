@@ -186,9 +186,7 @@ def split_lot(
             )
         target_chamber = chamber_id if chamber_id is not None else parent.chamber_id
         _check_placement(store, parent.accession_id, target_chamber)
-        duplicate = store.fetch_one("SELECT id FROM seed_lots WHERE code = ?", (code,))
-        if duplicate is not None:
-            raise ConflictError(f"seed lot code already exists: {code}")
+        store.ensure_unique_code("seed_lots", code, "seed lot")
         child_id = store.insert(
             "seed_lots",
             {
