@@ -9,6 +9,7 @@ from sementa.donors import create_donor
 from sementa.lots import create_lot
 from sementa.store import Store
 from sementa.taxa import create_taxon
+from sementa.viability import record_test
 
 TODAY = datetime.date(2026, 6, 1)
 
@@ -95,3 +96,17 @@ def seeded_ids(store: Store) -> dict[str, int]:
         "chamber": chamber_id,
         "lot": lot_id,
     }
+
+
+def make_viability_test(store: Store, lot_id: int, **overrides: object) -> int:
+    """A standard monitoring test; overrides carry the interesting part."""
+    fields: dict[str, object] = {
+        "lot_id": lot_id,
+        "test_date": "2026-05-01",
+        "seeds_tested": 200,
+        "normal_seedlings": 184,
+        "analyst": "lab",
+        "today": TODAY,
+    }
+    fields.update(overrides)
+    return record_test(store, **fields).id  # type: ignore[arg-type]

@@ -162,6 +162,11 @@ def require_choice(field: str, value: str | None, choices: tuple[str, ...]) -> s
     return text
 
 
+def optional_choice(field: str, value: str | None, choices: tuple[str, ...]) -> str | None:
+    """Validate an optional filter value; absent stays absent."""
+    return require_choice(field, value, choices) if value is not None else None
+
+
 def require_coordinates(
     latitude: float | None, longitude: float | None
 ) -> tuple[float | None, float | None]:
