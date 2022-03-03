@@ -32,7 +32,13 @@ class Record:
     def as_dict(self) -> dict[str, object]:
         if not dataclasses.is_dataclass(self):
             raise StoreError(f"{type(self).__name__} is not a dataclass record")
-        return typing.cast(dict[str, object], dataclasses.asdict(self))
+        data = typing.cast(dict[str, object], dataclasses.asdict(self))
+        # Dates render as ISO strings everywhere; entities only
+        # override as_dict to add derived fields on top of this.
+        return {
+            key: value.isoformat() if isinstance(value, datetime.date) else value
+            for key, value in data.items()
+        }
 
 
 def _convert(field: str, hint: object, value: object) -> object:

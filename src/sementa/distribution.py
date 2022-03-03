@@ -25,13 +25,13 @@ from sementa.records import Record, record_from_row, records_from_rows
 from sementa.store import Store, utc_now
 from sementa.validation import (
     format_money,
+    optional_choice,
     optional_text,
     parse_date,
     parse_money_cents,
     require_choice,
     require_code,
     require_int,
-    require_pagination,
     resolve_today,
 )
 
@@ -57,9 +57,7 @@ class DistributionRequest(Record):
         return item_count * self.fee_per_item_cents + self.shipping_cents
 
     def as_dict(self, item_count: int | None = None) -> dict[str, object]:
-        data = dataclasses.asdict(self)
-        data["requested_date"] = self.requested_date.isoformat()
-        data["shipped_date"] = self.shipped_date.isoformat() if self.shipped_date else None
+        data = super().as_dict()
         if item_count is not None:
             data["item_count"] = item_count
             data["total_cents"] = self.total_cents(item_count)
@@ -144,20 +142,17 @@ def list_requests(
     limit: int = 500,
     offset: int = 0,
 ) -> list[DistributionRequest]:
-    limit, offset = require_pagination(limit, offset)
-    wanted = (
-        require_choice("status", status, declarations.REQUEST_STATUSES)
-        if status is not None
-        else None
+    return store.list_records(
+        "distribution_requests",
+        DistributionRequest,
+        {
+            "status": optional_choice("status", status, declarations.REQUEST_STATUSES),
+            "recipient_id": recipient_id,
+        },
+        "requested_date, code, id",
+        limit,
+        offset,
     )
-    rows = store.fetch_all(
-        "SELECT * FROM distribution_requests"
-        " WHERE (? IS NULL OR status = ?)"
-        " AND (? IS NULL OR recipient_id = ?)"
-        " ORDER BY requested_date, code, id LIMIT ? OFFSET ?",
-        (wanted, wanted, recipient_id, recipient_id, limit, offset),
-    )
-    return records_from_rows(DistributionRequest, rows)
 
 
 def list_items(store: Store, request_id: int) -> list[DistributionItem]:
