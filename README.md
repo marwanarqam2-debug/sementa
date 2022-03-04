@@ -3,7 +3,8 @@
 Sementa is a command-line operations system for seed banks and plant
 genetic resources collections: taxa, donors, collecting missions,
 accessions, storage chambers, seed lots, viability (germination)
-testing, and distribution under material transfer agreements, with cross-entity rules, reporting, CSV import/export,
+testing, regeneration grow-outs, and distribution under material
+transfer agreements, with cross-entity rules, reporting, CSV import/export,
 verified backup/restore, and an audit trail for every mutation.
 
 It is built for a small genebank team running a real collection from
@@ -56,6 +57,9 @@ input or environment.
 - Viability: raw counts in, derived percentages and Wilson
   confidence intervals out; retest intervals compress as
   germination approaches the 85% regeneration floor.
+- Regeneration: isolation by mating system, seed deducted at
+  sowing, harvest population floors against genetic bottlenecks,
+  and a due list for low-stock or below-floor accessions.
 - Audit: every mutation attributed to an actor in the same
   transaction. Attribution, not authentication — see `SECURITY.md`.
 
