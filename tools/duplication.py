@@ -114,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("roots", nargs="+", type=pathlib.Path)
     parser.add_argument("--max-duplicate-percent", type=float, default=31.1)
     parser.add_argument("--max-filtered-percent", type=float, default=19.4)
-    parser.add_argument("--max-repeated-blocks", type=int, default=26)
+    parser.add_argument("--max-repeated-blocks", type=int, default=16)
     parser.add_argument("--max-near-duplicate-pairs", type=int, default=0)
     args = parser.parse_args(argv)
 

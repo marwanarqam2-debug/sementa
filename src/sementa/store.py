@@ -16,13 +16,15 @@ import contextlib
 import datetime
 import os
 import pathlib
+import re
 import sqlite3
 from collections.abc import Iterator, Sequence
 from typing import Any
 
 from sementa import schema
 from sementa.errors import ConflictError, NotFoundError, StoreError
-from sementa.validation import require_actor
+from sementa.records import RecordT, records_from_rows
+from sementa.validation import require_actor, require_pagination
 
 # Identifiers cannot be bound parameters, so table names interpolated
 # by the helpers below must come from this closed set; anything else
@@ -41,6 +43,8 @@ KNOWN_TABLES: frozenset[str] = frozenset(
         "recipients",
         "distribution_requests",
         "distribution_items",
+        "regeneration_cycles",
+        "grow_out_plots",
     }
 )
 
@@ -72,7 +76,9 @@ def write_owner_only_text(path: pathlib.Path, text: str) -> int:
         os.fchmod(descriptor, 0o600)
         os.ftruncate(descriptor, 0)
         data = text.encode("utf-8")
-        os.write(descriptor, data)
+        view = memoryview(data)
+        while view:  # os.write may accept only part of the buffer
+            view = view[os.write(descriptor, view) :]
         return len(data)
     finally:
         os.close(descriptor)
@@ -241,3 +247,46 @@ class Store:
         if row_id is None:  # pragma: no cover - sqlite always sets it on insert
             raise StoreError(f"insert into {table} returned no id")
         return int(row_id)
+
+    def update_field(self, table: str, field: str, value: object, row_id: int) -> None:
+        """Set one column on one row; identifiers allowlisted as in insert."""
+        if table not in KNOWN_TABLES:
+            raise StoreError(f"unknown table: {table}")
+        if not field.isidentifier():
+            raise StoreError(f"invalid column name: {field}")
+        self.execute(f"UPDATE {table} SET {field} = ? WHERE id = ?", (value, row_id))
+
+    def list_records(
+        self,
+        table: str,
+        record_type: type[RecordT],
+        filters: dict[str, object | None],
+        order_by: str,
+        limit: int = 500,
+        offset: int = 0,
+    ) -> list[RecordT]:
+        """Filtered, paginated listing shared by every registry module.
+
+        Filter columns and the ordering are identifiers, so they are
+        validated as plain names (ordering may carry DESC) before
+        interpolation; every value is a bound parameter and a None
+        filter means "no restriction on this column".
+        """
+        if table not in KNOWN_TABLES:
+            raise StoreError(f"unknown table: {table}")
+        if not re.fullmatch(r"[a-z_]+( DESC)?(, [a-z_]+( DESC)?)*", order_by):
+            raise StoreError(f"ordering is not allowed: {order_by}")
+        checked_limit, checked_offset = require_pagination(limit, offset)
+        clauses: list[str] = []
+        parameters: list[object] = []
+        for column, value in filters.items():
+            if not column.isidentifier():
+                raise StoreError(f"invalid column name: {column}")
+            clauses.append(f"(? IS NULL OR {column} = ?)")
+            parameters.extend([value, value])
+        where = " AND ".join(clauses) if clauses else "1 = 1"
+        rows = self.fetch_all(
+            f"SELECT * FROM {table} WHERE {where} ORDER BY {order_by} LIMIT ? OFFSET ?",
+            [*parameters, checked_limit, checked_offset],
+        )
+        return records_from_rows(record_type, rows)

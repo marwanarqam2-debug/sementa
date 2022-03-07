@@ -13,14 +13,14 @@ import dataclasses
 
 from sementa import declarations
 from sementa.errors import ConflictError, RuleRefusedError
-from sementa.records import Record, record_from_row, records_from_rows
+from sementa.records import Record, record_from_row
 from sementa.store import Store, utc_now
 from sementa.validation import (
+    optional_choice,
     require_choice,
     require_code,
     require_int,
     require_number,
-    require_pagination,
     require_text,
 )
 
@@ -94,18 +94,14 @@ def get_chamber_by_code(store: Store, code: str) -> Chamber:
 def list_chambers(
     store: Store, *, status: str | None = None, limit: int = 500, offset: int = 0
 ) -> list[Chamber]:
-    limit, offset = require_pagination(limit, offset)
-    wanted = (
-        require_choice("status", status, declarations.CHAMBER_STATUSES)
-        if status is not None
-        else None
+    return store.list_records(
+        "chambers",
+        Chamber,
+        {"status": optional_choice("status", status, declarations.CHAMBER_STATUSES)},
+        "code, id",
+        limit,
+        offset,
     )
-    rows = store.fetch_all(
-        "SELECT * FROM chambers WHERE (? IS NULL OR status = ?)"
-        " ORDER BY code, id LIMIT ? OFFSET ?",
-        (wanted, wanted, limit, offset),
-    )
-    return records_from_rows(Chamber, rows)
 
 
 def chamber_occupancy(store: Store, chamber_id: int) -> tuple[int, int]:

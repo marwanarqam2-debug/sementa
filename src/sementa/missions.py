@@ -13,15 +13,15 @@ import datetime
 
 from sementa import declarations
 from sementa.errors import RuleRefusedError, ValidationError
-from sementa.records import Record, record_from_row, records_from_rows
+from sementa.records import Record, record_from_row
 from sementa.store import Store, utc_now
 from sementa.validation import (
+    optional_choice,
     optional_country,
     optional_text,
     parse_date,
     require_choice,
     require_code,
-    require_pagination,
     require_text,
     resolve_today,
 )
@@ -46,9 +46,7 @@ class Mission(Record):
         return (self.end_date - self.start_date).days + 1
 
     def as_dict(self) -> dict[str, object]:
-        data = dataclasses.asdict(self)
-        data["start_date"] = self.start_date.isoformat()
-        data["end_date"] = self.end_date.isoformat()
+        data = super().as_dict()
         data["duration_days"] = self.duration_days
         return data
 
@@ -101,18 +99,14 @@ def get_mission_by_code(store: Store, code: str) -> Mission:
 def list_missions(
     store: Store, *, status: str | None = None, limit: int = 500, offset: int = 0
 ) -> list[Mission]:
-    limit, offset = require_pagination(limit, offset)
-    wanted = (
-        require_choice("status", status, declarations.MISSION_STATUSES)
-        if status is not None
-        else None
+    return store.list_records(
+        "missions",
+        Mission,
+        {"status": optional_choice("status", status, declarations.MISSION_STATUSES)},
+        "start_date, code, id",
+        limit,
+        offset,
     )
-    rows = store.fetch_all(
-        "SELECT * FROM missions WHERE (? IS NULL OR status = ?)"
-        " ORDER BY start_date, code, id LIMIT ? OFFSET ?",
-        (wanted, wanted, limit, offset),
-    )
-    return records_from_rows(Mission, rows)
 
 
 def transition_mission(

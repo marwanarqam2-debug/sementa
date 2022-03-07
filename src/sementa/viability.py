@@ -18,14 +18,13 @@ import math
 from sementa import declarations
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import get_lot
-from sementa.records import Record, record_from_row, records_from_rows
+from sementa.records import Record, record_from_row
 from sementa.store import Store, utc_now
 from sementa.validation import (
     optional_text,
     parse_date,
     require_choice,
     require_int,
-    require_pagination,
     require_text,
     resolve_today,
 )
@@ -73,8 +72,7 @@ class ViabilityTest(Record):
         return self.germination_percent >= declarations.DISTRIBUTION_VIABILITY_FLOOR
 
     def as_dict(self) -> dict[str, object]:
-        data = dataclasses.asdict(self)
-        data["test_date"] = self.test_date.isoformat()
+        data = super().as_dict()
         low, high = self.germination_interval()
         data["germination_percent"] = round(self.germination_percent, 2)
         data["viable_percent"] = round(self.viable_percent, 2)
@@ -149,7 +147,7 @@ def record_test(
         lot = get_lot(store, lot_id)
         if lot.status == "discarded":
             raise RuleRefusedError(f"lot {lot.code} is discarded and cannot be tested")
-        if tested > lot.quantity_seeds and lot.quantity_seeds > 0:
+        if tested > lot.quantity_seeds:
             raise ValidationError(
                 f"seeds_tested {tested} exceeds lot {lot.code} quantity" f" {lot.quantity_seeds}"
             )
@@ -172,13 +170,14 @@ def get_test(store: Store, test_id: int) -> ViabilityTest:
 def list_tests(
     store: Store, *, lot_id: int | None = None, limit: int = 500, offset: int = 0
 ) -> list[ViabilityTest]:
-    limit, offset = require_pagination(limit, offset)
-    rows = store.fetch_all(
-        "SELECT * FROM viability_tests WHERE (? IS NULL OR lot_id = ?)"
-        " ORDER BY test_date DESC, id DESC LIMIT ? OFFSET ?",
-        (lot_id, lot_id, limit, offset),
+    return store.list_records(
+        "viability_tests",
+        ViabilityTest,
+        {"lot_id": lot_id},
+        "test_date DESC, id DESC",
+        limit,
+        offset,
     )
-    return records_from_rows(ViabilityTest, rows)
 
 
 def latest_test(store: Store, lot_id: int) -> ViabilityTest | None:

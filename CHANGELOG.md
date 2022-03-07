@@ -5,6 +5,20 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.3.0] - 2023-12-22
+
+### Added
+
+- Regeneration grow-outs: plan/sow/establish/harvest lifecycle with plots, isolation rules by mating system, harvest population floors with recorded waivers, and a due list for low-stock or below-floor accessions.
+
+### Changed
+
+- Registry listings, donor/recipient mechanics, and record date rendering unified behind shared helpers, deleting the repeated per-module copies.
+
+### Fixed
+
+- Partial-write loop for owner-only exports; depleted lots accept no viability test; payment freezes after shipment.
+
 ## [0.2.3] - 2023-12-22
 
 ### Fixed

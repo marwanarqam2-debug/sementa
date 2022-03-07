@@ -230,6 +230,52 @@ MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_requests_recipient" " ON distribution_requests(recipient_id)",
         ),
     ),
+    (
+        3,
+        "regeneration grow-out tables",
+        (
+            """
+            CREATE TABLE regeneration_cycles (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                accession_id INTEGER NOT NULL REFERENCES accessions(id),
+                source_lot_id INTEGER NOT NULL REFERENCES seed_lots(id),
+                reason TEXT NOT NULL
+                    CHECK (reason IN ('low_viability','low_stock',
+                        'initial_multiplication','safety_duplication',
+                        'characterization')),
+                status TEXT NOT NULL DEFAULT 'planned'
+                    CHECK (status IN ('planned','sown','growing',
+                        'harvested','failed','cancelled')),
+                site TEXT NOT NULL,
+                isolation_method TEXT NOT NULL DEFAULT 'none'
+                    CHECK (isolation_method IN
+                        ('none','distance','cage','bagging','temporal')),
+                isolation_distance_m REAL,
+                sowing_date TEXT,
+                expected_harvest_date TEXT,
+                seeds_sown INTEGER NOT NULL DEFAULT 0 CHECK (seeds_sown >= 0),
+                plants_established INTEGER CHECK (plants_established >= 0),
+                harvested_seeds INTEGER CHECK (harvested_seeds > 0),
+                harvested_lot_id INTEGER REFERENCES seed_lots(id),
+                waiver_reason TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE grow_out_plots (
+                id INTEGER PRIMARY KEY,
+                cycle_id INTEGER NOT NULL REFERENCES regeneration_cycles(id),
+                plot_code TEXT NOT NULL,
+                row_count INTEGER NOT NULL CHECK (row_count > 0),
+                plants INTEGER NOT NULL DEFAULT 0 CHECK (plants >= 0),
+                UNIQUE (cycle_id, plot_code)
+            )
+            """,
+            "CREATE INDEX idx_cycles_accession ON regeneration_cycles(accession_id)",
+            "CREATE INDEX idx_plots_cycle ON grow_out_plots(cycle_id)",
+        ),
+    ),
 )
 
 

@@ -2,6 +2,8 @@
 
 A suspended recipient keeps its history but cannot receive new
 approvals; suspension is the lever for MTA breaches or unpaid fees.
+Registry mechanics are shared with donors via parties.py; this
+module declares the recipient spec.
 """
 
 from __future__ import annotations
@@ -9,16 +11,20 @@ from __future__ import annotations
 import dataclasses
 
 from sementa import declarations
-from sementa.errors import ConflictError
-from sementa.records import Record, record_from_row, records_from_rows
-from sementa.store import Store, utc_now
-from sementa.validation import (
-    optional_country,
-    optional_email,
-    require_choice,
-    require_code,
-    require_pagination,
-    require_text,
+from sementa.parties import PartySpec, create_party, get_party, get_party_by_code, set_party_status
+from sementa.records import Record
+from sementa.store import Store
+from sementa.validation import optional_choice
+
+SPEC = PartySpec(
+    table="recipients",
+    entity="recipient",
+    type_field="recipient_type",
+    type_choices=declarations.RECIPIENT_TYPES,
+    status_field="status",
+    status_choices=declarations.RECIPIENT_STATUSES,
+    status_label="",
+    status_action="recipient.status",
 )
 
 
@@ -43,59 +49,35 @@ def create_recipient(
     country: str = "",
     contact_email: str = "",
 ) -> Recipient:
-    values = {
-        "code": require_code("code", code),
-        "name": require_text("name", name, max_length=160),
-        "recipient_type": require_choice(
-            "recipient_type", recipient_type, declarations.RECIPIENT_TYPES
-        ),
-        "country": optional_country("country", country),
-        "contact_email": optional_email("contact_email", contact_email),
-        "status": "active",
-        "created_at": utc_now(),
-    }
-    with store.transaction():
-        store.ensure_unique_code("recipients", str(values["code"]), "recipient")
-        recipient_id = store.create_record(
-            "recipients", values, "recipient.create", "recipient", f"code={values['code']}"
-        )
-    return get_recipient(store, recipient_id)
+    return create_party(
+        store,
+        SPEC,
+        Recipient,
+        code=code,
+        name=name,
+        party_type=recipient_type,
+        country=country,
+        contact_email=contact_email,
+        status_value="active",
+    )
 
 
 def get_recipient(store: Store, recipient_id: int) -> Recipient:
-    return record_from_row(Recipient, store.require_row("recipient", "recipients", recipient_id))
+    return get_party(store, SPEC, Recipient, recipient_id)
 
 
 def get_recipient_by_code(store: Store, code: str) -> Recipient:
-    row = store.require_by_code("recipient", "recipients", require_code("code", code))
-    return record_from_row(Recipient, row)
+    return get_party_by_code(store, SPEC, Recipient, code)
 
 
 def list_recipients(
     store: Store, *, status: str | None = None, limit: int = 500, offset: int = 0
 ) -> list[Recipient]:
-    limit, offset = require_pagination(limit, offset)
-    wanted = (
-        require_choice("status", status, declarations.RECIPIENT_STATUSES)
-        if status is not None
-        else None
+    wanted = optional_choice("status", status, declarations.RECIPIENT_STATUSES)
+    return store.list_records(
+        "recipients", Recipient, {"status": wanted}, "code, id", limit, offset
     )
-    rows = store.fetch_all(
-        "SELECT * FROM recipients WHERE (? IS NULL OR status = ?)"
-        " ORDER BY code, id LIMIT ? OFFSET ?",
-        (wanted, wanted, limit, offset),
-    )
-    return records_from_rows(Recipient, rows)
 
 
 def set_recipient_status(store: Store, recipient_id: int, status: str) -> Recipient:
-    target = require_choice("status", status, declarations.RECIPIENT_STATUSES)
-    with store.transaction():
-        recipient = get_recipient(store, recipient_id)
-        if recipient.status == target:
-            raise ConflictError(f"recipient {recipient.code} is already {target}")
-        store.execute("UPDATE recipients SET status = ? WHERE id = ?", (target, recipient_id))
-        store.audit(
-            "recipient.status", "recipient", recipient_id, f"{recipient.status} -> {target}"
-        )
-    return get_recipient(store, recipient_id)
+    return set_party_status(store, SPEC, Recipient, recipient_id, status)

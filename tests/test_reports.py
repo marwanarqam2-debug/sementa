@@ -1,4 +1,12 @@
-from conftest import TODAY, make_accession, make_chamber, make_donor, make_lot, make_taxon
+from conftest import (
+    TODAY,
+    make_accession,
+    make_chamber,
+    make_donor,
+    make_lot,
+    make_taxon,
+    make_viability_test,
+)
 from sementa.reports import (
     accessions_without_live_lots,
     audit_trail,
@@ -7,7 +15,6 @@ from sementa.reports import (
     lots_below_viability_floor,
 )
 from sementa.store import Store
-from sementa.viability import record_test
 
 
 def seed_collection(store: Store) -> None:
@@ -16,15 +23,7 @@ def seed_collection(store: Store) -> None:
     chamber_id = make_chamber(store, capacity_lots=4)
     accession_id = make_accession(store, taxon_id, donor_id, acquisition_date="2020-01-15")
     lot_id = make_lot(store, accession_id, chamber_id, harvest_year=2020)
-    record_test(
-        store,
-        lot_id=lot_id,
-        test_date="2026-05-01",
-        seeds_tested=200,
-        normal_seedlings=150,
-        analyst="lab",
-        today=TODAY,
-    )
+    make_viability_test(store, lot_id, normal_seedlings=150)
     make_accession(store, taxon_id, donor_id, number="ACC-0002", acquisition_date="2026-02-01")
 
 

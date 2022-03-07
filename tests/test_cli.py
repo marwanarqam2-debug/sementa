@@ -27,43 +27,23 @@ def run_json(db: str, capsys: pytest.CaptureFixture[str], *args: str) -> tuple[i
 
 
 def seed(db: str) -> None:
+    """One taxon, donor, accession, chamber, and lot via the real CLI."""
     run_ok(db, "init")
     run_ok(
         db,
-        "taxon",
-        "add",
-        "--genus",
-        "Triticum",
-        "--species",
-        "aestivum",
-        "--family",
-        "Poaceae",
+        *"taxon add --genus Triticum --species aestivum --family Poaceae".split(),
         "--storage-behaviour",
         "orthodox",
     )
     run_ok(
         db,
-        "donor",
-        "add",
-        "--code",
-        "DNR-1",
-        "--name",
-        "Institute",
-        "--type",
-        "institution",
+        *"donor add --code DNR-1 --name Institute --type institution".split(),
         "--agreement-status",
         "signed",
     )
     run_ok(
         db,
-        "accession",
-        "add",
-        "--number",
-        "ACC-0001",
-        "--taxon-id",
-        "1",
-        "--donor-id",
-        "1",
+        *"accession add --number ACC-0001 --taxon-id 1 --donor-id 1".split(),
         "--acquisition-date",
         "2022-01-15",
         "--origin-country",
@@ -73,14 +53,7 @@ def seed(db: str) -> None:
     )
     run_ok(
         db,
-        "chamber",
-        "add",
-        "--code",
-        "BASE-1",
-        "--name",
-        "Base vault",
-        "--type",
-        "base",
+        *"chamber add --code BASE-1 --name Base-vault --type base".split(),
         "--temperature-c",
         "-18",
         "--relative-humidity",
@@ -90,14 +63,7 @@ def seed(db: str) -> None:
     )
     run_ok(
         db,
-        "lot",
-        "add",
-        "--code",
-        "LOT-1",
-        "--accession-id",
-        "1",
-        "--chamber-id",
-        "1",
+        *"lot add --code LOT-1 --accession-id 1 --chamber-id 1".split(),
         "--harvest-year",
         "2025",
         "--quantity-seeds",
@@ -108,12 +74,7 @@ def seed(db: str) -> None:
 def record_viability(db: str, normal: str = "196") -> None:
     run_ok(
         db,
-        "viability",
-        "record",
-        "--lot-id",
-        "1",
-        "--test-date",
-        "2026-05-01",
+        *"viability record --lot-id 1 --test-date 2022-05-01".split(),
         "--seeds-tested",
         "200",
         "--normal-seedlings",
@@ -324,3 +285,81 @@ def test_distribution_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) 
     run_ok(db, "distribution", "transition", "1", "shipped")
     run_ok(db, "recipient", "list")
     run_ok(db, "distribution", "list", "--status", "shipped")
+
+
+def test_regeneration_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) -> None:
+    seed(db)
+    record_viability(db, "120")  # 60% germination: below the floor
+    code, payload = run_json(db, capsys, "regeneration", "due")
+    assert code == 1  # candidates exist: negative answer
+    assert isinstance(payload, list) and payload[0]["accession_number"] == "ACC-0001"
+    run_ok(
+        db,
+        "regeneration",
+        "plan",
+        "--code",
+        "REG-1",
+        "--accession-id",
+        "1",
+        "--source-lot-id",
+        "1",
+        "--reason",
+        "low_viability",
+        "--site",
+        "North field",
+    )
+    code, payload = run_json(db, capsys, "regeneration", "due")
+    assert code == 0 and payload == []
+    run_ok(db, "regeneration", "sow", "1", "--seeds-sown", "200", "--sowing-date", "2026-03-01")
+    run_ok(
+        db,
+        "regeneration",
+        "add-plot",
+        "1",
+        "--plot-code",
+        "P1",
+        "--row-count",
+        "10",
+        "--plants",
+        "170",
+    )
+    run_ok(db, "regeneration", "establish", "1", "--plants-established", "170")
+    code, payload = run_json(
+        db,
+        capsys,
+        "regeneration",
+        "harvest",
+        "1",
+        "--harvested-seeds",
+        "20000",
+        "--new-lot-code",
+        "LOT-REG-1",
+        "--chamber-id",
+        "1",
+    )
+    assert code == 0
+    assert isinstance(payload, dict) and payload["multiplication_ratio"] == 100.0
+    assert payload["plot_plants_total"] == 170
+    run_ok(db, "regeneration", "list", "--status", "harvested")
+    run_ok(db, "regeneration", "show", "1")
+    capsys.readouterr()
+    run_ok(
+        db,
+        "regeneration",
+        "plan",
+        "--code",
+        "REG-2",
+        "--accession-id",
+        "1",
+        "--source-lot-id",
+        "1",
+        "--reason",
+        "low_stock",
+        "--site",
+        "North field",
+    )
+    run_ok(db, "regeneration", "close", "2", "cancelled", "--reason", "field flooded")
+    assert (
+        run(db, "regeneration", "sow", "2", "--seeds-sown", "10", "--sowing-date", "2026-03-01")
+        == 1
+    )

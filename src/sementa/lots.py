@@ -16,15 +16,15 @@ from sementa import declarations
 from sementa.accessions import get_accession
 from sementa.chambers import chamber_occupancy, get_chamber
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
-from sementa.records import Record, record_from_row, records_from_rows
+from sementa.records import Record, record_from_row
 from sementa.store import Store, utc_now
 from sementa.taxa import get_taxon
 from sementa.validation import (
+    optional_choice,
     optional_number,
     require_choice,
     require_code,
     require_int,
-    require_pagination,
     require_text,
     resolve_today,
 )
@@ -52,7 +52,7 @@ class SeedLot(Record):
         return self.quantity_seeds * self.thousand_seed_weight_g / 1000.0
 
     def as_dict(self) -> dict[str, object]:
-        data = dataclasses.asdict(self)
+        data = super().as_dict()
         data["estimated_weight_g"] = self.estimated_weight_g
         return data
 
@@ -154,19 +154,18 @@ def list_lots(
     limit: int = 500,
     offset: int = 0,
 ) -> list[SeedLot]:
-    limit, offset = require_pagination(limit, offset)
-    wanted = (
-        require_choice("status", status, declarations.LOT_STATUSES) if status is not None else None
+    return store.list_records(
+        "seed_lots",
+        SeedLot,
+        {
+            "accession_id": accession_id,
+            "chamber_id": chamber_id,
+            "status": optional_choice("status", status, declarations.LOT_STATUSES),
+        },
+        "code, id",
+        limit,
+        offset,
     )
-    rows = store.fetch_all(
-        "SELECT * FROM seed_lots"
-        " WHERE (? IS NULL OR accession_id = ?)"
-        " AND (? IS NULL OR chamber_id = ?)"
-        " AND (? IS NULL OR status = ?)"
-        " ORDER BY code, id LIMIT ? OFFSET ?",
-        (accession_id, accession_id, chamber_id, chamber_id, wanted, wanted, limit, offset),
-    )
-    return records_from_rows(SeedLot, rows)
 
 
 def split_lot(
@@ -186,9 +185,7 @@ def split_lot(
             )
         target_chamber = chamber_id if chamber_id is not None else parent.chamber_id
         _check_placement(store, parent.accession_id, target_chamber)
-        duplicate = store.fetch_one("SELECT id FROM seed_lots WHERE code = ?", (code,))
-        if duplicate is not None:
-            raise ConflictError(f"seed lot code already exists: {code}")
+        store.ensure_unique_code("seed_lots", code, "seed lot")
         child_id = store.insert(
             "seed_lots",
             {

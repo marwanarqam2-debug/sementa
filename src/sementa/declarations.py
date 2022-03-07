@@ -87,3 +87,31 @@ REQUEST_TRANSITIONS: dict[str, tuple[str, ...]] = {
 }
 MTA_STATUSES = ("none", "pending", "signed")
 PAYMENT_STATUSES = ("unpaid", "paid", "waived")
+
+
+REGENERATION_REASONS = (
+    "low_viability",
+    "low_stock",
+    "initial_multiplication",
+    "safety_duplication",
+    "characterization",
+)
+REGENERATION_STATUSES = ("planned", "sown", "growing", "harvested", "failed", "cancelled")
+REGENERATION_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "planned": ("sown", "cancelled"),
+    "sown": ("growing", "failed"),
+    "growing": ("harvested", "failed"),
+    "harvested": (),
+    "failed": (),
+    "cancelled": (),
+}
+ISOLATION_METHODS = ("none", "distance", "cage", "bagging", "temporal")
+# Minimum established plants at harvest per mating system. Outcrossing
+# material bottlenecks fastest, so it carries the largest floor.
+MINIMUM_REGENERATION_POPULATION: dict[str, int] = {
+    "selfing": 10,
+    "apomictic": 10,
+    "mixed": 30,
+    "unknown": 30,
+    "outcrossing": 50,
+}

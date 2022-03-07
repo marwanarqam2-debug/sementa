@@ -14,9 +14,10 @@ import datetime
 
 from sementa import declarations
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
-from sementa.records import Record, record_from_row, records_from_rows
+from sementa.records import Record, record_from_row
 from sementa.store import Store, utc_now
 from sementa.validation import (
+    optional_choice,
     optional_country,
     optional_text,
     parse_date,
@@ -24,7 +25,6 @@ from sementa.validation import (
     require_code,
     require_coordinates,
     require_int,
-    require_pagination,
     require_text,
     resolve_today,
 )
@@ -47,11 +47,6 @@ class Accession(Record):
     status: str
     deaccession_reason: str
     created_at: str
-
-    def as_dict(self) -> dict[str, object]:
-        data = dataclasses.asdict(self)
-        data["acquisition_date"] = self.acquisition_date.isoformat()
-        return data
 
 
 def create_accession(
@@ -142,22 +137,18 @@ def list_accessions(
     limit: int = 500,
     offset: int = 0,
 ) -> list[Accession]:
-    limit, offset = require_pagination(limit, offset)
-    wanted_status = (
-        require_choice("status", status, declarations.ACCESSION_STATUSES)
-        if status is not None
-        else None
+    return store.list_records(
+        "accessions",
+        Accession,
+        {
+            "taxon_id": taxon_id,
+            "status": optional_choice("status", status, declarations.ACCESSION_STATUSES),
+            "origin_country": optional_country("origin_country", origin_country) or None,
+        },
+        "number, id",
+        limit,
+        offset,
     )
-    country = optional_country("origin_country", origin_country) or None
-    rows = store.fetch_all(
-        "SELECT * FROM accessions"
-        " WHERE (? IS NULL OR taxon_id = ?)"
-        " AND (? IS NULL OR status = ?)"
-        " AND (? IS NULL OR origin_country = ?)"
-        " ORDER BY number, id LIMIT ? OFFSET ?",
-        (taxon_id, taxon_id, wanted_status, wanted_status, country, country, limit, offset),
-    )
-    return records_from_rows(Accession, rows)
 
 
 def set_accession_status(

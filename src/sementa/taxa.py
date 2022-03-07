@@ -43,7 +43,7 @@ class Taxon(Record):
         return f"{name} {self.authority}" if self.authority else name
 
     def as_dict(self) -> dict[str, object]:
-        data = dataclasses.asdict(self)
+        data = super().as_dict()
         data["binomial"] = self.binomial
         return data
 

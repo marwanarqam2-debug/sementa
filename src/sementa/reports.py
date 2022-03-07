@@ -13,7 +13,7 @@ from sementa import declarations
 from sementa.accessions import count_accessions
 from sementa.store import Store
 from sementa.taxa import count_taxa
-from sementa.validation import require_pagination, resolve_today
+from sementa.validation import require_int, require_pagination, resolve_today
 from sementa.viability import lots_due_for_retest
 
 
@@ -185,3 +185,59 @@ def audit_trail(
         }
         for row in rows
     ]
+
+
+def regeneration_candidates(
+    store: Store, *, low_stock_threshold: int = 1500
+) -> list[dict[str, object]]:
+    """Active accessions needing regeneration: low stock or low viability.
+
+    One grouped query; an accession already in a live grow-out is
+    excluded so the due list never double-books field capacity.
+    """
+    threshold = require_int("low_stock_threshold", low_stock_threshold, minimum=0)
+    rows = store.fetch_all(
+        """
+        SELECT acc.id AS accession_id, acc.number AS accession_number,
+               COALESCE(SUM(CASE WHEN lot.status IN ('available','reserved')
+                                 THEN lot.quantity_seeds ELSE 0 END), 0) AS live_seeds,
+               (SELECT 100.0 * t.normal_seedlings / t.seeds_tested
+                FROM viability_tests AS t JOIN seed_lots AS tested
+                  ON tested.id = t.lot_id
+                WHERE tested.accession_id = acc.id
+                ORDER BY t.test_date DESC, t.id DESC LIMIT 1) AS latest_germination
+        FROM accessions AS acc
+        LEFT JOIN seed_lots AS lot ON lot.accession_id = acc.id
+        WHERE acc.status = 'active'
+          AND NOT EXISTS (SELECT 1 FROM regeneration_cycles AS cycle
+                          WHERE cycle.accession_id = acc.id
+                            AND cycle.status IN ('planned','sown','growing'))
+        GROUP BY acc.id
+        HAVING live_seeds < ? OR (latest_germination IS NOT NULL AND latest_germination < ?)
+        ORDER BY live_seeds, acc.number
+        """,
+        (threshold, declarations.REGENERATION_VIABILITY_FLOOR),
+    )
+    candidates: list[dict[str, object]] = []
+    for row in rows:
+        germination = row["latest_germination"]
+        reasons = []
+        if int(row["live_seeds"]) < threshold:
+            reasons.append("low_stock")
+        if (
+            germination is not None
+            and float(germination) < declarations.REGENERATION_VIABILITY_FLOOR
+        ):
+            reasons.append("below_viability_floor")
+        candidates.append(
+            {
+                "accession_id": int(row["accession_id"]),
+                "accession_number": str(row["accession_number"]),
+                "live_seeds": int(row["live_seeds"]),
+                "latest_germination_percent": (
+                    round(float(germination), 2) if germination is not None else None
+                ),
+                "reasons": reasons,
+            }
+        )
+    return candidates

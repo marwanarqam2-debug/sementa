@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import dataclasses
 import datetime
+import functools
 import sqlite3
 import types
 import typing
@@ -31,7 +32,13 @@ class Record:
     def as_dict(self) -> dict[str, object]:
         if not dataclasses.is_dataclass(self):
             raise StoreError(f"{type(self).__name__} is not a dataclass record")
-        return typing.cast(dict[str, object], dataclasses.asdict(self))
+        data = typing.cast(dict[str, object], dataclasses.asdict(self))
+        # Dates render as ISO strings everywhere; entities only
+        # override as_dict to add derived fields on top of this.
+        return {
+            key: value.isoformat() if isinstance(value, datetime.date) else value
+            for key, value in data.items()
+        }
 
 
 def _convert(field: str, hint: object, value: object) -> object:
@@ -54,10 +61,15 @@ def _convert(field: str, hint: object, value: object) -> object:
     raise StoreError(f"unsupported type for field {field}: {hint!r}")
 
 
+@functools.cache
+def _hints(record_type: type[object]) -> dict[str, object]:
+    return typing.cast(dict[str, object], typing.get_type_hints(record_type))
+
+
 def record_from_row(record_type: type[RecordT], row: sqlite3.Row) -> RecordT:
     if not dataclasses.is_dataclass(record_type):
         raise StoreError(f"{record_type!r} is not a dataclass")
-    hints = typing.get_type_hints(record_type)
+    hints = _hints(record_type)
     values: dict[str, object] = {}
     for field in dataclasses.fields(record_type):
         if field.name not in set(row.keys()):

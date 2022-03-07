@@ -62,3 +62,18 @@ stock. Payment and MTA state freeze on rejected/cancelled
 requests. `distribution show` accepts a request id or its code;
 `mission show ID` reports the mission's accession count and
 `accession show NUMBER` its seeds in live lots.
+
+## Regeneration
+
+`regeneration due` lists active accessions with low live stock or
+latest germination below the 85% floor, excluding accessions already
+in a live grow-out (exit 1 when any are due). Plan a cycle with
+`regeneration plan` (outcrossing or mixed-mating taxa must name an
+isolation method; distance isolation needs its distance), sow with
+`regeneration sow` (seed is deducted from the source lot at sowing,
+not at planning), record plots and established plants, then
+`regeneration harvest` creates the fresh lot. Harvest refuses to
+complete below the minimum population for the mating system (50
+plants for outcrossing material) unless a waiver reason is recorded,
+because a tiny grow-out bottlenecks genetic diversity. A failed
+cycle keeps its sown seed consumed; a cancelled plan took nothing.

@@ -4,7 +4,7 @@ import pytest
 
 from conftest import TODAY
 from sementa.errors import RuleRefusedError, ValidationError
-from sementa.lots import discard_lot
+from sementa.lots import adjust_lot_quantity, discard_lot
 from sementa.store import Store
 from sementa.viability import (
     latest_test,
@@ -133,3 +133,17 @@ def test_lots_due_for_retest(store: Store, lot_id: int) -> None:
     assert [d.lot_code for d in later] == ["LOT-1"]
     assert later[0].overdue_days is not None and later[0].overdue_days > 0
     assert [t.id for t in list_tests(store, lot_id=lot_id)] == [test.id]
+
+
+def test_depleted_lot_accepts_no_test(store: Store, lot_id: int) -> None:
+    adjust_lot_quantity(store, lot_id, delta=-5000, reason="distributed in full")
+    with pytest.raises(ValidationError, match="exceeds lot"):
+        record_test(
+            store,
+            lot_id=lot_id,
+            test_date="2026-05-01",
+            seeds_tested=1,
+            normal_seedlings=1,
+            analyst="lab",
+            today=TODAY,
+        )
