@@ -12,7 +12,13 @@ import argparse
 import sys
 from collections.abc import Callable, Sequence
 
-from sementa import __version__, cli_operations, cli_regeneration, cli_registry
+from sementa import (
+    __version__,
+    cli_characterization,
+    cli_operations,
+    cli_regeneration,
+    cli_registry,
+)
 from sementa.cli_registry import HandlerResult
 from sementa.errors import SementaError
 from sementa.render import render_json, render_payload
@@ -37,6 +43,7 @@ HANDLERS: dict[str, Handler] = {
     "recipient": cli_operations.handle_recipient,
     "distribution": cli_operations.handle_distribution,
     "regeneration": cli_regeneration.handle_regeneration,
+    "characterization": cli_characterization.handle_characterization,
 }
 
 
@@ -59,6 +66,7 @@ def build_parser() -> argparse.ArgumentParser:
     cli_registry.add_registry_commands(subparsers)
     cli_operations.add_operation_commands(subparsers)
     cli_regeneration.add_regeneration_commands(subparsers)
+    cli_characterization.add_characterization_commands(subparsers)
     return parser
 
 

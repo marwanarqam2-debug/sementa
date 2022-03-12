@@ -363,3 +363,80 @@ def test_regeneration_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) 
         run(db, "regeneration", "sow", "2", "--seeds-sown", "10", "--sowing-date", "2026-03-01")
         == 1
     )
+
+
+def test_characterization_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) -> None:
+    seed(db)
+    run_ok(
+        db,
+        *"characterization define-trait --code PLANT-HEIGHT".split(),
+        "--name",
+        "Plant height",
+        "--type",
+        "quantitative",
+        "--unit",
+        "cm",
+        "--minimum-value",
+        "10",
+        "--maximum-value",
+        "300",
+        "--core",
+    )
+    run_ok(
+        db,
+        *"characterization define-trait --code AWN-COLOUR".split(),
+        "--name",
+        "Awn colour",
+        "--type",
+        "qualitative",
+        "--scale-values",
+        "white,red,black",
+        "--core",
+    )
+    code, payload = run_json(db, capsys, "characterization", "gaps")
+    assert code == 1 and isinstance(payload, list) and len(payload) == 1
+    run_ok(
+        db,
+        *"characterization observe --accession-id 1 --trait-id 1".split(),
+        "--observed-date",
+        "2026-05-20",
+        "--numeric-value",
+        "121.5",
+        "--sample-size",
+        "20",
+        "--observer",
+        "field-team",
+    )
+    assert (
+        run(
+            db,
+            *"characterization observe --accession-id 1 --trait-id 2".split(),
+            "--observed-date",
+            "2026-05-20",
+            "--text-value",
+            "purple",
+            "--observer",
+            "field-team",
+        )
+        == 2
+    )
+    run_ok(
+        db,
+        *"characterization observe --accession-id 1 --trait-id 2".split(),
+        "--observed-date",
+        "2026-05-20",
+        "--text-value",
+        "red",
+        "--observer",
+        "field-team",
+    )
+    code, payload = run_json(db, capsys, "characterization", "summary", "1")
+    assert code == 0 and isinstance(payload, dict)
+    assert payload["core_traits_covered"] == 2
+    code, payload = run_json(db, capsys, "characterization", "stats", "1")
+    assert code == 0 and isinstance(payload, dict) and payload["mean"] == 121.5
+    run_ok(db, "characterization", "traits")
+    run_ok(db, "characterization", "trait", "2")
+    run_ok(db, "characterization", "observations", "--accession-id", "1")
+    code, payload = run_json(db, capsys, "characterization", "gaps")
+    assert code == 0 and payload == []

@@ -115,3 +115,5 @@ MINIMUM_REGENERATION_POPULATION: dict[str, int] = {
     "unknown": 30,
     "outcrossing": 50,
 }
+
+TRAIT_TYPES = ("quantitative", "qualitative")
