@@ -77,3 +77,17 @@ complete below the minimum population for the mating system (50
 plants for outcrossing material) unless a waiver reason is recorded,
 because a tiny grow-out bottlenecks genetic diversity. A failed
 cycle keeps its sown seed consumed; a cancelled plan took nothing.
+
+## Characterization
+
+Define each trait once (`characterization define-trait`): quantitative
+traits carry a unit and plausible range, qualitative traits a closed
+scale of states. Observations (`characterization observe`) are
+validated against the definition, so unit slips and invented scale
+states fail at entry; an observation can link to the regeneration
+cycle it was scored in. Mark descriptor traits `--core` and
+`characterization gaps` lists active accessions still missing one
+(exit 1 when any). `characterization summary ACCESSION_ID` shows the
+latest value per trait; `characterization stats TRAIT_ID` gives the
+collection-wide distribution (mean, spread, and range, or state
+counts for qualitative traits).
