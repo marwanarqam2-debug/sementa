@@ -59,9 +59,8 @@ def create_party(
         "created_at": utc_now(),
     }
     with store.transaction():
-        store.ensure_unique_code(spec.table, str(values["code"]), spec.entity)
-        party_id = store.create_record(
-            spec.table, values, f"{spec.entity}.create", spec.entity, f"code={values['code']}"
+        party_id = store.create_coded_record(
+            spec.table, values, spec.entity, f"{spec.entity}.create"
         )
     return get_party(store, spec, record_type, party_id)
 

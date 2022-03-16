@@ -15,19 +15,11 @@ import dataclasses
 import datetime
 import math
 
-from sementa import declarations
+from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import get_lot
 from sementa.records import Record, record_from_row
 from sementa.store import Store, utc_now
-from sementa.validation import (
-    optional_text,
-    parse_date,
-    require_choice,
-    require_int,
-    require_text,
-    resolve_today,
-)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -116,31 +108,33 @@ def record_test(
     notes: str = "",
     today: datetime.date | None = None,
 ) -> ViabilityTest:
-    tested_on = parse_date("test_date", test_date)
-    effective_today = resolve_today(today)
+    tested_on = validation.parse_date("test_date", test_date)
+    effective_today = validation.resolve_today(today)
     if tested_on > effective_today:
         raise ValidationError(f"test_date {tested_on} is in the future")
-    tested = require_int("seeds_tested", seeds_tested, minimum=1)
+    tested = validation.require_int("seeds_tested", seeds_tested, minimum=1)
     counts = {
-        "normal_seedlings": require_int("normal_seedlings", normal_seedlings, minimum=0),
-        "abnormal_seedlings": require_int("abnormal_seedlings", abnormal_seedlings, minimum=0),
-        "dormant_seeds": require_int("dormant_seeds", dormant_seeds, minimum=0),
-        "dead_seeds": require_int("dead_seeds", dead_seeds, minimum=0),
+        "normal_seedlings": validation.require_int("normal_seedlings", normal_seedlings, minimum=0),
+        "abnormal_seedlings": validation.require_int(
+            "abnormal_seedlings", abnormal_seedlings, minimum=0
+        ),
+        "dormant_seeds": validation.require_int("dormant_seeds", dormant_seeds, minimum=0),
+        "dead_seeds": validation.require_int("dead_seeds", dead_seeds, minimum=0),
     }
     if sum(counts.values()) > tested:
         raise ValidationError(
             f"outcome counts sum to {sum(counts.values())}, more than" f" seeds_tested {tested}"
         )
     values = {
-        "lot_id": require_int("lot_id", lot_id, minimum=1),
+        "lot_id": validation.require_int("lot_id", lot_id, minimum=1),
         "test_date": tested_on.isoformat(),
-        "method": require_choice("method", method, declarations.TEST_METHODS),
-        "purpose": require_choice("purpose", purpose, declarations.TEST_PURPOSES),
-        "replicates": require_int("replicates", replicates, minimum=1, maximum=16),
+        "method": validation.require_choice("method", method, declarations.TEST_METHODS),
+        "purpose": validation.require_choice("purpose", purpose, declarations.TEST_PURPOSES),
+        "replicates": validation.require_int("replicates", replicates, minimum=1, maximum=16),
         "seeds_tested": tested,
         **counts,
-        "analyst": require_text("analyst", analyst, max_length=120),
-        "notes": optional_text("notes", notes, max_length=500),
+        "analyst": validation.require_text("analyst", analyst, max_length=120),
+        "notes": validation.optional_text("notes", notes, max_length=500),
         "created_at": utc_now(),
     }
     with store.transaction():
@@ -247,7 +241,7 @@ def lots_due_for_retest(
     arithmetic then runs per lot in Python because the interval rule
     is domain logic, not aggregation.
     """
-    effective_today = resolve_today(today)
+    effective_today = validation.resolve_today(today)
     rows = store.fetch_all(
         """
         SELECT lot.id AS lot_id, lot.code AS lot_code,

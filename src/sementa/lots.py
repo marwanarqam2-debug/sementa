@@ -12,22 +12,13 @@ from __future__ import annotations
 import dataclasses
 import datetime
 
-from sementa import declarations
+from sementa import declarations, validation
 from sementa.accessions import get_accession
 from sementa.chambers import chamber_occupancy, get_chamber
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.records import Record, record_from_row
 from sementa.store import Store, utc_now
 from sementa.taxa import get_taxon
-from sementa.validation import (
-    optional_choice,
-    optional_number,
-    require_choice,
-    require_code,
-    require_int,
-    require_text,
-    resolve_today,
-)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -106,22 +97,24 @@ def create_lot(
     container_type: str = "foil_pouch",
     today: datetime.date | None = None,
 ) -> SeedLot:
-    effective_today = resolve_today(today)
-    year = require_int("harvest_year", harvest_year, minimum=1900, maximum=effective_today.year)
+    effective_today = validation.resolve_today(today)
+    year = validation.require_int(
+        "harvest_year", harvest_year, minimum=1900, maximum=effective_today.year
+    )
     values = {
-        "code": require_code("code", code),
-        "accession_id": require_int("accession_id", accession_id, minimum=1),
+        "code": validation.require_code("code", code),
+        "accession_id": validation.require_int("accession_id", accession_id, minimum=1),
         "chamber_id": chamber_id,
         "parent_lot_id": None,
         "harvest_year": year,
-        "quantity_seeds": require_int("quantity_seeds", quantity_seeds, minimum=0),
-        "thousand_seed_weight_g": optional_number(
+        "quantity_seeds": validation.require_int("quantity_seeds", quantity_seeds, minimum=0),
+        "thousand_seed_weight_g": validation.optional_number(
             "thousand_seed_weight_g", thousand_seed_weight_g, minimum=0.001, maximum=10000.0
         ),
-        "moisture_percent": optional_number(
+        "moisture_percent": validation.optional_number(
             "moisture_percent", moisture_percent, minimum=0.0, maximum=100.0
         ),
-        "container_type": require_choice(
+        "container_type": validation.require_choice(
             "container_type", container_type, declarations.CONTAINER_TYPES
         ),
         "status": "available" if int(quantity_seeds) > 0 else "depleted",
@@ -129,9 +122,8 @@ def create_lot(
     }
     with store.transaction():
         _check_placement(store, accession_id, chamber_id)
-        store.ensure_unique_code("seed_lots", str(values["code"]), "seed lot")
-        lot_id = store.create_record(
-            "seed_lots", values, "lot.create", "seed_lot", f"code={values['code']}"
+        lot_id = store.create_coded_record(
+            "seed_lots", values, "seed lot", "lot.create", "seed_lot"
         )
     return get_lot(store, lot_id)
 
@@ -141,7 +133,7 @@ def get_lot(store: Store, lot_id: int) -> SeedLot:
 
 
 def get_lot_by_code(store: Store, code: str) -> SeedLot:
-    row = store.require_by_code("seed lot", "seed_lots", require_code("code", code))
+    row = store.require_by_code("seed lot", "seed_lots", validation.require_code("code", code))
     return record_from_row(SeedLot, row)
 
 
@@ -160,7 +152,7 @@ def list_lots(
         {
             "accession_id": accession_id,
             "chamber_id": chamber_id,
-            "status": optional_choice("status", status, declarations.LOT_STATUSES),
+            "status": validation.optional_choice("status", status, declarations.LOT_STATUSES),
         },
         "code, id",
         limit,
@@ -172,8 +164,8 @@ def split_lot(
     store: Store, lot_id: int, *, new_code: str, quantity_seeds: int, chamber_id: int | None = None
 ) -> SeedLot:
     """Split off a child lot; the parent keeps the remainder, atomically."""
-    quantity = require_int("quantity_seeds", quantity_seeds, minimum=1)
-    code = require_code("new_code", new_code)
+    quantity = validation.require_int("quantity_seeds", quantity_seeds, minimum=1)
+    code = validation.require_code("new_code", new_code)
     with store.transaction():
         parent = get_lot(store, lot_id)
         if parent.status not in ("available", "reserved"):
@@ -213,10 +205,10 @@ def split_lot(
 
 def adjust_lot_quantity(store: Store, lot_id: int, *, delta: int, reason: str) -> SeedLot:
     """Recorded quantity correction; the reason is mandatory and audited."""
-    change = require_int("delta", delta, minimum=-(10**9), maximum=10**9)
+    change = validation.require_int("delta", delta, minimum=-(10**9), maximum=10**9)
     if change == 0:
         raise ValidationError("delta must not be zero")
-    note = require_text("reason", reason, max_length=300)
+    note = validation.require_text("reason", reason, max_length=300)
     with store.transaction():
         lot = get_lot(store, lot_id)
         if lot.status == "discarded":
@@ -252,7 +244,7 @@ def move_lot(store: Store, lot_id: int, chamber_id: int | None) -> SeedLot:
 
 
 def discard_lot(store: Store, lot_id: int, *, reason: str) -> SeedLot:
-    note = require_text("reason", reason, max_length=300)
+    note = validation.require_text("reason", reason, max_length=300)
     with store.transaction():
         lot = get_lot(store, lot_id)
         if lot.status == "discarded":
