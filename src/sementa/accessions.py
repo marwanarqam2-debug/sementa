@@ -20,7 +20,6 @@ from sementa.store import Store, utc_now
 
 @dataclasses.dataclass(frozen=True)
 class Accession(Record):
-    id: int
     number: str
     taxon_id: int
     donor_id: int | None
@@ -106,7 +105,7 @@ def create_accession(
 
 
 def get_accession(store: Store, accession_id: int) -> Accession:
-    return record_from_row(Accession, store.require_row("accession", "accessions", accession_id))
+    return store.record("accessions", "accession", Accession, accession_id)
 
 
 def get_accession_by_number(store: Store, number: str) -> Accession:
@@ -154,6 +153,17 @@ def set_accession_status(
             )
         if accession.status == target:
             raise ConflictError(f"accession {accession.number} is already {target}")
+        if accession.status == "quarantine" and target == "active":
+            open_cases = store.fetch_one(
+                "SELECT COUNT(*) AS n FROM quarantine_cases WHERE accession_id = ?"
+                " AND status IN ('open','inspection','treatment')",
+                (accession_id,),
+            )
+            if open_cases is not None and int(open_cases["n"]):
+                raise RuleRefusedError(
+                    f"accession {accession.number} has {open_cases['n']} open quarantine"
+                    " case(s); clear the case, not just the status"
+                )
         stored_reason = accession.deaccession_reason
         if target == "deaccessioned":
             stored_reason = validation.require_text("reason", reason, max_length=300)
@@ -177,7 +187,6 @@ def count_accessions(store: Store, *, status: str | None = None) -> int:
         else None
     )
     row = store.fetch_one(
-        "SELECT COUNT(*) AS n FROM accessions WHERE (? IS NULL OR status = ?)",
-        (wanted, wanted),
+        "SELECT COUNT(*) AS n FROM accessions WHERE (? IS NULL OR status = ?)", (wanted, wanted)
     )
     return int(row["n"]) if row is not None else 0

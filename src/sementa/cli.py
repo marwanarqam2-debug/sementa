@@ -16,6 +16,7 @@ from sementa import (
     __version__,
     cli_characterization,
     cli_operations,
+    cli_quarantine,
     cli_regeneration,
     cli_registry,
 )
@@ -44,13 +45,14 @@ HANDLERS: dict[str, Handler] = {
     "distribution": cli_operations.handle_distribution,
     "regeneration": cli_regeneration.handle_regeneration,
     "characterization": cli_characterization.handle_characterization,
+    "quarantine": cli_quarantine.handle_quarantine,
+    "phyto": cli_quarantine.handle_phyto,
 }
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="sementa",
-        description="Seed bank and plant genetic resources operations.",
+        prog="sementa", description="Seed bank and plant genetic resources operations."
     )
     parser.add_argument("--version", action="version", version=f"sementa {__version__}")
     parser.add_argument("--db", default="sementa.db", help="database path (default sementa.db)")
@@ -67,6 +69,7 @@ def build_parser() -> argparse.ArgumentParser:
     cli_operations.add_operation_commands(subparsers)
     cli_regeneration.add_regeneration_commands(subparsers)
     cli_characterization.add_characterization_commands(subparsers)
+    cli_quarantine.add_quarantine_commands(subparsers)
     return parser
 
 

@@ -20,6 +20,7 @@ from sementa import declarations, validation
 from sementa.distribution_rules import check_approvable, move_seed
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.lots import get_lot
+from sementa.phyto import valid_certificate_for
 from sementa.recipients import get_recipient
 from sementa.records import Record, record_from_row, records_from_rows
 from sementa.store import Store, utc_now
@@ -27,7 +28,6 @@ from sementa.store import Store, utc_now
 
 @dataclasses.dataclass(frozen=True)
 class DistributionRequest(Record):
-    id: int
     code: str
     recipient_id: int
     purpose: str
@@ -56,7 +56,6 @@ class DistributionRequest(Record):
 
 @dataclasses.dataclass(frozen=True)
 class DistributionItem(Record):
-    id: int
     request_id: int
     lot_id: int
     quantity_seeds: int
@@ -109,17 +108,15 @@ def create_request(
 
 
 def get_request(store: Store, request_id: int) -> DistributionRequest:
-    return record_from_row(
-        DistributionRequest,
-        store.require_row("distribution request", "distribution_requests", request_id),
+    return store.record(
+        "distribution_requests", "distribution request", DistributionRequest, request_id
     )
 
 
 def get_request_by_code(store: Store, code: str) -> DistributionRequest:
-    row = store.require_by_code(
-        "distribution request", "distribution_requests", validation.require_code("code", code)
+    return store.record_by_code(
+        "distribution_requests", "distribution request", DistributionRequest, code
     )
-    return record_from_row(DistributionRequest, row)
 
 
 def list_requests(
@@ -196,8 +193,7 @@ def remove_item(store: Store, request_id: int, item_id: int) -> None:
                 f"request {request.code} is {request.status}; items change only in draft"
             )
         item = record_from_row(
-            DistributionItem,
-            store.require_row("distribution item", "distribution_items", item_id),
+            DistributionItem, store.require_row("distribution item", "distribution_items", item_id)
         )
         if item.request_id != request_id:
             raise NotFoundError("distribution item", item_id)
@@ -246,6 +242,15 @@ def transition_request(
             if request.payment_status == "unpaid":
                 raise RuleRefusedError(
                     f"request {request.code} cannot ship while payment is unpaid"
+                )
+            recipient = get_recipient(store, request.recipient_id)
+            if (
+                recipient.country
+                and valid_certificate_for(store, request_id, effective_today) is None
+            ):
+                raise RuleRefusedError(
+                    f"request {request.code} ships to {recipient.country} without a"
+                    " valid phytosanitary certificate"
                 )
             store.execute(
                 "UPDATE distribution_requests SET shipped_date = ? WHERE id = ?",
@@ -296,8 +301,7 @@ def set_payment(store: Store, request_id: int, payment_status: str) -> Distribut
         if request.payment_status == target:
             raise ConflictError(f"request {request.code} payment is already {target}")
         store.execute(
-            "UPDATE distribution_requests SET payment_status = ? WHERE id = ?",
-            (target, request_id),
+            "UPDATE distribution_requests SET payment_status = ? WHERE id = ?", (target, request_id)
         )
         store.audit(
             "distribution.payment",
