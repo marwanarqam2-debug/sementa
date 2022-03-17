@@ -3,7 +3,7 @@
 Sementa is a command-line operations system for seed banks and plant
 genetic resources collections: taxa, donors, collecting missions,
 accessions, storage chambers, seed lots, viability (germination)
-testing, regeneration grow-outs, trait characterization, and distribution under material
+testing, regeneration grow-outs, trait characterization, quarantine, and distribution under material
 transfer agreements, with cross-entity rules, reporting, CSV import/export,
 verified backup/restore, and an audit trail for every mutation.
 
@@ -62,6 +62,9 @@ input or environment.
   and a due list for low-stock or below-floor accessions.
 - Characterization: traits defined with units/ranges or closed
   scales, observations validated against them, core-trait gaps.
+- Quarantine: cases drive accession status, clearance needs a
+  negative inspection after treatment, and international shipment
+  needs a valid phytosanitary certificate.
 - Audit: every mutation attributed to an actor in the same
   transaction. Attribution, not authentication — see `SECURITY.md`.
 

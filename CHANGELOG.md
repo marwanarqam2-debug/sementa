@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.5.0] - 2023-12-22
+
+### Added
+
+- Quarantine cases with inspections, treatments, withholding periods, clearance and condemnation rules driving accession status; phytosanitary certificates gating international distribution shipment, with expiry and revocation.
+
+### Changed
+
+- Record primary key declared once in the base class; get-by-id/by-code unified in the store; repeated test scaffolding replaced by shared helpers.
+
 ## [0.4.0] - 2023-12-22
 
 ### Added

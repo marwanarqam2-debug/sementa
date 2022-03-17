@@ -91,3 +91,18 @@ cycle it was scored in. Mark descriptor traits `--core` and
 latest value per trait; `characterization stats TRAIT_ID` gives the
 collection-wide distribution (mean, spread, and range, or state
 counts for qualitative traits).
+
+## Quarantine and phytosanitary certificates
+
+`quarantine open` quarantines the accession in the same transaction;
+the accession cannot be released by status alone while a case is
+open. Record inspections and treatments on the case; `quarantine
+clear` requires a negative inspection after the last treatment and
+after any withholding period, with no positive result since.
+`quarantine condemn` discards the lot and deaccessions the accession
+when no other case remains. `quarantine stale` lists ageing open
+cases and `quarantine stats` the case load and clearance rate.
+International distribution (a recipient with a country on record)
+cannot ship without a phytosanitary certificate valid on the
+shipment date: record one with `phyto issue`, watch `phyto expiring`,
+and `phyto revoke` when an authority withdraws it.
