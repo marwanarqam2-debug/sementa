@@ -11,18 +11,10 @@ from __future__ import annotations
 
 import dataclasses
 
-from sementa import declarations
+from sementa import declarations, validation
 from sementa.errors import ConflictError, RuleRefusedError
 from sementa.records import Record, record_from_row
 from sementa.store import Store, utc_now
-from sementa.validation import (
-    optional_choice,
-    require_choice,
-    require_code,
-    require_int,
-    require_number,
-    require_text,
-)
 
 # Plausible condition envelopes per chamber type: (min_temp, max_temp,
 # max_relative_humidity). Deliberately generous; they catch unit and
@@ -58,27 +50,24 @@ def create_chamber(
     relative_humidity: float,
     capacity_lots: int,
 ) -> Chamber:
-    kind = require_choice("chamber_type", chamber_type, declarations.CHAMBER_TYPES)
+    kind = validation.require_choice("chamber_type", chamber_type, declarations.CHAMBER_TYPES)
     min_temp, max_temp, max_rh = CONDITION_ENVELOPES[kind]
     values = {
-        "code": require_code("code", code),
-        "name": require_text("name", name, max_length=160),
+        "code": validation.require_code("code", code),
+        "name": validation.require_text("name", name, max_length=160),
         "chamber_type": kind,
-        "temperature_c": require_number(
+        "temperature_c": validation.require_number(
             "temperature_c", temperature_c, minimum=min_temp, maximum=max_temp
         ),
-        "relative_humidity": require_number(
+        "relative_humidity": validation.require_number(
             "relative_humidity", relative_humidity, minimum=0.0, maximum=max_rh
         ),
-        "capacity_lots": require_int("capacity_lots", capacity_lots, minimum=1),
+        "capacity_lots": validation.require_int("capacity_lots", capacity_lots, minimum=1),
         "status": "operational",
         "created_at": utc_now(),
     }
     with store.transaction():
-        store.ensure_unique_code("chambers", str(values["code"]), "chamber")
-        chamber_id = store.create_record(
-            "chambers", values, "chamber.create", "chamber", f"code={values['code']}"
-        )
+        chamber_id = store.create_coded_record("chambers", values, "chamber", "chamber.create")
     return get_chamber(store, chamber_id)
 
 
@@ -87,7 +76,7 @@ def get_chamber(store: Store, chamber_id: int) -> Chamber:
 
 
 def get_chamber_by_code(store: Store, code: str) -> Chamber:
-    row = store.require_by_code("chamber", "chambers", require_code("code", code))
+    row = store.require_by_code("chamber", "chambers", validation.require_code("code", code))
     return record_from_row(Chamber, row)
 
 
@@ -97,7 +86,7 @@ def list_chambers(
     return store.list_records(
         "chambers",
         Chamber,
-        {"status": optional_choice("status", status, declarations.CHAMBER_STATUSES)},
+        {"status": validation.optional_choice("status", status, declarations.CHAMBER_STATUSES)},
         "code, id",
         limit,
         offset,
@@ -117,7 +106,7 @@ def chamber_occupancy(store: Store, chamber_id: int) -> tuple[int, int]:
 
 
 def set_chamber_status(store: Store, chamber_id: int, status: str) -> Chamber:
-    target = require_choice("status", status, declarations.CHAMBER_STATUSES)
+    target = validation.require_choice("status", status, declarations.CHAMBER_STATUSES)
     with store.transaction():
         chamber = get_chamber(store, chamber_id)
         if chamber.status == target:

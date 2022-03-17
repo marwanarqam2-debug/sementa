@@ -10,18 +10,10 @@ from __future__ import annotations
 
 import dataclasses
 
-from sementa import declarations
+from sementa import declarations, validation
 from sementa.errors import ConflictError
 from sementa.records import Record, record_from_row, records_from_rows
 from sementa.store import Store, utc_now
-from sementa.validation import (
-    optional_text,
-    require_choice,
-    require_epithet,
-    require_latin_name,
-    require_pagination,
-    require_text,
-)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -61,16 +53,16 @@ def create_taxon(
     storage_behaviour: str = "unknown",
 ) -> Taxon:
     values = {
-        "genus": require_latin_name("genus", genus),
-        "species": require_epithet("species", species),
-        "authority": optional_text("authority", authority, max_length=80),
-        "family": require_latin_name("family", family),
-        "common_name": optional_text("common_name", common_name, max_length=120),
-        "life_form": require_choice("life_form", life_form, declarations.LIFE_FORMS),
-        "mating_system": require_choice(
+        "genus": validation.require_latin_name("genus", genus),
+        "species": validation.require_epithet("species", species),
+        "authority": validation.optional_text("authority", authority, max_length=80),
+        "family": validation.require_latin_name("family", family),
+        "common_name": validation.optional_text("common_name", common_name, max_length=120),
+        "life_form": validation.require_choice("life_form", life_form, declarations.LIFE_FORMS),
+        "mating_system": validation.require_choice(
             "mating_system", mating_system, declarations.MATING_SYSTEMS
         ),
-        "storage_behaviour": require_choice(
+        "storage_behaviour": validation.require_choice(
             "storage_behaviour", storage_behaviour, declarations.STORAGE_BEHAVIOURS
         ),
         "created_at": utc_now(),
@@ -98,7 +90,10 @@ def get_taxon(store: Store, taxon_id: int) -> Taxon:
 def find_taxon(store: Store, genus: str, species: str) -> Taxon | None:
     row = store.fetch_one(
         "SELECT * FROM taxa WHERE genus = ? AND species = ? ORDER BY authority, id LIMIT 1",
-        (require_latin_name("genus", genus), require_epithet("species", species)),
+        (
+            validation.require_latin_name("genus", genus),
+            validation.require_epithet("species", species),
+        ),
     )
     return record_from_row(Taxon, row) if row is not None else None
 
@@ -113,16 +108,18 @@ def list_taxa(
     offset: int = 0,
 ) -> list[Taxon]:
     """Filtered listing; LIKE wildcards in ``search`` are escaped."""
-    limit, offset = require_pagination(limit, offset)
+    limit, offset = validation.require_pagination(limit, offset)
     behaviour = (
-        require_choice("storage_behaviour", storage_behaviour, declarations.STORAGE_BEHAVIOURS)
+        validation.require_choice(
+            "storage_behaviour", storage_behaviour, declarations.STORAGE_BEHAVIOURS
+        )
         if storage_behaviour is not None
         else None
     )
     pattern = None
     if search is not None:
         escaped = (
-            require_text("search", search, max_length=80)
+            validation.require_text("search", search, max_length=80)
             .replace("\\", "\\\\")
             .replace("%", "\\%")
             .replace("_", "\\_")

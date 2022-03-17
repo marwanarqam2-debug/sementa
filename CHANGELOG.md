@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.4.0] - 2023-12-22
+
+### Added
+
+- Characterization and evaluation: trait definitions (quantitative unit/range or qualitative closed scale, core-trait flag), observations validated against the definition and linkable to a regeneration cycle, per-accession latest values, collection-wide trait statistics, and core-trait gap reporting.
+
+### Changed
+
+- Coded-record creation and validation imports unified across registry modules, deleting repeated patterns; duplication ceilings ratcheted down.
+
 ## [0.3.0] - 2023-12-22
 
 ### Added

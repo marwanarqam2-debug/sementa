@@ -12,22 +12,10 @@ from __future__ import annotations
 import dataclasses
 import datetime
 
-from sementa import declarations
+from sementa import declarations, validation
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.records import Record, record_from_row
 from sementa.store import Store, utc_now
-from sementa.validation import (
-    optional_choice,
-    optional_country,
-    optional_text,
-    parse_date,
-    require_choice,
-    require_code,
-    require_coordinates,
-    require_int,
-    require_text,
-    resolve_today,
-)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -65,31 +53,33 @@ def create_accession(
     longitude: float | None = None,
     today: datetime.date | None = None,
 ) -> Accession:
-    acquired = parse_date("acquisition_date", acquisition_date)
-    effective_today = resolve_today(today)
+    acquired = validation.parse_date("acquisition_date", acquisition_date)
+    effective_today = validation.resolve_today(today)
     if acquired > effective_today:
         raise ValidationError(f"acquisition_date {acquired} is in the future")
-    source = require_choice(
+    source = validation.require_choice(
         "acquisition_source", acquisition_source, declarations.ACQUISITION_SOURCES
     )
     if source == "collecting" and mission_id is None:
         raise ValidationError("a collecting accession must name its mission_id")
     if source == "donation" and donor_id is None:
         raise ValidationError("a donated accession must name its donor_id")
-    lat, lon = require_coordinates(latitude, longitude)
-    checked_taxon_id = require_int("taxon_id", taxon_id, minimum=1)
+    lat, lon = validation.require_coordinates(latitude, longitude)
+    checked_taxon_id = validation.require_int("taxon_id", taxon_id, minimum=1)
     values = {
-        "number": require_code("number", number),
+        "number": validation.require_code("number", number),
         "taxon_id": checked_taxon_id,
         "donor_id": donor_id,
         "mission_id": mission_id,
         "acquisition_source": source,
         "acquisition_date": acquired.isoformat(),
-        "origin_country": optional_country("origin_country", origin_country),
-        "biological_status": require_choice(
+        "origin_country": validation.optional_country("origin_country", origin_country),
+        "biological_status": validation.require_choice(
             "biological_status", biological_status, declarations.BIOLOGICAL_STATUSES
         ),
-        "collecting_number": optional_text("collecting_number", collecting_number, max_length=80),
+        "collecting_number": validation.optional_text(
+            "collecting_number", collecting_number, max_length=80
+        ),
         "latitude": lat,
         "longitude": lon,
         "status": "active",
@@ -121,7 +111,7 @@ def get_accession(store: Store, accession_id: int) -> Accession:
 
 def get_accession_by_number(store: Store, number: str) -> Accession:
     row = store.fetch_one(
-        "SELECT * FROM accessions WHERE number = ?", (require_code("number", number),)
+        "SELECT * FROM accessions WHERE number = ?", (validation.require_code("number", number),)
     )
     if row is None:
         raise NotFoundError("accession", number)
@@ -142,8 +132,8 @@ def list_accessions(
         Accession,
         {
             "taxon_id": taxon_id,
-            "status": optional_choice("status", status, declarations.ACCESSION_STATUSES),
-            "origin_country": optional_country("origin_country", origin_country) or None,
+            "status": validation.optional_choice("status", status, declarations.ACCESSION_STATUSES),
+            "origin_country": validation.optional_country("origin_country", origin_country) or None,
         },
         "number, id",
         limit,
@@ -155,7 +145,7 @@ def set_accession_status(
     store: Store, accession_id: int, status: str, reason: str = ""
 ) -> Accession:
     """Quarantine/release/deaccession with the reason kept on the record."""
-    target = require_choice("status", status, declarations.ACCESSION_STATUSES)
+    target = validation.require_choice("status", status, declarations.ACCESSION_STATUSES)
     with store.transaction():
         accession = get_accession(store, accession_id)
         if accession.status == "deaccessioned":
@@ -166,7 +156,7 @@ def set_accession_status(
             raise ConflictError(f"accession {accession.number} is already {target}")
         stored_reason = accession.deaccession_reason
         if target == "deaccessioned":
-            stored_reason = require_text("reason", reason, max_length=300)
+            stored_reason = validation.require_text("reason", reason, max_length=300)
         store.execute(
             "UPDATE accessions SET status = ?, deaccession_reason = ? WHERE id = ?",
             (target, stored_reason, accession_id),
@@ -182,7 +172,7 @@ def set_accession_status(
 
 def count_accessions(store: Store, *, status: str | None = None) -> int:
     wanted = (
-        require_choice("status", status, declarations.ACCESSION_STATUSES)
+        validation.require_choice("status", status, declarations.ACCESSION_STATUSES)
         if status is not None
         else None
     )

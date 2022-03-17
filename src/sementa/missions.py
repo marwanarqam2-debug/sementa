@@ -11,20 +11,10 @@ from __future__ import annotations
 import dataclasses
 import datetime
 
-from sementa import declarations
+from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import Record, record_from_row
 from sementa.store import Store, utc_now
-from sementa.validation import (
-    optional_choice,
-    optional_country,
-    optional_text,
-    parse_date,
-    require_choice,
-    require_code,
-    require_text,
-    resolve_today,
-)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -63,27 +53,26 @@ def create_mission(
     country: str = "",
     permit_reference: str = "",
 ) -> Mission:
-    start = parse_date("start_date", start_date)
-    end = parse_date("end_date", end_date)
+    start = validation.parse_date("start_date", start_date)
+    end = validation.parse_date("end_date", end_date)
     if end < start:
         raise ValidationError(f"end_date {end} is before start_date {start}")
     values = {
-        "code": require_code("code", code),
-        "title": require_text("title", title, max_length=200),
-        "lead_collector": require_text("lead_collector", lead_collector, max_length=120),
-        "region": optional_text("region", region, max_length=160),
-        "country": optional_country("country", country),
+        "code": validation.require_code("code", code),
+        "title": validation.require_text("title", title, max_length=200),
+        "lead_collector": validation.require_text("lead_collector", lead_collector, max_length=120),
+        "region": validation.optional_text("region", region, max_length=160),
+        "country": validation.optional_country("country", country),
         "start_date": start.isoformat(),
         "end_date": end.isoformat(),
-        "permit_reference": optional_text("permit_reference", permit_reference, max_length=120),
+        "permit_reference": validation.optional_text(
+            "permit_reference", permit_reference, max_length=120
+        ),
         "status": "planned",
         "created_at": utc_now(),
     }
     with store.transaction():
-        store.ensure_unique_code("missions", str(values["code"]), "mission")
-        mission_id = store.create_record(
-            "missions", values, "mission.create", "mission", f"code={values['code']}"
-        )
+        mission_id = store.create_coded_record("missions", values, "mission", "mission.create")
     return get_mission(store, mission_id)
 
 
@@ -92,7 +81,7 @@ def get_mission(store: Store, mission_id: int) -> Mission:
 
 
 def get_mission_by_code(store: Store, code: str) -> Mission:
-    row = store.require_by_code("mission", "missions", require_code("code", code))
+    row = store.require_by_code("mission", "missions", validation.require_code("code", code))
     return record_from_row(Mission, row)
 
 
@@ -102,7 +91,7 @@ def list_missions(
     return store.list_records(
         "missions",
         Mission,
-        {"status": optional_choice("status", status, declarations.MISSION_STATUSES)},
+        {"status": validation.optional_choice("status", status, declarations.MISSION_STATUSES)},
         "start_date, code, id",
         limit,
         offset,
@@ -117,8 +106,8 @@ def transition_mission(
     ``today`` is injectable so date rules are testable without
     depending on the wall clock; production callers omit it.
     """
-    target = require_choice("status", new_status, declarations.MISSION_STATUSES)
-    effective_today = resolve_today(today)
+    target = validation.require_choice("status", new_status, declarations.MISSION_STATUSES)
+    effective_today = validation.resolve_today(today)
     with store.transaction():
         mission = get_mission(store, mission_id)
         allowed = declarations.MISSION_TRANSITIONS[mission.status]

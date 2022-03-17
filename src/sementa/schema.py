@@ -276,6 +276,55 @@ MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_plots_cycle ON grow_out_plots(cycle_id)",
         ),
     ),
+    (
+        4,
+        "characterization trait tables",
+        (
+            """
+            CREATE TABLE trait_definitions (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                trait_type TEXT NOT NULL
+                    CHECK (trait_type IN ('quantitative','qualitative')),
+                unit TEXT NOT NULL DEFAULT '',
+                minimum_value REAL,
+                maximum_value REAL,
+                is_core INTEGER NOT NULL DEFAULT 0 CHECK (is_core IN (0,1)),
+                created_at TEXT NOT NULL,
+                CHECK (minimum_value IS NULL OR maximum_value IS NULL
+                       OR minimum_value < maximum_value)
+            )
+            """,
+            """
+            CREATE TABLE trait_scale_values (
+                id INTEGER PRIMARY KEY,
+                trait_id INTEGER NOT NULL REFERENCES trait_definitions(id),
+                value TEXT NOT NULL,
+                sort_order INTEGER NOT NULL DEFAULT 0,
+                UNIQUE (trait_id, value)
+            )
+            """,
+            """
+            CREATE TABLE characterization_observations (
+                id INTEGER PRIMARY KEY,
+                accession_id INTEGER NOT NULL REFERENCES accessions(id),
+                trait_id INTEGER NOT NULL REFERENCES trait_definitions(id),
+                cycle_id INTEGER REFERENCES regeneration_cycles(id),
+                observed_date TEXT NOT NULL,
+                numeric_value REAL,
+                text_value TEXT NOT NULL DEFAULT '',
+                sample_size INTEGER NOT NULL DEFAULT 1 CHECK (sample_size > 0),
+                observer TEXT NOT NULL,
+                method TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                CHECK ((numeric_value IS NULL) != (text_value = ''))
+            )
+            """,
+            "CREATE INDEX idx_obs_accession ON characterization_observations(accession_id)",
+            "CREATE INDEX idx_obs_trait ON characterization_observations(trait_id)",
+        ),
+    ),
 )
 
 

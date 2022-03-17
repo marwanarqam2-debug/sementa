@@ -16,24 +16,13 @@ from __future__ import annotations
 import dataclasses
 import datetime
 
-from sementa import declarations
+from sementa import declarations, validation
 from sementa.distribution_rules import check_approvable, move_seed
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.lots import get_lot
 from sementa.recipients import get_recipient
 from sementa.records import Record, record_from_row, records_from_rows
 from sementa.store import Store, utc_now
-from sementa.validation import (
-    format_money,
-    optional_choice,
-    optional_text,
-    parse_date,
-    parse_money_cents,
-    require_choice,
-    require_code,
-    require_int,
-    resolve_today,
-)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -61,7 +50,7 @@ class DistributionRequest(Record):
         if item_count is not None:
             data["item_count"] = item_count
             data["total_cents"] = self.total_cents(item_count)
-            data["total_usd"] = format_money(self.total_cents(item_count))
+            data["total_usd"] = validation.format_money(self.total_cents(item_count))
         return data
 
 
@@ -84,19 +73,21 @@ def create_request(
     shipping: str = "0",
     today: datetime.date | None = None,
 ) -> DistributionRequest:
-    requested = parse_date("requested_date", requested_date)
-    effective_today = resolve_today(today)
+    requested = validation.parse_date("requested_date", requested_date)
+    effective_today = validation.resolve_today(today)
     if requested > effective_today:
         raise ValidationError(f"requested_date {requested} is in the future")
     values = {
-        "code": require_code("code", code),
-        "recipient_id": require_int("recipient_id", recipient_id, minimum=1),
-        "purpose": require_choice("purpose", purpose, declarations.DISTRIBUTION_PURPOSES),
+        "code": validation.require_code("code", code),
+        "recipient_id": validation.require_int("recipient_id", recipient_id, minimum=1),
+        "purpose": validation.require_choice(
+            "purpose", purpose, declarations.DISTRIBUTION_PURPOSES
+        ),
         "status": "draft",
         "mta_reference": "",
         "mta_status": "none",
-        "fee_per_item_cents": parse_money_cents("fee_per_item", fee_per_item),
-        "shipping_cents": parse_money_cents("shipping", shipping),
+        "fee_per_item_cents": validation.parse_money_cents("fee_per_item", fee_per_item),
+        "shipping_cents": validation.parse_money_cents("shipping", shipping),
         "payment_status": "unpaid",
         "waiver_reason": "",
         "requested_date": requested.isoformat(),
@@ -107,15 +98,12 @@ def create_request(
         recipient = get_recipient(store, recipient_id)
         if recipient.status != "active":
             raise RuleRefusedError(f"recipient {recipient.code} is {recipient.status}")
-        store.ensure_unique_code(
-            "distribution_requests", str(values["code"]), "distribution request"
-        )
-        request_id = store.create_record(
+        request_id = store.create_coded_record(
             "distribution_requests",
             values,
+            "distribution request",
             "distribution.create",
             "distribution_request",
-            f"code={code}",
         )
     return get_request(store, request_id)
 
@@ -129,7 +117,7 @@ def get_request(store: Store, request_id: int) -> DistributionRequest:
 
 def get_request_by_code(store: Store, code: str) -> DistributionRequest:
     row = store.require_by_code(
-        "distribution request", "distribution_requests", require_code("code", code)
+        "distribution request", "distribution_requests", validation.require_code("code", code)
     )
     return record_from_row(DistributionRequest, row)
 
@@ -146,7 +134,7 @@ def list_requests(
         "distribution_requests",
         DistributionRequest,
         {
-            "status": optional_choice("status", status, declarations.REQUEST_STATUSES),
+            "status": validation.optional_choice("status", status, declarations.REQUEST_STATUSES),
             "recipient_id": recipient_id,
         },
         "requested_date, code, id",
@@ -166,7 +154,7 @@ def list_items(store: Store, request_id: int) -> list[DistributionItem]:
 def add_item(
     store: Store, request_id: int, *, lot_id: int, quantity_seeds: int
 ) -> DistributionItem:
-    quantity = require_int("quantity_seeds", quantity_seeds, minimum=1)
+    quantity = validation.require_int("quantity_seeds", quantity_seeds, minimum=1)
     with store.transaction():
         request = get_request(store, request_id)
         if request.status != "draft":
@@ -227,9 +215,9 @@ def transition_request(
     waiver_reason: str = "",
     today: datetime.date | None = None,
 ) -> DistributionRequest:
-    target = require_choice("status", new_status, declarations.REQUEST_STATUSES)
-    waiver = optional_text("waiver_reason", waiver_reason, max_length=300)
-    effective_today = resolve_today(today)
+    target = validation.require_choice("status", new_status, declarations.REQUEST_STATUSES)
+    waiver = validation.optional_text("waiver_reason", waiver_reason, max_length=300)
+    effective_today = validation.resolve_today(today)
     with store.transaction():
         request = get_request(store, request_id)
         allowed = declarations.REQUEST_TRANSITIONS[request.status]
@@ -276,8 +264,8 @@ def transition_request(
 
 
 def set_mta(store: Store, request_id: int, *, reference: str, status: str) -> DistributionRequest:
-    target = require_choice("mta_status", status, declarations.MTA_STATUSES)
-    mta_reference = optional_text("mta_reference", reference, max_length=120)
+    target = validation.require_choice("mta_status", status, declarations.MTA_STATUSES)
+    mta_reference = validation.optional_text("mta_reference", reference, max_length=120)
     if target == "signed" and not mta_reference:
         raise ValidationError("a signed MTA needs its reference")
     with store.transaction():
@@ -298,7 +286,9 @@ def set_mta(store: Store, request_id: int, *, reference: str, status: str) -> Di
 
 
 def set_payment(store: Store, request_id: int, payment_status: str) -> DistributionRequest:
-    target = require_choice("payment_status", payment_status, declarations.PAYMENT_STATUSES)
+    target = validation.require_choice(
+        "payment_status", payment_status, declarations.PAYMENT_STATUSES
+    )
     with store.transaction():
         request = get_request(store, request_id)
         if request.status in ("shipped", "received", "rejected", "cancelled"):
@@ -313,8 +303,8 @@ def set_payment(store: Store, request_id: int, payment_status: str) -> Distribut
             "distribution.payment",
             "distribution_request",
             request_id,
-            f"{request.payment_status} -> {target}"
-            f" total={format_money(request.total_cents(len(list_items(store, request_id))))}",
+            f"{request.payment_status} -> {target} total="
+            f"{validation.format_money(request.total_cents(len(list_items(store, request_id))))}",
         )
     return get_request(store, request_id)
 

@@ -45,6 +45,9 @@ KNOWN_TABLES: frozenset[str] = frozenset(
         "distribution_items",
         "regeneration_cycles",
         "grow_out_plots",
+        "trait_definitions",
+        "trait_scale_values",
+        "characterization_observations",
     }
 )
 
@@ -217,6 +220,20 @@ class Store:
         row_id = self.insert(table, values)
         self.audit(action, entity, row_id, detail)
         return row_id
+
+    def create_coded_record(
+        self, table: str, values: dict[str, Any], entity: str, action: str, audit_entity: str = ""
+    ) -> int:
+        """Unique-code check plus insert plus audit, inside a transaction.
+
+        The coded-registry creation pattern (chambers, missions, lots,
+        requests, cycles, traits, parties) in one place; the audit
+        detail is the code, which is what a curator searches by.
+        """
+        self.ensure_unique_code(table, str(values["code"]), entity)
+        return self.create_record(
+            table, values, action, audit_entity or entity, f"code={values['code']}"
+        )
 
     def audit(self, action: str, entity: str, entity_id: int, detail: str = "") -> None:
         """Record a mutation; call inside the mutation's transaction."""

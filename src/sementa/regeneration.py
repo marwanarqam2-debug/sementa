@@ -15,24 +15,13 @@ from __future__ import annotations
 import dataclasses
 import datetime
 
-from sementa import declarations
+from sementa import declarations, validation
 from sementa.accessions import get_accession
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.lots import create_lot, get_lot, status_after_quantity
 from sementa.records import Record, record_from_row, records_from_rows
 from sementa.store import Store, utc_now
 from sementa.taxa import get_taxon
-from sementa.validation import (
-    optional_choice,
-    optional_number,
-    optional_text,
-    parse_date,
-    require_choice,
-    require_code,
-    require_int,
-    require_text,
-    resolve_today,
-)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -100,8 +89,10 @@ def plan_cycle(
     isolation_distance_m: float | None = None,
     expected_harvest_date: str | None = None,
 ) -> RegenerationCycle:
-    method = require_choice("isolation_method", isolation_method, declarations.ISOLATION_METHODS)
-    distance = optional_number(
+    method = validation.require_choice(
+        "isolation_method", isolation_method, declarations.ISOLATION_METHODS
+    )
+    distance = validation.optional_number(
         "isolation_distance_m", isolation_distance_m, minimum=0.0, maximum=100000.0
     )
     if method == "distance" and not distance:
@@ -109,17 +100,17 @@ def plan_cycle(
     if method != "distance" and distance:
         raise ValidationError("isolation_distance_m only applies to distance isolation")
     expected = (
-        parse_date("expected_harvest_date", expected_harvest_date)
+        validation.parse_date("expected_harvest_date", expected_harvest_date)
         if expected_harvest_date
         else None
     )
     values = {
-        "code": require_code("code", code),
-        "accession_id": require_int("accession_id", accession_id, minimum=1),
-        "source_lot_id": require_int("source_lot_id", source_lot_id, minimum=1),
-        "reason": require_choice("reason", reason, declarations.REGENERATION_REASONS),
+        "code": validation.require_code("code", code),
+        "accession_id": validation.require_int("accession_id", accession_id, minimum=1),
+        "source_lot_id": validation.require_int("source_lot_id", source_lot_id, minimum=1),
+        "reason": validation.require_choice("reason", reason, declarations.REGENERATION_REASONS),
         "status": "planned",
-        "site": require_text("site", site, max_length=160),
+        "site": validation.require_text("site", site, max_length=160),
         "isolation_method": method,
         "isolation_distance_m": distance,
         "sowing_date": None,
@@ -149,9 +140,12 @@ def plan_cycle(
                 f"{taxon.binomial} is {taxon.mating_system}; a grow-out without "
                 "isolation would cross-pollinate and change the accession"
             )
-        store.ensure_unique_code("regeneration_cycles", str(values["code"]), "regeneration cycle")
-        cycle_id = store.create_record(
-            "regeneration_cycles", values, "regeneration.plan", "regeneration_cycle", f"code={code}"
+        cycle_id = store.create_coded_record(
+            "regeneration_cycles",
+            values,
+            "regeneration cycle",
+            "regeneration.plan",
+            "regeneration_cycle",
         )
     return get_cycle(store, cycle_id)
 
@@ -174,7 +168,9 @@ def list_cycles(
         "regeneration_cycles",
         RegenerationCycle,
         {
-            "status": optional_choice("status", status, declarations.REGENERATION_STATUSES),
+            "status": validation.optional_choice(
+                "status", status, declarations.REGENERATION_STATUSES
+            ),
             "accession_id": accession_id,
         },
         "code, id",
@@ -202,10 +198,10 @@ def sow_cycle(
     today: datetime.date | None = None,
 ) -> RegenerationCycle:
     """Deduct the sown seed from the source lot, atomically."""
-    sown = parse_date("sowing_date", sowing_date)
-    if sown > resolve_today(today):
+    sown = validation.parse_date("sowing_date", sowing_date)
+    if sown > validation.resolve_today(today):
         raise ValidationError(f"sowing_date {sown} is in the future")
-    quantity = require_int("seeds_sown", seeds_sown, minimum=1)
+    quantity = validation.require_int("seeds_sown", seeds_sown, minimum=1)
     with store.transaction():
         cycle = get_cycle(store, cycle_id)
         if cycle.status != "planned":
@@ -236,7 +232,7 @@ def record_establishment(
     store: Store, cycle_id: int, *, plants_established: int
 ) -> RegenerationCycle:
     """Count established plants; more plants than seed sown is a data error."""
-    plants = require_int("plants_established", plants_established, minimum=0)
+    plants = validation.require_int("plants_established", plants_established, minimum=0)
     with store.transaction():
         cycle = get_cycle(store, cycle_id)
         if cycle.status not in ("sown", "growing"):
@@ -266,9 +262,9 @@ def record_establishment(
 def add_plot(
     store: Store, cycle_id: int, *, plot_code: str, row_count: int, plants: int
 ) -> GrowOutPlot:
-    code = require_code("plot_code", plot_code)
-    rows = require_int("row_count", row_count, minimum=1)
-    plot_plants = require_int("plants", plants, minimum=0)
+    code = validation.require_code("plot_code", plot_code)
+    rows = validation.require_int("row_count", row_count, minimum=1)
+    plot_plants = validation.require_int("plants", plants, minimum=0)
     with store.transaction():
         cycle = get_cycle(store, cycle_id)
         if cycle.status not in ("planned", "sown", "growing"):
@@ -321,9 +317,9 @@ def harvest_cycle(
     today: datetime.date | None = None,
 ) -> RegenerationCycle:
     """Complete a grow-out: fresh lot in, population rule enforced."""
-    quantity = require_int("harvested_seeds", harvested_seeds, minimum=1)
-    waiver = optional_text("waiver_reason", waiver_reason, max_length=300)
-    effective_today = resolve_today(today)
+    quantity = validation.require_int("harvested_seeds", harvested_seeds, minimum=1)
+    waiver = validation.optional_text("waiver_reason", waiver_reason, max_length=300)
+    effective_today = validation.resolve_today(today)
     with store.transaction():
         cycle = get_cycle(store, cycle_id)
         if cycle.status != "growing":
@@ -360,8 +356,8 @@ def harvest_cycle(
 
 def close_cycle(store: Store, cycle_id: int, target: str, *, reason: str) -> RegenerationCycle:
     """Cancel a plan or fail a sown/growing cycle, with the reason kept."""
-    wanted = require_choice("status", target, ("cancelled", "failed"))
-    note = require_text("reason", reason, max_length=300)
+    wanted = validation.require_choice("status", target, ("cancelled", "failed"))
+    note = validation.require_text("reason", reason, max_length=300)
     with store.transaction():
         cycle = get_cycle(store, cycle_id)
         allowed = declarations.REGENERATION_TRANSITIONS[cycle.status]
