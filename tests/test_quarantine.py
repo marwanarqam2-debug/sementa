@@ -178,3 +178,77 @@ def test_quarantine_summary_and_expiring_certificates(
     assert summary["clearance_rate_percent"] == 100.0
     assert summary["mean_days_to_close"] == 10.0
     assert expiring_certificates(store, within_days=14, today=TODAY) == []
+
+
+def test_case_open_guards_and_future_dates(store: Store, seeded_ids: dict[str, int]) -> None:
+    from conftest import make_accession
+
+    other = make_accession(store, seeded_ids["taxon"], seeded_ids["donor"], number="ACC-0002")
+    with pytest.raises(ValidationError, match="belongs to accession"):
+        open_case(
+            store,
+            code="Q-BAD",
+            accession_id=other,
+            lot_id=seeded_ids["lot"],
+            reason="pest",
+            inspector="inspector-a",
+            opened_date="2026-04-01",
+            today=TODAY,
+        )
+    case_id = open_pest_case(store, seeded_ids)
+    with pytest.raises(ValidationError, match="in the future"):
+        inspect(store, case_id, "negative", date="2027-01-01")
+    with pytest.raises(ValidationError, match="predates case opening"):
+        record_treatment(
+            store,
+            case_id,
+            treatment_date="2026-03-01",
+            treatment_type="cleaning",
+            details="sieved",
+            applied_by="inspector-a",
+            today=TODAY,
+        )
+    with pytest.raises(ValidationError, match="in the future"):
+        clear_case(store, case_id, cleared_date="2027-01-01", today=TODAY)
+    with pytest.raises(ValidationError, match="in the future"):
+        condemn_case(store, case_id, reason="x", closed_date="2027-01-01", today=TODAY)
+    condemn_case(store, case_id, reason="untreatable", closed_date="2026-04-20", today=TODAY)
+    with pytest.raises(RuleRefusedError, match="deaccessioned"):
+        open_case(
+            store,
+            code="Q-2",
+            accession_id=seeded_ids["accession"],
+            reason="pest",
+            inspector="inspector-a",
+            opened_date="2026-04-21",
+            today=TODAY,
+        )
+
+
+def test_expiring_certificate_listed(store: Store, seeded_ids: dict[str, int]) -> None:
+    from sementa.distribution import create_request
+    from sementa.phyto import expiring_certificates
+    from sementa.recipients import create_recipient
+
+    recipient = create_recipient(
+        store, code="RCP-9", name="Institute", recipient_type="institution", country="KE"
+    )
+    request = create_request(
+        store,
+        code="REQ-9",
+        recipient_id=recipient.id,
+        purpose="research",
+        requested_date="2026-05-20",
+        today=TODAY,
+    )
+    issue_certificate(
+        store,
+        code="PHYTO-9",
+        request_id=request.id,
+        issuing_authority="Authority",
+        issued_date="2026-05-25",
+        expiry_date="2026-06-10",
+        today=TODAY,
+    )
+    expiring = expiring_certificates(store, within_days=14, today=TODAY)
+    assert expiring[0]["code"] == "PHYTO-9" and expiring[0]["days_remaining"] == 9
