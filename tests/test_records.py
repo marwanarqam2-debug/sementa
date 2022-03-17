@@ -33,11 +33,7 @@ def make_row(values: tuple[object, ...]) -> sqlite3.Row:
 def test_record_from_row_converts_types() -> None:
     record = record_from_row(Sample, make_row((1, "wheat", 2.5, "2022-01-15", None)))
     assert record == Sample(
-        id=1,
-        name="wheat",
-        weight=2.5,
-        collected_on=datetime.date(2026, 1, 15),
-        donor_id=None,
+        id=1, name="wheat", weight=2.5, collected_on=datetime.date(2026, 1, 15), donor_id=None
     )
     assert (
         records_from_rows(Sample, [make_row((2, "rice", None, "2026-02-01", 7))])[0].donor_id == 7

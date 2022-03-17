@@ -18,12 +18,7 @@ def test_render_record_aligns_keys_and_marks_absent_values() -> None:
 
 def test_render_table_empty_and_ragged_rows() -> None:
     assert render_table([]) == "(none)"
-    rendered = render_table(
-        [
-            {"code": "A", "seeds": 10},
-            {"code": "LONG-CODE", "seeds": None},
-        ]
-    )
+    rendered = render_table([{"code": "A", "seeds": 10}, {"code": "LONG-CODE", "seeds": None}])
     lines = rendered.splitlines()
     assert lines[0] == "code       seeds"
     assert lines[1] == "---------  -----"

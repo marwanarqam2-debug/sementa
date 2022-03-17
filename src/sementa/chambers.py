@@ -13,7 +13,7 @@ import dataclasses
 
 from sementa import declarations, validation
 from sementa.errors import ConflictError, RuleRefusedError
-from sementa.records import Record, record_from_row
+from sementa.records import Record
 from sementa.store import Store, utc_now
 
 # Plausible condition envelopes per chamber type: (min_temp, max_temp,
@@ -29,7 +29,6 @@ CONDITION_ENVELOPES: dict[str, tuple[float, float, float]] = {
 
 @dataclasses.dataclass(frozen=True)
 class Chamber(Record):
-    id: int
     code: str
     name: str
     chamber_type: str
@@ -72,12 +71,11 @@ def create_chamber(
 
 
 def get_chamber(store: Store, chamber_id: int) -> Chamber:
-    return record_from_row(Chamber, store.require_row("chamber", "chambers", chamber_id))
+    return store.record("chambers", "chamber", Chamber, chamber_id)
 
 
 def get_chamber_by_code(store: Store, code: str) -> Chamber:
-    row = store.require_by_code("chamber", "chambers", validation.require_code("code", code))
-    return record_from_row(Chamber, row)
+    return store.record_by_code("chambers", "chamber", Chamber, code)
 
 
 def list_chambers(

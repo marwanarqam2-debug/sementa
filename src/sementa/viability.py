@@ -24,7 +24,6 @@ from sementa.store import Store, utc_now
 
 @dataclasses.dataclass(frozen=True)
 class ViabilityTest(Record):
-    id: int
     lot_id: int
     test_date: datetime.date
     method: str
@@ -156,9 +155,7 @@ def record_test(
 
 
 def get_test(store: Store, test_id: int) -> ViabilityTest:
-    return record_from_row(
-        ViabilityTest, store.require_row("viability test", "viability_tests", test_id)
-    )
+    return store.record("viability_tests", "viability test", ViabilityTest, test_id)
 
 
 def list_tests(

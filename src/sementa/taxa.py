@@ -18,7 +18,6 @@ from sementa.store import Store, utc_now
 
 @dataclasses.dataclass(frozen=True)
 class Taxon(Record):
-    id: int
     genus: str
     species: str
     authority: str
@@ -84,7 +83,7 @@ def create_taxon(
 
 
 def get_taxon(store: Store, taxon_id: int) -> Taxon:
-    return record_from_row(Taxon, store.require_row("taxon", "taxa", taxon_id))
+    return store.record("taxa", "taxon", Taxon, taxon_id)
 
 
 def find_taxon(store: Store, genus: str, species: str) -> Taxon | None:

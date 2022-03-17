@@ -23,8 +23,8 @@ from typing import Any
 
 from sementa import schema
 from sementa.errors import ConflictError, NotFoundError, StoreError
-from sementa.records import RecordT, records_from_rows
-from sementa.validation import require_actor, require_pagination
+from sementa.records import RecordT, record_from_row, records_from_rows
+from sementa.validation import require_actor, require_code, require_pagination
 
 # Identifiers cannot be bound parameters, so table names interpolated
 # by the helpers below must come from this closed set; anything else
@@ -48,6 +48,10 @@ KNOWN_TABLES: frozenset[str] = frozenset(
         "trait_definitions",
         "trait_scale_values",
         "characterization_observations",
+        "quarantine_cases",
+        "quarantine_inspections",
+        "quarantine_treatments",
+        "phyto_certificates",
     }
 )
 
@@ -264,6 +268,17 @@ class Store:
         if row_id is None:  # pragma: no cover - sqlite always sets it on insert
             raise StoreError(f"insert into {table} returned no id")
         return int(row_id)
+
+    def record(self, table: str, entity: str, record_type: type[RecordT], row_id: int) -> RecordT:
+        """One record by primary key, or a typed not-found answer."""
+        return record_from_row(record_type, self.require_row(entity, table, row_id))
+
+    def record_by_code(
+        self, table: str, entity: str, record_type: type[RecordT], code: str
+    ) -> RecordT:
+        """One record by its unique code, validated as a code first."""
+        row = self.require_by_code(entity, table, require_code("code", code))
+        return record_from_row(record_type, row)
 
     def update_field(self, table: str, field: str, value: object, row_id: int) -> None:
         """Set one column on one row; identifiers allowlisted as in insert."""
