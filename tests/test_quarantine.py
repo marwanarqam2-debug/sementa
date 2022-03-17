@@ -34,6 +34,49 @@ def open_pest_case(store: Store, ids: dict[str, int], code: str = "Q-1") -> int:
     ).id
 
 
+def make_request(store: Store, code: str, country: str = "") -> int:
+    from sementa.distribution import create_request
+    from sementa.recipients import create_recipient
+
+    recipient = create_recipient(
+        store, code=f"RCP-{code}", name="Institute", recipient_type="institution", country=country
+    )
+    return create_request(
+        store,
+        code=code,
+        recipient_id=recipient.id,
+        purpose="research",
+        requested_date="2026-05-20",
+        today=TODAY,
+    ).id
+
+
+def certify(store: Store, request_id: int, code: str, **overrides: object) -> object:
+    fields: dict[str, object] = {
+        "code": code,
+        "request_id": request_id,
+        "issuing_authority": "Authority",
+        "issued_date": "2026-05-25",
+        "expiry_date": "2026-06-25",
+        "today": TODAY,
+    }
+    fields.update(overrides)
+    return issue_certificate(store, **fields)  # type: ignore[arg-type]
+
+
+def open_simple(store: Store, accession_id: int, code: str, **overrides: object) -> int:
+    fields: dict[str, object] = {
+        "code": code,
+        "accession_id": accession_id,
+        "reason": "pest",
+        "inspector": "inspector-a",
+        "opened_date": "2026-04-01",
+        "today": TODAY,
+    }
+    fields.update(overrides)
+    return open_case(store, **fields).id  # type: ignore[arg-type]
+
+
 def inspect(store: Store, case_id: int, result: str, date: str = "2026-04-10") -> None:
     record_inspection(
         store,
@@ -119,45 +162,16 @@ def test_case_guards_and_stale(store: Store, seeded_ids: dict[str, int]) -> None
 
 
 def test_certificate_lifecycle(store: Store, seeded_ids: dict[str, int]) -> None:
-    from sementa.distribution import create_request
-    from sementa.recipients import create_recipient
-
-    recipient = create_recipient(
-        store, code="RCP-1", name="University", recipient_type="institution", country="KE"
-    )
-    request = create_request(
-        store,
-        code="REQ-1",
-        recipient_id=recipient.id,
-        purpose="research",
-        requested_date="2026-05-20",
-        today=TODAY,
-    )
+    request_id = make_request(store, "REQ-1", country="KE")
     with pytest.raises(ValidationError, match="before issued_date"):
-        issue_certificate(
-            store,
-            code="PHYTO-X",
-            request_id=request.id,
-            issuing_authority="Authority",
-            issued_date="2026-05-25",
-            expiry_date="2026-05-01",
-            today=TODAY,
-        )
-    certificate = issue_certificate(
-        store,
-        code="PHYTO-1",
-        request_id=request.id,
-        issuing_authority="Authority",
-        issued_date="2026-05-25",
-        expiry_date="2026-06-25",
-        today=TODAY,
-    )
-    assert certificate.valid_on(TODAY)
-    assert [c.code for c in list_certificates(store, request_id=request.id)] == ["PHYTO-1"]
-    revoked = revoke_certificate(store, certificate.id, reason="issued in error")
+        certify(store, request_id, "PHYTO-X", expiry_date="2026-05-01")
+    certificate = certify(store, request_id, "PHYTO-1")
+    assert certificate.valid_on(TODAY)  # type: ignore[attr-defined]
+    assert [c.code for c in list_certificates(store, request_id=request_id)] == ["PHYTO-1"]
+    revoked = revoke_certificate(store, certificate.id, reason="issued in error")  # type: ignore[attr-defined]
     assert revoked.status == "revoked" and not revoked.valid_on(TODAY)
     with pytest.raises(RuleRefusedError, match="cannot be revoked"):
-        revoke_certificate(store, certificate.id, reason="again")
+        revoke_certificate(store, certificate.id, reason="again")  # type: ignore[attr-defined]
 
 
 def test_quarantine_summary_and_expiring_certificates(
@@ -185,16 +199,7 @@ def test_case_open_guards_and_future_dates(store: Store, seeded_ids: dict[str, i
 
     other = make_accession(store, seeded_ids["taxon"], seeded_ids["donor"], number="ACC-0002")
     with pytest.raises(ValidationError, match="belongs to accession"):
-        open_case(
-            store,
-            code="Q-BAD",
-            accession_id=other,
-            lot_id=seeded_ids["lot"],
-            reason="pest",
-            inspector="inspector-a",
-            opened_date="2026-04-01",
-            today=TODAY,
-        )
+        open_simple(store, other, "Q-BAD", lot_id=seeded_ids["lot"])
     case_id = open_pest_case(store, seeded_ids)
     with pytest.raises(ValidationError, match="in the future"):
         inspect(store, case_id, "negative", date="2027-01-01")
@@ -214,41 +219,24 @@ def test_case_open_guards_and_future_dates(store: Store, seeded_ids: dict[str, i
         condemn_case(store, case_id, reason="x", closed_date="2027-01-01", today=TODAY)
     condemn_case(store, case_id, reason="untreatable", closed_date="2026-04-20", today=TODAY)
     with pytest.raises(RuleRefusedError, match="deaccessioned"):
-        open_case(
-            store,
-            code="Q-2",
-            accession_id=seeded_ids["accession"],
-            reason="pest",
-            inspector="inspector-a",
-            opened_date="2026-04-21",
-            today=TODAY,
-        )
+        open_simple(store, seeded_ids["accession"], "Q-2", opened_date="2026-04-21")
 
 
 def test_expiring_certificate_listed(store: Store, seeded_ids: dict[str, int]) -> None:
-    from sementa.distribution import create_request
     from sementa.phyto import expiring_certificates
-    from sementa.recipients import create_recipient
 
-    recipient = create_recipient(
-        store, code="RCP-9", name="Institute", recipient_type="institution", country="KE"
-    )
-    request = create_request(
-        store,
-        code="REQ-9",
-        recipient_id=recipient.id,
-        purpose="research",
-        requested_date="2026-05-20",
-        today=TODAY,
-    )
-    issue_certificate(
-        store,
-        code="PHYTO-9",
-        request_id=request.id,
-        issuing_authority="Authority",
-        issued_date="2026-05-25",
-        expiry_date="2026-06-10",
-        today=TODAY,
-    )
+    request_id = make_request(store, "REQ-9", country="KE")
+    certify(store, request_id, "PHYTO-9", expiry_date="2026-06-10")
     expiring = expiring_certificates(store, within_days=14, today=TODAY)
     assert expiring[0]["code"] == "PHYTO-9" and expiring[0]["days_remaining"] == 9
+
+
+def test_certificate_after_shipment_refused(store: Store, seeded_ids: dict[str, int]) -> None:
+    from sementa.distribution import transition_request
+
+    request_id = make_request(store, "REQ-8")
+    transition_request(store, request_id, "cancelled")
+    with pytest.raises(RuleRefusedError, match="before shipment"):
+        certify(store, request_id, "PHYTO-8")
+    with pytest.raises(ValidationError, match="in the future"):
+        certify(store, request_id, "PHYTO-7", issued_date="2027-05-25", expiry_date="2027-06-25")
