@@ -282,6 +282,17 @@ def test_distribution_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) 
     assert run(db, "distribution", "transition", "1", "shipped") == 1
     assert run(db, "distribution", "mta", "1", "--reference", "MTA-9", "--status", "signed") == 0
     run_ok(db, "distribution", "payment", "1", "paid")
+    assert run(db, "distribution", "transition", "1", "shipped") == 1  # no phyto cert yet
+    run_ok(
+        db,
+        *"phyto issue --code PHYTO-1 --request-id 1".split(),
+        "--issuing-authority",
+        "Plant Health Authority",
+        "--issued-date",
+        "2026-05-25",
+        "--expiry-date",
+        "2027-05-25",
+    )
     run_ok(db, "distribution", "transition", "1", "shipped")
     run_ok(db, "recipient", "list")
     run_ok(db, "distribution", "list", "--status", "shipped")
@@ -440,3 +451,59 @@ def test_characterization_cli_workflow(db: str, capsys: pytest.CaptureFixture[st
     run_ok(db, "characterization", "observations", "--accession-id", "1")
     code, payload = run_json(db, capsys, "characterization", "gaps")
     assert code == 0 and payload == []
+
+
+def test_quarantine_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) -> None:
+    seed(db)
+    run_ok(
+        db,
+        *"quarantine open --code Q-1 --accession-id 1 --lot-id 1".split(),
+        "--reason",
+        "pest",
+        "--organism",
+        "Sitophilus oryzae",
+        "--inspector",
+        "inspector-a",
+        "--opened-date",
+        "2026-04-01",
+    )
+    code, payload = run_json(db, capsys, "accession", "show", "ACC-0001")
+    assert code == 0 and isinstance(payload, dict) and payload["status"] == "quarantine"
+    assert run(db, "quarantine", "clear", "1", "--cleared-date", "2026-04-05") == 1
+    run_ok(
+        db,
+        *"quarantine inspect 1 --inspection-date 2022-04-10".split(),
+        "--inspector",
+        "inspector-a",
+        "--method",
+        "laboratory",
+        "--result",
+        "positive",
+    )
+    run_ok(
+        db,
+        *"quarantine treat 1 --treatment-date 2022-04-12 --type fumigation".split(),
+        "--details",
+        "phosphine",
+        "--applied-by",
+        "inspector-a",
+        "--withholding-days",
+        "7",
+    )
+    run_ok(
+        db,
+        *"quarantine inspect 1 --inspection-date 2022-04-20".split(),
+        "--inspector",
+        "inspector-a",
+        "--method",
+        "laboratory",
+        "--result",
+        "negative",
+    )
+    run_ok(db, "quarantine", "clear", "1", "--cleared-date", "2026-04-20")
+    code, payload = run_json(db, capsys, "quarantine", "show", "1")
+    assert code == 0 and isinstance(payload, dict) and payload["status"] == "cleared"
+    run_ok(db, "quarantine", "list", "--status", "cleared")
+    code, payload = run_json(db, capsys, "quarantine", "stale", "--older-than-days", "0")
+    assert code == 0 and payload == []
+    run_ok(db, *"phyto list --request-id 1".split())

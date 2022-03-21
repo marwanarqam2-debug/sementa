@@ -2,6 +2,7 @@ import datetime
 
 import pytest
 
+from conftest import make_accession
 from sementa.accessions import (
     count_accessions,
     create_accession,
@@ -53,41 +54,13 @@ def test_create_donated_accession(store: Store, taxon_id: int, donor_id: int) ->
 
 def test_provenance_rules(store: Store, taxon_id: int, donor_id: int) -> None:
     with pytest.raises(ValidationError, match="must name its donor"):
-        create_accession(
-            store,
-            number="ACC-1",
-            taxon_id=taxon_id,
-            acquisition_date="2022-01-15",
-            today=TODAY,
-        )
+        make_accession(store, taxon_id, None, number="ACC-1")  # type: ignore[arg-type]
     with pytest.raises(ValidationError, match="must name its mission"):
-        create_accession(
-            store,
-            number="ACC-1",
-            taxon_id=taxon_id,
-            donor_id=donor_id,
-            acquisition_source="collecting",
-            acquisition_date="2022-01-15",
-            today=TODAY,
-        )
+        make_accession(store, taxon_id, donor_id, number="ACC-1", acquisition_source="collecting")
     with pytest.raises(ValidationError, match="in the future"):
-        create_accession(
-            store,
-            number="ACC-1",
-            taxon_id=taxon_id,
-            donor_id=donor_id,
-            acquisition_date="2027-01-15",
-            today=TODAY,
-        )
+        make_accession(store, taxon_id, donor_id, number="ACC-1", acquisition_date="2027-01-15")
     with pytest.raises(NotFoundError, match="taxon"):
-        create_accession(
-            store,
-            number="ACC-1",
-            taxon_id=999,
-            donor_id=donor_id,
-            acquisition_date="2022-01-15",
-            today=TODAY,
-        )
+        make_accession(store, 999, donor_id, number="ACC-1")
     assert count_accessions(store) == 0
 
 

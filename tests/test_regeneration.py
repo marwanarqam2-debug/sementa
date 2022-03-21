@@ -35,6 +35,20 @@ def plan(store: Store, ids: dict[str, int], code: str = "REG-1") -> int:
     ).id
 
 
+def plan_for(
+    store: Store, accession_id: int, lot_id: int, code: str, **overrides: object
+) -> object:
+    fields: dict[str, object] = {
+        "code": code,
+        "accession_id": accession_id,
+        "source_lot_id": lot_id,
+        "reason": "low_stock",
+        "site": "Field",
+    }
+    fields.update(overrides)
+    return plan_cycle(store, **fields)  # type: ignore[arg-type]
+
+
 def test_full_grow_out_cycle(store: Store, seeded_ids: dict[str, int]) -> None:
     cycle_id = plan(store, seeded_ids)
     assert get_lot(store, seeded_ids["lot"]).quantity_seeds == 5000  # plan deducts nothing
@@ -74,45 +88,22 @@ def test_outcrossing_requires_isolation(store: Store, seeded_ids: dict[str, int]
     accession_id = make_accession(store, taxon_id, seeded_ids["donor"], number="ACC-0002")
     lot_id = make_lot(store, accession_id, seeded_ids["chamber"], code="LOT-2")
     with pytest.raises(RuleRefusedError, match="without isolation"):
-        plan_cycle(
-            store,
-            code="REG-X",
-            accession_id=accession_id,
-            source_lot_id=lot_id,
-            reason="low_viability",
-            site="Field",
-        )
-    cycle = plan_cycle(
+        plan_for(store, accession_id, lot_id, "REG-X", reason="low_viability")
+    cycle = plan_for(
         store,
-        code="REG-X",
-        accession_id=accession_id,
-        source_lot_id=lot_id,
+        accession_id,
+        lot_id,
+        "REG-X",
         reason="low_viability",
-        site="Field",
         isolation_method="distance",
         isolation_distance_m=400.0,
     )
-    assert cycle.isolation_distance_m == 400.0
+    assert cycle.isolation_distance_m == 400.0  # type: ignore[attr-defined]
     with pytest.raises(ValidationError, match="positive isolation_distance_m"):
-        plan_cycle(
-            store,
-            code="REG-Y",
-            accession_id=accession_id,
-            source_lot_id=lot_id,
-            reason="low_stock",
-            site="Field",
-            isolation_method="distance",
-        )
+        plan_for(store, accession_id, lot_id, "REG-Y", isolation_method="distance")
     with pytest.raises(ValidationError, match="only applies to distance"):
-        plan_cycle(
-            store,
-            code="REG-Z",
-            accession_id=accession_id,
-            source_lot_id=lot_id,
-            reason="low_stock",
-            site="Field",
-            isolation_method="cage",
-            isolation_distance_m=10.0,
+        plan_for(
+            store, accession_id, lot_id, "REG-Z", isolation_method="cage", isolation_distance_m=10.0
         )
 
 

@@ -22,12 +22,16 @@ from sementa.errors import StoreError
 RecordT = typing.TypeVar("RecordT")
 
 
+@dataclasses.dataclass(frozen=True)
 class Record:
-    """Base for entity dataclasses: plain as_dict for free.
+    """Base for entity dataclasses: the primary key and as_dict.
 
-    Entities with derived fields override as_dict and extend the
-    plain mapping; entities without them inherit it unchanged.
+    Every entity table's first column is its integer id, declared
+    here once. Entities with derived fields override as_dict and
+    extend the plain mapping; the rest inherit it unchanged.
     """
+
+    id: int
 
     def as_dict(self) -> dict[str, object]:
         if not dataclasses.is_dataclass(self):

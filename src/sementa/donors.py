@@ -10,13 +10,13 @@ from __future__ import annotations
 
 import dataclasses
 
+import sementa.parties as parties
 from sementa import declarations
-from sementa.parties import PartySpec, create_party, get_party, get_party_by_code, set_party_status
 from sementa.records import Record
 from sementa.store import Store
 from sementa.validation import optional_choice
 
-SPEC = PartySpec(
+SPEC = parties.PartySpec(
     table="donors",
     entity="donor",
     type_field="donor_type",
@@ -30,7 +30,6 @@ SPEC = PartySpec(
 
 @dataclasses.dataclass(frozen=True)
 class Donor(Record):
-    id: int
     code: str
     name: str
     donor_type: str
@@ -50,7 +49,7 @@ def create_donor(
     contact_email: str = "",
     agreement_status: str = "none",
 ) -> Donor:
-    return create_party(
+    return parties.create_party(
         store,
         SPEC,
         Donor,
@@ -64,11 +63,11 @@ def create_donor(
 
 
 def get_donor(store: Store, donor_id: int) -> Donor:
-    return get_party(store, SPEC, Donor, donor_id)
+    return parties.get_party(store, SPEC, Donor, donor_id)
 
 
 def get_donor_by_code(store: Store, code: str) -> Donor:
-    return get_party_by_code(store, SPEC, Donor, code)
+    return parties.get_party_by_code(store, SPEC, Donor, code)
 
 
 def list_donors(
@@ -81,4 +80,4 @@ def list_donors(
 
 
 def set_agreement_status(store: Store, donor_id: int, agreement_status: str) -> Donor:
-    return set_party_status(store, SPEC, Donor, donor_id, agreement_status)
+    return parties.set_party_status(store, SPEC, Donor, donor_id, agreement_status)

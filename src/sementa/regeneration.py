@@ -19,14 +19,13 @@ from sementa import declarations, validation
 from sementa.accessions import get_accession
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.lots import create_lot, get_lot, status_after_quantity
-from sementa.records import Record, record_from_row, records_from_rows
+from sementa.records import Record, records_from_rows
 from sementa.store import Store, utc_now
 from sementa.taxa import get_taxon
 
 
 @dataclasses.dataclass(frozen=True)
 class RegenerationCycle(Record):
-    id: int
     code: str
     accession_id: int
     source_lot_id: int
@@ -65,7 +64,6 @@ class RegenerationCycle(Record):
 
 @dataclasses.dataclass(frozen=True)
 class GrowOutPlot(Record):
-    id: int
     cycle_id: int
     plot_code: str
     row_count: int
@@ -151,14 +149,11 @@ def plan_cycle(
 
 
 def get_cycle(store: Store, cycle_id: int) -> RegenerationCycle:
-    return record_from_row(
-        RegenerationCycle, store.require_row("regeneration cycle", "regeneration_cycles", cycle_id)
-    )
+    return store.record("regeneration_cycles", "regeneration cycle", RegenerationCycle, cycle_id)
 
 
 def list_cycles(
     store: Store,
-    *,
     status: str | None = None,
     accession_id: int | None = None,
     limit: int = 500,
@@ -244,8 +239,7 @@ def record_establishment(
                 f"plants_established {plants} exceeds seeds_sown {cycle.seeds_sown}"
             )
         store.execute(
-            "UPDATE regeneration_cycles SET plants_established = ? WHERE id = ?",
-            (plants, cycle_id),
+            "UPDATE regeneration_cycles SET plants_established = ? WHERE id = ?", (plants, cycle_id)
         )
         if cycle.status == "sown":
             _set_status(store, cycle, "growing", f"{plants} plants established")
@@ -285,9 +279,7 @@ def add_plot(
             {"cycle_id": cycle_id, "plot_code": code, "row_count": rows, "plants": plot_plants},
         )
         store.audit("regeneration.plot", "regeneration_cycle", cycle_id, f"plot={code}")
-    return record_from_row(
-        GrowOutPlot, store.require_row("grow-out plot", "grow_out_plots", plot_id)
-    )
+    return store.record("grow_out_plots", "grow-out plot", GrowOutPlot, plot_id)
 
 
 def list_plots(store: Store, cycle_id: int) -> list[GrowOutPlot]:

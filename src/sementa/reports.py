@@ -149,11 +149,7 @@ def accessions_without_live_lots(store: Store) -> list[dict[str, object]]:
         """
     )
     return [
-        {
-            "number": str(row["number"]),
-            "taxon": f"{row['genus']} {row['species']}",
-        }
-        for row in rows
+        {"number": str(row["number"]), "taxon": f"{row['genus']} {row['species']}"} for row in rows
     ]
 
 
@@ -241,3 +237,40 @@ def regeneration_candidates(
             }
         )
     return candidates
+
+
+def quarantine_summary(store: Store, *, today: datetime.date | None = None) -> dict[str, object]:
+    """Case load by status and reason, clearance rate, and ageing."""
+    effective_today = resolve_today(today)
+    by_status = _grouped_counts(
+        store, "SELECT status AS key, COUNT(*) AS n FROM quarantine_cases GROUP BY status"
+    )
+    by_reason = _grouped_counts(
+        store, "SELECT reason AS key, COUNT(*) AS n FROM quarantine_cases GROUP BY reason"
+    )
+    closed = store.fetch_one(
+        "SELECT AVG(julianday(closed_date) - julianday(opened_date)) AS mean_days,"
+        " COUNT(*) AS n FROM quarantine_cases WHERE closed_date IS NOT NULL"
+    )
+    oldest = store.fetch_one(
+        "SELECT MIN(opened_date) AS earliest FROM quarantine_cases"
+        " WHERE status IN ('open','inspection','treatment')"
+    )
+    cleared = by_status.get("cleared", 0)
+    condemned = by_status.get("condemned", 0)
+    decided = cleared + condemned
+    return {
+        "generated_on": effective_today.isoformat(),
+        "cases_by_status": by_status,
+        "cases_by_reason": by_reason,
+        "open_cases": sum(by_status.get(s, 0) for s in ("open", "inspection", "treatment")),
+        "clearance_rate_percent": round(100.0 * cleared / decided, 1) if decided else None,
+        "mean_days_to_close": (
+            round(float(closed["mean_days"]), 1)
+            if closed is not None and closed["mean_days"] is not None
+            else None
+        ),
+        "oldest_open_case_date": (
+            str(oldest["earliest"]) if oldest is not None and oldest["earliest"] else None
+        ),
+    }

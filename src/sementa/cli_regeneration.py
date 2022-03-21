@@ -5,7 +5,11 @@ from __future__ import annotations
 import argparse
 
 from sementa import declarations, regeneration, reports
-from sementa.cli_registry import HandlerResult, add_pagination_arguments, listing_payload
+from sementa.cli_registry import (
+    HandlerResult,
+    add_pagination_arguments,
+    listing_payload,
+)
 from sementa.store import Store
 
 
@@ -72,11 +76,7 @@ def handle_regeneration(store: Store, args: argparse.Namespace) -> HandlerResult
         return cycle.as_dict(), 0
     if command == "list":
         rows = regeneration.list_cycles(
-            store,
-            status=args.status,
-            accession_id=args.accession_id,
-            limit=args.limit,
-            offset=args.offset,
+            store, args.status, args.accession_id, args.limit, args.offset
         )
         return listing_payload(rows)
     if command == "show":

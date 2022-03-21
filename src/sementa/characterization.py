@@ -18,13 +18,12 @@ import math
 from sementa import declarations, validation
 from sementa.accessions import get_accession
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
-from sementa.records import Record, record_from_row, records_from_rows
+from sementa.records import Record, records_from_rows
 from sementa.store import Store, utc_now
 
 
 @dataclasses.dataclass(frozen=True)
 class TraitDefinition(Record):
-    id: int
     code: str
     name: str
     trait_type: str
@@ -44,7 +43,6 @@ class TraitDefinition(Record):
 
 @dataclasses.dataclass(frozen=True)
 class Observation(Record):
-    id: int
     accession_id: int
     trait_id: int
     cycle_id: int | None
@@ -107,21 +105,17 @@ def define_trait(
         )
         for position, state in enumerate(scale):
             store.insert(
-                "trait_scale_values",
-                {"trait_id": trait_id, "value": state, "sort_order": position},
+                "trait_scale_values", {"trait_id": trait_id, "value": state, "sort_order": position}
             )
     return get_trait(store, trait_id)
 
 
 def get_trait(store: Store, trait_id: int) -> TraitDefinition:
-    return record_from_row(
-        TraitDefinition, store.require_row("trait", "trait_definitions", trait_id)
-    )
+    return store.record("trait_definitions", "trait", TraitDefinition, trait_id)
 
 
 def get_trait_by_code(store: Store, code: str) -> TraitDefinition:
-    row = store.require_by_code("trait", "trait_definitions", validation.require_code("code", code))
-    return record_from_row(TraitDefinition, row)
+    return store.record_by_code("trait_definitions", "trait", TraitDefinition, code)
 
 
 def trait_scale(store: Store, trait_id: int) -> list[str]:
@@ -244,10 +238,7 @@ def record_observation(
             "accession",
             f"trait={trait.code} date={observed}",
         )
-    return record_from_row(
-        Observation,
-        store.require_row("observation", "characterization_observations", observation_id),
-    )
+    return store.record("characterization_observations", "observation", Observation, observation_id)
 
 
 def list_observations(

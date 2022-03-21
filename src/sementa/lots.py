@@ -16,14 +16,13 @@ from sementa import declarations, validation
 from sementa.accessions import get_accession
 from sementa.chambers import chamber_occupancy, get_chamber
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
-from sementa.records import Record, record_from_row
+from sementa.records import Record
 from sementa.store import Store, utc_now
 from sementa.taxa import get_taxon
 
 
 @dataclasses.dataclass(frozen=True)
 class SeedLot(Record):
-    id: int
     code: str
     accession_id: int
     chamber_id: int | None
@@ -129,12 +128,11 @@ def create_lot(
 
 
 def get_lot(store: Store, lot_id: int) -> SeedLot:
-    return record_from_row(SeedLot, store.require_row("seed lot", "seed_lots", lot_id))
+    return store.record("seed_lots", "seed lot", SeedLot, lot_id)
 
 
 def get_lot_by_code(store: Store, code: str) -> SeedLot:
-    row = store.require_by_code("seed lot", "seed_lots", validation.require_code("code", code))
-    return record_from_row(SeedLot, row)
+    return store.record_by_code("seed_lots", "seed lot", SeedLot, code)
 
 
 def list_lots(
@@ -250,8 +248,7 @@ def discard_lot(store: Store, lot_id: int, *, reason: str) -> SeedLot:
         if lot.status == "discarded":
             raise ConflictError(f"lot {lot.code} is already discarded")
         store.execute(
-            "UPDATE seed_lots SET status = 'discarded', chamber_id = NULL WHERE id = ?",
-            (lot_id,),
+            "UPDATE seed_lots SET status = 'discarded', chamber_id = NULL WHERE id = ?", (lot_id,)
         )
         store.audit("lot.discard", "seed_lot", lot_id, note)
     return get_lot(store, lot_id)

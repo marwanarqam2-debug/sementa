@@ -2,15 +2,7 @@ import pathlib
 import subprocess
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-FORBIDDEN_NAMES = {
-    "STATE.md",
-    "TODO.md",
-    "PLAN.md",
-    "NOTES.md",
-    "SCRATCH.md",
-    ".env",
-    ".coverage",
-}
+FORBIDDEN_NAMES = {"STATE.md", "TODO.md", "PLAN.md", "NOTES.md", "SCRATCH.md", ".env", ".coverage"}
 FORBIDDEN_SUFFIXES = {".log", ".db", ".pyc", ".swp", ".swo"}
 FORBIDDEN_PARTS = {"__pycache__", ".venv", "htmlcov", "node_modules", ".pytest_cache"}
 

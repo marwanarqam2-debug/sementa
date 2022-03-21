@@ -2,7 +2,7 @@ import datetime
 
 import pytest
 
-from conftest import TODAY
+from conftest import TODAY, make_viability_test
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import adjust_lot_quantity, discard_lot
 from sementa.store import Store
@@ -59,47 +59,16 @@ def test_wilson_interval_edges() -> None:
 
 def test_test_count_rules(store: Store, lot_id: int) -> None:
     with pytest.raises(ValidationError, match="more than"):
-        record_test(
-            store,
-            lot_id=lot_id,
-            test_date="2026-05-01",
-            seeds_tested=100,
-            normal_seedlings=90,
-            dead_seeds=20,
-            analyst="lab",
-            today=TODAY,
-        )
+        make_viability_test(store, lot_id, seeds_tested=100, normal_seedlings=90, dead_seeds=20)
     with pytest.raises(ValidationError, match="exceeds lot"):
-        record_test(
-            store,
-            lot_id=lot_id,
-            test_date="2026-05-01",
-            seeds_tested=6000,
-            normal_seedlings=5000,
-            analyst="lab",
-            today=TODAY,
-        )
+        make_viability_test(store, lot_id, seeds_tested=6000, normal_seedlings=5000)
     with pytest.raises(ValidationError, match="future"):
-        record_test(
-            store,
-            lot_id=lot_id,
-            test_date="2027-05-01",
-            seeds_tested=100,
-            normal_seedlings=90,
-            analyst="lab",
-            today=TODAY,
+        make_viability_test(
+            store, lot_id, test_date="2027-05-01", seeds_tested=100, normal_seedlings=90
         )
     discard_lot(store, lot_id, reason="mould")
     with pytest.raises(RuleRefusedError, match="discarded"):
-        record_test(
-            store,
-            lot_id=lot_id,
-            test_date="2026-05-01",
-            seeds_tested=100,
-            normal_seedlings=90,
-            analyst="lab",
-            today=TODAY,
-        )
+        make_viability_test(store, lot_id, seeds_tested=100, normal_seedlings=90)
 
 
 def test_retest_intervals() -> None:
@@ -117,15 +86,9 @@ def test_lots_due_for_retest(store: Store, lot_id: int) -> None:
     assert [d.lot_code for d in due] == ["LOT-1"]
     assert due[0].last_test_date is None
     # A fresh high-viability test pushes the due date out a decade.
-    test = record_test(
-        store,
-        lot_id=lot_id,
-        test_date="2026-05-01",
-        seeds_tested=200,
-        normal_seedlings=196,
-        analyst="lab",
-        today=TODAY,
-    )
+    make_viability_test(store, lot_id, normal_seedlings=196)
+    test = latest_test(store, lot_id)
+    assert test is not None
     assert retest_due_date(test, "orthodox").year == 2036
     assert lots_due_for_retest(store, today=TODAY) == []
     # Ten years on, it is due again.
@@ -138,12 +101,4 @@ def test_lots_due_for_retest(store: Store, lot_id: int) -> None:
 def test_depleted_lot_accepts_no_test(store: Store, lot_id: int) -> None:
     adjust_lot_quantity(store, lot_id, delta=-5000, reason="distributed in full")
     with pytest.raises(ValidationError, match="exceeds lot"):
-        record_test(
-            store,
-            lot_id=lot_id,
-            test_date="2026-05-01",
-            seeds_tested=1,
-            normal_seedlings=1,
-            analyst="lab",
-            today=TODAY,
-        )
+        make_viability_test(store, lot_id, seeds_tested=1, normal_seedlings=1)

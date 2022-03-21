@@ -325,6 +325,78 @@ MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_obs_trait ON characterization_observations(trait_id)",
         ),
     ),
+    (
+        5,
+        "quarantine and phytosanitary tables",
+        (
+            """
+            CREATE TABLE quarantine_cases (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                accession_id INTEGER NOT NULL REFERENCES accessions(id),
+                lot_id INTEGER REFERENCES seed_lots(id),
+                reason TEXT NOT NULL
+                    CHECK (reason IN ('pest','disease','weed_seed',
+                        'documentation','unknown')),
+                organism TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'open'
+                    CHECK (status IN ('open','inspection','treatment',
+                        'cleared','condemned')),
+                opened_date TEXT NOT NULL,
+                closed_date TEXT,
+                inspector TEXT NOT NULL,
+                notes TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE quarantine_inspections (
+                id INTEGER PRIMARY KEY,
+                case_id INTEGER NOT NULL REFERENCES quarantine_cases(id),
+                inspection_date TEXT NOT NULL,
+                inspector TEXT NOT NULL,
+                method TEXT NOT NULL
+                    CHECK (method IN ('visual','laboratory','xray','grow_out')),
+                result TEXT NOT NULL
+                    CHECK (result IN ('negative','positive','inconclusive')),
+                findings TEXT NOT NULL DEFAULT ''
+            )
+            """,
+            """
+            CREATE TABLE quarantine_treatments (
+                id INTEGER PRIMARY KEY,
+                case_id INTEGER NOT NULL REFERENCES quarantine_cases(id),
+                treatment_date TEXT NOT NULL,
+                treatment_type TEXT NOT NULL
+                    CHECK (treatment_type IN ('fumigation','heat','cold',
+                        'chemical','cleaning')),
+                details TEXT NOT NULL,
+                applied_by TEXT NOT NULL,
+                withholding_days INTEGER NOT NULL DEFAULT 0
+                    CHECK (withholding_days >= 0)
+            )
+            """,
+            """
+            CREATE TABLE phyto_certificates (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                request_id INTEGER NOT NULL
+                    REFERENCES distribution_requests(id),
+                issuing_authority TEXT NOT NULL,
+                issued_date TEXT NOT NULL,
+                expiry_date TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'issued'
+                    CHECK (status IN ('issued','revoked')),
+                created_at TEXT NOT NULL,
+                CHECK (expiry_date >= issued_date)
+            )
+            """,
+            "CREATE INDEX idx_cases_accession ON quarantine_cases(accession_id)",
+            "CREATE INDEX idx_inspections_case ON quarantine_inspections(case_id)",
+            "CREATE INDEX idx_treatments_case ON quarantine_treatments(case_id)",
+            "CREATE INDEX idx_phyto_request ON phyto_certificates(request_id)",
+        ),
+    ),
 )
 
 

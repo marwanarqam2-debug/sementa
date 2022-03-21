@@ -10,13 +10,13 @@ from __future__ import annotations
 
 import dataclasses
 
+import sementa.parties as parties
 from sementa import declarations
-from sementa.parties import PartySpec, create_party, get_party, get_party_by_code, set_party_status
 from sementa.records import Record
 from sementa.store import Store
 from sementa.validation import optional_choice
 
-SPEC = PartySpec(
+SPEC = parties.PartySpec(
     table="recipients",
     entity="recipient",
     type_field="recipient_type",
@@ -30,7 +30,6 @@ SPEC = PartySpec(
 
 @dataclasses.dataclass(frozen=True)
 class Recipient(Record):
-    id: int
     code: str
     name: str
     recipient_type: str
@@ -49,7 +48,7 @@ def create_recipient(
     country: str = "",
     contact_email: str = "",
 ) -> Recipient:
-    return create_party(
+    return parties.create_party(
         store,
         SPEC,
         Recipient,
@@ -63,11 +62,11 @@ def create_recipient(
 
 
 def get_recipient(store: Store, recipient_id: int) -> Recipient:
-    return get_party(store, SPEC, Recipient, recipient_id)
+    return parties.get_party(store, SPEC, Recipient, recipient_id)
 
 
 def get_recipient_by_code(store: Store, code: str) -> Recipient:
-    return get_party_by_code(store, SPEC, Recipient, code)
+    return parties.get_party_by_code(store, SPEC, Recipient, code)
 
 
 def list_recipients(
@@ -80,4 +79,4 @@ def list_recipients(
 
 
 def set_recipient_status(store: Store, recipient_id: int, status: str) -> Recipient:
-    return set_party_status(store, SPEC, Recipient, recipient_id, status)
+    return parties.set_party_status(store, SPEC, Recipient, recipient_id, status)

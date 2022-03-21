@@ -13,13 +13,12 @@ import datetime
 
 from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
-from sementa.records import Record, record_from_row
+from sementa.records import Record
 from sementa.store import Store, utc_now
 
 
 @dataclasses.dataclass(frozen=True)
 class Mission(Record):
-    id: int
     code: str
     title: str
     lead_collector: str
@@ -77,12 +76,11 @@ def create_mission(
 
 
 def get_mission(store: Store, mission_id: int) -> Mission:
-    return record_from_row(Mission, store.require_row("mission", "missions", mission_id))
+    return store.record("missions", "mission", Mission, mission_id)
 
 
 def get_mission_by_code(store: Store, code: str) -> Mission:
-    row = store.require_by_code("mission", "missions", validation.require_code("code", code))
-    return record_from_row(Mission, row)
+    return store.record_by_code("missions", "mission", Mission, code)
 
 
 def list_missions(

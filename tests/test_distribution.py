@@ -20,6 +20,7 @@ from sementa.distribution import (
 from sementa.donors import set_agreement_status
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.lots import create_lot, discard_lot, get_lot
+from sementa.phyto import issue_certificate
 from sementa.recipients import create_recipient, set_recipient_status
 from sementa.store import Store
 
@@ -30,11 +31,7 @@ TODAY = datetime.date(2026, 6, 1)
 def seeded(store: Store, seeded_ids: dict[str, int]) -> dict[str, int]:
     make_viability_test(store, seeded_ids["lot"])
     recipient = create_recipient(
-        store,
-        code="RCP-1",
-        name="University",
-        recipient_type="institution",
-        country="KE",
+        store, code="RCP-1", name="University", recipient_type="institution", country="KE"
     )
     return {**seeded_ids, "recipient": recipient.id}
 
@@ -57,6 +54,18 @@ def make_request(
     return request.id
 
 
+def certify(store: Store, request_id: int) -> None:
+    issue_certificate(
+        store,
+        code=f"PHYTO-{request_id}",
+        request_id=request_id,
+        issuing_authority="Plant Health Authority",
+        issued_date="2026-05-25",
+        expiry_date="2026-06-25",
+        today=TODAY,
+    )
+
+
 def test_full_distribution_lifecycle(store: Store, seeded: dict[str, int]) -> None:
     request_id = make_request(store, seeded)
     summary = request_summary(store, request_id)
@@ -74,6 +83,7 @@ def test_full_distribution_lifecycle(store: Store, seeded: dict[str, int]) -> No
     with pytest.raises(RuleRefusedError, match="unpaid"):
         transition_request(store, request_id, "shipped")
     set_payment(store, request_id, "paid")
+    certify(store, request_id)
     shipped = transition_request(store, request_id, "shipped", today=TODAY)
     assert shipped.shipped_date == TODAY
     received = transition_request(store, request_id, "received")
@@ -294,6 +304,7 @@ def test_payment_frozen_after_shipment(store: Store, seeded: dict[str, int]) -> 
     transition_request(store, request_id, "approved")
     set_mta(store, request_id, reference="MTA-7", status="signed")
     set_payment(store, request_id, "paid")
+    certify(store, request_id)
     transition_request(store, request_id, "shipped", today=TODAY)
     with pytest.raises(RuleRefusedError, match="payment is frozen"):
         set_payment(store, request_id, "unpaid")

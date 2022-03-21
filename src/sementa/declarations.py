@@ -52,21 +52,9 @@ TEST_PURPOSES = ("initial", "monitoring", "pre_distribution", "post_regeneration
 DISTRIBUTION_VIABILITY_FLOOR = 85.0
 REGENERATION_VIABILITY_FLOOR = 85.0
 
-RECIPIENT_TYPES = (
-    "institution",
-    "researcher",
-    "breeder",
-    "farmer_organisation",
-    "company",
-)
+RECIPIENT_TYPES = ("institution", "researcher", "breeder", "farmer_organisation", "company")
 RECIPIENT_STATUSES = ("active", "suspended")
-DISTRIBUTION_PURPOSES = (
-    "research",
-    "breeding",
-    "conservation",
-    "education",
-    "commercial",
-)
+DISTRIBUTION_PURPOSES = ("research", "breeding", "conservation", "education", "commercial")
 REQUEST_STATUSES = (
     "draft",
     "submitted",
@@ -117,3 +105,10 @@ MINIMUM_REGENERATION_POPULATION: dict[str, int] = {
 }
 
 TRAIT_TYPES = ("quantitative", "qualitative")
+
+QUARANTINE_REASONS = ("pest", "disease", "weed_seed", "documentation", "unknown")
+QUARANTINE_STATUSES = ("open", "inspection", "treatment", "cleared", "condemned")
+INSPECTION_METHODS = ("visual", "laboratory", "xray", "grow_out")
+INSPECTION_RESULTS = ("negative", "positive", "inconclusive")
+TREATMENT_TYPES = ("fumigation", "heat", "cold", "chemical", "cleaning")
+CERTIFICATE_STATUSES = ("issued", "revoked")
