@@ -19,6 +19,7 @@ from sementa import (
     cli_quarantine,
     cli_regeneration,
     cli_registry,
+    cli_safety,
 )
 from sementa.cli_registry import HandlerResult
 from sementa.errors import SementaError
@@ -47,6 +48,7 @@ HANDLERS: dict[str, Handler] = {
     "characterization": cli_characterization.handle_characterization,
     "quarantine": cli_quarantine.handle_quarantine,
     "phyto": cli_quarantine.handle_phyto,
+    "safety": cli_safety.handle_safety,
 }
 
 
@@ -70,6 +72,7 @@ def build_parser() -> argparse.ArgumentParser:
     cli_regeneration.add_regeneration_commands(subparsers)
     cli_characterization.add_characterization_commands(subparsers)
     cli_quarantine.add_quarantine_commands(subparsers)
+    cli_safety.add_safety_commands(subparsers)
     return parser
 
 
