@@ -19,13 +19,13 @@ from sementa import declarations, validation
 from sementa.accessions import get_accession
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.lots import create_lot, get_lot, status_after_quantity
-from sementa.records import Record, records_from_rows
-from sementa.store import Store, utc_now
+from sementa.records import Record, TimestampedRecord, records_from_rows
+from sementa.store import Store
 from sementa.taxa import get_taxon
 
 
 @dataclasses.dataclass(frozen=True)
-class RegenerationCycle(Record):
+class RegenerationCycle(TimestampedRecord):
     code: str
     accession_id: int
     source_lot_id: int
@@ -41,7 +41,6 @@ class RegenerationCycle(Record):
     harvested_seeds: int | None
     harvested_lot_id: int | None
     waiver_reason: str
-    created_at: str
 
     @property
     def establishment_percent(self) -> float | None:
@@ -118,7 +117,6 @@ def plan_cycle(
         "harvested_seeds": None,
         "harvested_lot_id": None,
         "waiver_reason": "",
-        "created_at": utc_now(),
     }
     with store.transaction():
         accession = get_accession(store, accession_id)

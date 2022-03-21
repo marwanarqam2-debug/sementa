@@ -4,7 +4,7 @@ import datetime
 
 import pytest
 
-from conftest import TODAY, make_accession, make_lot, make_taxon, make_viability_test
+from conftest import TODAY, make_accession, make_lot, make_taxon, make_viability_test, merged
 from sementa.accessions import set_accession_status
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.lots import get_lot
@@ -45,8 +45,7 @@ def plan_for(
         "reason": "low_stock",
         "site": "Field",
     }
-    fields.update(overrides)
-    return plan_cycle(store, **fields)  # type: ignore[arg-type]
+    return plan_cycle(store, **merged(fields, overrides))  # type: ignore[arg-type]
 
 
 def test_full_grow_out_cycle(store: Store, seeded_ids: dict[str, int]) -> None:

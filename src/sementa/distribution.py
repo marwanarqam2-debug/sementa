@@ -22,12 +22,12 @@ from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, Valid
 from sementa.lots import get_lot
 from sementa.phyto import valid_certificate_for
 from sementa.recipients import get_recipient
-from sementa.records import Record, record_from_row, records_from_rows
-from sementa.store import Store, utc_now
+from sementa.records import Record, TimestampedRecord, record_from_row, records_from_rows
+from sementa.store import Store
 
 
 @dataclasses.dataclass(frozen=True)
-class DistributionRequest(Record):
+class DistributionRequest(TimestampedRecord):
     code: str
     recipient_id: int
     purpose: str
@@ -40,7 +40,6 @@ class DistributionRequest(Record):
     waiver_reason: str
     requested_date: datetime.date
     shipped_date: datetime.date | None
-    created_at: str
 
     def total_cents(self, item_count: int) -> int:
         return item_count * self.fee_per_item_cents + self.shipping_cents
@@ -91,7 +90,6 @@ def create_request(
         "waiver_reason": "",
         "requested_date": requested.isoformat(),
         "shipped_date": None,
-        "created_at": utc_now(),
     }
     with store.transaction():
         recipient = get_recipient(store, recipient_id)

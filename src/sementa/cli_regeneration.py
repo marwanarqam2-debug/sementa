@@ -4,12 +4,7 @@ from __future__ import annotations
 
 import argparse
 
-from sementa import declarations, regeneration, reports
-from sementa.cli_registry import (
-    HandlerResult,
-    add_pagination_arguments,
-    listing_payload,
-)
+from sementa import cli_registry, declarations, regeneration, reports
 from sementa.store import Store
 
 
@@ -27,10 +22,10 @@ def add_regeneration_commands(
     plan.add_argument("--isolation-method", default="none", choices=declarations.ISOLATION_METHODS)
     plan.add_argument("--isolation-distance-m", type=float)
     plan.add_argument("--expected-harvest-date")
-    listing = sub.add_parser("list", help="list grow-out cycles")
-    listing.add_argument("--status", choices=declarations.REGENERATION_STATUSES)
-    listing.add_argument("--accession-id", type=int)
-    add_pagination_arguments(listing)
+    grow_out_cycles_parser = sub.add_parser("list", help="list grow-out cycles")
+    grow_out_cycles_parser.add_argument("--status", choices=declarations.REGENERATION_STATUSES)
+    grow_out_cycles_parser.add_argument("--accession-id", type=int)
+    cli_registry.add_pagination_arguments(grow_out_cycles_parser)
     show = sub.add_parser("show", help="show a cycle with its plots")
     show.add_argument("cycle_id", type=int)
     sow = sub.add_parser("sow", help="sow seed from the source lot")
@@ -59,7 +54,7 @@ def add_regeneration_commands(
     due.add_argument("--low-stock-threshold", type=int, default=1500)
 
 
-def handle_regeneration(store: Store, args: argparse.Namespace) -> HandlerResult:
+def handle_regeneration(store: Store, args: argparse.Namespace) -> cli_registry.HandlerResult:
     command = args.regeneration_command
     if command == "plan":
         cycle = regeneration.plan_cycle(
@@ -75,10 +70,10 @@ def handle_regeneration(store: Store, args: argparse.Namespace) -> HandlerResult
         )
         return cycle.as_dict(), 0
     if command == "list":
-        rows = regeneration.list_cycles(
+        cycles = regeneration.list_cycles(
             store, args.status, args.accession_id, args.limit, args.offset
         )
-        return listing_payload(rows)
+        return cli_registry.listing_payload(cycles)
     if command == "show":
         return regeneration.cycle_summary(store, args.cycle_id), 0
     if command == "sow":

@@ -14,6 +14,11 @@ from sementa.viability import record_test
 TODAY = datetime.date(2026, 6, 1)
 
 
+def merged(defaults: dict[str, object], overrides: dict[str, object]) -> dict[str, object]:
+    """Test-helper defaults with per-test overrides applied."""
+    return {**defaults, **overrides}
+
+
 @pytest.fixture()
 def store(tmp_path: pathlib.Path) -> Store:
     instance = Store(tmp_path / "collection.db", actor="curator")
@@ -28,8 +33,7 @@ def make_taxon(store: Store, **overrides: str) -> int:
         "family": "Poaceae",
         "storage_behaviour": "orthodox",
     }
-    fields.update(overrides)
-    return create_taxon(store, **fields).id
+    return create_taxon(store, **merged(fields, overrides)).id
 
 
 def make_donor(store: Store, **overrides: str) -> int:
@@ -39,8 +43,7 @@ def make_donor(store: Store, **overrides: str) -> int:
         "donor_type": "institution",
         "agreement_status": "signed",
     }
-    fields.update(overrides)
-    return create_donor(store, **fields).id
+    return create_donor(store, **merged(fields, overrides)).id
 
 
 def make_chamber(store: Store, **overrides: object) -> int:
@@ -52,8 +55,7 @@ def make_chamber(store: Store, **overrides: object) -> int:
         "relative_humidity": 15.0,
         "capacity_lots": 100,
     }
-    fields.update(overrides)
-    return create_chamber(store, **fields).id  # type: ignore[arg-type]
+    return create_chamber(store, **merged(fields, overrides)).id  # type: ignore[arg-type]
 
 
 def make_accession(store: Store, taxon_id: int, donor_id: int, **overrides: object) -> int:
@@ -64,8 +66,7 @@ def make_accession(store: Store, taxon_id: int, donor_id: int, **overrides: obje
         "acquisition_date": "2022-01-15",
         "today": TODAY,
     }
-    fields.update(overrides)
-    return create_accession(store, **fields).id  # type: ignore[arg-type]
+    return create_accession(store, **merged(fields, overrides)).id  # type: ignore[arg-type]
 
 
 def make_lot(store: Store, accession_id: int, chamber_id: int | None, **overrides: object) -> int:
@@ -77,8 +78,7 @@ def make_lot(store: Store, accession_id: int, chamber_id: int | None, **override
         "quantity_seeds": 5000,
         "today": TODAY,
     }
-    fields.update(overrides)
-    return create_lot(store, **fields).id  # type: ignore[arg-type]
+    return create_lot(store, **merged(fields, overrides)).id  # type: ignore[arg-type]
 
 
 @pytest.fixture()
@@ -108,5 +108,4 @@ def make_viability_test(store: Store, lot_id: int, **overrides: object) -> int:
         "analyst": "lab",
         "today": TODAY,
     }
-    fields.update(overrides)
-    return record_test(store, **fields).id  # type: ignore[arg-type]
+    return record_test(store, **merged(fields, overrides)).id  # type: ignore[arg-type]

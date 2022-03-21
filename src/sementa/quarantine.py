@@ -18,14 +18,14 @@ from sementa import declarations, validation
 from sementa.accessions import get_accession
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import discard_lot, get_lot
-from sementa.records import Record, records_from_rows
-from sementa.store import Store, utc_now
+from sementa.records import Record, TimestampedRecord, records_from_rows
+from sementa.store import Store
 
 OPEN_STATUSES = ("open", "inspection", "treatment")
 
 
 @dataclasses.dataclass(frozen=True)
-class QuarantineCase(Record):
+class QuarantineCase(TimestampedRecord):
     code: str
     accession_id: int
     lot_id: int | None
@@ -36,7 +36,6 @@ class QuarantineCase(Record):
     closed_date: datetime.date | None
     inspector: str
     notes: str
-    created_at: str
 
     def days_open(self, today: datetime.date) -> int:
         return ((self.closed_date or today) - self.opened_date).days
@@ -94,7 +93,6 @@ def open_case(
         "closed_date": None,
         "inspector": validation.require_text("inspector", inspector, max_length=120),
         "notes": validation.optional_text("notes", notes, max_length=500),
-        "created_at": utc_now(),
     }
     with store.transaction():
         accession = get_accession(store, accession_id)
@@ -261,11 +259,7 @@ def case_summary(store: Store, case_id: int) -> dict[str, object]:
 
 
 def clear_case(
-    store: Store,
-    case_id: int,
-    *,
-    cleared_date: str,
-    today: datetime.date | None = None,
+    store: Store, case_id: int, *, cleared_date: str, today: datetime.date | None = None
 ) -> QuarantineCase:
     """Clear only on a negative inspection after the last treatment."""
     cleared = validation.parse_date("cleared_date", cleared_date)
@@ -327,12 +321,7 @@ def clear_case(
 
 
 def condemn_case(
-    store: Store,
-    case_id: int,
-    *,
-    reason: str,
-    closed_date: str,
-    today: datetime.date | None = None,
+    store: Store, case_id: int, *, reason: str, closed_date: str, today: datetime.date | None = None
 ) -> QuarantineCase:
     """Condemn the material: lot discarded, accession deaccessioned if lotless."""
     note = validation.require_text("reason", reason, max_length=300)

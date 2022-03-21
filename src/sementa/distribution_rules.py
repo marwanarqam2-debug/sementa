@@ -24,10 +24,7 @@ if typing.TYPE_CHECKING:
 
 
 def check_approvable(
-    store: Store,
-    request: DistributionRequest,
-    items: list[DistributionItem],
-    waiver_reason: str,
+    store: Store, request: DistributionRequest, items: list[DistributionItem], waiver_reason: str
 ) -> None:
     """Every approval rule, re-read inside the write transaction."""
     recipient = get_recipient(store, request.recipient_id)

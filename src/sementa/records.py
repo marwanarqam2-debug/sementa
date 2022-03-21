@@ -45,6 +45,18 @@ class Record:
         }
 
 
+@dataclasses.dataclass(frozen=True)
+class TimestampedRecord(Record):
+    """A record whose table carries a creation timestamp.
+
+    Declared once here instead of in every entity; the store stamps
+    ``created_at`` on insert for these tables, so domain modules
+    neither declare the field nor supply the value.
+    """
+
+    created_at: str
+
+
 def _convert(field: str, hint: object, value: object) -> object:
     if value is None:
         return None

@@ -25,9 +25,9 @@ def add_characterization_commands(
     define.add_argument("--maximum-value", type=float)
     define.add_argument("--scale-values", default="", help="comma-separated qualitative states")
     define.add_argument("--core", action="store_true", help="core trait for completeness checks")
-    listing = sub.add_parser("traits", help="list trait definitions")
-    listing.add_argument("--type", choices=declarations.TRAIT_TYPES, dest="trait_type")
-    add_pagination_arguments(listing)
+    traits_parser = sub.add_parser("traits", help="list trait definitions")
+    traits_parser.add_argument("--type", choices=declarations.TRAIT_TYPES, dest="trait_type")
+    add_pagination_arguments(traits_parser)
     show = sub.add_parser("trait", help="show one trait with its scale")
     show.add_argument("trait_id", type=int)
     observe = sub.add_parser("observe", help="record an observation")
@@ -68,10 +68,10 @@ def handle_characterization(store: Store, args: argparse.Namespace) -> HandlerRe
         )
         return characterization.trait_summary(store, trait.id), 0
     if command == "traits":
-        rows = characterization.list_traits(
+        traits = characterization.list_traits(
             store, trait_type=args.trait_type, limit=args.limit, offset=args.offset
         )
-        return listing_payload(rows)
+        return listing_payload(traits)
     if command == "trait":
         return characterization.trait_summary(store, args.trait_id), 0
     if command == "observe":

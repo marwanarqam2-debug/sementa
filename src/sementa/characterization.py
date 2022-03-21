@@ -13,17 +13,16 @@ from __future__ import annotations
 
 import dataclasses
 import datetime
-import math
 
 from sementa import declarations, validation
 from sementa.accessions import get_accession
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
-from sementa.records import Record, records_from_rows
-from sementa.store import Store, utc_now
+from sementa.records import TimestampedRecord, records_from_rows
+from sementa.store import Store
 
 
 @dataclasses.dataclass(frozen=True)
-class TraitDefinition(Record):
+class TraitDefinition(TimestampedRecord):
     code: str
     name: str
     trait_type: str
@@ -31,7 +30,6 @@ class TraitDefinition(Record):
     minimum_value: float | None
     maximum_value: float | None
     is_core: int
-    created_at: str
 
     def as_dict(self, scale_values: list[str] | None = None) -> dict[str, object]:
         data = super().as_dict()
@@ -42,7 +40,7 @@ class TraitDefinition(Record):
 
 
 @dataclasses.dataclass(frozen=True)
-class Observation(Record):
+class Observation(TimestampedRecord):
     accession_id: int
     trait_id: int
     cycle_id: int | None
@@ -52,7 +50,6 @@ class Observation(Record):
     sample_size: int
     observer: str
     method: str
-    created_at: str
 
 
 def define_trait(
@@ -97,7 +94,6 @@ def define_trait(
         "minimum_value": minimum,
         "maximum_value": maximum,
         "is_core": 1 if is_core else 0,
-        "created_at": utc_now(),
     }
     with store.transaction():
         trait_id = store.create_coded_record(
@@ -175,7 +171,6 @@ def record_observation(
         ),
         "observer": validation.require_text("observer", observer, max_length=120),
         "method": validation.optional_text("method", method, max_length=160),
-        "created_at": utc_now(),
     }
     with store.transaction():
         accession = get_accession(store, accession_id)
@@ -353,7 +348,7 @@ def trait_statistics(store: Store, trait_id: int) -> dict[str, object]:
         "mean": round(mean, 4),
         "minimum": float(row["minimum"]),
         "maximum": float(row["maximum"]),
-        "standard_deviation": round(math.sqrt(variance), 4),
+        "standard_deviation": round(variance**0.5, 4),
     }
 
 

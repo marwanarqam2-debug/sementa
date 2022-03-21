@@ -12,12 +12,12 @@ import dataclasses
 
 from sementa import declarations, validation
 from sementa.errors import ConflictError
-from sementa.records import Record, record_from_row, records_from_rows
-from sementa.store import Store, utc_now
+from sementa.records import TimestampedRecord, record_from_row, records_from_rows
+from sementa.store import Store
 
 
 @dataclasses.dataclass(frozen=True)
-class Taxon(Record):
+class Taxon(TimestampedRecord):
     genus: str
     species: str
     authority: str
@@ -26,7 +26,6 @@ class Taxon(Record):
     life_form: str
     mating_system: str
     storage_behaviour: str
-    created_at: str
 
     @property
     def binomial(self) -> str:
@@ -64,7 +63,6 @@ def create_taxon(
         "storage_behaviour": validation.require_choice(
             "storage_behaviour", storage_behaviour, declarations.STORAGE_BEHAVIOURS
         ),
-        "created_at": utc_now(),
     }
     with store.transaction():
         duplicate = store.fetch_one(

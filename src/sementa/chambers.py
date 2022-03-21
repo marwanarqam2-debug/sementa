@@ -13,8 +13,8 @@ import dataclasses
 
 from sementa import declarations, validation
 from sementa.errors import ConflictError, RuleRefusedError
-from sementa.records import Record
-from sementa.store import Store, utc_now
+from sementa.records import TimestampedRecord
+from sementa.store import Store
 
 # Plausible condition envelopes per chamber type: (min_temp, max_temp,
 # max_relative_humidity). Deliberately generous; they catch unit and
@@ -28,7 +28,7 @@ CONDITION_ENVELOPES: dict[str, tuple[float, float, float]] = {
 
 
 @dataclasses.dataclass(frozen=True)
-class Chamber(Record):
+class Chamber(TimestampedRecord):
     code: str
     name: str
     chamber_type: str
@@ -36,7 +36,6 @@ class Chamber(Record):
     relative_humidity: float
     capacity_lots: int
     status: str
-    created_at: str
 
 
 def create_chamber(
@@ -63,7 +62,6 @@ def create_chamber(
         ),
         "capacity_lots": validation.require_int("capacity_lots", capacity_lots, minimum=1),
         "status": "operational",
-        "created_at": utc_now(),
     }
     with store.transaction():
         chamber_id = store.create_coded_record("chambers", values, "chamber", "chamber.create")
