@@ -19,7 +19,7 @@ from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import get_lot
 from sementa.records import TimestampedRecord, record_from_row
-from sementa.store import Store
+from sementa.store import Store, make_getter, make_lister
 
 
 @dataclasses.dataclass(frozen=True)
@@ -61,15 +61,15 @@ class ViabilityTest(TimestampedRecord):
     def meets_distribution_floor(self) -> bool:
         return self.germination_percent >= declarations.DISTRIBUTION_VIABILITY_FLOOR
 
-    def as_dict(self) -> dict[str, object]:
-        data = super().as_dict()
+    def derived_fields(self) -> dict[str, object]:
         low, high = self.germination_interval()
-        data["germination_percent"] = round(self.germination_percent, 2)
-        data["viable_percent"] = round(self.viable_percent, 2)
-        data["germination_ci95_low"] = round(low, 2)
-        data["germination_ci95_high"] = round(high, 2)
-        data["meets_distribution_floor"] = self.meets_distribution_floor
-        return data
+        return {
+            "germination_percent": round(self.germination_percent, 2),
+            "viable_percent": round(self.viable_percent, 2),
+            "germination_ci95_low": round(low, 2),
+            "germination_ci95_high": round(high, 2),
+            "meets_distribution_floor": self.meets_distribution_floor,
+        }
 
 
 def wilson_interval(successes: int, trials: int, z: float = 1.96) -> tuple[float, float]:
@@ -106,10 +106,7 @@ def record_test(
     notes: str = "",
     today: datetime.date | None = None,
 ) -> ViabilityTest:
-    tested_on = validation.parse_date("test_date", test_date)
-    effective_today = validation.resolve_today(today)
-    if tested_on > effective_today:
-        raise ValidationError(f"test_date {tested_on} is in the future")
+    tested_on = validation.parse_past_date("test_date", test_date, today)
     tested = validation.require_int("seeds_tested", seeds_tested, minimum=1)
     counts = {
         "normal_seedlings": validation.require_int("normal_seedlings", normal_seedlings, minimum=0),
@@ -152,21 +149,12 @@ def record_test(
     return get_test(store, test_id)
 
 
-def get_test(store: Store, test_id: int) -> ViabilityTest:
-    return store.record("viability_tests", "viability test", ViabilityTest, test_id)
+get_test = make_getter("viability_tests", "viability test", ViabilityTest)
 
 
-def list_tests(
-    store: Store, *, lot_id: int | None = None, limit: int = 500, offset: int = 0
-) -> list[ViabilityTest]:
-    return store.list_records(
-        "viability_tests",
-        ViabilityTest,
-        {"lot_id": lot_id},
-        "test_date DESC, id DESC",
-        limit,
-        offset,
-    )
+list_tests = make_lister(
+    "viability_tests", ViabilityTest, "test_date DESC, id DESC", {"lot_id": None}
+)
 
 
 def latest_test(store: Store, lot_id: int) -> ViabilityTest | None:

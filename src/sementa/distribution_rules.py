@@ -12,10 +12,9 @@ import typing
 
 from sementa import declarations
 from sementa.accessions import get_accession
-from sementa.donors import get_donor
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import get_lot, status_after_quantity
-from sementa.recipients import get_recipient
+from sementa.parties import get_donor, get_recipient
 from sementa.store import Store
 from sementa.viability import latest_test
 

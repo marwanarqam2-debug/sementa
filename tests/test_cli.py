@@ -293,6 +293,21 @@ def test_distribution_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) 
         "--expiry-date",
         "2027-05-25",
     )
+    assert run(db, "distribution", "transition", "1", "shipped") == 1  # no export permit yet
+    run_ok(
+        db,
+        *"permit create --code EXPORT-1 --type export".split(),
+        "--issuing-authority",
+        "Ministry",
+        "--country",
+        "KE",
+        "--issued-date",
+        "2026-05-20",
+        "--expiry-date",
+        "2027-05-20",
+        "--request-id",
+        "1",
+    )
     run_ok(db, "distribution", "transition", "1", "shipped")
     run_ok(db, "recipient", "list")
     run_ok(db, "distribution", "list", "--status", "shipped")
@@ -541,3 +556,33 @@ def test_safety_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) -> Non
     assert code == 0 and payload == []
     run_ok(db, "safety", "return", "1", "--new-lot-code", "LOT-RET", "--chamber-id", "1")
     run_ok(db, "safety", "site-agreement", "1", "expired")
+
+
+def test_permit_invoice_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) -> None:
+    seed(db)
+    run_ok(
+        db,
+        *"permit create --code RES-1 --type research".split(),
+        "--issuing-authority",
+        "Authority",
+        "--country",
+        "ET",
+        "--issued-date",
+        "2026-01-01",
+        "--expiry-date",
+        "2027-01-01",
+    )
+    run_ok(db, "permit", "list", "--status", "active")
+    run_ok(db, "permit", "stats")
+    code, payload = run_json(db, capsys, "permit", "expiring", "--within-days", "400")
+    assert code == 1 and isinstance(payload, list) and payload[0]["code"] == "RES-1"
+    run_ok(db, "permit", "status", "1", "suspended", "--reason", "audit")
+    run_ok(db, "invoice", "list")
+    code, payload = run_json(db, capsys, "invoice", "overdue")
+    assert code == 0 and payload == []
+    code, payload = run_json(db, capsys, "invoice", "receivables")
+    assert code == 0 and isinstance(payload, dict) and payload["outstanding_cents"] == 0
+    run_ok(db, "invoice", "aging")
+    run_ok(db, "permit", "forecast", "--months", "6")
+    code, payload = run_json(db, capsys, "report", "compliance")
+    assert code == 1 and isinstance(payload, dict) and payload["compliant"] is False

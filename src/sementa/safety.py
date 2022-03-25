@@ -17,7 +17,7 @@ from sementa import accessions, declarations, validation
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.lots import create_lot, get_lot, status_after_quantity
 from sementa.records import TimestampedRecord, records_from_rows
-from sementa.store import Store
+from sementa.store import Store, make_getter, make_lister
 
 LIVE_DEPOSIT_STATUSES = ("shipped", "stored", "verified")
 
@@ -57,7 +57,6 @@ def create_site(
     storage_conditions: str = "",
 ) -> PartnerSite:
     values = {
-        "code": validation.require_code("code", code),
         "name": validation.require_text("name", name, max_length=160),
         "country": validation.require_country("country", country),
         "contact_email": validation.optional_email("contact_email", contact_email),
@@ -70,24 +69,17 @@ def create_site(
     }
     with store.transaction():
         site_id = store.create_coded_record(
-            "partner_sites", values, "partner site", "safety.site_create"
+            "partner_sites", code, values, "partner site", "safety.site_create"
         )
     return get_site(store, site_id)
 
 
-def get_site(store: Store, site_id: int) -> PartnerSite:
-    return store.record("partner_sites", "partner site", PartnerSite, site_id)
+get_site = make_getter("partner_sites", "partner site", PartnerSite)
 
 
-def list_sites(
-    store: Store, agreement_status: str | None = None, limit: int = 500, offset: int = 0
-) -> list[PartnerSite]:
-    wanted = validation.optional_choice(
-        "agreement_status", agreement_status, declarations.AGREEMENT_STATUSES
-    )
-    return store.list_records(
-        "partner_sites", PartnerSite, {"agreement_status": wanted}, "code, id", limit, offset
-    )
+list_sites = make_lister(
+    "partner_sites", PartnerSite, "code, id", {"agreement_status": declarations.AGREEMENT_STATUSES}
+)
 
 
 def set_site_agreement(store: Store, site_id: int, agreement_status: str) -> PartnerSite:
@@ -98,9 +90,14 @@ def set_site_agreement(store: Store, site_id: int, agreement_status: str) -> Par
         site = get_site(store, site_id)
         if site.agreement_status == target:
             raise ConflictError(f"site {site.code} agreement is already {target}")
-        store.update_field("partner_sites", "agreement_status", target, site_id)
-        store.audit(
-            "safety.site_agreement", "partner_site", site_id, f"{site.agreement_status} -> {target}"
+        store.audited_update(
+            "partner_sites",
+            "agreement_status",
+            target,
+            site_id,
+            "safety.site_agreement",
+            "partner_site",
+            f"{site.agreement_status} -> {target}",
         )
     return get_site(store, site_id)
 
@@ -117,7 +114,6 @@ def plan_deposit(
 ) -> SafetyDeposit:
     quantity = validation.require_int("quantity_seeds", quantity_seeds, minimum=1)
     values = {
-        "code": validation.require_code("code", code),
         "accession_id": validation.require_int("accession_id", accession_id, minimum=1),
         "lot_id": validation.require_int("lot_id", lot_id, minimum=1),
         "site_id": validation.require_int("site_id", site_id, minimum=1),
@@ -162,32 +158,20 @@ def plan_deposit(
                 f"accession {accession.number} already has a live deposit at {site.code}"
             )
         deposit_id = store.create_coded_record(
-            "safety_deposits", values, "safety deposit", "safety.deposit_plan"
+            "safety_deposits", code, values, "safety deposit", "safety.deposit_plan"
         )
     return get_deposit(store, deposit_id)
 
 
-def get_deposit(store: Store, deposit_id: int) -> SafetyDeposit:
-    return store.record("safety_deposits", "safety deposit", SafetyDeposit, deposit_id)
+get_deposit = make_getter("safety_deposits", "safety deposit", SafetyDeposit)
 
 
-def list_deposits(
-    store: Store,
-    status: str | None = None,
-    accession_id: int | None = None,
-    site_id: int | None = None,
-    limit: int = 500,
-    offset: int = 0,
-) -> list[SafetyDeposit]:
-    wanted = validation.optional_choice("status", status, declarations.DEPOSIT_STATUSES)
-    return store.list_records(
-        "safety_deposits",
-        SafetyDeposit,
-        {"status": wanted, "accession_id": accession_id, "site_id": site_id},
-        "code, id",
-        limit,
-        offset,
-    )
+list_deposits = make_lister(
+    "safety_deposits",
+    SafetyDeposit,
+    "code, id",
+    {"status": declarations.DEPOSIT_STATUSES, "accession_id": None, "site_id": None},
+)
 
 
 def _transition(store: Store, deposit: SafetyDeposit, target: str, detail: str = "") -> None:
@@ -196,27 +180,22 @@ def _transition(store: Store, deposit: SafetyDeposit, target: str, detail: str =
         raise RuleRefusedError(
             f"deposit {deposit.code} cannot move from {deposit.status} to {target}"
         )
-    store.update_field("safety_deposits", "status", target, deposit.id)
-    store.audit(
+    store.audited_update(
+        "safety_deposits",
+        "status",
+        target,
+        deposit.id,
         "safety.deposit_transition",
         "safety_deposit",
-        deposit.id,
         f"{deposit.status} -> {target}" + (f": {detail}" if detail else ""),
     )
-
-
-def _dated(field: str, value: str, today: datetime.date | None) -> datetime.date:
-    parsed = validation.parse_date(field, value)
-    if parsed > validation.resolve_today(today):
-        raise ValidationError(f"{field} {parsed} is in the future")
-    return parsed
 
 
 def ship_deposit(
     store: Store, deposit_id: int, *, shipped_date: str, today: datetime.date | None = None
 ) -> SafetyDeposit:
     """Deduct the seed from the source lot as it leaves the building."""
-    shipped = _dated("shipped_date", shipped_date, today)
+    shipped = validation.parse_past_date("shipped_date", shipped_date, today)
     with store.transaction():
         deposit = get_deposit(store, deposit_id)
         lot = get_lot(store, deposit.lot_id)
@@ -240,7 +219,7 @@ def ship_deposit(
 def confirm_stored(
     store: Store, deposit_id: int, *, stored_date: str, today: datetime.date | None = None
 ) -> SafetyDeposit:
-    stored = _dated("stored_date", stored_date, today)
+    stored = validation.parse_past_date("stored_date", stored_date, today)
     with store.transaction():
         deposit = get_deposit(store, deposit_id)
         if deposit.shipped_date and stored < deposit.shipped_date:
@@ -255,7 +234,7 @@ def verify_deposit(
     store: Store, deposit_id: int, *, verified_date: str, today: datetime.date | None = None
 ) -> SafetyDeposit:
     """Partner confirms the deposit is present and viable-looking."""
-    verified = _dated("verified_date", verified_date, today)
+    verified = validation.parse_past_date("verified_date", verified_date, today)
     with store.transaction():
         deposit = get_deposit(store, deposit_id)
         if deposit.stored_date and verified < deposit.stored_date:
@@ -309,7 +288,7 @@ def return_deposit(
 
 
 def mark_lost(store: Store, deposit_id: int, *, reason: str) -> SafetyDeposit:
-    note = validation.require_text("reason", reason, max_length=300)
+    note = validation.require_reason(reason)
     with store.transaction():
         deposit = get_deposit(store, deposit_id)
         _transition(store, deposit, "lost", note)
@@ -317,7 +296,7 @@ def mark_lost(store: Store, deposit_id: int, *, reason: str) -> SafetyDeposit:
 
 
 def cancel_deposit(store: Store, deposit_id: int, *, reason: str) -> SafetyDeposit:
-    note = validation.require_text("reason", reason, max_length=300)
+    note = validation.require_reason(reason)
     with store.transaction():
         deposit = get_deposit(store, deposit_id)
         _transition(store, deposit, "cancelled", note)
@@ -369,9 +348,9 @@ def overdue_verifications(
     except ValueError:  # 29 February has no anniversary in a common year
         cutoff_date = effective.replace(year=effective.year - years, day=28)
     cutoff = cutoff_date.isoformat()
-    rows = store.fetch_all(
-        "SELECT dep.code AS code, acc.number AS accession_number, site.code AS site_code,"
-        " dep.last_verified_date AS last_verified_date"
+    return store.query_dicts(
+        "SELECT dep.code AS code, acc.number AS accession_number,"
+        " site.code AS site_code, dep.last_verified_date AS last_verified_date"
         " FROM safety_deposits AS dep"
         " JOIN accessions AS acc ON acc.id = dep.accession_id"
         " JOIN partner_sites AS site ON site.id = dep.site_id"
@@ -380,15 +359,6 @@ def overdue_verifications(
         " ORDER BY dep.last_verified_date, dep.code",
         (cutoff,),
     )
-    return [
-        {
-            "code": str(row["code"]),
-            "accession_number": str(row["accession_number"]),
-            "site_code": str(row["site_code"]),
-            "last_verified_date": row["last_verified_date"],
-        }
-        for row in rows
-    ]
 
 
 def deposits_at_site(store: Store, site_id: int) -> list[SafetyDeposit]:

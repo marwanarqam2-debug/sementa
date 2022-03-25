@@ -18,13 +18,19 @@ import os
 import pathlib
 import re
 import sqlite3
-from collections.abc import Iterator, Sequence
-from typing import Any
+from collections.abc import Callable, Iterator, Sequence
+from typing import Any, NoReturn
 
 from sementa import schema
 from sementa.errors import ConflictError, NotFoundError, StoreError
 from sementa.records import RecordT, record_from_row, records_from_rows
-from sementa.validation import require_actor, require_code, require_pagination
+from sementa.validation import (
+    optional_choice,
+    optional_country,
+    require_actor,
+    require_code,
+    require_pagination,
+)
 
 # Identifiers cannot be bound parameters, so table names interpolated
 # by the helpers below must come from this closed set; anything else
@@ -54,6 +60,9 @@ KNOWN_TABLES: frozenset[str] = frozenset(
         "phyto_certificates",
         "partner_sites",
         "safety_deposits",
+        "permits",
+        "invoices",
+        "invoice_payments",
     }
 )
 
@@ -199,6 +208,15 @@ class Store:
     def fetch_all(self, sql: str, parameters: Sequence[Any] = ()) -> list[sqlite3.Row]:
         return list(self.execute(sql, parameters).fetchall())
 
+    def query_dicts(self, sql: str, parameters: Sequence[Any] = ()) -> list[dict[str, object]]:
+        """Report rows as plain dicts; SQL aliases name the output keys.
+
+        Ageing/expiry reports compute their derived columns in SQL
+        (julianday differences, balances) and alias them to the
+        answer keys, instead of every module hand-mapping rows.
+        """
+        return [dict(row) for row in self.fetch_all(sql, parameters)]
+
     def require_row(self, entity: str, table: str, row_id: int) -> sqlite3.Row:
         """Fetch by primary key or raise a typed not-found answer.
 
@@ -239,17 +257,30 @@ class Store:
         return row_id
 
     def create_coded_record(
-        self, table: str, values: dict[str, Any], entity: str, action: str, audit_entity: str = ""
+        self,
+        table: str,
+        code: str,
+        values: dict[str, Any],
+        entity: str,
+        action: str,
+        audit_entity: str = "",
     ) -> int:
         """Unique-code check plus insert plus audit, inside a transaction.
 
         The coded-registry creation pattern (chambers, missions, lots,
-        requests, cycles, traits, parties) in one place; the audit
-        detail is the code, which is what a curator searches by.
+        requests, cycles, traits, parties) in one place. The code is
+        validated and stamped here, like created_at in insert(), so
+        domain modules neither repeat the field nor the validation;
+        the audit detail is the code a curator searches by.
         """
-        self.ensure_unique_code(table, str(values["code"]), entity)
+        clean_code = require_code("code", code)
+        self.ensure_unique_code(table, clean_code, entity)
         return self.create_record(
-            table, values, action, audit_entity or entity, f"code={values['code']}"
+            table,
+            {"code": clean_code, **values},
+            action,
+            audit_entity or entity,
+            f"code={clean_code}",
         )
 
     def audit(self, action: str, entity: str, entity_id: int, detail: str = "") -> None:
@@ -303,6 +334,24 @@ class Store:
             raise StoreError(f"invalid column name: {field}")
         self.execute(f"UPDATE {table} SET {field} = ? WHERE id = ?", (value, row_id))
 
+    def audited_update(
+        self,
+        table: str,
+        field: str,
+        value: object,
+        row_id: int,
+        action: str,
+        entity: str,
+        detail: str = "",
+    ) -> None:
+        """One field change plus its audit entry, inside a transaction.
+
+        Every status change in the collection is this pair; writing
+        it once keeps the audit trail impossible to forget.
+        """
+        self.update_field(table, field, value, row_id)
+        self.audit(action, entity, row_id, detail)
+
     def list_records(
         self,
         table: str,
@@ -337,3 +386,107 @@ class Store:
             [*parameters, checked_limit, checked_offset],
         )
         return records_from_rows(record_type, rows)
+
+
+def make_lister(
+    table: str,
+    record_type: type[RecordT],
+    order_by: str,
+    filter_choices: dict[str, tuple[str, ...] | str | None],
+) -> Callable[..., list[RecordT]]:
+    """Build a domain module's list function from its filter spec.
+
+    Every registry listing is the same shape: optional equality
+    filters (choice filters validated against their vocabulary),
+    a fixed ordering, and pagination. Declaring that shape as data
+    per entity replaces a hand-copied wrapper per module; callers
+    pass filters positionally in spec order or by name, then
+    limit/offset positionally or by name, exactly as the wrappers
+    they replace accepted.
+    """
+    names = list(filter_choices)
+
+    def list_records(
+        store: Store, *values: object, limit: int = 500, offset: int = 0, **named: object
+    ) -> list[RecordT]:
+        positional = list(values)
+        if len(positional) == len(names) + 2:
+            limit, offset = int(str(positional.pop(-2))), int(str(positional.pop(-1)))
+        elif len(positional) == len(names) + 1:
+            limit = int(str(positional.pop(-1)))
+        if len(positional) > len(names):
+            raise TypeError(f"too many filter values for {table}: {positional!r}")
+        supplied = dict(zip(names, positional, strict=False))
+        unknown = set(named) - set(names)
+        if unknown:
+            raise TypeError(f"unknown filters for {table}: {sorted(unknown)}")
+        supplied.update(named)
+        filters: dict[str, object | None] = {}
+        for name, choices in filter_choices.items():
+            value = supplied.get(name)
+            if choices == "country":
+                value = (
+                    optional_country(name, value) or None
+                    if value is None or isinstance(value, str)
+                    else _bad_choice(name, value)
+                )
+            elif isinstance(choices, tuple):
+                value = (
+                    optional_choice(name, value if isinstance(value, str) else None, choices)
+                    if value is None or isinstance(value, str)
+                    else _bad_choice(name, value)
+                )
+            filters[name] = value
+        return store.list_records(table, record_type, filters, order_by, limit, offset)
+
+    return list_records
+
+
+def _bad_choice(name: str, value: object) -> NoReturn:
+    raise TypeError(f"filter {name} must be a string or None, got {type(value).__name__}")
+
+
+def make_getter(
+    table: str, entity: str, record_type: type[RecordT]
+) -> Callable[[Store, int], RecordT]:
+    """Build a domain module's by-id getter from its table spec."""
+
+    def get_record(store: Store, record_id: int) -> RecordT:
+        return store.record(table, entity, record_type, record_id)
+
+    return get_record
+
+
+def make_code_getter(
+    table: str, entity: str, record_type: type[RecordT]
+) -> Callable[[Store, str], RecordT]:
+    """Build a domain module's by-code getter from its table spec."""
+
+    def get_record_by_code(store: Store, code: str) -> RecordT:
+        return store.record_by_code(table, entity, record_type, code)
+
+    return get_record_by_code
+
+
+def make_child_lister(
+    table: str,
+    record_type: type[RecordT],
+    parent_table: str,
+    parent_entity: str,
+    parent_field: str,
+    order_by: str,
+) -> Callable[[Store, int], list[RecordT]]:
+    """Build a child-collection listing (items, plots, payments...).
+
+    The parent must exist -- listing children of a missing parent is
+    a not-found answer, not an empty list -- and children come back
+    in their natural order, bounded by the pagination ceiling.
+    """
+
+    def list_children(store: Store, parent_id: int) -> list[RecordT]:
+        store.require_row(parent_entity, parent_table, parent_id)
+        return store.list_records(
+            table, record_type, {parent_field: parent_id}, order_by, limit=10000, offset=0
+        )
+
+    return list_children

@@ -5,8 +5,8 @@ import pytest
 
 from sementa.accessions import create_accession
 from sementa.chambers import create_chamber
-from sementa.donors import create_donor
 from sementa.lots import create_lot
+from sementa.parties import create_donor
 from sementa.store import Store
 from sementa.taxa import create_taxon
 from sementa.viability import record_test

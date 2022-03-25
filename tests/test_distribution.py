@@ -17,11 +17,11 @@ from sementa.distribution import (
     set_payment,
     transition_request,
 )
-from sementa.donors import set_agreement_status
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.lots import create_lot, discard_lot, get_lot
+from sementa.parties import create_recipient, set_agreement_status, set_recipient_status
+from sementa.permits import create_permit
 from sementa.phyto import issue_certificate
-from sementa.recipients import create_recipient, set_recipient_status
 from sementa.store import Store
 
 TODAY = datetime.date(2026, 6, 1)
@@ -54,6 +54,11 @@ def make_request(
     return request.id
 
 
+def approve(store: Store, request_id: int) -> None:
+    transition_request(store, request_id, "submitted")
+    transition_request(store, request_id, "approved")
+
+
 def certify(store: Store, request_id: int) -> None:
     issue_certificate(
         store,
@@ -64,6 +69,17 @@ def certify(store: Store, request_id: int) -> None:
         expiry_date="2026-06-25",
         today=TODAY,
     )
+    create_permit(
+        store,
+        code=f"EXPORT-{request_id}",
+        permit_type="export",
+        issuing_authority="Ministry of Agriculture",
+        country="KE",
+        issued_date="2026-05-20",
+        expiry_date="2026-12-31",
+        request_id=request_id,
+        today=TODAY,
+    )
 
 
 def test_full_distribution_lifecycle(store: Store, seeded: dict[str, int]) -> None:
@@ -72,8 +88,8 @@ def test_full_distribution_lifecycle(store: Store, seeded: dict[str, int]) -> No
     assert summary["total_cents"] == 4250
     assert summary["total_usd"] == "42.50"
     assert summary["total_seeds"] == 200
-    transition_request(store, request_id, "submitted")
-    approved = transition_request(store, request_id, "approved")
+    approve(store, request_id)
+    approved = get_request(store, request_id)
     assert approved.status == "approved"
     assert get_lot(store, seeded["lot"]).quantity_seeds == 4800
     # Cannot ship without signed MTA and settled payment.
@@ -93,8 +109,7 @@ def test_full_distribution_lifecycle(store: Store, seeded: dict[str, int]) -> No
 
 def test_cancel_approved_returns_seed(store: Store, seeded: dict[str, int]) -> None:
     request_id = make_request(store, seeded)
-    transition_request(store, request_id, "submitted")
-    transition_request(store, request_id, "approved")
+    approve(store, request_id)
     assert get_lot(store, seeded["lot"]).quantity_seeds == 4800
     transition_request(store, request_id, "cancelled")
     assert get_lot(store, seeded["lot"]).quantity_seeds == 5000
@@ -183,7 +198,7 @@ def test_fee_parsing_is_exact_cents(store: Store, seeded: dict[str, int]) -> Non
 
 def test_recipient_registry(store: Store) -> None:
     from sementa.errors import NotFoundError
-    from sementa.recipients import (
+    from sementa.parties import (
         create_recipient,
         get_recipient_by_code,
         list_recipients,
@@ -286,8 +301,7 @@ def test_cancel_refused_when_lot_discarded_after_approval(
     store: Store, seeded: dict[str, int]
 ) -> None:
     request_id = make_request(store, seeded)
-    transition_request(store, request_id, "submitted")
-    transition_request(store, request_id, "approved")
+    approve(store, request_id)
     discard_lot(store, seeded["lot"], reason="mould found in store")
     with pytest.raises(RuleRefusedError, match="discarded"):
         transition_request(store, request_id, "cancelled")
@@ -300,8 +314,7 @@ def test_cancel_refused_when_lot_discarded_after_approval(
 
 def test_payment_frozen_after_shipment(store: Store, seeded: dict[str, int]) -> None:
     request_id = make_request(store, seeded)
-    transition_request(store, request_id, "submitted")
-    transition_request(store, request_id, "approved")
+    approve(store, request_id)
     set_mta(store, request_id, reference="MTA-7", status="signed")
     set_payment(store, request_id, "paid")
     certify(store, request_id)

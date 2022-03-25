@@ -13,7 +13,7 @@ import dataclasses
 from sementa import declarations, validation
 from sementa.errors import ConflictError
 from sementa.records import TimestampedRecord, record_from_row, records_from_rows
-from sementa.store import Store
+from sementa.store import Store, make_getter
 
 
 @dataclasses.dataclass(frozen=True)
@@ -80,8 +80,7 @@ def create_taxon(
     return get_taxon(store, taxon_id)
 
 
-def get_taxon(store: Store, taxon_id: int) -> Taxon:
-    return store.record("taxa", "taxon", Taxon, taxon_id)
+get_taxon = make_getter("taxa", "taxon", Taxon)
 
 
 def find_taxon(store: Store, genus: str, species: str) -> Taxon | None:

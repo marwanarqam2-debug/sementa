@@ -13,21 +13,23 @@ def add_regeneration_commands(
 ) -> None:
     cycle = subparsers.add_parser("regeneration", help="regeneration grow-outs")
     sub = cycle.add_subparsers(dest="regeneration_command", required=True)
-    plan = sub.add_parser("plan", help="plan a grow-out cycle")
-    plan.add_argument("--code", required=True)
-    plan.add_argument("--accession-id", required=True, type=int)
-    plan.add_argument("--source-lot-id", required=True, type=int)
-    plan.add_argument("--reason", required=True, choices=declarations.REGENERATION_REASONS)
-    plan.add_argument("--site", required=True)
-    plan.add_argument("--isolation-method", default="none", choices=declarations.ISOLATION_METHODS)
-    plan.add_argument("--isolation-distance-m", type=float)
-    plan.add_argument("--expected-harvest-date")
+    cycle_plan = sub.add_parser("plan", help="plan a grow-out cycle")
+    cycle_plan.add_argument("--code", required=True)
+    cycle_plan.add_argument("--accession-id", required=True, type=int)
+    cycle_plan.add_argument("--source-lot-id", required=True, type=int)
+    cycle_plan.add_argument("--reason", required=True, choices=declarations.REGENERATION_REASONS)
+    cycle_plan.add_argument("--site", required=True)
+    cycle_plan.add_argument(
+        "--isolation-method", default="none", choices=declarations.ISOLATION_METHODS
+    )
+    cycle_plan.add_argument("--isolation-distance-m", type=float)
+    cycle_plan.add_argument("--expected-harvest-date")
     grow_out_cycles_parser = sub.add_parser("list", help="list grow-out cycles")
     grow_out_cycles_parser.add_argument("--status", choices=declarations.REGENERATION_STATUSES)
     grow_out_cycles_parser.add_argument("--accession-id", type=int)
     cli_registry.add_pagination_arguments(grow_out_cycles_parser)
-    show = sub.add_parser("show", help="show a cycle with its plots")
-    show.add_argument("cycle_id", type=int)
+    cycle_show = sub.add_parser("show", help="show a cycle with its plots")
+    cycle_show.add_argument("cycle_id", type=int)
     sow = sub.add_parser("sow", help="sow seed from the source lot")
     sow.add_argument("cycle_id", type=int)
     sow.add_argument("--seeds-sown", required=True, type=int)
@@ -68,7 +70,7 @@ def handle_regeneration(store: Store, args: argparse.Namespace) -> cli_registry.
             isolation_distance_m=args.isolation_distance_m,
             expected_harvest_date=args.expected_harvest_date,
         )
-        return cycle.as_dict(), 0
+        return cli_registry.record_result(cycle)
     if command == "list":
         cycles = regeneration.list_cycles(
             store, args.status, args.accession_id, args.limit, args.offset
@@ -80,12 +82,12 @@ def handle_regeneration(store: Store, args: argparse.Namespace) -> cli_registry.
         cycle = regeneration.sow_cycle(
             store, args.cycle_id, seeds_sown=args.seeds_sown, sowing_date=args.sowing_date
         )
-        return cycle.as_dict(), 0
+        return cli_registry.record_result(cycle)
     if command == "establish":
         cycle = regeneration.record_establishment(
             store, args.cycle_id, plants_established=args.plants_established
         )
-        return cycle.as_dict(), 0
+        return cli_registry.record_result(cycle)
     if command == "add-plot":
         plot = regeneration.add_plot(
             store,
@@ -94,7 +96,7 @@ def handle_regeneration(store: Store, args: argparse.Namespace) -> cli_registry.
             row_count=args.row_count,
             plants=args.plants,
         )
-        return plot.as_dict(), 0
+        return cli_registry.record_result(plot)
     if command == "harvest":
         cycle = regeneration.harvest_cycle(
             store,
@@ -107,7 +109,7 @@ def handle_regeneration(store: Store, args: argparse.Namespace) -> cli_registry.
         return regeneration.cycle_summary(store, cycle.id), 0
     if command == "close":
         cycle = regeneration.close_cycle(store, args.cycle_id, args.status, reason=args.reason)
-        return cycle.as_dict(), 0
+        return cli_registry.record_result(cycle)
     candidates = reports.regeneration_candidates(
         store, low_stock_threshold=args.low_stock_threshold
     )

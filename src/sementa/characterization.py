@@ -17,8 +17,8 @@ import datetime
 from sementa import declarations, validation
 from sementa.accessions import get_accession
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
-from sementa.records import TimestampedRecord, records_from_rows
-from sementa.store import Store
+from sementa.records import TimestampedRecord
+from sementa.store import Store, make_code_getter, make_getter, make_lister
 
 
 @dataclasses.dataclass(frozen=True)
@@ -87,7 +87,6 @@ def define_trait(
         if clean_unit or minimum is not None or maximum is not None:
             raise ValidationError("a qualitative trait has a scale, not a unit or range")
     values = {
-        "code": validation.require_code("code", code),
         "name": validation.require_text("name", name, max_length=160),
         "trait_type": kind,
         "unit": clean_unit,
@@ -97,7 +96,7 @@ def define_trait(
     }
     with store.transaction():
         trait_id = store.create_coded_record(
-            "trait_definitions", values, "trait", "trait.define", "trait_definition"
+            "trait_definitions", code, values, "trait", "trait.define", "trait_definition"
         )
         for position, state in enumerate(scale):
             store.insert(
@@ -106,12 +105,10 @@ def define_trait(
     return get_trait(store, trait_id)
 
 
-def get_trait(store: Store, trait_id: int) -> TraitDefinition:
-    return store.record("trait_definitions", "trait", TraitDefinition, trait_id)
+get_trait = make_getter("trait_definitions", "trait", TraitDefinition)
 
 
-def get_trait_by_code(store: Store, code: str) -> TraitDefinition:
-    return store.record_by_code("trait_definitions", "trait", TraitDefinition, code)
+get_trait_by_code = make_code_getter("trait_definitions", "trait", TraitDefinition)
 
 
 def trait_scale(store: Store, trait_id: int) -> list[str]:
@@ -128,17 +125,9 @@ def trait_summary(store: Store, trait_id: int) -> dict[str, object]:
     return trait.as_dict(scale_values=trait_scale(store, trait_id))
 
 
-def list_traits(
-    store: Store, *, trait_type: str | None = None, limit: int = 500, offset: int = 0
-) -> list[TraitDefinition]:
-    wanted = (
-        validation.require_choice("trait_type", trait_type, declarations.TRAIT_TYPES)
-        if trait_type is not None
-        else None
-    )
-    return store.list_records(
-        "trait_definitions", TraitDefinition, {"trait_type": wanted}, "code, id", limit, offset
-    )
+list_traits = make_lister(
+    "trait_definitions", TraitDefinition, "code, id", {"trait_type": declarations.TRAIT_TYPES}
+)
 
 
 def record_observation(
@@ -155,9 +144,7 @@ def record_observation(
     cycle_id: int | None = None,
     today: datetime.date | None = None,
 ) -> Observation:
-    observed = validation.parse_date("observed_date", observed_date)
-    if observed > validation.resolve_today(today):
-        raise ValidationError(f"observed_date {observed} is in the future")
+    observed = validation.parse_past_date("observed_date", observed_date, today)
     clean_text = validation.optional_text("text_value", text_value, max_length=80)
     values: dict[str, object] = {
         "accession_id": validation.require_int("accession_id", accession_id, minimum=1),
@@ -236,22 +223,12 @@ def record_observation(
     return store.record("characterization_observations", "observation", Observation, observation_id)
 
 
-def list_observations(
-    store: Store,
-    *,
-    accession_id: int | None = None,
-    trait_id: int | None = None,
-    limit: int = 500,
-    offset: int = 0,
-) -> list[Observation]:
-    limit, offset = validation.require_pagination(limit, offset)
-    rows = store.fetch_all(
-        "SELECT * FROM characterization_observations"
-        " WHERE (? IS NULL OR accession_id = ?) AND (? IS NULL OR trait_id = ?)"
-        " ORDER BY observed_date DESC, id DESC LIMIT ? OFFSET ?",
-        (accession_id, accession_id, trait_id, trait_id, limit, offset),
-    )
-    return records_from_rows(Observation, rows)
+list_observations = make_lister(
+    "characterization_observations",
+    Observation,
+    "observed_date DESC, id DESC",
+    {"accession_id": None, "trait_id": None},
+)
 
 
 def accession_characterization(store: Store, accession_id: int) -> dict[str, object]:

@@ -1,13 +1,13 @@
 import pytest
 
-from sementa.donors import (
+from sementa.errors import ConflictError, NotFoundError, ValidationError
+from sementa.parties import (
     create_donor,
     get_donor,
     get_donor_by_code,
     list_donors,
     set_agreement_status,
 )
-from sementa.errors import ConflictError, NotFoundError, ValidationError
 from sementa.store import Store
 
 

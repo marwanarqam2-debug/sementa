@@ -15,7 +15,7 @@ import datetime
 from sementa import declarations, validation
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord, record_from_row
-from sementa.store import Store
+from sementa.store import Store, make_getter, make_lister
 
 
 @dataclasses.dataclass(frozen=True)
@@ -51,10 +51,7 @@ def create_accession(
     longitude: float | None = None,
     today: datetime.date | None = None,
 ) -> Accession:
-    acquired = validation.parse_date("acquisition_date", acquisition_date)
-    effective_today = validation.resolve_today(today)
-    if acquired > effective_today:
-        raise ValidationError(f"acquisition_date {acquired} is in the future")
+    acquired = validation.parse_past_date("acquisition_date", acquisition_date, today)
     source = validation.require_choice(
         "acquisition_source", acquisition_source, declarations.ACQUISITION_SOURCES
     )
@@ -97,13 +94,16 @@ def create_accession(
         if duplicate is not None:
             raise ConflictError(f"accession number already exists: {values['number']}")
         accession_id = store.create_record(
-            "accessions", values, "accession.create", "accession", f"number={values['number']}"
+            "accessions",
+            values,
+            "accession.create",
+            "accession",
+            f"number={values['number']}",
         )
     return get_accession(store, accession_id)
 
 
-def get_accession(store: Store, accession_id: int) -> Accession:
-    return store.record("accessions", "accession", Accession, accession_id)
+get_accession = make_getter("accessions", "accession", Accession)
 
 
 def get_accession_by_number(store: Store, number: str) -> Accession:
@@ -115,27 +115,12 @@ def get_accession_by_number(store: Store, number: str) -> Accession:
     return record_from_row(Accession, row)
 
 
-def list_accessions(
-    store: Store,
-    *,
-    taxon_id: int | None = None,
-    status: str | None = None,
-    origin_country: str | None = None,
-    limit: int = 500,
-    offset: int = 0,
-) -> list[Accession]:
-    return store.list_records(
-        "accessions",
-        Accession,
-        {
-            "taxon_id": taxon_id,
-            "status": validation.optional_choice("status", status, declarations.ACCESSION_STATUSES),
-            "origin_country": validation.optional_country("origin_country", origin_country) or None,
-        },
-        "number, id",
-        limit,
-        offset,
-    )
+list_accessions = make_lister(
+    "accessions",
+    Accession,
+    "number, id",
+    {"taxon_id": None, "status": declarations.ACCESSION_STATUSES, "origin_country": "country"},
+)
 
 
 def set_accession_status(
@@ -164,7 +149,7 @@ def set_accession_status(
                 )
         stored_reason = accession.deaccession_reason
         if target == "deaccessioned":
-            stored_reason = validation.require_text("reason", reason, max_length=300)
+            stored_reason = validation.require_reason(reason)
         store.execute(
             "UPDATE accessions SET status = ?, deaccession_reason = ? WHERE id = ?",
             (target, stored_reason, accession_id),

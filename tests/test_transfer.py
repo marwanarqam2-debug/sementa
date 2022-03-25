@@ -5,8 +5,8 @@ import stat
 import pytest
 
 from sementa.accessions import count_accessions, create_accession
-from sementa.donors import create_donor
 from sementa.errors import StoreError, ValidationError
+from sementa.parties import create_donor
 from sementa.store import Store
 from sementa.taxa import create_taxon
 from sementa.transfer import (

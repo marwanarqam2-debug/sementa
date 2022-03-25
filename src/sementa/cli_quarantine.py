@@ -9,6 +9,7 @@ from sementa.cli_registry import (
     HandlerResult,
     add_pagination_arguments,
     listing_payload,
+    record_result,
 )
 from sementa.store import Store
 
@@ -31,8 +32,8 @@ def add_quarantine_commands(
     quarantine_cases_parser.add_argument("--status", choices=declarations.QUARANTINE_STATUSES)
     quarantine_cases_parser.add_argument("--accession-id", type=int)
     add_pagination_arguments(quarantine_cases_parser)
-    show = sub.add_parser("show", help="show a case with inspections and treatments")
-    show.add_argument("case_id", type=int)
+    case_show = sub.add_parser("show", help="show a case with inspections and treatments")
+    case_show.add_argument("case_id", type=int)
     inspect = sub.add_parser("inspect", help="record an inspection")
     inspect.add_argument("case_id", type=int)
     inspect.add_argument("--inspection-date", required=True)
@@ -62,12 +63,12 @@ def add_quarantine_commands(
 
     cert = subparsers.add_parser("phyto", help="phytosanitary certificates")
     cert_sub = cert.add_subparsers(dest="phyto_command", required=True)
-    issue = cert_sub.add_parser("issue", help="record an issued certificate")
-    issue.add_argument("--code", required=True)
-    issue.add_argument("--request-id", required=True, type=int)
-    issue.add_argument("--issuing-authority", required=True)
-    issue.add_argument("--issued-date", required=True)
-    issue.add_argument("--expiry-date", required=True)
+    phyto_issue = cert_sub.add_parser("issue", help="record an issued certificate")
+    phyto_issue.add_argument("--code", required=True)
+    phyto_issue.add_argument("--request-id", required=True, type=int)
+    phyto_issue.add_argument("--issuing-authority", required=True)
+    phyto_issue.add_argument("--issued-date", required=True)
+    phyto_issue.add_argument("--expiry-date", required=True)
     certs = cert_sub.add_parser("list", help="list certificates")
     certs.add_argument("--request-id", type=int)
     add_pagination_arguments(certs)
@@ -92,7 +93,7 @@ def handle_quarantine(store: Store, args: argparse.Namespace) -> HandlerResult:
             opened_date=args.opened_date,
             notes=args.notes,
         )
-        return case.as_dict(), 0
+        return record_result(case)
     if command == "list":
         cases = quarantine.list_cases(
             store, args.status, args.accession_id, args.limit, args.offset
@@ -110,7 +111,7 @@ def handle_quarantine(store: Store, args: argparse.Namespace) -> HandlerResult:
             result=args.result,
             findings=args.findings,
         )
-        return inspection.as_dict(), 0
+        return record_result(inspection)
     if command == "treat":
         treatment = quarantine.record_treatment(
             store,
@@ -121,15 +122,17 @@ def handle_quarantine(store: Store, args: argparse.Namespace) -> HandlerResult:
             applied_by=args.applied_by,
             withholding_days=args.withholding_days,
         )
-        return treatment.as_dict(), 0
+        return record_result(treatment)
     if command == "clear":
-        return quarantine.clear_case(
-            store, args.case_id, cleared_date=args.cleared_date
-        ).as_dict(), 0
+        return record_result(
+            quarantine.clear_case(store, args.case_id, cleared_date=args.cleared_date)
+        )
     if command == "condemn":
-        return quarantine.condemn_case(
-            store, args.case_id, reason=args.reason, closed_date=args.closed_date
-        ).as_dict(), 0
+        return record_result(
+            quarantine.condemn_case(
+                store, args.case_id, reason=args.reason, closed_date=args.closed_date
+            )
+        )
     if command == "stats":
         return reports.quarantine_summary(store), 0
     stale = quarantine.stale_cases(store, older_than_days=args.older_than_days)
@@ -146,7 +149,7 @@ def handle_phyto(store: Store, args: argparse.Namespace) -> HandlerResult:
             issued_date=args.issued_date,
             expiry_date=args.expiry_date,
         )
-        return certificate.as_dict(), 0
+        return record_result(certificate)
     if args.phyto_command == "list":
         certificates = phyto.list_certificates(
             store, request_id=args.request_id, limit=args.limit, offset=args.offset
@@ -155,4 +158,4 @@ def handle_phyto(store: Store, args: argparse.Namespace) -> HandlerResult:
     if args.phyto_command == "expiring":
         expiring = phyto.expiring_certificates(store, within_days=args.within_days)
         return expiring, 1 if expiring else 0
-    return phyto.revoke_certificate(store, args.certificate_id, reason=args.reason).as_dict(), 0
+    return record_result(phyto.revoke_certificate(store, args.certificate_id, reason=args.reason))

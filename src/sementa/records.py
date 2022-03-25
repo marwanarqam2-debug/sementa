@@ -27,22 +27,26 @@ class Record:
     """Base for entity dataclasses: the primary key and as_dict.
 
     Every entity table's first column is its integer id, declared
-    here once. Entities with derived fields override as_dict and
-    extend the plain mapping; the rest inherit it unchanged.
+    here once. Entities with derived values declare them in
+    derived_fields(); as_dict merges them over the plain mapping.
     """
 
     id: int
+
+    def derived_fields(self) -> dict[str, object]:
+        return {}
 
     def as_dict(self) -> dict[str, object]:
         if not dataclasses.is_dataclass(self):
             raise StoreError(f"{type(self).__name__} is not a dataclass record")
         data = typing.cast(dict[str, object], dataclasses.asdict(self))
-        # Dates render as ISO strings everywhere; entities only
-        # override as_dict to add derived fields on top of this.
-        return {
+        # Dates render as ISO strings everywhere.
+        rendered = {
             key: value.isoformat() if isinstance(value, datetime.date) else value
             for key, value in data.items()
         }
+        rendered.update(self.derived_fields())
+        return rendered
 
 
 @dataclasses.dataclass(frozen=True)

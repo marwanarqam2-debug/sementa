@@ -14,9 +14,9 @@ import dataclasses
 import datetime
 
 from sementa import validation
-from sementa.errors import RuleRefusedError, ValidationError
+from sementa.errors import RuleRefusedError
 from sementa.records import TimestampedRecord
-from sementa.store import Store
+from sementa.store import Store, make_getter, make_lister
 
 
 @dataclasses.dataclass(frozen=True)
@@ -42,14 +42,10 @@ def issue_certificate(
     expiry_date: str,
     today: datetime.date | None = None,
 ) -> PhytoCertificate:
-    issued = validation.parse_date("issued_date", issued_date)
+    issued = validation.parse_past_date("issued_date", issued_date, today)
     expiry = validation.parse_date("expiry_date", expiry_date)
-    if expiry < issued:
-        raise ValidationError(f"expiry_date {expiry} is before issued_date {issued}")
-    if issued > validation.resolve_today(today):
-        raise ValidationError(f"issued_date {issued} is in the future")
+    validation.require_date_order("issued_date", issued, "expiry_date", expiry)
     values = {
-        "code": validation.require_code("code", code),
         "request_id": validation.require_int("request_id", request_id, minimum=1),
         "issuing_authority": validation.require_text(
             "issuing_authority", issuing_authority, max_length=160
@@ -66,38 +62,36 @@ def issue_certificate(
                 " certificates are issued before shipment"
             )
         certificate_id = store.create_coded_record(
-            "phyto_certificates", values, "phyto certificate", "phyto.issue"
+            "phyto_certificates", code, values, "phyto certificate", "phyto.issue"
         )
     return get_certificate(store, certificate_id)
 
 
-def get_certificate(store: Store, certificate_id: int) -> PhytoCertificate:
-    return store.record("phyto_certificates", "phyto certificate", PhytoCertificate, certificate_id)
+get_certificate = make_getter("phyto_certificates", "phyto certificate", PhytoCertificate)
 
 
-def list_certificates(
-    store: Store, *, request_id: int | None = None, limit: int = 500, offset: int = 0
-) -> list[PhytoCertificate]:
-    return store.list_records(
-        "phyto_certificates",
-        PhytoCertificate,
-        {"request_id": request_id},
-        "issued_date, code, id",
-        limit,
-        offset,
-    )
+list_certificates = make_lister(
+    "phyto_certificates", PhytoCertificate, "issued_date, code, id", {"request_id": None}
+)
 
 
 def revoke_certificate(store: Store, certificate_id: int, *, reason: str) -> PhytoCertificate:
-    note = validation.require_text("reason", reason, max_length=300)
+    note = validation.require_reason(reason)
     with store.transaction():
         certificate = get_certificate(store, certificate_id)
         if certificate.status != "issued":
             raise RuleRefusedError(
                 f"certificate {certificate.code} is {certificate.status} and cannot be revoked"
             )
-        store.update_field("phyto_certificates", "status", "revoked", certificate_id)
-        store.audit("phyto.revoke", "phyto_certificate", certificate_id, note)
+        store.audited_update(
+            "phyto_certificates",
+            "status",
+            "revoked",
+            certificate_id,
+            "phyto.revoke",
+            "phyto_certificate",
+            note,
+        )
     return get_certificate(store, certificate_id)
 
 
@@ -118,22 +112,14 @@ def expiring_certificates(
     window = validation.require_int("within_days", within_days, minimum=0, maximum=3650)
     effective = validation.resolve_today(today)
     horizon = (effective + datetime.timedelta(days=window)).isoformat()
-    rows = store.fetch_all(
-        "SELECT cert.code AS code, req.code AS request_code, cert.expiry_date AS expiry_date"
+    return store.query_dicts(
+        "SELECT cert.code AS code, req.code AS request_code,"
+        " cert.expiry_date AS expiry_date,"
+        " CAST(julianday(cert.expiry_date) - julianday(?) AS INTEGER)"
+        "  AS days_remaining"
         " FROM phyto_certificates AS cert"
         " JOIN distribution_requests AS req ON req.id = cert.request_id"
         " WHERE cert.status = 'issued' AND cert.expiry_date BETWEEN ? AND ?"
         " ORDER BY cert.expiry_date, cert.code",
-        (effective.isoformat(), horizon),
+        (effective.isoformat(), effective.isoformat(), horizon),
     )
-    return [
-        {
-            "code": str(row["code"]),
-            "request_code": str(row["request_code"]),
-            "expiry_date": str(row["expiry_date"]),
-            "days_remaining": (
-                datetime.date.fromisoformat(str(row["expiry_date"])) - effective
-            ).days,
-        }
-        for row in rows
-    ]

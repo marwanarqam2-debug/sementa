@@ -17,7 +17,7 @@ from sementa.accessions import get_accession
 from sementa.chambers import chamber_occupancy, get_chamber
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
-from sementa.store import Store
+from sementa.store import Store, make_code_getter, make_getter, make_lister
 from sementa.taxa import get_taxon
 
 
@@ -40,10 +40,8 @@ class SeedLot(TimestampedRecord):
             return None
         return self.quantity_seeds * self.thousand_seed_weight_g / 1000.0
 
-    def as_dict(self) -> dict[str, object]:
-        data = super().as_dict()
-        data["estimated_weight_g"] = self.estimated_weight_g
-        return data
+    def derived_fields(self) -> dict[str, object]:
+        return {"estimated_weight_g": self.estimated_weight_g}
 
 
 def status_after_quantity(lot: SeedLot, new_quantity: int) -> str:
@@ -100,7 +98,6 @@ def create_lot(
         "harvest_year", harvest_year, minimum=1900, maximum=effective_today.year
     )
     values = {
-        "code": validation.require_code("code", code),
         "accession_id": validation.require_int("accession_id", accession_id, minimum=1),
         "chamber_id": chamber_id,
         "parent_lot_id": None,
@@ -120,40 +117,23 @@ def create_lot(
     with store.transaction():
         _check_placement(store, accession_id, chamber_id)
         lot_id = store.create_coded_record(
-            "seed_lots", values, "seed lot", "lot.create", "seed_lot"
+            "seed_lots", code, values, "seed lot", "lot.create", "seed_lot"
         )
     return get_lot(store, lot_id)
 
 
-def get_lot(store: Store, lot_id: int) -> SeedLot:
-    return store.record("seed_lots", "seed lot", SeedLot, lot_id)
+get_lot = make_getter("seed_lots", "seed lot", SeedLot)
 
 
-def get_lot_by_code(store: Store, code: str) -> SeedLot:
-    return store.record_by_code("seed_lots", "seed lot", SeedLot, code)
+get_lot_by_code = make_code_getter("seed_lots", "seed lot", SeedLot)
 
 
-def list_lots(
-    store: Store,
-    *,
-    accession_id: int | None = None,
-    chamber_id: int | None = None,
-    status: str | None = None,
-    limit: int = 500,
-    offset: int = 0,
-) -> list[SeedLot]:
-    return store.list_records(
-        "seed_lots",
-        SeedLot,
-        {
-            "accession_id": accession_id,
-            "chamber_id": chamber_id,
-            "status": validation.optional_choice("status", status, declarations.LOT_STATUSES),
-        },
-        "code, id",
-        limit,
-        offset,
-    )
+list_lots = make_lister(
+    "seed_lots",
+    SeedLot,
+    "code, id",
+    {"accession_id": None, "chamber_id": None, "status": declarations.LOT_STATUSES},
+)
 
 
 def split_lot(
@@ -203,7 +183,7 @@ def adjust_lot_quantity(store: Store, lot_id: int, *, delta: int, reason: str) -
     change = validation.require_int("delta", delta, minimum=-(10**9), maximum=10**9)
     if change == 0:
         raise ValidationError("delta must not be zero")
-    note = validation.require_text("reason", reason, max_length=300)
+    note = validation.require_reason(reason)
     with store.transaction():
         lot = get_lot(store, lot_id)
         if lot.status == "discarded":
@@ -239,7 +219,7 @@ def move_lot(store: Store, lot_id: int, chamber_id: int | None) -> SeedLot:
 
 
 def discard_lot(store: Store, lot_id: int, *, reason: str) -> SeedLot:
-    note = validation.require_text("reason", reason, max_length=300)
+    note = validation.require_reason(reason)
     with store.transaction():
         lot = get_lot(store, lot_id)
         if lot.status == "discarded":

@@ -18,8 +18,8 @@ from sementa import declarations, validation
 from sementa.accessions import get_accession
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import discard_lot, get_lot
-from sementa.records import Record, TimestampedRecord, records_from_rows
-from sementa.store import Store
+from sementa.records import Record, TimestampedRecord
+from sementa.store import Store, make_child_lister, make_getter, make_lister
 
 OPEN_STATUSES = ("open", "inspection", "treatment")
 
@@ -40,10 +40,8 @@ class QuarantineCase(TimestampedRecord):
     def days_open(self, today: datetime.date) -> int:
         return ((self.closed_date or today) - self.opened_date).days
 
-    def as_dict(self) -> dict[str, object]:
-        data = super().as_dict()
-        data["days_open"] = self.days_open(datetime.date.today())
-        return data
+    def derived_fields(self) -> dict[str, object]:
+        return {"days_open": self.days_open(datetime.date.today())}
 
 
 @dataclasses.dataclass(frozen=True)
@@ -79,11 +77,8 @@ def open_case(
     notes: str = "",
     today: datetime.date | None = None,
 ) -> QuarantineCase:
-    opened = validation.parse_date("opened_date", opened_date)
-    if opened > validation.resolve_today(today):
-        raise ValidationError(f"opened_date {opened} is in the future")
+    opened = validation.parse_past_date("opened_date", opened_date, today)
     values = {
-        "code": validation.require_code("code", code),
         "accession_id": validation.require_int("accession_id", accession_id, minimum=1),
         "lot_id": lot_id,
         "reason": validation.require_choice("reason", reason, declarations.QUARANTINE_REASONS),
@@ -105,7 +100,7 @@ def open_case(
                     f"lot {lot.code} belongs to accession {lot.accession_id}, not {accession_id}"
                 )
         case_id = store.create_coded_record(
-            "quarantine_cases", values, "quarantine case", "quarantine.open"
+            "quarantine_cases", code, values, "quarantine case", "quarantine.open"
         )
         if accession.status == "active":
             store.execute(
@@ -117,26 +112,15 @@ def open_case(
     return get_case(store, case_id)
 
 
-def get_case(store: Store, case_id: int) -> QuarantineCase:
-    return store.record("quarantine_cases", "quarantine case", QuarantineCase, case_id)
+get_case = make_getter("quarantine_cases", "quarantine case", QuarantineCase)
 
 
-def list_cases(
-    store: Store,
-    status: str | None = None,
-    accession_id: int | None = None,
-    limit: int = 500,
-    offset: int = 0,
-) -> list[QuarantineCase]:
-    wanted = validation.optional_choice("status", status, declarations.QUARANTINE_STATUSES)
-    return store.list_records(
-        "quarantine_cases",
-        QuarantineCase,
-        {"status": wanted, "accession_id": accession_id},
-        "opened_date, code, id",
-        limit,
-        offset,
-    )
+list_cases = make_lister(
+    "quarantine_cases",
+    QuarantineCase,
+    "opened_date, code, id",
+    {"status": declarations.QUARANTINE_STATUSES, "accession_id": None},
+)
 
 
 def open_case_count(store: Store, accession_id: int) -> int:
@@ -166,9 +150,7 @@ def record_inspection(
     findings: str = "",
     today: datetime.date | None = None,
 ) -> Inspection:
-    inspected = validation.parse_date("inspection_date", inspection_date)
-    if inspected > validation.resolve_today(today):
-        raise ValidationError(f"inspection_date {inspected} is in the future")
+    inspected = validation.parse_past_date("inspection_date", inspection_date, today)
     values = {
         "case_id": case_id,
         "inspection_date": inspected.isoformat(),
@@ -203,9 +185,7 @@ def record_treatment(
     withholding_days: int = 0,
     today: datetime.date | None = None,
 ) -> Treatment:
-    treated = validation.parse_date("treatment_date", treatment_date)
-    if treated > validation.resolve_today(today):
-        raise ValidationError(f"treatment_date {treated} is in the future")
+    treated = validation.parse_past_date("treatment_date", treatment_date, today)
     values = {
         "case_id": case_id,
         "treatment_date": treated.isoformat(),
@@ -232,22 +212,24 @@ def record_treatment(
     return store.record("quarantine_treatments", "treatment", Treatment, treatment_id)
 
 
-def list_inspections(store: Store, case_id: int) -> list[Inspection]:
-    get_case(store, case_id)
-    rows = store.fetch_all(
-        "SELECT * FROM quarantine_inspections WHERE case_id = ?" " ORDER BY inspection_date, id",
-        (case_id,),
-    )
-    return records_from_rows(Inspection, rows)
+list_inspections = make_child_lister(
+    "quarantine_inspections",
+    Inspection,
+    "quarantine_cases",
+    "quarantine case",
+    "case_id",
+    "inspection_date, id",
+)
 
 
-def list_treatments(store: Store, case_id: int) -> list[Treatment]:
-    get_case(store, case_id)
-    rows = store.fetch_all(
-        "SELECT * FROM quarantine_treatments WHERE case_id = ? ORDER BY treatment_date, id",
-        (case_id,),
-    )
-    return records_from_rows(Treatment, rows)
+list_treatments = make_child_lister(
+    "quarantine_treatments",
+    Treatment,
+    "quarantine_cases",
+    "quarantine case",
+    "case_id",
+    "treatment_date, id",
+)
 
 
 def case_summary(store: Store, case_id: int) -> dict[str, object]:
@@ -262,9 +244,7 @@ def clear_case(
     store: Store, case_id: int, *, cleared_date: str, today: datetime.date | None = None
 ) -> QuarantineCase:
     """Clear only on a negative inspection after the last treatment."""
-    cleared = validation.parse_date("cleared_date", cleared_date)
-    if cleared > validation.resolve_today(today):
-        raise ValidationError(f"cleared_date {cleared} is in the future")
+    cleared = validation.parse_past_date("cleared_date", cleared_date, today)
     with store.transaction():
         case = _require_open_case(store, case_id)
         last_treatment = store.fetch_one(
@@ -324,10 +304,8 @@ def condemn_case(
     store: Store, case_id: int, *, reason: str, closed_date: str, today: datetime.date | None = None
 ) -> QuarantineCase:
     """Condemn the material: lot discarded, accession deaccessioned if lotless."""
-    note = validation.require_text("reason", reason, max_length=300)
-    closed = validation.parse_date("closed_date", closed_date)
-    if closed > validation.resolve_today(today):
-        raise ValidationError(f"closed_date {closed} is in the future")
+    note = validation.require_reason(reason)
+    closed = validation.parse_past_date("closed_date", closed_date, today)
     with store.transaction():
         case = _require_open_case(store, case_id)
         store.execute(
@@ -363,25 +341,16 @@ def stale_cases(
     threshold = validation.require_int("older_than_days", older_than_days, minimum=0)
     effective = validation.resolve_today(today)
     cutoff = (effective - datetime.timedelta(days=threshold)).isoformat()
-    rows = store.fetch_all(
+    return store.query_dicts(
         "SELECT case_row.code AS code, acc.number AS accession_number,"
         " case_row.status AS status, case_row.opened_date AS opened_date,"
+        " CAST(julianday(?) - julianday(case_row.opened_date) AS INTEGER)"
+        "  AS days_open,"
         " (SELECT COUNT(*) FROM quarantine_inspections AS insp"
         "  WHERE insp.case_id = case_row.id) AS inspections"
         " FROM quarantine_cases AS case_row"
         " JOIN accessions AS acc ON acc.id = case_row.accession_id"
         " WHERE case_row.status IN ('open','inspection','treatment')"
         " AND case_row.opened_date <= ? ORDER BY case_row.opened_date, case_row.code",
-        (cutoff,),
+        (effective.isoformat(), cutoff),
     )
-    return [
-        {
-            "code": str(row["code"]),
-            "accession_number": str(row["accession_number"]),
-            "status": str(row["status"]),
-            "opened_date": str(row["opened_date"]),
-            "days_open": (effective - datetime.date.fromisoformat(str(row["opened_date"]))).days,
-            "inspections": int(row["inspections"]),
-        }
-        for row in rows
-    ]
