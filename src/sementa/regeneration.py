@@ -19,8 +19,8 @@ from sementa import declarations, validation
 from sementa.accessions import get_accession
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.lots import create_lot, get_lot, status_after_quantity
-from sementa.records import Record, TimestampedRecord, records_from_rows
-from sementa.store import Store
+from sementa.records import Record, TimestampedRecord
+from sementa.store import Store, make_child_lister, make_getter, make_lister
 from sementa.taxa import get_taxon
 
 
@@ -102,7 +102,6 @@ def plan_cycle(
         else None
     )
     values = {
-        "code": validation.require_code("code", code),
         "accession_id": validation.require_int("accession_id", accession_id, minimum=1),
         "source_lot_id": validation.require_int("source_lot_id", source_lot_id, minimum=1),
         "reason": validation.require_choice("reason", reason, declarations.REGENERATION_REASONS),
@@ -138,6 +137,7 @@ def plan_cycle(
             )
         cycle_id = store.create_coded_record(
             "regeneration_cycles",
+            code,
             values,
             "regeneration cycle",
             "regeneration.plan",
@@ -146,30 +146,15 @@ def plan_cycle(
     return get_cycle(store, cycle_id)
 
 
-def get_cycle(store: Store, cycle_id: int) -> RegenerationCycle:
-    return store.record("regeneration_cycles", "regeneration cycle", RegenerationCycle, cycle_id)
+get_cycle = make_getter("regeneration_cycles", "regeneration cycle", RegenerationCycle)
 
 
-def list_cycles(
-    store: Store,
-    status: str | None = None,
-    accession_id: int | None = None,
-    limit: int = 500,
-    offset: int = 0,
-) -> list[RegenerationCycle]:
-    return store.list_records(
-        "regeneration_cycles",
-        RegenerationCycle,
-        {
-            "status": validation.optional_choice(
-                "status", status, declarations.REGENERATION_STATUSES
-            ),
-            "accession_id": accession_id,
-        },
-        "code, id",
-        limit,
-        offset,
-    )
+list_cycles = make_lister(
+    "regeneration_cycles",
+    RegenerationCycle,
+    "code, id",
+    {"status": declarations.REGENERATION_STATUSES, "accession_id": None},
+)
 
 
 def _set_status(store: Store, cycle: RegenerationCycle, target: str, detail: str = "") -> None:
@@ -191,9 +176,7 @@ def sow_cycle(
     today: datetime.date | None = None,
 ) -> RegenerationCycle:
     """Deduct the sown seed from the source lot, atomically."""
-    sown = validation.parse_date("sowing_date", sowing_date)
-    if sown > validation.resolve_today(today):
-        raise ValidationError(f"sowing_date {sown} is in the future")
+    sown = validation.parse_past_date("sowing_date", sowing_date, today)
     quantity = validation.require_int("seeds_sown", seeds_sown, minimum=1)
     with store.transaction():
         cycle = get_cycle(store, cycle_id)
@@ -280,12 +263,14 @@ def add_plot(
     return store.record("grow_out_plots", "grow-out plot", GrowOutPlot, plot_id)
 
 
-def list_plots(store: Store, cycle_id: int) -> list[GrowOutPlot]:
-    get_cycle(store, cycle_id)
-    rows = store.fetch_all(
-        "SELECT * FROM grow_out_plots WHERE cycle_id = ? ORDER BY plot_code, id", (cycle_id,)
-    )
-    return records_from_rows(GrowOutPlot, rows)
+list_plots = make_child_lister(
+    "grow_out_plots",
+    GrowOutPlot,
+    "regeneration_cycles",
+    "regeneration cycle",
+    "cycle_id",
+    "plot_code, id",
+)
 
 
 def plot_plant_total(store: Store, cycle_id: int) -> int:
@@ -347,7 +332,7 @@ def harvest_cycle(
 def close_cycle(store: Store, cycle_id: int, target: str, *, reason: str) -> RegenerationCycle:
     """Cancel a plan or fail a sown/growing cycle, with the reason kept."""
     wanted = validation.require_choice("status", target, ("cancelled", "failed"))
-    note = validation.require_text("reason", reason, max_length=300)
+    note = validation.require_reason(reason)
     with store.transaction():
         cycle = get_cycle(store, cycle_id)
         allowed = declarations.REGENERATION_TRANSITIONS[cycle.status]

@@ -3,7 +3,6 @@ import pytest
 from conftest import TODAY, make_accession, make_chamber, make_donor, make_taxon
 from sementa.accessions import create_accession, set_accession_status
 from sementa.chambers import create_chamber, set_chamber_status
-from sementa.donors import create_donor
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.lots import (
     accession_seed_total,
@@ -16,6 +15,7 @@ from sementa.lots import (
     move_lot,
     split_lot,
 )
+from sementa.parties import create_donor
 from sementa.store import Store
 from sementa.taxa import create_taxon
 

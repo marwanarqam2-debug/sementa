@@ -123,3 +123,8 @@ DEPOSIT_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "lost": (),
     "cancelled": (),
 }
+
+PERMIT_TYPES = ("collecting", "import", "export", "research")
+PERMIT_STATUSES = ("active", "suspended", "revoked")
+INVOICE_STATUSES = ("draft", "issued", "partially_paid", "paid", "void")
+PAYMENT_METHODS = ("bank_transfer", "card", "cash", "cheque")

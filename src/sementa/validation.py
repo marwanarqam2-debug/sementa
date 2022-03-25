@@ -28,6 +28,11 @@ def require_text(field: str, value: str | None, *, max_length: int = 200) -> str
     return text
 
 
+def require_reason(value: str | None) -> str:
+    """A recorded reason for a consequential decision; never blank."""
+    return require_text("reason", value, max_length=300)
+
+
 def optional_text(field: str, value: str | None, *, max_length: int = 500) -> str:
     """Return stripped text or empty string; blank input means absent."""
     if value is None:
@@ -208,3 +213,26 @@ def optional_email(field: str, value: str | None) -> str:
 def resolve_today(today: datetime.date | None) -> datetime.date:
     """Injectable clock: tests pass a date, production omits it."""
     return today if today is not None else datetime.date.today()
+
+
+def parse_past_date(
+    field: str, value: str | datetime.date | None, today: datetime.date | None = None
+) -> datetime.date:
+    """Parse a date that must already have happened.
+
+    Events are recorded after the fact everywhere in the collection:
+    a future acquisition, inspection, payment, or shipment date is
+    a data-entry error, refused at the boundary in one place.
+    """
+    parsed = parse_date(field, value)
+    if parsed > resolve_today(today):
+        raise ValidationError(f"{field} {parsed} is in the future")
+    return parsed
+
+
+def require_date_order(
+    earlier_field: str, earlier: datetime.date, later_field: str, later: datetime.date
+) -> None:
+    """Refuse a window whose end predates its start."""
+    if later < earlier:
+        raise ValidationError(f"{later_field} {later} predates {earlier_field} {earlier}")

@@ -5,7 +5,12 @@ from __future__ import annotations
 import argparse
 
 from sementa import characterization, declarations
-from sementa.cli_registry import HandlerResult, add_pagination_arguments, listing_payload
+from sementa.cli_registry import (
+    HandlerResult,
+    add_pagination_arguments,
+    listing_payload,
+    record_result,
+)
 from sementa.store import Store
 
 
@@ -28,8 +33,8 @@ def add_characterization_commands(
     traits_parser = sub.add_parser("traits", help="list trait definitions")
     traits_parser.add_argument("--type", choices=declarations.TRAIT_TYPES, dest="trait_type")
     add_pagination_arguments(traits_parser)
-    show = sub.add_parser("trait", help="show one trait with its scale")
-    show.add_argument("trait_id", type=int)
+    trait_show = sub.add_parser("trait", help="show one trait with its scale")
+    trait_show.add_argument("trait_id", type=int)
     observe = sub.add_parser("observe", help="record an observation")
     observe.add_argument("--accession-id", required=True, type=int)
     observe.add_argument("--trait-id", required=True, type=int)
@@ -87,7 +92,7 @@ def handle_characterization(store: Store, args: argparse.Namespace) -> HandlerRe
             method=args.method,
             cycle_id=args.cycle_id,
         )
-        return observation.as_dict(), 0
+        return record_result(observation)
     if command == "observations":
         observations = characterization.list_observations(
             store,

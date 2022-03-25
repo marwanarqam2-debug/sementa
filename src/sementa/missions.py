@@ -14,7 +14,7 @@ import datetime
 from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
-from sementa.store import Store
+from sementa.store import Store, make_code_getter, make_getter, make_lister
 
 
 @dataclasses.dataclass(frozen=True)
@@ -33,10 +33,8 @@ class Mission(TimestampedRecord):
     def duration_days(self) -> int:
         return (self.end_date - self.start_date).days + 1
 
-    def as_dict(self) -> dict[str, object]:
-        data = super().as_dict()
-        data["duration_days"] = self.duration_days
-        return data
+    def derived_fields(self) -> dict[str, object]:
+        return {"duration_days": self.duration_days}
 
 
 def create_mission(
@@ -56,7 +54,6 @@ def create_mission(
     if end < start:
         raise ValidationError(f"end_date {end} is before start_date {start}")
     values = {
-        "code": validation.require_code("code", code),
         "title": validation.require_text("title", title, max_length=200),
         "lead_collector": validation.require_text("lead_collector", lead_collector, max_length=120),
         "region": validation.optional_text("region", region, max_length=160),
@@ -69,29 +66,21 @@ def create_mission(
         "status": "planned",
     }
     with store.transaction():
-        mission_id = store.create_coded_record("missions", values, "mission", "mission.create")
+        mission_id = store.create_coded_record(
+            "missions", code, values, "mission", "mission.create"
+        )
     return get_mission(store, mission_id)
 
 
-def get_mission(store: Store, mission_id: int) -> Mission:
-    return store.record("missions", "mission", Mission, mission_id)
+get_mission = make_getter("missions", "mission", Mission)
 
 
-def get_mission_by_code(store: Store, code: str) -> Mission:
-    return store.record_by_code("missions", "mission", Mission, code)
+get_mission_by_code = make_code_getter("missions", "mission", Mission)
 
 
-def list_missions(
-    store: Store, *, status: str | None = None, limit: int = 500, offset: int = 0
-) -> list[Mission]:
-    return store.list_records(
-        "missions",
-        Mission,
-        {"status": validation.optional_choice("status", status, declarations.MISSION_STATUSES)},
-        "start_date, code, id",
-        limit,
-        offset,
-    )
+list_missions = make_lister(
+    "missions", Mission, "start_date, code, id", {"status": declarations.MISSION_STATUSES}
+)
 
 
 def transition_mission(
@@ -117,9 +106,20 @@ def transition_mission(
                 f" {mission.start_date.isoformat()}"
             )
         if target == "active" and not mission.permit_reference:
-            raise RuleRefusedError(
-                f"mission {mission.code} has no permit reference and cannot start"
+            # A recorded collecting permit valid today authorises the
+            # start even without the legacy free-text reference; the
+            # permits table is queried directly to avoid an import cycle.
+            permit = store.fetch_one(
+                "SELECT code FROM permits WHERE permit_type = 'collecting'"
+                " AND mission_id = ? AND status = 'active'"
+                " AND issued_date <= ? AND expiry_date >= ?",
+                (mission_id, effective_today.isoformat(), effective_today.isoformat()),
             )
+            if permit is None:
+                raise RuleRefusedError(
+                    f"mission {mission.code} has no permit reference or valid"
+                    " collecting permit and cannot start"
+                )
         store.execute("UPDATE missions SET status = ? WHERE id = ?", (target, mission_id))
         store.audit("mission.transition", "mission", mission_id, f"{mission.status} -> {target}")
     return get_mission(store, mission_id)

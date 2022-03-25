@@ -20,10 +20,11 @@ from sementa import declarations, validation
 from sementa.distribution_rules import check_approvable, move_seed
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.lots import get_lot
+from sementa.parties import get_recipient
+from sementa.permits import valid_permit_for
 from sementa.phyto import valid_certificate_for
-from sementa.recipients import get_recipient
-from sementa.records import Record, TimestampedRecord, record_from_row, records_from_rows
-from sementa.store import Store
+from sementa.records import Record, TimestampedRecord, record_from_row
+from sementa.store import Store, make_child_lister, make_code_getter, make_getter, make_lister
 
 
 @dataclasses.dataclass(frozen=True)
@@ -71,12 +72,8 @@ def create_request(
     shipping: str = "0",
     today: datetime.date | None = None,
 ) -> DistributionRequest:
-    requested = validation.parse_date("requested_date", requested_date)
-    effective_today = validation.resolve_today(today)
-    if requested > effective_today:
-        raise ValidationError(f"requested_date {requested} is in the future")
+    requested = validation.parse_past_date("requested_date", requested_date, today)
     values = {
-        "code": validation.require_code("code", code),
         "recipient_id": validation.require_int("recipient_id", recipient_id, minimum=1),
         "purpose": validation.require_choice(
             "purpose", purpose, declarations.DISTRIBUTION_PURPOSES
@@ -97,6 +94,7 @@ def create_request(
             raise RuleRefusedError(f"recipient {recipient.code} is {recipient.status}")
         request_id = store.create_coded_record(
             "distribution_requests",
+            code,
             values,
             "distribution request",
             "distribution.create",
@@ -105,45 +103,30 @@ def create_request(
     return get_request(store, request_id)
 
 
-def get_request(store: Store, request_id: int) -> DistributionRequest:
-    return store.record(
-        "distribution_requests", "distribution request", DistributionRequest, request_id
-    )
+get_request = make_getter("distribution_requests", "distribution request", DistributionRequest)
 
 
-def get_request_by_code(store: Store, code: str) -> DistributionRequest:
-    return store.record_by_code(
-        "distribution_requests", "distribution request", DistributionRequest, code
-    )
+get_request_by_code = make_code_getter(
+    "distribution_requests", "distribution request", DistributionRequest
+)
 
 
-def list_requests(
-    store: Store,
-    *,
-    status: str | None = None,
-    recipient_id: int | None = None,
-    limit: int = 500,
-    offset: int = 0,
-) -> list[DistributionRequest]:
-    return store.list_records(
-        "distribution_requests",
-        DistributionRequest,
-        {
-            "status": validation.optional_choice("status", status, declarations.REQUEST_STATUSES),
-            "recipient_id": recipient_id,
-        },
-        "requested_date, code, id",
-        limit,
-        offset,
-    )
+list_requests = make_lister(
+    "distribution_requests",
+    DistributionRequest,
+    "requested_date, code, id",
+    {"status": declarations.REQUEST_STATUSES, "recipient_id": None},
+)
 
 
-def list_items(store: Store, request_id: int) -> list[DistributionItem]:
-    get_request(store, request_id)
-    rows = store.fetch_all(
-        "SELECT * FROM distribution_items WHERE request_id = ? ORDER BY id", (request_id,)
-    )
-    return records_from_rows(DistributionItem, rows)
+list_items = make_child_lister(
+    "distribution_items",
+    DistributionItem,
+    "distribution_requests",
+    "distribution request",
+    "request_id",
+    "id",
+)
 
 
 def add_item(
@@ -250,6 +233,15 @@ def transition_request(
                     f"request {request.code} ships to {recipient.country} without a"
                     " valid phytosanitary certificate"
                 )
+            if (
+                recipient.country
+                and valid_permit_for(store, "export", "request_id", request_id, effective_today)
+                is None
+            ):
+                raise RuleRefusedError(
+                    f"request {request.code} ships to {recipient.country} without a"
+                    " valid export permit"
+                )
             store.execute(
                 "UPDATE distribution_requests SET shipped_date = ? WHERE id = ?",
                 (effective_today.isoformat(), request_id),
@@ -296,6 +288,15 @@ def set_payment(store: Store, request_id: int, payment_status: str) -> Distribut
         request = get_request(store, request_id)
         if request.status in ("shipped", "received", "rejected", "cancelled"):
             raise RuleRefusedError(f"request {request.code} is {request.status}; payment is frozen")
+        live_invoice = store.fetch_one(
+            "SELECT code FROM invoices WHERE request_id = ? AND status != 'void'",
+            (request_id,),
+        )
+        if live_invoice is not None:
+            raise RuleRefusedError(
+                f"request {request.code} is billed on invoice {live_invoice['code']};"
+                " record payment against the invoice"
+            )
         if request.payment_status == target:
             raise ConflictError(f"request {request.code} payment is already {target}")
         store.execute(

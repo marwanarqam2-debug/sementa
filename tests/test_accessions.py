@@ -10,9 +10,9 @@ from sementa.accessions import (
     list_accessions,
     set_accession_status,
 )
-from sementa.donors import create_donor
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.missions import create_mission
+from sementa.parties import create_donor
 from sementa.store import Store
 from sementa.taxa import create_taxon
 

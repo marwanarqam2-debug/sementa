@@ -14,7 +14,7 @@ import dataclasses
 from sementa import declarations, validation
 from sementa.errors import ConflictError, RuleRefusedError
 from sementa.records import TimestampedRecord
-from sementa.store import Store
+from sementa.store import Store, make_code_getter, make_getter, make_lister
 
 # Plausible condition envelopes per chamber type: (min_temp, max_temp,
 # max_relative_humidity). Deliberately generous; they catch unit and
@@ -51,7 +51,6 @@ def create_chamber(
     kind = validation.require_choice("chamber_type", chamber_type, declarations.CHAMBER_TYPES)
     min_temp, max_temp, max_rh = CONDITION_ENVELOPES[kind]
     values = {
-        "code": validation.require_code("code", code),
         "name": validation.require_text("name", name, max_length=160),
         "chamber_type": kind,
         "temperature_c": validation.require_number(
@@ -64,29 +63,21 @@ def create_chamber(
         "status": "operational",
     }
     with store.transaction():
-        chamber_id = store.create_coded_record("chambers", values, "chamber", "chamber.create")
+        chamber_id = store.create_coded_record(
+            "chambers", code, values, "chamber", "chamber.create"
+        )
     return get_chamber(store, chamber_id)
 
 
-def get_chamber(store: Store, chamber_id: int) -> Chamber:
-    return store.record("chambers", "chamber", Chamber, chamber_id)
+get_chamber = make_getter("chambers", "chamber", Chamber)
 
 
-def get_chamber_by_code(store: Store, code: str) -> Chamber:
-    return store.record_by_code("chambers", "chamber", Chamber, code)
+get_chamber_by_code = make_code_getter("chambers", "chamber", Chamber)
 
 
-def list_chambers(
-    store: Store, *, status: str | None = None, limit: int = 500, offset: int = 0
-) -> list[Chamber]:
-    return store.list_records(
-        "chambers",
-        Chamber,
-        {"status": validation.optional_choice("status", status, declarations.CHAMBER_STATUSES)},
-        "code, id",
-        limit,
-        offset,
-    )
+list_chambers = make_lister(
+    "chambers", Chamber, "code, id", {"status": declarations.CHAMBER_STATUSES}
+)
 
 
 def chamber_occupancy(store: Store, chamber_id: int) -> tuple[int, int]:

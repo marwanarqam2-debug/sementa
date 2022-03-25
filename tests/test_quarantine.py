@@ -36,7 +36,7 @@ def open_pest_case(store: Store, ids: dict[str, int], code: str = "Q-1") -> int:
 
 def make_request(store: Store, code: str, country: str = "") -> int:
     from sementa.distribution import create_request
-    from sementa.recipients import create_recipient
+    from sementa.parties import create_recipient
 
     recipient = create_recipient(
         store, code=f"RCP-{code}", name="Institute", recipient_type="institution", country=country
@@ -161,7 +161,7 @@ def test_case_guards_and_stale(store: Store, seeded_ids: dict[str, int]) -> None
 
 def test_certificate_lifecycle(store: Store, seeded_ids: dict[str, int]) -> None:
     request_id = make_request(store, "REQ-1", country="KE")
-    with pytest.raises(ValidationError, match="before issued_date"):
+    with pytest.raises(ValidationError, match="predates issued_date"):
         certify(store, request_id, "PHYTO-X", expiry_date="2026-05-01")
     certificate = certify(store, request_id, "PHYTO-1")
     assert certificate.valid_on(TODAY)  # type: ignore[attr-defined]

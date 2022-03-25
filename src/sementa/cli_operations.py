@@ -8,8 +8,13 @@ import argparse
 import pathlib
 import sys
 
-from sementa import declarations, distribution, lots, recipients, reports, transfer, viability
-from sementa.cli_registry import HandlerResult, add_pagination_arguments, listing_payload
+from sementa import declarations, distribution, lots, parties, reports, transfer, viability
+from sementa.cli_registry import (
+    HandlerResult,
+    add_pagination_arguments,
+    listing_payload,
+    record_result,
+)
 from sementa.errors import ValidationError
 from sementa.store import Store, write_owner_only_text
 
@@ -17,22 +22,24 @@ from sementa.store import Store, write_owner_only_text
 def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     lot = subparsers.add_parser("lot", help="manage seed lots")
     lot_sub = lot.add_subparsers(dest="lot_command", required=True)
-    add = lot_sub.add_parser("add", help="register a seed lot")
-    add.add_argument("--code", required=True)
-    add.add_argument("--accession-id", required=True, type=int)
-    add.add_argument("--harvest-year", required=True, type=int)
-    add.add_argument("--quantity-seeds", required=True, type=int)
-    add.add_argument("--chamber-id", type=int)
-    add.add_argument("--thousand-seed-weight-g", type=float)
-    add.add_argument("--moisture-percent", type=float)
-    add.add_argument("--container-type", default="foil_pouch", choices=declarations.CONTAINER_TYPES)
+    lot_add = lot_sub.add_parser("add", help="register a seed lot")
+    lot_add.add_argument("--code", required=True)
+    lot_add.add_argument("--accession-id", required=True, type=int)
+    lot_add.add_argument("--harvest-year", required=True, type=int)
+    lot_add.add_argument("--quantity-seeds", required=True, type=int)
+    lot_add.add_argument("--chamber-id", type=int)
+    lot_add.add_argument("--thousand-seed-weight-g", type=float)
+    lot_add.add_argument("--moisture-percent", type=float)
+    lot_add.add_argument(
+        "--container-type", default="foil_pouch", choices=declarations.CONTAINER_TYPES
+    )
     seed_lots_parser = lot_sub.add_parser("list", help="list seed lots")
     seed_lots_parser.add_argument("--accession-id", type=int)
     seed_lots_parser.add_argument("--chamber-id", type=int)
     seed_lots_parser.add_argument("--status", choices=declarations.LOT_STATUSES)
     add_pagination_arguments(seed_lots_parser)
-    show = lot_sub.add_parser("show", help="show one seed lot by code")
-    show.add_argument("code")
+    lot_show = lot_sub.add_parser("show", help="show one seed lot by code")
+    lot_show.add_argument("code")
     split = lot_sub.add_parser("split", help="split off a child lot")
     split.add_argument("lot_id", type=int)
     split.add_argument("--new-code", required=True)
@@ -76,6 +83,7 @@ def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.Argum
     report_sub.add_parser("chambers", help="chamber utilisation")
     report_sub.add_parser("below-floor", help="lots below the viability floor")
     report_sub.add_parser("without-lots", help="active accessions with no live seed")
+    report_sub.add_parser("compliance", help="compliance dashboard (exit 1 if attention needed)")
 
     export = subparsers.add_parser("export", help="export accessions as CSV")
     export.add_argument("--output", help="write to this file instead of stdout")
@@ -96,36 +104,36 @@ def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.Argum
 
     recipient = subparsers.add_parser("recipient", help="manage distribution recipients")
     recipient_sub = recipient.add_subparsers(dest="recipient_command", required=True)
-    add = recipient_sub.add_parser("add", help="register a recipient")
-    add.add_argument("--code", required=True)
-    add.add_argument("--name", required=True)
-    add.add_argument(
+    recipient_add = recipient_sub.add_parser("add", help="register a recipient")
+    recipient_add.add_argument("--code", required=True)
+    recipient_add.add_argument("--name", required=True)
+    recipient_add.add_argument(
         "--type", required=True, choices=declarations.RECIPIENT_TYPES, dest="recipient_type"
     )
-    add.add_argument("--country", default="")
-    add.add_argument("--contact-email", default="")
+    recipient_add.add_argument("--country", default="")
+    recipient_add.add_argument("--contact-email", default="")
     recipients_parser = recipient_sub.add_parser("list", help="list recipients")
     recipients_parser.add_argument("--status", choices=declarations.RECIPIENT_STATUSES)
     add_pagination_arguments(recipients_parser)
-    status = recipient_sub.add_parser("status", help="activate or suspend a recipient")
-    status.add_argument("recipient_id", type=int)
-    status.add_argument("status", choices=declarations.RECIPIENT_STATUSES)
+    recipient_status = recipient_sub.add_parser("status", help="activate or suspend a recipient")
+    recipient_status.add_argument("recipient_id", type=int)
+    recipient_status.add_argument("status", choices=declarations.RECIPIENT_STATUSES)
 
     request = subparsers.add_parser("distribution", help="distribution requests")
     request_sub = request.add_subparsers(dest="distribution_command", required=True)
-    add = request_sub.add_parser("add", help="open a distribution request")
-    add.add_argument("--code", required=True)
-    add.add_argument("--recipient-id", required=True, type=int)
-    add.add_argument("--purpose", required=True, choices=declarations.DISTRIBUTION_PURPOSES)
-    add.add_argument("--requested-date", required=True)
-    add.add_argument("--fee-per-item", default="0", help="USD amount, exact cents")
-    add.add_argument("--shipping", default="0", help="USD amount, exact cents")
+    request_add = request_sub.add_parser("add", help="open a distribution request")
+    request_add.add_argument("--code", required=True)
+    request_add.add_argument("--recipient-id", required=True, type=int)
+    request_add.add_argument("--purpose", required=True, choices=declarations.DISTRIBUTION_PURPOSES)
+    request_add.add_argument("--requested-date", required=True)
+    request_add.add_argument("--fee-per-item", default="0", help="USD amount, exact cents")
+    request_add.add_argument("--shipping", default="0", help="USD amount, exact cents")
     distribution_requests_parser = request_sub.add_parser("list", help="list distribution requests")
     distribution_requests_parser.add_argument("--status", choices=declarations.REQUEST_STATUSES)
     distribution_requests_parser.add_argument("--recipient-id", type=int)
     add_pagination_arguments(distribution_requests_parser)
-    show = request_sub.add_parser("show", help="show a request with items and total")
-    show.add_argument("request", help="request id or code")
+    request_show = request_sub.add_parser("show", help="show a request with items and total")
+    request_show.add_argument("request", help="request id or code")
     item = request_sub.add_parser("add-item", help="add a seed lot to a draft request")
     item.add_argument("request_id", type=int)
     item.add_argument("--lot-id", required=True, type=int)
@@ -159,7 +167,7 @@ def handle_lot(store: Store, args: argparse.Namespace) -> HandlerResult:
             moisture_percent=args.moisture_percent,
             container_type=args.container_type,
         )
-        return lot.as_dict(), 0
+        return record_result(lot)
     if args.lot_command == "list":
         lots_rows = lots.list_lots(
             store,
@@ -171,7 +179,7 @@ def handle_lot(store: Store, args: argparse.Namespace) -> HandlerResult:
         )
         return listing_payload(lots_rows)
     if args.lot_command == "show":
-        return lots.get_lot_by_code(store, args.code).as_dict(), 0
+        return record_result(lots.get_lot_by_code(store, args.code))
     if args.lot_command == "split":
         lot = lots.split_lot(
             store,
@@ -180,14 +188,14 @@ def handle_lot(store: Store, args: argparse.Namespace) -> HandlerResult:
             quantity_seeds=args.quantity_seeds,
             chamber_id=args.chamber_id,
         )
-        return lot.as_dict(), 0
+        return record_result(lot)
     if args.lot_command == "adjust":
         lot = lots.adjust_lot_quantity(store, args.lot_id, delta=args.delta, reason=args.reason)
-        return lot.as_dict(), 0
+        return record_result(lot)
     if args.lot_command == "move":
-        return lots.move_lot(store, args.lot_id, args.chamber_id).as_dict(), 0
+        return record_result(lots.move_lot(store, args.lot_id, args.chamber_id))
     lot = lots.discard_lot(store, args.lot_id, reason=args.reason)
-    return lot.as_dict(), 0
+    return record_result(lot)
 
 
 def handle_viability(store: Store, args: argparse.Namespace) -> HandlerResult:
@@ -207,7 +215,7 @@ def handle_viability(store: Store, args: argparse.Namespace) -> HandlerResult:
             analyst=args.analyst,
             notes=args.notes,
         )
-        return test.as_dict(), 0
+        return record_result(test)
     if args.viability_command == "list":
         tests = viability.list_tests(
             store, lot_id=args.lot_id, limit=args.limit, offset=args.offset
@@ -225,6 +233,9 @@ def handle_report(store: Store, args: argparse.Namespace) -> HandlerResult:
     if args.report_command == "below-floor":
         rows = reports.lots_below_viability_floor(store)
         return rows, 1 if rows else 0
+    if args.report_command == "compliance":
+        dashboard = reports.compliance_dashboard(store)
+        return dashboard, 0 if dashboard["compliant"] else 1
     rows = reports.accessions_without_live_lots(store)
     return rows, 1 if rows else 0
 
@@ -273,7 +284,7 @@ def handle_audit(store: Store, args: argparse.Namespace) -> HandlerResult:
 
 def handle_recipient(store: Store, args: argparse.Namespace) -> HandlerResult:
     if args.recipient_command == "add":
-        recipient = recipients.create_recipient(
+        recipient = parties.create_recipient(
             store,
             code=args.code,
             name=args.name,
@@ -281,14 +292,14 @@ def handle_recipient(store: Store, args: argparse.Namespace) -> HandlerResult:
             country=args.country,
             contact_email=args.contact_email,
         )
-        return recipient.as_dict(), 0
+        return record_result(recipient)
     if args.recipient_command == "list":
-        recipients_rows = recipients.list_recipients(
+        recipients_rows = parties.list_recipients(
             store, status=args.status, limit=args.limit, offset=args.offset
         )
         return listing_payload(recipients_rows)
-    recipient = recipients.set_recipient_status(store, args.recipient_id, args.status)
-    return recipient.as_dict(), 0
+    recipient = parties.set_recipient_status(store, args.recipient_id, args.status)
+    return record_result(recipient)
 
 
 def handle_distribution(store: Store, args: argparse.Namespace) -> HandlerResult:
@@ -323,7 +334,7 @@ def handle_distribution(store: Store, args: argparse.Namespace) -> HandlerResult
         item = distribution.add_item(
             store, args.request_id, lot_id=args.lot_id, quantity_seeds=args.quantity_seeds
         )
-        return item.as_dict(), 0
+        return record_result(item)
     if args.distribution_command == "remove-item":
         distribution.remove_item(store, args.request_id, args.item_id)
         return {"removed_item": args.item_id}, 0
@@ -336,6 +347,6 @@ def handle_distribution(store: Store, args: argparse.Namespace) -> HandlerResult
         request = distribution.set_mta(
             store, args.request_id, reference=args.reference, status=args.status
         )
-        return request.as_dict(), 0
+        return record_result(request)
     request = distribution.set_payment(store, args.request_id, args.payment_status)
     return distribution.request_summary(store, request.id), 0

@@ -437,6 +437,65 @@ MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_deposits_site ON safety_deposits(site_id)",
         ),
     ),
+    (
+        7,
+        "permit and invoicing tables",
+        (
+            """
+            CREATE TABLE permits (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                permit_type TEXT NOT NULL
+                    CHECK (permit_type IN ('collecting','import','export','research')),
+                issuing_authority TEXT NOT NULL,
+                country TEXT NOT NULL,
+                issued_date TEXT NOT NULL,
+                expiry_date TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'active'
+                    CHECK (status IN ('active','suspended','revoked')),
+                mission_id INTEGER REFERENCES missions(id),
+                accession_id INTEGER REFERENCES accessions(id),
+                request_id INTEGER REFERENCES distribution_requests(id),
+                conditions TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                CHECK (expiry_date >= issued_date)
+            )
+            """,
+            """
+            CREATE TABLE invoices (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                request_id INTEGER NOT NULL
+                    REFERENCES distribution_requests(id),
+                issued_date TEXT NOT NULL,
+                due_date TEXT NOT NULL,
+                amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+                status TEXT NOT NULL DEFAULT 'issued'
+                    CHECK (status IN
+                        ('draft','issued','partially_paid','paid','void')),
+                notes TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                CHECK (due_date >= issued_date)
+            )
+            """,
+            """
+            CREATE TABLE invoice_payments (
+                id INTEGER PRIMARY KEY,
+                invoice_id INTEGER NOT NULL REFERENCES invoices(id),
+                paid_date TEXT NOT NULL,
+                amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+                method TEXT NOT NULL
+                    CHECK (method IN ('bank_transfer','card','cash','cheque')),
+                reference TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL
+            )
+            """,
+            "CREATE INDEX idx_permits_mission ON permits(mission_id)",
+            "CREATE INDEX idx_permits_request ON permits(request_id)",
+            "CREATE INDEX idx_invoices_request ON invoices(request_id)",
+            "CREATE INDEX idx_payments_invoice ON invoice_payments(invoice_id)",
+        ),
+    ),
 )
 
 

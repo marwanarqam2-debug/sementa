@@ -274,3 +274,107 @@ def quarantine_summary(store: Store, *, today: datetime.date | None = None) -> d
             str(oldest["earliest"]) if oldest is not None and oldest["earliest"] else None
         ),
     }
+
+
+def compliance_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[str, object]:
+    """One-page compliance picture across permits, billing, and safety.
+
+    Each check is a single aggregate query; the attention list names
+    only the checks that currently bite, worst first, so a curator
+    can work the list top-down. Tables are queried directly here to
+    keep reports free of import cycles with the domain modules that
+    own the rules.
+    """
+    effective = resolve_today(today)
+    horizon = (effective + datetime.timedelta(days=30)).isoformat()
+    checks: dict[str, int] = {}
+    balances: dict[str, int] = {}
+
+    def count(name: str, sql: str, params: tuple[object, ...] = ()) -> None:
+        row = store.fetch_one(sql, params)
+        checks[name] = int(row["n"]) if row is not None and row["n"] is not None else 0
+
+    count(
+        "permits_expiring_30d",
+        "SELECT COUNT(*) AS n FROM permits WHERE status = 'active'"
+        " AND expiry_date BETWEEN ? AND ?",
+        (effective.isoformat(), horizon),
+    )
+    count(
+        "permits_suspended_or_revoked",
+        "SELECT COUNT(*) AS n FROM permits WHERE status != 'active'",
+    )
+    count(
+        "missions_active_without_permit",
+        "SELECT COUNT(*) AS n FROM missions AS m WHERE m.status = 'active'"
+        " AND m.permit_reference = '' AND NOT EXISTS ("
+        "  SELECT 1 FROM permits AS p WHERE p.permit_type = 'collecting'"
+        "  AND p.mission_id = m.id AND p.status = 'active'"
+        "  AND p.issued_date <= ? AND p.expiry_date >= ?)",
+        (effective.isoformat(), effective.isoformat()),
+    )
+    count(
+        "certificates_expiring_30d",
+        "SELECT COUNT(*) AS n FROM phyto_certificates WHERE status = 'issued'"
+        " AND expiry_date BETWEEN ? AND ?",
+        (effective.isoformat(), horizon),
+    )
+    count(
+        "invoices_overdue",
+        "SELECT COUNT(*) AS n FROM invoices"
+        " WHERE status IN ('issued','partially_paid') AND due_date < ?",
+        (effective.isoformat(),),
+    )
+    overdue_balance = store.fetch_one(
+        "SELECT COALESCE(SUM(inv.amount_cents - COALESCE(("
+        " SELECT SUM(p.amount_cents) FROM invoice_payments AS p"
+        " WHERE p.invoice_id = inv.id), 0)), 0) AS n FROM invoices AS inv"
+        " WHERE inv.status IN ('issued','partially_paid') AND inv.due_date < ?",
+        (effective.isoformat(),),
+    )
+    balances["overdue_balance_cents"] = (
+        int(overdue_balance["n"]) if overdue_balance is not None else 0
+    )
+    count(
+        "requests_approved_unpaid",
+        "SELECT COUNT(*) AS n FROM distribution_requests"
+        " WHERE status = 'approved' AND payment_status = 'unpaid'",
+    )
+    count(
+        "quarantine_open_over_90d",
+        "SELECT COUNT(*) AS n FROM quarantine_cases"
+        " WHERE status IN ('open','inspection','treatment')"
+        " AND opened_date <= date(?, '-90 days')",
+        (effective.isoformat(),),
+    )
+    count(
+        "accessions_without_safety_deposit",
+        "SELECT COUNT(*) AS n FROM accessions AS acc WHERE acc.status = 'active'"
+        " AND NOT EXISTS (SELECT 1 FROM safety_deposits AS dep"
+        "  WHERE dep.accession_id = acc.id"
+        "  AND dep.status IN ('shipped','stored','verified'))",
+    )
+    severity = {
+        "missions_active_without_permit": "high",
+        "permits_suspended_or_revoked": "high",
+        "invoices_overdue": "medium",
+        "quarantine_open_over_90d": "medium",
+        "permits_expiring_30d": "low",
+        "certificates_expiring_30d": "low",
+        "requests_approved_unpaid": "low",
+        "accessions_without_safety_deposit": "low",
+    }
+    rank = {"high": 0, "medium": 1, "low": 2}
+    attention = [
+        {"check": name, "severity": severity[name], "count": value}
+        for name, value in checks.items()
+        if value > 0
+    ]
+    attention.sort(key=lambda item: (rank[str(item["severity"])], str(item["check"])))
+    return {
+        "generated_on": effective.isoformat(),
+        "checks": checks,
+        "overdue_balance_cents": balances["overdue_balance_cents"],
+        "attention": attention,
+        "compliant": not attention,
+    }
