@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.6.0] - 2023-12-22
+
+### Added
+
+- safety duplication at partner sites: partner site registry with agreement gating, deposit lifecycle (plan, ship, store, verify, return, lost, cancel), coverage gaps and overdue verification reporting.
+
+### Changed
+
+- created_at is declared once on TimestampedRecord and stamped by the store on insert; domain modules no longer repeat the field or the value.
+
 ## [0.5.0] - 2023-12-22
 
 ### Added

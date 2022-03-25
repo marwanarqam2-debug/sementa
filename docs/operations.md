@@ -106,3 +106,16 @@ International distribution (a recipient with a country on record)
 cannot ship without a phytosanitary certificate valid on the
 shipment date: record one with `phyto issue`, watch `phyto expiring`,
 and `phyto revoke` when an authority withdraws it.
+
+## Safety duplication
+
+Register partner sites with `safety add-site`; deposits require a
+signed agreement (`safety site-agreement`). `safety plan` reserves a
+deposit without deducting seed; `safety ship` deducts from the source
+lot, `safety store` confirms arrival, and `safety verify` records
+each partner verification. `safety coverage` lists active accessions
+with no live deposit elsewhere (exit 1 when any), and `safety
+overdue` lists deposits past their verification interval (exit 1
+when any). Returned seed re-enters as a fresh lot via `safety
+return`, parented to the lot it left; `safety lost` and `safety
+cancel` close a deposit with a recorded reason.

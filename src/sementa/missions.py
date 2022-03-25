@@ -13,12 +13,12 @@ import datetime
 
 from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
-from sementa.records import Record
-from sementa.store import Store, utc_now
+from sementa.records import TimestampedRecord
+from sementa.store import Store
 
 
 @dataclasses.dataclass(frozen=True)
-class Mission(Record):
+class Mission(TimestampedRecord):
     code: str
     title: str
     lead_collector: str
@@ -28,7 +28,6 @@ class Mission(Record):
     end_date: datetime.date
     permit_reference: str
     status: str
-    created_at: str
 
     @property
     def duration_days(self) -> int:
@@ -68,7 +67,6 @@ def create_mission(
             "permit_reference", permit_reference, max_length=120
         ),
         "status": "planned",
-        "created_at": utc_now(),
     }
     with store.transaction():
         mission_id = store.create_coded_record("missions", values, "mission", "mission.create")

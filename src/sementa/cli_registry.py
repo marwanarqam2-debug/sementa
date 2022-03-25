@@ -43,11 +43,11 @@ def add_registry_commands(subparsers: argparse._SubParsersAction[argparse.Argume
     add.add_argument(
         "--storage-behaviour", default="unknown", choices=declarations.STORAGE_BEHAVIOURS
     )
-    listing = taxon_sub.add_parser("list", help="list taxa")
-    listing.add_argument("--family")
-    listing.add_argument("--storage-behaviour", choices=declarations.STORAGE_BEHAVIOURS)
-    listing.add_argument("--search")
-    add_pagination_arguments(listing)
+    taxa_parser = taxon_sub.add_parser("list", help="list taxa")
+    taxa_parser.add_argument("--family")
+    taxa_parser.add_argument("--storage-behaviour", choices=declarations.STORAGE_BEHAVIOURS)
+    taxa_parser.add_argument("--search")
+    add_pagination_arguments(taxa_parser)
     show = taxon_sub.add_parser("show", help="show one taxon")
     show.add_argument("taxon_id", type=int)
 
@@ -60,9 +60,9 @@ def add_registry_commands(subparsers: argparse._SubParsersAction[argparse.Argume
     add.add_argument("--country", default="")
     add.add_argument("--contact-email", default="")
     add.add_argument("--agreement-status", default="none", choices=declarations.AGREEMENT_STATUSES)
-    listing = donor_sub.add_parser("list", help="list donors")
-    listing.add_argument("--agreement-status", choices=declarations.AGREEMENT_STATUSES)
-    add_pagination_arguments(listing)
+    donors_parser = donor_sub.add_parser("list", help="list donors")
+    donors_parser.add_argument("--agreement-status", choices=declarations.AGREEMENT_STATUSES)
+    add_pagination_arguments(donors_parser)
     agreement = donor_sub.add_parser("agreement", help="set agreement status")
     agreement.add_argument("donor_id", type=int)
     agreement.add_argument("agreement_status", choices=declarations.AGREEMENT_STATUSES)
@@ -78,9 +78,9 @@ def add_registry_commands(subparsers: argparse._SubParsersAction[argparse.Argume
     add.add_argument("--region", default="")
     add.add_argument("--country", default="")
     add.add_argument("--permit-reference", default="")
-    listing = mission_sub.add_parser("list", help="list missions")
-    listing.add_argument("--status", choices=declarations.MISSION_STATUSES)
-    add_pagination_arguments(listing)
+    missions_parser = mission_sub.add_parser("list", help="list missions")
+    missions_parser.add_argument("--status", choices=declarations.MISSION_STATUSES)
+    add_pagination_arguments(missions_parser)
     show = mission_sub.add_parser("show", help="show a mission with its accession count")
     show.add_argument("mission_id", type=int)
     transition = mission_sub.add_parser("transition", help="move a mission's status")
@@ -108,11 +108,11 @@ def add_registry_commands(subparsers: argparse._SubParsersAction[argparse.Argume
     add.add_argument("--collecting-number", default="")
     add.add_argument("--latitude", type=float)
     add.add_argument("--longitude", type=float)
-    listing = accession_sub.add_parser("list", help="list accessions")
-    listing.add_argument("--taxon-id", type=int)
-    listing.add_argument("--status", choices=declarations.ACCESSION_STATUSES)
-    listing.add_argument("--origin-country")
-    add_pagination_arguments(listing)
+    accessions_parser = accession_sub.add_parser("list", help="list accessions")
+    accessions_parser.add_argument("--taxon-id", type=int)
+    accessions_parser.add_argument("--status", choices=declarations.ACCESSION_STATUSES)
+    accessions_parser.add_argument("--origin-country")
+    add_pagination_arguments(accessions_parser)
     show = accession_sub.add_parser("show", help="show one accession by number")
     show.add_argument("number")
     status = accession_sub.add_parser("status", help="quarantine, release, or deaccession")
@@ -131,9 +131,9 @@ def add_registry_commands(subparsers: argparse._SubParsersAction[argparse.Argume
     add.add_argument("--temperature-c", required=True, type=float)
     add.add_argument("--relative-humidity", required=True, type=float)
     add.add_argument("--capacity-lots", required=True, type=int)
-    listing = chamber_sub.add_parser("list", help="list chambers")
-    listing.add_argument("--status", choices=declarations.CHAMBER_STATUSES)
-    add_pagination_arguments(listing)
+    chambers_parser = chamber_sub.add_parser("list", help="list chambers")
+    chambers_parser.add_argument("--status", choices=declarations.CHAMBER_STATUSES)
+    add_pagination_arguments(chambers_parser)
     status = chamber_sub.add_parser("status", help="set chamber status")
     status.add_argument("chamber_id", type=int)
     status.add_argument("status", choices=declarations.CHAMBER_STATUSES)
@@ -154,7 +154,7 @@ def handle_taxon(store: Store, args: argparse.Namespace) -> HandlerResult:
         )
         return taxon.as_dict(), 0
     if args.taxon_command == "list":
-        rows = taxa.list_taxa(
+        taxa_rows = taxa.list_taxa(
             store,
             family=args.family,
             storage_behaviour=args.storage_behaviour,
@@ -162,7 +162,7 @@ def handle_taxon(store: Store, args: argparse.Namespace) -> HandlerResult:
             limit=args.limit,
             offset=args.offset,
         )
-        return listing_payload(rows)
+        return listing_payload(taxa_rows)
     return taxa.get_taxon(store, args.taxon_id).as_dict(), 0
 
 
@@ -179,10 +179,10 @@ def handle_donor(store: Store, args: argparse.Namespace) -> HandlerResult:
         )
         return donor.as_dict(), 0
     if args.donor_command == "list":
-        rows = donors.list_donors(
+        donors_rows = donors.list_donors(
             store, agreement_status=args.agreement_status, limit=args.limit, offset=args.offset
         )
-        return listing_payload(rows)
+        return listing_payload(donors_rows)
     donor = donors.set_agreement_status(store, args.donor_id, args.agreement_status)
     return donor.as_dict(), 0
 
@@ -207,10 +207,10 @@ def handle_mission(store: Store, args: argparse.Namespace) -> HandlerResult:
         payload["accession_count"] = missions.mission_accession_count(store, mission.id)
         return payload, 0
     if args.mission_command == "list":
-        rows = missions.list_missions(
+        missions_rows = missions.list_missions(
             store, status=args.status, limit=args.limit, offset=args.offset
         )
-        return listing_payload(rows)
+        return listing_payload(missions_rows)
     mission = missions.transition_mission(store, args.mission_id, args.status)
     return mission.as_dict(), 0
 
@@ -233,7 +233,7 @@ def handle_accession(store: Store, args: argparse.Namespace) -> HandlerResult:
         )
         return accession.as_dict(), 0
     if args.accession_command == "list":
-        rows = accessions.list_accessions(
+        accessions_rows = accessions.list_accessions(
             store,
             taxon_id=args.taxon_id,
             status=args.status,
@@ -241,7 +241,7 @@ def handle_accession(store: Store, args: argparse.Namespace) -> HandlerResult:
             limit=args.limit,
             offset=args.offset,
         )
-        return listing_payload(rows)
+        return listing_payload(accessions_rows)
     if args.accession_command == "show":
         accession = accessions.get_accession_by_number(store, args.number)
         payload = accession.as_dict()
@@ -266,9 +266,9 @@ def handle_chamber(store: Store, args: argparse.Namespace) -> HandlerResult:
         )
         return chamber.as_dict(), 0
     if args.chamber_command == "list":
-        rows = chambers.list_chambers(
+        chambers_rows = chambers.list_chambers(
             store, status=args.status, limit=args.limit, offset=args.offset
         )
-        return listing_payload(rows)
+        return listing_payload(chambers_rows)
     chamber = chambers.set_chamber_status(store, args.chamber_id, args.status)
     return chamber.as_dict(), 0

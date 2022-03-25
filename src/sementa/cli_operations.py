@@ -26,11 +26,11 @@ def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.Argum
     add.add_argument("--thousand-seed-weight-g", type=float)
     add.add_argument("--moisture-percent", type=float)
     add.add_argument("--container-type", default="foil_pouch", choices=declarations.CONTAINER_TYPES)
-    listing = lot_sub.add_parser("list", help="list seed lots")
-    listing.add_argument("--accession-id", type=int)
-    listing.add_argument("--chamber-id", type=int)
-    listing.add_argument("--status", choices=declarations.LOT_STATUSES)
-    add_pagination_arguments(listing)
+    seed_lots_parser = lot_sub.add_parser("list", help="list seed lots")
+    seed_lots_parser.add_argument("--accession-id", type=int)
+    seed_lots_parser.add_argument("--chamber-id", type=int)
+    seed_lots_parser.add_argument("--status", choices=declarations.LOT_STATUSES)
+    add_pagination_arguments(seed_lots_parser)
     show = lot_sub.add_parser("show", help="show one seed lot by code")
     show.add_argument("code")
     split = lot_sub.add_parser("split", help="split off a child lot")
@@ -64,9 +64,9 @@ def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.Argum
     record.add_argument("--purpose", default="monitoring", choices=declarations.TEST_PURPOSES)
     record.add_argument("--analyst", required=True)
     record.add_argument("--notes", default="")
-    listing = test_sub.add_parser("list", help="list viability tests")
-    listing.add_argument("--lot-id", type=int)
-    add_pagination_arguments(listing)
+    viability_tests_parser = test_sub.add_parser("list", help="list viability tests")
+    viability_tests_parser.add_argument("--lot-id", type=int)
+    add_pagination_arguments(viability_tests_parser)
     due = test_sub.add_parser("due", help="lots due for retest (exit 1 if any)")
     due.add_argument("--tested-only", action="store_true", help="exclude never-tested lots")
 
@@ -104,9 +104,9 @@ def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.Argum
     )
     add.add_argument("--country", default="")
     add.add_argument("--contact-email", default="")
-    listing = recipient_sub.add_parser("list", help="list recipients")
-    listing.add_argument("--status", choices=declarations.RECIPIENT_STATUSES)
-    add_pagination_arguments(listing)
+    recipients_parser = recipient_sub.add_parser("list", help="list recipients")
+    recipients_parser.add_argument("--status", choices=declarations.RECIPIENT_STATUSES)
+    add_pagination_arguments(recipients_parser)
     status = recipient_sub.add_parser("status", help="activate or suspend a recipient")
     status.add_argument("recipient_id", type=int)
     status.add_argument("status", choices=declarations.RECIPIENT_STATUSES)
@@ -120,10 +120,10 @@ def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.Argum
     add.add_argument("--requested-date", required=True)
     add.add_argument("--fee-per-item", default="0", help="USD amount, exact cents")
     add.add_argument("--shipping", default="0", help="USD amount, exact cents")
-    listing = request_sub.add_parser("list", help="list distribution requests")
-    listing.add_argument("--status", choices=declarations.REQUEST_STATUSES)
-    listing.add_argument("--recipient-id", type=int)
-    add_pagination_arguments(listing)
+    distribution_requests_parser = request_sub.add_parser("list", help="list distribution requests")
+    distribution_requests_parser.add_argument("--status", choices=declarations.REQUEST_STATUSES)
+    distribution_requests_parser.add_argument("--recipient-id", type=int)
+    add_pagination_arguments(distribution_requests_parser)
     show = request_sub.add_parser("show", help="show a request with items and total")
     show.add_argument("request", help="request id or code")
     item = request_sub.add_parser("add-item", help="add a seed lot to a draft request")
@@ -161,7 +161,7 @@ def handle_lot(store: Store, args: argparse.Namespace) -> HandlerResult:
         )
         return lot.as_dict(), 0
     if args.lot_command == "list":
-        rows = lots.list_lots(
+        lots_rows = lots.list_lots(
             store,
             accession_id=args.accession_id,
             chamber_id=args.chamber_id,
@@ -169,7 +169,7 @@ def handle_lot(store: Store, args: argparse.Namespace) -> HandlerResult:
             limit=args.limit,
             offset=args.offset,
         )
-        return listing_payload(rows)
+        return listing_payload(lots_rows)
     if args.lot_command == "show":
         return lots.get_lot_by_code(store, args.code).as_dict(), 0
     if args.lot_command == "split":
@@ -209,8 +209,10 @@ def handle_viability(store: Store, args: argparse.Namespace) -> HandlerResult:
         )
         return test.as_dict(), 0
     if args.viability_command == "list":
-        rows = viability.list_tests(store, lot_id=args.lot_id, limit=args.limit, offset=args.offset)
-        return listing_payload(rows)
+        tests = viability.list_tests(
+            store, lot_id=args.lot_id, limit=args.limit, offset=args.offset
+        )
+        return listing_payload(tests)
     due = viability.lots_due_for_retest(store, include_untested=not args.tested_only)
     return [item.as_dict() for item in due], 1 if due else 0
 
@@ -281,10 +283,10 @@ def handle_recipient(store: Store, args: argparse.Namespace) -> HandlerResult:
         )
         return recipient.as_dict(), 0
     if args.recipient_command == "list":
-        rows = recipients.list_recipients(
+        recipients_rows = recipients.list_recipients(
             store, status=args.status, limit=args.limit, offset=args.offset
         )
-        return listing_payload(rows)
+        return listing_payload(recipients_rows)
     recipient = recipients.set_recipient_status(store, args.recipient_id, args.status)
     return recipient.as_dict(), 0
 
@@ -302,14 +304,14 @@ def handle_distribution(store: Store, args: argparse.Namespace) -> HandlerResult
         )
         return request.as_dict(item_count=0), 0
     if args.distribution_command == "list":
-        rows = distribution.list_requests(
+        requests = distribution.list_requests(
             store,
             status=args.status,
             recipient_id=args.recipient_id,
             limit=args.limit,
             offset=args.offset,
         )
-        return listing_payload(rows)
+        return listing_payload(requests)
     if args.distribution_command == "show":
         request_id = (
             int(args.request)

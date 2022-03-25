@@ -397,6 +397,46 @@ MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_phyto_request ON phyto_certificates(request_id)",
         ),
     ),
+    (
+        6,
+        "safety duplication tables",
+        (
+            """
+            CREATE TABLE partner_sites (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                country TEXT NOT NULL,
+                contact_email TEXT NOT NULL DEFAULT '',
+                agreement_status TEXT NOT NULL DEFAULT 'pending'
+                    CHECK (agreement_status IN
+                        ('none','pending','signed','expired')),
+                storage_conditions TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE safety_deposits (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                accession_id INTEGER NOT NULL REFERENCES accessions(id),
+                lot_id INTEGER NOT NULL REFERENCES seed_lots(id),
+                site_id INTEGER NOT NULL REFERENCES partner_sites(id),
+                quantity_seeds INTEGER NOT NULL CHECK (quantity_seeds > 0),
+                status TEXT NOT NULL DEFAULT 'planned'
+                    CHECK (status IN ('planned','shipped','stored',
+                        'verified','returned','lost','cancelled')),
+                agreement_reference TEXT NOT NULL DEFAULT '',
+                shipped_date TEXT,
+                stored_date TEXT,
+                last_verified_date TEXT,
+                created_at TEXT NOT NULL
+            )
+            """,
+            "CREATE INDEX idx_deposits_accession ON safety_deposits(accession_id)",
+            "CREATE INDEX idx_deposits_site ON safety_deposits(site_id)",
+        ),
+    ),
 )
 
 

@@ -507,3 +507,37 @@ def test_quarantine_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) ->
     code, payload = run_json(db, capsys, "quarantine", "stale", "--older-than-days", "0")
     assert code == 0 and payload == []
     run_ok(db, *"phyto list --request-id 1".split())
+
+
+def test_safety_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) -> None:
+    seed(db)
+    run_ok(
+        db,
+        *"safety add-site --code PARTNER-1 --name Partner --country NO".split(),
+        "--agreement-status",
+        "signed",
+        "--storage-conditions",
+        "-18C vault",
+    )
+    code, payload = run_json(db, capsys, "safety", "coverage")
+    assert code == 1 and isinstance(payload, dict) and payload["without_deposit"] == ["ACC-0001"]
+    run_ok(
+        db,
+        *"safety plan --code DEP-1 --accession-id 1 --lot-id 1".split(),
+        "--site-id",
+        "1",
+        "--quantity-seeds",
+        "1000",
+    )
+    run_ok(db, "safety", "ship", "1", "--shipped-date", "2026-05-01")
+    run_ok(db, "safety", "store", "1", "--stored-date", "2026-05-10")
+    run_ok(db, "safety", "verify", "1", "--verified-date", "2026-05-20")
+    code, payload = run_json(db, capsys, "safety", "coverage")
+    assert code == 0 and isinstance(payload, dict) and payload["coverage_percent"] == 100.0
+    run_ok(db, "safety", "sites")
+    run_ok(db, "safety", "list", "--status", "verified")
+    run_ok(db, "safety", "show", "1")
+    code, payload = run_json(db, capsys, "safety", "overdue")
+    assert code == 0 and payload == []
+    run_ok(db, "safety", "return", "1", "--new-lot-code", "LOT-RET", "--chamber-id", "1")
+    run_ok(db, "safety", "site-agreement", "1", "expired")

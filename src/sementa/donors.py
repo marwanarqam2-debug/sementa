@@ -12,7 +12,7 @@ import dataclasses
 
 import sementa.parties as parties
 from sementa import declarations
-from sementa.records import Record
+from sementa.records import TimestampedRecord
 from sementa.store import Store
 from sementa.validation import optional_choice
 
@@ -29,14 +29,13 @@ SPEC = parties.PartySpec(
 
 
 @dataclasses.dataclass(frozen=True)
-class Donor(Record):
+class Donor(TimestampedRecord):
     code: str
     name: str
     donor_type: str
     country: str
     contact_email: str
     agreement_status: str
-    created_at: str
 
 
 def create_donor(

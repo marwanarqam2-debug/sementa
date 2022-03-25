@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import TODAY, make_accession
+from conftest import TODAY, make_accession, merged
 from sementa.characterization import (
     Observation,
     accession_characterization,
@@ -30,8 +30,7 @@ def define(store: Store, code: str, **overrides: object) -> int:
         "minimum_value": 0.0,
         "maximum_value": 9.0,
     }
-    fields.update(overrides)
-    return define_trait(store, **fields).id  # type: ignore[arg-type]
+    return define_trait(store, **merged(fields, overrides)).id  # type: ignore[arg-type]
 
 
 def observe(store: Store, accession_id: int, trait_id: int, **overrides: object) -> Observation:
@@ -42,8 +41,7 @@ def observe(store: Store, accession_id: int, trait_id: int, **overrides: object)
         "observer": "field-team",
         "today": TODAY,
     }
-    fields.update(overrides)
-    return record_observation(store, **fields)  # type: ignore[arg-type]
+    return record_observation(store, **merged(fields, overrides))  # type: ignore[arg-type]
 
 
 @pytest.fixture()

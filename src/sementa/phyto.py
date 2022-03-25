@@ -15,19 +15,18 @@ import datetime
 
 from sementa import validation
 from sementa.errors import RuleRefusedError, ValidationError
-from sementa.records import Record
-from sementa.store import Store, utc_now
+from sementa.records import TimestampedRecord
+from sementa.store import Store
 
 
 @dataclasses.dataclass(frozen=True)
-class PhytoCertificate(Record):
+class PhytoCertificate(TimestampedRecord):
     code: str
     request_id: int
     issuing_authority: str
     issued_date: datetime.date
     expiry_date: datetime.date
     status: str
-    created_at: str
 
     def valid_on(self, day: datetime.date) -> bool:
         return self.status == "issued" and self.issued_date <= day <= self.expiry_date
@@ -58,7 +57,6 @@ def issue_certificate(
         "issued_date": issued.isoformat(),
         "expiry_date": expiry.isoformat(),
         "status": "issued",
-        "created_at": utc_now(),
     }
     with store.transaction():
         request = store.require_row("distribution request", "distribution_requests", request_id)
@@ -78,11 +76,7 @@ def get_certificate(store: Store, certificate_id: int) -> PhytoCertificate:
 
 
 def list_certificates(
-    store: Store,
-    *,
-    request_id: int | None = None,
-    limit: int = 500,
-    offset: int = 0,
+    store: Store, *, request_id: int | None = None, limit: int = 500, offset: int = 0
 ) -> list[PhytoCertificate]:
     return store.list_records(
         "phyto_certificates",
@@ -108,9 +102,7 @@ def revoke_certificate(store: Store, certificate_id: int, *, reason: str) -> Phy
 
 
 def valid_certificate_for(
-    store: Store,
-    request_id: int,
-    day: datetime.date,
+    store: Store, request_id: int, day: datetime.date
 ) -> PhytoCertificate | None:
     """The certificate covering a shipment date, if one exists."""
     for certificate in list_certificates(store, request_id=request_id):
@@ -120,10 +112,7 @@ def valid_certificate_for(
 
 
 def expiring_certificates(
-    store: Store,
-    *,
-    within_days: int = 14,
-    today: datetime.date | None = None,
+    store: Store, *, within_days: int = 14, today: datetime.date | None = None
 ) -> list[dict[str, object]]:
     """Issued certificates expiring soon, for shipment planning."""
     window = validation.require_int("within_days", within_days, minimum=0, maximum=3650)

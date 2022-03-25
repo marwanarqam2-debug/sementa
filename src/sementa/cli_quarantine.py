@@ -27,10 +27,10 @@ def add_quarantine_commands(
     open_case.add_argument("--inspector", required=True)
     open_case.add_argument("--opened-date", required=True)
     open_case.add_argument("--notes", default="")
-    listing = sub.add_parser("list", help="list quarantine cases")
-    listing.add_argument("--status", choices=declarations.QUARANTINE_STATUSES)
-    listing.add_argument("--accession-id", type=int)
-    add_pagination_arguments(listing)
+    quarantine_cases_parser = sub.add_parser("list", help="list quarantine cases")
+    quarantine_cases_parser.add_argument("--status", choices=declarations.QUARANTINE_STATUSES)
+    quarantine_cases_parser.add_argument("--accession-id", type=int)
+    add_pagination_arguments(quarantine_cases_parser)
     show = sub.add_parser("show", help="show a case with inspections and treatments")
     show.add_argument("case_id", type=int)
     inspect = sub.add_parser("inspect", help="record an inspection")
@@ -94,8 +94,10 @@ def handle_quarantine(store: Store, args: argparse.Namespace) -> HandlerResult:
         )
         return case.as_dict(), 0
     if command == "list":
-        rows = quarantine.list_cases(store, args.status, args.accession_id, args.limit, args.offset)
-        return listing_payload(rows)
+        cases = quarantine.list_cases(
+            store, args.status, args.accession_id, args.limit, args.offset
+        )
+        return listing_payload(cases)
     if command == "show":
         return quarantine.case_summary(store, args.case_id), 0
     if command == "inspect":
@@ -146,10 +148,10 @@ def handle_phyto(store: Store, args: argparse.Namespace) -> HandlerResult:
         )
         return certificate.as_dict(), 0
     if args.phyto_command == "list":
-        rows = phyto.list_certificates(
+        certificates = phyto.list_certificates(
             store, request_id=args.request_id, limit=args.limit, offset=args.offset
         )
-        return listing_payload(rows)
+        return listing_payload(certificates)
     if args.phyto_command == "expiring":
         expiring = phyto.expiring_certificates(store, within_days=args.within_days)
         return expiring, 1 if expiring else 0

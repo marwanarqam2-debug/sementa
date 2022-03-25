@@ -3,7 +3,8 @@
 Sementa is a command-line operations system for seed banks and plant
 genetic resources collections: taxa, donors, collecting missions,
 accessions, storage chambers, seed lots, viability (germination)
-testing, regeneration grow-outs, trait characterization, quarantine, and distribution under material
+testing, regeneration grow-outs, trait characterization, quarantine,
+safety duplication at partner sites, and distribution under material
 transfer agreements, with cross-entity rules, reporting, CSV import/export,
 verified backup/restore, and an audit trail for every mutation.
 

@@ -52,8 +52,21 @@ KNOWN_TABLES: frozenset[str] = frozenset(
         "quarantine_inspections",
         "quarantine_treatments",
         "phyto_certificates",
+        "partner_sites",
+        "safety_deposits",
     }
 )
+
+# Tables whose rows carry a creation timestamp (see
+# records.TimestampedRecord); insert() stamps it when the caller
+# did not supply one, so the value is generated in exactly one place.
+TIMESTAMPED_TABLES: frozenset[str] = KNOWN_TABLES - {
+    "distribution_items",
+    "grow_out_plots",
+    "trait_scale_values",
+    "quarantine_inspections",
+    "quarantine_treatments",
+}
 
 
 def utc_now() -> str:
@@ -255,6 +268,8 @@ class Store:
         """
         if table not in KNOWN_TABLES:
             raise StoreError(f"unknown table: {table}")
+        if table in TIMESTAMPED_TABLES and "created_at" not in values:
+            values = {**values, "created_at": utc_now()}
         columns = list(values)
         for column in columns:
             if not column.isidentifier():

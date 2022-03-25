@@ -14,12 +14,12 @@ import datetime
 
 from sementa import declarations, validation
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
-from sementa.records import Record, record_from_row
-from sementa.store import Store, utc_now
+from sementa.records import TimestampedRecord, record_from_row
+from sementa.store import Store
 
 
 @dataclasses.dataclass(frozen=True)
-class Accession(Record):
+class Accession(TimestampedRecord):
     number: str
     taxon_id: int
     donor_id: int | None
@@ -33,7 +33,6 @@ class Accession(Record):
     longitude: float | None
     status: str
     deaccession_reason: str
-    created_at: str
 
 
 def create_accession(
@@ -83,7 +82,6 @@ def create_accession(
         "longitude": lon,
         "status": "active",
         "deaccession_reason": "",
-        "created_at": utc_now(),
     }
     with store.transaction():
         # Reference checks re-read inside the write lock so a concurrent

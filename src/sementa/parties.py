@@ -15,7 +15,7 @@ import typing
 
 from sementa.errors import ConflictError
 from sementa.records import RecordT, record_from_row
-from sementa.store import Store, utc_now
+from sementa.store import Store
 from sementa.validation import (
     optional_country,
     optional_email,
@@ -56,7 +56,6 @@ def create_party(
         "country": optional_country("country", country),
         "contact_email": optional_email("contact_email", contact_email),
         spec.status_field: require_choice(spec.status_field, status_value, spec.status_choices),
-        "created_at": utc_now(),
     }
     with store.transaction():
         party_id = store.create_coded_record(
@@ -77,11 +76,7 @@ def get_party_by_code(
 
 
 def set_party_status(
-    store: Store,
-    spec: PartySpec,
-    record_type: type[RecordT],
-    party_id: int,
-    status_value: str,
+    store: Store, spec: PartySpec, record_type: type[RecordT], party_id: int, status_value: str
 ) -> RecordT:
     """Record a status change; the old value stays in the audit detail."""
     target = require_choice(spec.status_field, status_value, spec.status_choices)

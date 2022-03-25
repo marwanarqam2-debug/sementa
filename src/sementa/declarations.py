@@ -112,3 +112,14 @@ INSPECTION_METHODS = ("visual", "laboratory", "xray", "grow_out")
 INSPECTION_RESULTS = ("negative", "positive", "inconclusive")
 TREATMENT_TYPES = ("fumigation", "heat", "cold", "chemical", "cleaning")
 CERTIFICATE_STATUSES = ("issued", "revoked")
+
+DEPOSIT_STATUSES = ("planned", "shipped", "stored", "verified", "returned", "lost", "cancelled")
+DEPOSIT_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "planned": ("shipped", "cancelled"),
+    "shipped": ("stored", "lost", "returned"),
+    "stored": ("verified", "lost", "returned"),
+    "verified": ("lost", "returned"),
+    "returned": (),
+    "lost": (),
+    "cancelled": (),
+}

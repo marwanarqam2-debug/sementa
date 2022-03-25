@@ -18,12 +18,12 @@ import math
 from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import get_lot
-from sementa.records import Record, record_from_row
-from sementa.store import Store, utc_now
+from sementa.records import TimestampedRecord, record_from_row
+from sementa.store import Store
 
 
 @dataclasses.dataclass(frozen=True)
-class ViabilityTest(Record):
+class ViabilityTest(TimestampedRecord):
     lot_id: int
     test_date: datetime.date
     method: str
@@ -36,7 +36,6 @@ class ViabilityTest(Record):
     dead_seeds: int
     analyst: str
     notes: str
-    created_at: str
 
     @property
     def germination_percent(self) -> float:
@@ -134,7 +133,6 @@ def record_test(
         **counts,
         "analyst": validation.require_text("analyst", analyst, max_length=120),
         "notes": validation.optional_text("notes", notes, max_length=500),
-        "created_at": utc_now(),
     }
     with store.transaction():
         lot = get_lot(store, lot_id)

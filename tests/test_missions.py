@@ -2,6 +2,7 @@ import datetime
 
 import pytest
 
+from conftest import merged
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.missions import (
     create_mission,
@@ -23,8 +24,7 @@ def make_mission(store: Store, **overrides: str) -> int:
         "country": "ET",
         "permit_reference": "PERMIT-9",
     }
-    fields.update(overrides)
-    return create_mission(store, **fields).id
+    return create_mission(store, **merged(fields, overrides)).id
 
 
 def test_create_mission_duration_and_lookup(store: Store) -> None:

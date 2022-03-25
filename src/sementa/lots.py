@@ -16,13 +16,13 @@ from sementa import declarations, validation
 from sementa.accessions import get_accession
 from sementa.chambers import chamber_occupancy, get_chamber
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
-from sementa.records import Record
-from sementa.store import Store, utc_now
+from sementa.records import TimestampedRecord
+from sementa.store import Store
 from sementa.taxa import get_taxon
 
 
 @dataclasses.dataclass(frozen=True)
-class SeedLot(Record):
+class SeedLot(TimestampedRecord):
     code: str
     accession_id: int
     chamber_id: int | None
@@ -33,7 +33,6 @@ class SeedLot(Record):
     moisture_percent: float | None
     container_type: str
     status: str
-    created_at: str
 
     @property
     def estimated_weight_g(self) -> float | None:
@@ -117,7 +116,6 @@ def create_lot(
             "container_type", container_type, declarations.CONTAINER_TYPES
         ),
         "status": "available" if int(quantity_seeds) > 0 else "depleted",
-        "created_at": utc_now(),
     }
     with store.transaction():
         _check_placement(store, accession_id, chamber_id)
@@ -189,7 +187,6 @@ def split_lot(
                 "moisture_percent": parent.moisture_percent,
                 "container_type": parent.container_type,
                 "status": "available",
-                "created_at": utc_now(),
             },
         )
         store.execute(
