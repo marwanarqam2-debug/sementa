@@ -5,6 +5,18 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.7.0] - 2023-12-22
+
+### Added
+
+- permits for collecting, import, export, and research, linked to missions, accessions, and requests; mission activation and international shipment consult valid permits.
+- distribution invoicing with partial payments, overdue and aging reports, receivables totals, and voiding; payment cannot be marked by hand while a live invoice exists.
+- compliance dashboard across permits, certificates, billing, quarantine, and safety duplication.
+
+### Changed
+
+- donor and recipient registries merged into parties; list/get/child-list wrappers generated from table specs; created_at and code stamped centrally.
+
 ## [0.6.0] - 2023-12-22
 
 ### Added

@@ -119,3 +119,27 @@ overdue` lists deposits past their verification interval (exit 1
 when any). Returned seed re-enters as a fresh lot via `safety
 return`, parented to the lot it left; `safety lost` and `safety
 cancel` close a deposit with a recorded reason.
+
+## Permits and invoicing
+
+Record collecting, import, export, and research permits with
+`permit create`, linked to the mission, accession, or request they
+authorise. A collecting mission can start on a valid collecting
+permit even without a free-text reference, and an international
+shipment needs a valid export permit as well as its phytosanitary
+certificate. `permit expiring` lists permits nearing expiry (exit 1
+when any), `permit forecast` groups expiries by month for renewal
+planning, and `permit status` suspends or revokes with a recorded
+reason; a revoked permit cannot be reinstated.
+
+`invoice issue` snapshots a distribution request total as the amount
+owed; `invoice pay` records payments (partial payment is a sum of
+payment rows, and overpayment is refused), settling the request's
+payment status exactly when the balance reaches zero. While a live
+invoice exists, payment cannot be marked by hand. `invoice overdue`
+lists unsettled invoices past due (exit 1 when any), `invoice aging`
+bands open balances by age, `invoice receivables` totals current
+versus overdue money, and `invoice void` cancels an unpaid invoice
+with a reason. `report compliance` gathers permit, certificate,
+billing, quarantine, and safety-duplication attention items into one
+dashboard (exit 1 when anything needs attention).
