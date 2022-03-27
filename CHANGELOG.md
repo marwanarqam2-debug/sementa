@@ -5,6 +5,12 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.8.0] - 2023-12-22
+
+### Added
+
+- storage monitoring: chamber condition readings classified against setpoints, unacknowledged excursion alerts with recorded action, chamber health summaries, excursion streaks, and stale-chamber reporting.
+
 ## [0.7.0] - 2023-12-22
 
 ### Added
