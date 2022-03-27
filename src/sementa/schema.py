@@ -496,6 +496,41 @@ MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_payments_invoice ON invoice_payments(invoice_id)",
         ),
     ),
+    (
+        8,
+        "storage monitoring tables",
+        (
+            """
+            CREATE TABLE chamber_readings (
+                id INTEGER PRIMARY KEY,
+                chamber_id INTEGER NOT NULL REFERENCES chambers(id),
+                recorded_date TEXT NOT NULL,
+                temperature_c REAL NOT NULL,
+                relative_humidity REAL NOT NULL
+                    CHECK (relative_humidity BETWEEN 0 AND 100),
+                recorded_by TEXT NOT NULL,
+                notes TEXT NOT NULL DEFAULT '',
+                severity TEXT NOT NULL
+                    CHECK (severity IN ('ok','warning','critical')),
+                created_at TEXT NOT NULL,
+                UNIQUE (chamber_id, recorded_date)
+            )
+            """,
+            """
+            CREATE TABLE alert_acknowledgements (
+                id INTEGER PRIMARY KEY,
+                reading_id INTEGER NOT NULL UNIQUE
+                    REFERENCES chamber_readings(id),
+                acknowledged_date TEXT NOT NULL,
+                acknowledged_by TEXT NOT NULL,
+                action_taken TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )
+            """,
+            "CREATE INDEX idx_readings_chamber ON chamber_readings(chamber_id, recorded_date)",
+            "CREATE INDEX idx_readings_severity ON chamber_readings(severity)",
+        ),
+    ),
 )
 
 
