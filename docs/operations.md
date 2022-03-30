@@ -143,3 +143,17 @@ versus overdue money, and `invoice void` cancels an unpaid invoice
 with a reason. `report compliance` gathers permit, certificate,
 billing, quarantine, and safety-duplication attention items into one
 dashboard (exit 1 when anything needs attention).
+
+## Storage monitoring
+
+Record chamber condition readings with `monitoring record`; each
+reading is classified against the chamber setpoints (warning beyond
+2 C or 5 percent relative humidity, critical beyond 5 C or 10
+percent). `monitoring alerts` lists unacknowledged excursions, worst
+first (exit 1 when any); `monitoring acknowledge` records who acted
+and what was done. `monitoring health` summarises a chamber over a
+window (in-spec percentage, warning and critical counts, mean and
+range), `monitoring streaks` reports the longest run of consecutive
+out-of-band days, and `monitoring stale` lists operational chambers
+with no reading inside the interval (exit 1 when any) -- sensor
+silence is not evidence of good conditions.

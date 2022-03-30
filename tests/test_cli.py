@@ -586,3 +586,34 @@ def test_permit_invoice_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]
     run_ok(db, "permit", "forecast", "--months", "6")
     code, payload = run_json(db, capsys, "report", "compliance")
     assert code == 1 and isinstance(payload, dict) and payload["compliant"] is False
+
+
+def test_monitoring_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) -> None:
+    seed(db)
+    code, payload = run_json(db, capsys, "monitoring", "stale")
+    assert code == 1 and isinstance(payload, list) and payload[0]["chamber_code"] == "BASE-1"
+    run_ok(
+        db,
+        *"monitoring record --chamber-id 1 --recorded-date 2022-05-01".split(),
+        "--temperature-c",
+        "-10",
+        "--relative-humidity",
+        "15",
+        "--recorded-by",
+        "technician",
+    )
+    code, payload = run_json(db, capsys, "monitoring", "alerts")
+    assert code == 1 and isinstance(payload, list) and payload[0]["severity"] == "critical"
+    run_ok(db, "monitoring", "readings", "1")
+    run_ok(db, "monitoring", "health", "1")
+    run_ok(db, "monitoring", "streaks", "1")
+    run_ok(
+        db,
+        *"monitoring acknowledge 1 --acknowledged-date 2022-05-02".split(),
+        "--acknowledged-by",
+        "curator",
+        "--action-taken",
+        "compressor serviced",
+    )
+    code, payload = run_json(db, capsys, "monitoring", "alerts")
+    assert code == 0 and payload == []

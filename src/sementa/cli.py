@@ -15,6 +15,7 @@ from collections.abc import Callable, Sequence
 from sementa import (
     __version__,
     cli_characterization,
+    cli_monitoring,
     cli_operations,
     cli_permits,
     cli_quarantine,
@@ -52,6 +53,7 @@ HANDLERS: dict[str, Handler] = {
     "safety": cli_safety.handle_safety,
     "permit": cli_permits.handle_permit,
     "invoice": cli_permits.handle_invoice,
+    "monitoring": cli_monitoring.handle_monitoring,
 }
 
 
@@ -77,6 +79,7 @@ def build_parser() -> argparse.ArgumentParser:
     cli_quarantine.add_quarantine_commands(subparsers)
     cli_safety.add_safety_commands(subparsers)
     cli_permits.add_permit_commands(subparsers)
+    cli_monitoring.add_monitoring_commands(subparsers)
     return parser
 
 
