@@ -1,4 +1,4 @@
-"""CLI handlers for operations: seed lots, viability, reports,
+"""CLI handlers for operations: seed lots, reports,
 import/export, backup/restore, and the audit trail.
 """
 
@@ -8,7 +8,7 @@ import argparse
 import pathlib
 import sys
 
-from sementa import declarations, distribution, lots, parties, reports, transfer, viability
+from sementa import declarations, distribution, lots, parties, reports, transfer
 from sementa.cli_registry import (
     HandlerResult,
     add_pagination_arguments,
@@ -55,27 +55,6 @@ def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.Argum
     discard = lot_sub.add_parser("discard", help="discard a lot with a reason")
     discard.add_argument("lot_id", type=int)
     discard.add_argument("--reason", required=True)
-
-    test = subparsers.add_parser("viability", help="viability testing")
-    test_sub = test.add_subparsers(dest="viability_command", required=True)
-    record = test_sub.add_parser("record", help="record a viability test")
-    record.add_argument("--lot-id", required=True, type=int)
-    record.add_argument("--test-date", required=True)
-    record.add_argument("--seeds-tested", required=True, type=int)
-    record.add_argument("--normal-seedlings", required=True, type=int)
-    record.add_argument("--replicates", type=int, default=4)
-    record.add_argument("--abnormal-seedlings", type=int, default=0)
-    record.add_argument("--dormant-seeds", type=int, default=0)
-    record.add_argument("--dead-seeds", type=int, default=0)
-    record.add_argument("--method", default="germination", choices=declarations.TEST_METHODS)
-    record.add_argument("--purpose", default="monitoring", choices=declarations.TEST_PURPOSES)
-    record.add_argument("--analyst", required=True)
-    record.add_argument("--notes", default="")
-    viability_tests_parser = test_sub.add_parser("list", help="list viability tests")
-    viability_tests_parser.add_argument("--lot-id", type=int)
-    add_pagination_arguments(viability_tests_parser)
-    due = test_sub.add_parser("due", help="lots due for retest (exit 1 if any)")
-    due.add_argument("--tested-only", action="store_true", help="exclude never-tested lots")
 
     report = subparsers.add_parser("report", help="collection reports")
     report_sub = report.add_subparsers(dest="report_command", required=True)
@@ -196,33 +175,6 @@ def handle_lot(store: Store, args: argparse.Namespace) -> HandlerResult:
         return record_result(lots.move_lot(store, args.lot_id, args.chamber_id))
     lot = lots.discard_lot(store, args.lot_id, reason=args.reason)
     return record_result(lot)
-
-
-def handle_viability(store: Store, args: argparse.Namespace) -> HandlerResult:
-    if args.viability_command == "record":
-        test = viability.record_test(
-            store,
-            lot_id=args.lot_id,
-            test_date=args.test_date,
-            seeds_tested=args.seeds_tested,
-            normal_seedlings=args.normal_seedlings,
-            replicates=args.replicates,
-            abnormal_seedlings=args.abnormal_seedlings,
-            dormant_seeds=args.dormant_seeds,
-            dead_seeds=args.dead_seeds,
-            method=args.method,
-            purpose=args.purpose,
-            analyst=args.analyst,
-            notes=args.notes,
-        )
-        return record_result(test)
-    if args.viability_command == "list":
-        tests = viability.list_tests(
-            store, lot_id=args.lot_id, limit=args.limit, offset=args.offset
-        )
-        return listing_payload(tests)
-    due = viability.lots_due_for_retest(store, include_untested=not args.tested_only)
-    return [item.as_dict() for item in due], 1 if due else 0
 
 
 def handle_report(store: Store, args: argparse.Namespace) -> HandlerResult:

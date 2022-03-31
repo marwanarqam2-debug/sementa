@@ -22,6 +22,7 @@ from sementa import (
     cli_regeneration,
     cli_registry,
     cli_safety,
+    cli_viability,
 )
 from sementa.cli_registry import HandlerResult
 from sementa.errors import SementaError
@@ -37,7 +38,7 @@ HANDLERS: dict[str, Handler] = {
     "accession": cli_registry.handle_accession,
     "chamber": cli_registry.handle_chamber,
     "lot": cli_operations.handle_lot,
-    "viability": cli_operations.handle_viability,
+    "viability": cli_viability.handle_viability,
     "report": cli_operations.handle_report,
     "export": cli_operations.handle_export,
     "import": cli_operations.handle_import,
@@ -80,6 +81,7 @@ def build_parser() -> argparse.ArgumentParser:
     cli_safety.add_safety_commands(subparsers)
     cli_permits.add_permit_commands(subparsers)
     cli_monitoring.add_monitoring_commands(subparsers)
+    cli_viability.add_viability_commands(subparsers)
     return parser
 
 
