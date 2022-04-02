@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.9.0] - 2023-12-22
+
+### Added
+
+- viability statistics: germination trends with projected floor crossing, declining-lot detection, retest workload forecast, seed-weighted grouped summaries, two-test significance comparison, and sample-size planning.
+
+### Changed
+
+- retest scheduling split from viability recording into viability_stats, analysis into viability_analysis, and viability CLI extracted from operations.
+
 ## [0.8.0] - 2023-12-22
 
 ### Added

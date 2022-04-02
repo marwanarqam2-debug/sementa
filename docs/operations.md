@@ -25,8 +25,17 @@ Global options come before the command: `--db PATH` (default
 Record tests from raw counts (`viability record`); percentages and
 confidence intervals are derived. `viability due` lists untested
 and overdue lots (exit 1 when any are due) so it can drive a
-scheduled job. `report below-floor` lists lots whose latest
-germination fell under the 85% regeneration floor.
+scheduled job, and `viability forecast --months 12` buckets the
+coming retest workload by month for lab planning. `viability trend
+LOT_ID` fits germination against time and projects when the fitted
+line crosses the 85% regeneration floor; `viability declining`
+lists lots falling faster than half a point a year (exit 1 when
+any). `viability compare A B` asks whether two tests differ beyond
+sampling noise, `viability summary --group-by method` weights
+germination by seed tested per group, and `viability sample-size
+--margin-percent 2` states how much seed a planned test must
+consume to support that precision. `report below-floor` lists lots
+whose latest germination fell under the floor.
 
 ## Routine checks
 
