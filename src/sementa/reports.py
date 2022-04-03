@@ -14,7 +14,7 @@ from sementa.accessions import count_accessions
 from sementa.store import Store
 from sementa.taxa import count_taxa
 from sementa.validation import require_int, require_pagination, resolve_today
-from sementa.viability import lots_due_for_retest
+from sementa.viability_stats import lots_due_for_retest
 
 
 def _grouped_counts(store: Store, sql: str) -> dict[str, int]:
