@@ -83,6 +83,28 @@ list_missions = make_lister(
 )
 
 
+def valid_collecting_permit(
+    store: Store, mission_id: int, day: datetime.date
+) -> tuple[str, datetime.date] | None:
+    """The collecting permit authorising a mission on ``day``, if any.
+
+    Returns (code, expiry_date) of the longest-lived valid permit.
+    The permits table is queried directly: permits.py imports
+    get_mission from here, so importing it back would cycle. Shared
+    by activation and readiness so the rule has one home.
+    """
+    row = store.fetch_one(
+        "SELECT code, expiry_date FROM permits WHERE permit_type = 'collecting'"
+        " AND mission_id = ? AND status = 'active'"
+        " AND issued_date <= ? AND expiry_date >= ?"
+        " ORDER BY expiry_date DESC, id LIMIT 1",
+        (mission_id, day.isoformat(), day.isoformat()),
+    )
+    if row is None:
+        return None
+    return str(row["code"]), datetime.date.fromisoformat(str(row["expiry_date"]))
+
+
 def transition_mission(
     store: Store, mission_id: int, new_status: str, *, today: datetime.date | None = None
 ) -> Mission:
@@ -105,21 +127,15 @@ def transition_mission(
                 f"mission {mission.code} cannot complete before its start date"
                 f" {mission.start_date.isoformat()}"
             )
-        if target == "active" and not mission.permit_reference:
-            # A recorded collecting permit valid today authorises the
-            # start even without the legacy free-text reference; the
-            # permits table is queried directly to avoid an import cycle.
-            permit = store.fetch_one(
-                "SELECT code FROM permits WHERE permit_type = 'collecting'"
-                " AND mission_id = ? AND status = 'active'"
-                " AND issued_date <= ? AND expiry_date >= ?",
-                (mission_id, effective_today.isoformat(), effective_today.isoformat()),
+        if (
+            target == "active"
+            and not mission.permit_reference
+            and valid_collecting_permit(store, mission_id, effective_today) is None
+        ):
+            raise RuleRefusedError(
+                f"mission {mission.code} has no permit reference or valid"
+                " collecting permit and cannot start"
             )
-            if permit is None:
-                raise RuleRefusedError(
-                    f"mission {mission.code} has no permit reference or valid"
-                    " collecting permit and cannot start"
-                )
         store.execute("UPDATE missions SET status = ? WHERE id = ?", (target, mission_id))
         store.audit("mission.transition", "mission", mission_id, f"{mission.status} -> {target}")
     return get_mission(store, mission_id)
