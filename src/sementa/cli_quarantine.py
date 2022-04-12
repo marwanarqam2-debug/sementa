@@ -5,12 +5,7 @@ from __future__ import annotations
 import argparse
 
 from sementa import declarations, phyto, quarantine, reports
-from sementa.cli_registry import (
-    HandlerResult,
-    add_pagination_arguments,
-    listing_payload,
-    record_result,
-)
+from sementa.cli_support import HandlerResult, listing_payload, page_arguments, record_result
 from sementa.store import Store
 
 
@@ -31,7 +26,7 @@ def add_quarantine_commands(
     quarantine_cases_parser = sub.add_parser("list", help="list quarantine cases")
     quarantine_cases_parser.add_argument("--status", choices=declarations.QUARANTINE_STATUSES)
     quarantine_cases_parser.add_argument("--accession-id", type=int)
-    add_pagination_arguments(quarantine_cases_parser)
+    page_arguments(quarantine_cases_parser)
     case_show = sub.add_parser("show", help="show a case with inspections and treatments")
     case_show.add_argument("case_id", type=int)
     inspect = sub.add_parser("inspect", help="record an inspection")
@@ -71,7 +66,7 @@ def add_quarantine_commands(
     phyto_issue.add_argument("--expiry-date", required=True)
     certs = cert_sub.add_parser("list", help="list certificates")
     certs.add_argument("--request-id", type=int)
-    add_pagination_arguments(certs)
+    page_arguments(certs)
     revoke = cert_sub.add_parser("revoke", help="revoke a certificate")
     revoke.add_argument("certificate_id", type=int)
     revoke.add_argument("--reason", required=True)

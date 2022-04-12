@@ -5,12 +5,7 @@ from __future__ import annotations
 import argparse
 
 from sementa import declarations, viability, viability_analysis, viability_stats
-from sementa.cli_registry import (
-    HandlerResult,
-    add_pagination_arguments,
-    listing_payload,
-    record_result,
-)
+from sementa.cli_support import HandlerResult, listing_payload, page_arguments, record_result
 from sementa.store import Store
 
 
@@ -34,7 +29,7 @@ def add_viability_commands(
     record.add_argument("--notes", default="")
     listing = sub.add_parser("list", help="list viability tests")
     listing.add_argument("--lot-id", type=int)
-    add_pagination_arguments(listing)
+    page_arguments(listing)
     due = sub.add_parser("due", help="lots due for retest (exit 1 if any)")
     due.add_argument("--tested-only", action="store_true", help="exclude never-tested lots")
     trend = sub.add_parser("trend", help="germination trend for one lot")

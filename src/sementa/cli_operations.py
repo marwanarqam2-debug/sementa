@@ -9,12 +9,7 @@ import pathlib
 import sys
 
 from sementa import declarations, distribution, lots, parties, reports, transfer
-from sementa.cli_registry import (
-    HandlerResult,
-    add_pagination_arguments,
-    listing_payload,
-    record_result,
-)
+from sementa.cli_support import HandlerResult, listing_payload, page_arguments, record_result
 from sementa.errors import ValidationError
 from sementa.store import Store, write_owner_only_text
 
@@ -37,7 +32,7 @@ def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.Argum
     seed_lots_parser.add_argument("--accession-id", type=int)
     seed_lots_parser.add_argument("--chamber-id", type=int)
     seed_lots_parser.add_argument("--status", choices=declarations.LOT_STATUSES)
-    add_pagination_arguments(seed_lots_parser)
+    page_arguments(seed_lots_parser)
     lot_show = lot_sub.add_parser("show", help="show one seed lot by code")
     lot_show.add_argument("code")
     split = lot_sub.add_parser("split", help="split off a child lot")
@@ -79,7 +74,7 @@ def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.Argum
     audit = subparsers.add_parser("audit", help="audit trail")
     audit.add_argument("--entity")
     audit.add_argument("--by-actor", help="only entries by this actor")
-    add_pagination_arguments(audit)
+    page_arguments(audit)
 
     recipient = subparsers.add_parser("recipient", help="manage distribution recipients")
     recipient_sub = recipient.add_subparsers(dest="recipient_command", required=True)
@@ -93,7 +88,7 @@ def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.Argum
     recipient_add.add_argument("--contact-email", default="")
     recipients_parser = recipient_sub.add_parser("list", help="list recipients")
     recipients_parser.add_argument("--status", choices=declarations.RECIPIENT_STATUSES)
-    add_pagination_arguments(recipients_parser)
+    page_arguments(recipients_parser)
     recipient_status = recipient_sub.add_parser("status", help="activate or suspend a recipient")
     recipient_status.add_argument("recipient_id", type=int)
     recipient_status.add_argument("status", choices=declarations.RECIPIENT_STATUSES)
@@ -110,7 +105,7 @@ def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.Argum
     distribution_requests_parser = request_sub.add_parser("list", help="list distribution requests")
     distribution_requests_parser.add_argument("--status", choices=declarations.REQUEST_STATUSES)
     distribution_requests_parser.add_argument("--recipient-id", type=int)
-    add_pagination_arguments(distribution_requests_parser)
+    page_arguments(distribution_requests_parser)
     request_show = request_sub.add_parser("show", help="show a request with items and total")
     request_show.add_argument("request", help="request id or code")
     item = request_sub.add_parser("add-item", help="add a seed lot to a draft request")

@@ -5,12 +5,7 @@ from __future__ import annotations
 import argparse
 
 from sementa import characterization, declarations
-from sementa.cli_registry import (
-    HandlerResult,
-    add_pagination_arguments,
-    listing_payload,
-    record_result,
-)
+from sementa.cli_support import HandlerResult, listing_payload, page_arguments, record_result
 from sementa.store import Store
 
 
@@ -32,7 +27,7 @@ def add_characterization_commands(
     define.add_argument("--core", action="store_true", help="core trait for completeness checks")
     traits_parser = sub.add_parser("traits", help="list trait definitions")
     traits_parser.add_argument("--type", choices=declarations.TRAIT_TYPES, dest="trait_type")
-    add_pagination_arguments(traits_parser)
+    page_arguments(traits_parser)
     trait_show = sub.add_parser("trait", help="show one trait with its scale")
     trait_show.add_argument("trait_id", type=int)
     observe = sub.add_parser("observe", help="record an observation")
@@ -48,7 +43,7 @@ def add_characterization_commands(
     observations = sub.add_parser("observations", help="list observations")
     observations.add_argument("--accession-id", type=int)
     observations.add_argument("--trait-id", type=int)
-    add_pagination_arguments(observations)
+    page_arguments(observations)
     summary = sub.add_parser("summary", help="latest trait values for an accession")
     summary.add_argument("accession_id", type=int)
     stats = sub.add_parser("stats", help="trait distribution across the collection")

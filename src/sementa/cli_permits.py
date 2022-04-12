@@ -5,12 +5,7 @@ from __future__ import annotations
 import argparse
 
 from sementa import declarations, invoices, permits
-from sementa.cli_registry import (
-    HandlerResult,
-    add_pagination_arguments,
-    listing_payload,
-    record_result,
-)
+from sementa.cli_support import HandlerResult, listing_payload, page_arguments, record_result
 from sementa.store import Store
 
 
@@ -33,7 +28,7 @@ def add_permit_commands(subparsers: argparse._SubParsersAction[argparse.Argument
     permit_listing = sub.add_parser("list", help="list permits")
     permit_listing.add_argument("--type", choices=declarations.PERMIT_TYPES, dest="permit_type")
     permit_listing.add_argument("--status", choices=declarations.PERMIT_STATUSES)
-    add_pagination_arguments(permit_listing)
+    page_arguments(permit_listing)
     permit_status = sub.add_parser("status", help="suspend, revoke, or reinstate a permit")
     permit_status.add_argument("permit_id", type=int)
     permit_status.add_argument("status", choices=declarations.PERMIT_STATUSES)
@@ -55,7 +50,7 @@ def add_permit_commands(subparsers: argparse._SubParsersAction[argparse.Argument
     invoice_listing = bill.add_parser("list", help="list invoices")
     invoice_listing.add_argument("--status", choices=declarations.INVOICE_STATUSES)
     invoice_listing.add_argument("--request-id", type=int)
-    add_pagination_arguments(invoice_listing)
+    page_arguments(invoice_listing)
     invoice_show = bill.add_parser("show", help="show an invoice with payments and balance")
     invoice_show.add_argument("invoice_id", type=int)
     pay = bill.add_parser("pay", help="record a payment against an invoice")
