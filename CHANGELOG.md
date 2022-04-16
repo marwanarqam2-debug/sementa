@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.10.0] - 2023-12-22
+
+### Added
+
+- collecting-mission depth: itinerary sites with visited/skipped outcomes, participant roster with a single lead, readiness checks, double-booking conflicts, and site-yield reconciliation.
+
+### Changed
+
+- mission CLI extracted from the registry module; shared CLI plumbing moved to cli_support; collecting-permit lookup unified in missions.
+
 ## [0.9.0] - 2023-12-22
 
 ### Added

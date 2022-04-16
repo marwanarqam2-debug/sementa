@@ -20,6 +20,22 @@ Global options come before the command: `--db PATH` (default
 5. Create seed lots in chambers. Recalcitrant seed is refused in
    base chambers, and full chambers refuse new lots.
 
+## Collecting missions
+
+Plan the itinerary before departure: `mission site-add` records each
+stop (code unique within the mission, optional target taxon, planned
+date inside the mission window, coordinates as a pair) and `mission
+participant-add` builds the roster, with exactly one lead.
+`mission readiness ID` checks permit, sites, roster, and
+double-booking and exits 1 while any blocker remains; activation
+itself still requires only a permit, so missions already in the
+field are not retroactively refused. `mission conflicts ID` lists
+overlapping missions claiming the same people. In the field,
+`mission site-visit` records the date and collections made and
+`mission site-skip --reason ...` records why a stop was missed;
+`mission site-yield ID` reconciles field collections against
+accessions registered from the mission.
+
 ## Viability monitoring
 
 Record tests from raw counts (`viability record`); percentages and
