@@ -42,6 +42,8 @@ CHAMBER_TYPES = ("base", "active", "temporary", "drying")
 CHAMBER_STATUSES = ("operational", "maintenance", "decommissioned")
 
 LOT_STATUSES = ("available", "reserved", "depleted", "discarded")
+# Lots that still hold distributable seed; depleted/discarded do not.
+LIVE_LOT_STATUSES = ("available", "reserved")
 CONTAINER_TYPES = ("foil_pouch", "glass_jar", "plastic_box", "paper_envelope", "can")
 
 TEST_METHODS = ("germination", "tetrazolium", "cut_test", "xray")
@@ -134,3 +136,18 @@ PAYMENT_METHODS = ("bank_transfer", "card", "cash", "cheque")
 
 ALERT_SEVERITIES = ("warning", "critical")
 READING_SEVERITIES = ("ok", "warning", "critical")
+
+HEALTH_TEST_METHODS = ("blotter", "agar", "pcr", "visual", "grow_out")
+HEALTH_RESULTS = ("positive", "negative", "inconclusive")
+# 'none' records the untreated control arm a treatment is compared
+# against; it is data, not the absence of a record.
+DORMANCY_METHODS = (
+    "scarification",
+    "stratification",
+    "smoke",
+    "heat",
+    "chemical",
+    "leaching",
+    "light",
+    "none",
+)
