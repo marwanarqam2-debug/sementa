@@ -51,7 +51,7 @@ def status_after_quantity(lot: SeedLot, new_quantity: int) -> str:
     distribution seed movement all consult it instead of restating
     the available/reserved/depleted transitions.
     """
-    if new_quantity == 0 and lot.status in ("available", "reserved"):
+    if new_quantity == 0 and lot.status in declarations.LIVE_LOT_STATUSES:
         return "depleted"
     if new_quantity > 0 and lot.status == "depleted":
         return "available"
@@ -125,6 +125,36 @@ def create_lot(
 get_lot = make_getter("seed_lots", "seed lot", SeedLot)
 
 
+def require_live_lot(lot: SeedLot, *, label: str = "lot", suffix: str = "") -> SeedLot:
+    """Refuse an operation on a depleted or discarded lot.
+
+    Distribution, splitting, regeneration sowing, and safety
+    shipment all draw seed from a live lot; the refusal wording
+    keeps each caller's context through ``label``/``suffix``.
+    """
+    if lot.status not in declarations.LIVE_LOT_STATUSES:
+        raise RuleRefusedError(f"{label} {lot.code} is {lot.status}{suffix}")
+    return lot
+
+
+def require_sample_lot(store: Store, lot_id: int, seeds_tested: int) -> SeedLot:
+    """A lot that may be sampled for a test of ``seeds_tested`` seed.
+
+    Viability and seed-health tests share the rule: discarded seed
+    cannot be tested, and a sample cannot exceed the lot it is
+    drawn from. Call inside the write transaction so the quantity
+    checked is the quantity committed against.
+    """
+    lot = get_lot(store, lot_id)
+    if lot.status == "discarded":
+        raise RuleRefusedError(f"lot {lot.code} is discarded and cannot be tested")
+    if seeds_tested > lot.quantity_seeds:
+        raise ValidationError(
+            f"seeds_tested {seeds_tested} exceeds lot {lot.code} quantity {lot.quantity_seeds}"
+        )
+    return lot
+
+
 get_lot_by_code = make_code_getter("seed_lots", "seed lot", SeedLot)
 
 
@@ -144,8 +174,7 @@ def split_lot(
     code = validation.require_code("new_code", new_code)
     with store.transaction():
         parent = get_lot(store, lot_id)
-        if parent.status not in ("available", "reserved"):
-            raise RuleRefusedError(f"lot {parent.code} is {parent.status} and cannot be split")
+        require_live_lot(parent, suffix=" and cannot be split")
         if quantity >= parent.quantity_seeds:
             raise ValidationError(
                 f"split quantity {quantity} must leave seed in parent lot"
