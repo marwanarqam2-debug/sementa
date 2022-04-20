@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 
 from sementa import declarations, monitoring
-from sementa.cli_registry import HandlerResult, listing_payload, record_result
+from sementa.cli_support import HandlerResult, listing_payload, record_result
 from sementa.store import Store
 
 

@@ -1,37 +1,15 @@
-"""CLI handlers for registry entities: taxa, donors, missions,
-accessions, and chambers. Handlers parse, call, and format only;
+"""CLI handlers for registry entities: taxa, donors, accessions,
+and chambers. Handlers parse, call, and format only;
 every rule lives in the domain module behind them.
 """
 
 from __future__ import annotations
 
 import argparse
-import typing
 
-from sementa import accessions, chambers, declarations, lots, missions, parties, taxa
+from sementa import accessions, chambers, declarations, lots, parties, taxa
+from sementa.cli_support import HandlerResult, listing_payload, page_arguments, record_result
 from sementa.store import Store
-
-HandlerResult = tuple[object, int]
-
-
-class RecordLike(typing.Protocol):
-    def as_dict(self) -> dict[str, object]: ...
-
-
-def record_result(record: RecordLike) -> HandlerResult:
-    """Uniform single-record answer: the record as a dict, exit 0."""
-    return record.as_dict(), 0
-
-
-def listing_payload(rows: typing.Sequence[RecordLike]) -> HandlerResult:
-    """Uniform list answer: records as dicts, exit 0."""
-    return [row.as_dict() for row in rows], 0
-
-
-def add_pagination_arguments(parser: argparse.ArgumentParser) -> None:
-    """Shared listing bounds; domain validation rejects bad values."""
-    parser.add_argument("--limit", type=int, default=500)
-    parser.add_argument("--offset", type=int, default=0)
 
 
 def add_registry_commands(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
@@ -54,7 +32,7 @@ def add_registry_commands(subparsers: argparse._SubParsersAction[argparse.Argume
     taxa_parser.add_argument("--family")
     taxa_parser.add_argument("--storage-behaviour", choices=declarations.STORAGE_BEHAVIOURS)
     taxa_parser.add_argument("--search")
-    add_pagination_arguments(taxa_parser)
+    page_arguments(taxa_parser)
     taxon_show = taxon_sub.add_parser("show", help="show one taxon")
     taxon_show.add_argument("taxon_id", type=int)
 
@@ -73,30 +51,10 @@ def add_registry_commands(subparsers: argparse._SubParsersAction[argparse.Argume
     )
     donors_parser = donor_sub.add_parser("list", help="list donors")
     donors_parser.add_argument("--agreement-status", choices=declarations.AGREEMENT_STATUSES)
-    add_pagination_arguments(donors_parser)
+    page_arguments(donors_parser)
     donor_agreement = donor_sub.add_parser("agreement", help="set agreement status")
     donor_agreement.add_argument("donor_id", type=int)
     donor_agreement.add_argument("agreement_status", choices=declarations.AGREEMENT_STATUSES)
-
-    mission = subparsers.add_parser("mission", help="manage collecting missions")
-    mission_sub = mission.add_subparsers(dest="mission_command", required=True)
-    mission_add = mission_sub.add_parser("add", help="plan a collecting mission")
-    mission_add.add_argument("--code", required=True)
-    mission_add.add_argument("--title", required=True)
-    mission_add.add_argument("--lead-collector", required=True)
-    mission_add.add_argument("--start-date", required=True)
-    mission_add.add_argument("--end-date", required=True)
-    mission_add.add_argument("--region", default="")
-    mission_add.add_argument("--country", default="")
-    mission_add.add_argument("--permit-reference", default="")
-    missions_parser = mission_sub.add_parser("list", help="list missions")
-    missions_parser.add_argument("--status", choices=declarations.MISSION_STATUSES)
-    add_pagination_arguments(missions_parser)
-    mission_show = mission_sub.add_parser("show", help="show a mission with its accession count")
-    mission_show.add_argument("mission_id", type=int)
-    transition = mission_sub.add_parser("transition", help="move a mission's status")
-    transition.add_argument("mission_id", type=int)
-    transition.add_argument("status", choices=declarations.MISSION_STATUSES)
 
     accession = subparsers.add_parser("accession", help="manage accessions")
     accession_sub = accession.add_subparsers(dest="accession_command", required=True)
@@ -123,7 +81,7 @@ def add_registry_commands(subparsers: argparse._SubParsersAction[argparse.Argume
     accessions_parser.add_argument("--taxon-id", type=int)
     accessions_parser.add_argument("--status", choices=declarations.ACCESSION_STATUSES)
     accessions_parser.add_argument("--origin-country")
-    add_pagination_arguments(accessions_parser)
+    page_arguments(accessions_parser)
     accession_show = accession_sub.add_parser("show", help="show one accession by number")
     accession_show.add_argument("number")
     accession_status = accession_sub.add_parser(
@@ -146,7 +104,7 @@ def add_registry_commands(subparsers: argparse._SubParsersAction[argparse.Argume
     chamber_add.add_argument("--capacity-lots", required=True, type=int)
     chambers_parser = chamber_sub.add_parser("list", help="list chambers")
     chambers_parser.add_argument("--status", choices=declarations.CHAMBER_STATUSES)
-    add_pagination_arguments(chambers_parser)
+    page_arguments(chambers_parser)
     chamber_status = chamber_sub.add_parser("status", help="set chamber status")
     chamber_status.add_argument("chamber_id", type=int)
     chamber_status.add_argument("status", choices=declarations.CHAMBER_STATUSES)
@@ -198,34 +156,6 @@ def handle_donor(store: Store, args: argparse.Namespace) -> HandlerResult:
         return listing_payload(donors_rows)
     donor = parties.set_agreement_status(store, args.donor_id, args.agreement_status)
     return record_result(donor)
-
-
-def handle_mission(store: Store, args: argparse.Namespace) -> HandlerResult:
-    if args.mission_command == "add":
-        mission = missions.create_mission(
-            store,
-            code=args.code,
-            title=args.title,
-            lead_collector=args.lead_collector,
-            start_date=args.start_date,
-            end_date=args.end_date,
-            region=args.region,
-            country=args.country,
-            permit_reference=args.permit_reference,
-        )
-        return record_result(mission)
-    if args.mission_command == "show":
-        mission = missions.get_mission(store, args.mission_id)
-        payload = mission.as_dict()
-        payload["accession_count"] = missions.mission_accession_count(store, mission.id)
-        return payload, 0
-    if args.mission_command == "list":
-        missions_rows = missions.list_missions(
-            store, status=args.status, limit=args.limit, offset=args.offset
-        )
-        return listing_payload(missions_rows)
-    mission = missions.transition_mission(store, args.mission_id, args.status)
-    return record_result(mission)
 
 
 def handle_accession(store: Store, args: argparse.Namespace) -> HandlerResult:

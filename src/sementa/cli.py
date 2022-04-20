@@ -15,6 +15,7 @@ from collections.abc import Callable, Sequence
 from sementa import (
     __version__,
     cli_characterization,
+    cli_missions,
     cli_monitoring,
     cli_operations,
     cli_permits,
@@ -24,7 +25,7 @@ from sementa import (
     cli_safety,
     cli_viability,
 )
-from sementa.cli_registry import HandlerResult
+from sementa.cli_support import HandlerResult
 from sementa.errors import SementaError
 from sementa.render import render_json, render_payload
 from sementa.store import Store
@@ -34,7 +35,7 @@ Handler = Callable[[Store, argparse.Namespace], HandlerResult]
 HANDLERS: dict[str, Handler] = {
     "taxon": cli_registry.handle_taxon,
     "donor": cli_registry.handle_donor,
-    "mission": cli_registry.handle_mission,
+    "mission": cli_missions.handle_mission,
     "accession": cli_registry.handle_accession,
     "chamber": cli_registry.handle_chamber,
     "lot": cli_operations.handle_lot,
@@ -74,6 +75,7 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser("init", help="create or migrate the database")
     subparsers.add_parser("health", help="report database and schema status")
     cli_registry.add_registry_commands(subparsers)
+    cli_missions.add_mission_commands(subparsers)
     cli_operations.add_operation_commands(subparsers)
     cli_regeneration.add_regeneration_commands(subparsers)
     cli_characterization.add_characterization_commands(subparsers)

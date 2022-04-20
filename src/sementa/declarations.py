@@ -23,6 +23,9 @@ MISSION_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "cancelled": (),
 }
 
+MISSION_SITE_STATUSES = ("planned", "visited", "skipped")
+MISSION_PARTICIPANT_ROLES = ("lead", "collector", "driver", "local_guide", "specialist")
+
 BIOLOGICAL_STATUSES = (
     "wild",
     "weedy",

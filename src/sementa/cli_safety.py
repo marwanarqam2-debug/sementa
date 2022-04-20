@@ -5,12 +5,7 @@ from __future__ import annotations
 import argparse
 
 from sementa import declarations, safety
-from sementa.cli_registry import (
-    HandlerResult,
-    add_pagination_arguments,
-    listing_payload,
-    record_result,
-)
+from sementa.cli_support import HandlerResult, listing_payload, page_arguments, record_result
 from sementa.store import Store
 
 
@@ -28,7 +23,7 @@ def add_safety_commands(subparsers: argparse._SubParsersAction[argparse.Argument
     site.add_argument("--storage-conditions", default="")
     sites = sub.add_parser("sites", help="list partner sites")
     sites.add_argument("--agreement-status", choices=declarations.AGREEMENT_STATUSES)
-    add_pagination_arguments(sites)
+    page_arguments(sites)
     deposit_site_agreement = sub.add_parser("site-agreement", help="set a site's agreement status")
     deposit_site_agreement.add_argument("site_id", type=int)
     deposit_site_agreement.add_argument("agreement_status", choices=declarations.AGREEMENT_STATUSES)
@@ -43,7 +38,7 @@ def add_safety_commands(subparsers: argparse._SubParsersAction[argparse.Argument
     safety_deposits_parser.add_argument("--status", choices=declarations.DEPOSIT_STATUSES)
     safety_deposits_parser.add_argument("--accession-id", type=int)
     safety_deposits_parser.add_argument("--site-id", type=int)
-    add_pagination_arguments(safety_deposits_parser)
+    page_arguments(safety_deposits_parser)
     deposit_show = sub.add_parser("show", help="show one deposit with site and accession")
     deposit_show.add_argument("deposit_id", type=int)
     ship = sub.add_parser("ship", help="ship a planned deposit")

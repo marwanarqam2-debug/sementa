@@ -531,6 +531,58 @@ MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_readings_severity ON chamber_readings(severity)",
         ),
     ),
+    (
+        9,
+        "collecting mission sites and participants",
+        (
+            """
+            CREATE TABLE mission_sites (
+                id INTEGER PRIMARY KEY,
+                mission_id INTEGER NOT NULL REFERENCES missions(id),
+                code TEXT NOT NULL,
+                name TEXT NOT NULL,
+                latitude REAL,
+                longitude REAL,
+                habitat TEXT NOT NULL DEFAULT '',
+                target_taxon_id INTEGER REFERENCES taxa(id),
+                planned_date TEXT,
+                status TEXT NOT NULL DEFAULT 'planned'
+                    CHECK (status IN ('planned','visited','skipped')),
+                visited_date TEXT,
+                collections_made INTEGER NOT NULL DEFAULT 0
+                    CHECK (collections_made >= 0),
+                skip_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                UNIQUE (mission_id, code),
+                CHECK ((latitude IS NULL) = (longitude IS NULL)),
+                CHECK ((status = 'visited') = (visited_date IS NOT NULL)),
+                CHECK (status = 'visited' OR collections_made = 0),
+                CHECK (status != 'skipped' OR skip_reason != '')
+            )
+            """,
+            """
+            CREATE TABLE mission_participants (
+                id INTEGER PRIMARY KEY,
+                mission_id INTEGER NOT NULL REFERENCES missions(id),
+                name TEXT NOT NULL,
+                role TEXT NOT NULL
+                    CHECK (role IN ('lead','collector','driver',
+                        'local_guide','specialist')),
+                organisation TEXT NOT NULL DEFAULT '',
+                contact_email TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL
+            )
+            """,
+            "CREATE UNIQUE INDEX idx_participants_name"
+            " ON mission_participants(mission_id, name COLLATE NOCASE)",
+            "CREATE UNIQUE INDEX idx_participants_one_lead"
+            " ON mission_participants(mission_id) WHERE role = 'lead'",
+            "CREATE INDEX idx_sites_mission ON mission_sites(mission_id, planned_date)",
+            "CREATE INDEX idx_sites_taxon ON mission_sites(target_taxon_id)",
+            "CREATE INDEX idx_participants_mission" " ON mission_participants(mission_id)",
+        ),
+    ),
 )
 
 

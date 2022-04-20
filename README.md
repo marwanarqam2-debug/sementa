@@ -51,6 +51,8 @@ input or environment.
 
 - Provenance: donations name a donor, collected material names its
   mission, missions cannot start without a permit reference.
+  Mission itineraries carry sites, a roster with one lead,
+  readiness and double-booking checks, and site yield.
 - Storage: chamber condition envelopes per type, capacity limits,
   and recalcitrant seed refused in base chambers.
 - Quantities: splits conserve seed; adjustments require reasons;
