@@ -66,29 +66,39 @@ class RetestDue:
         }
 
 
-def _latest_test_rows(store: Store) -> list[dict[str, object]]:
-    """Live lots joined to their latest test, one set-based query."""
-    return store.query_dicts(
-        """
-        SELECT lot.id AS lot_id, lot.code AS lot_code,
-               acc.number AS accession_number,
-               taxon.storage_behaviour AS storage_behaviour,
-               test.test_date AS test_date,
-               test.normal_seedlings AS normal_seedlings,
-               test.seeds_tested AS seeds_tested
-        FROM seed_lots AS lot
-        JOIN accessions AS acc ON acc.id = lot.accession_id
-        JOIN taxa AS taxon ON taxon.id = acc.taxon_id
-        LEFT JOIN viability_tests AS test ON test.id = (
+# The latest viability test for the lot aliased ``lot``: one home
+# for the supersession rule every latest-test report relies on.
+_LATEST_TEST_ID = """(
             SELECT t.id FROM viability_tests AS t
             WHERE t.lot_id = lot.id
             ORDER BY t.test_date DESC, t.id DESC LIMIT 1
-        )
-        WHERE lot.status IN ('available', 'reserved')
-          AND acc.status != 'deaccessioned'
-        ORDER BY lot.code, lot.id
-        """
-    )
+        )"""
+
+
+_LATEST_ROWS_QUERY = (
+    """
+SELECT lot.id AS lot_id, lot.code AS lot_code,
+       acc.number AS accession_number,
+       taxon.storage_behaviour AS storage_behaviour,
+       test.test_date AS test_date,
+       test.normal_seedlings AS normal_seedlings,
+       test.seeds_tested AS seeds_tested
+FROM seed_lots AS lot
+JOIN accessions AS acc ON acc.id = lot.accession_id
+JOIN taxa AS taxon ON taxon.id = acc.taxon_id
+LEFT JOIN viability_tests AS test ON test.id = """
+    + _LATEST_TEST_ID
+    + """
+WHERE lot.status IN ('available', 'reserved')
+  AND acc.status != 'deaccessioned'
+ORDER BY lot.code, lot.id
+"""
+)
+
+
+def _latest_test_rows(store: Store) -> list[dict[str, object]]:
+    """Live lots joined to their latest test, one set-based query."""
+    return store.query_dicts(_LATEST_ROWS_QUERY)
 
 
 def _due_entry(row: dict[str, object], today: datetime.date) -> RetestDue:
@@ -177,3 +187,42 @@ def retest_forecast(
         if period != "overdue"
     )
     return forecast
+
+
+_BELOW_FLOOR_QUERY = (
+    """
+SELECT lot.id AS lot_id, lot.code AS lot_code,
+       acc.number AS accession_number,
+       test.test_date AS test_date,
+       test.normal_seedlings AS normal_seedlings,
+       test.seeds_tested AS seeds_tested
+FROM seed_lots AS lot
+JOIN accessions AS acc ON acc.id = lot.accession_id
+JOIN viability_tests AS test ON test.id = """
+    + _LATEST_TEST_ID
+    + """
+WHERE lot.status IN ('available', 'reserved')
+  AND acc.status != 'deaccessioned'
+  AND 100.0 * test.normal_seedlings / test.seeds_tested < ?
+ORDER BY 100.0 * test.normal_seedlings / test.seeds_tested, lot.code
+"""
+)
+
+
+def lots_below_viability_floor(
+    store: Store, floor: float = declarations.REGENERATION_VIABILITY_FLOOR
+) -> list[dict[str, object]]:
+    """Live lots whose latest test fell below the regeneration floor."""
+    rows = store.fetch_all(_BELOW_FLOOR_QUERY, (floor,))
+    return [
+        {
+            "lot_id": int(row["lot_id"]),
+            "lot_code": str(row["lot_code"]),
+            "accession_number": str(row["accession_number"]),
+            "last_test_date": str(row["test_date"]),
+            "germination_percent": round(
+                100.0 * int(row["normal_seedlings"]) / int(row["seeds_tested"]), 2
+            ),
+        }
+        for row in rows
+    ]

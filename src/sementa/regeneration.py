@@ -18,7 +18,7 @@ import datetime
 from sementa import declarations, validation
 from sementa.accessions import get_accession
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
-from sementa.lots import create_lot, get_lot, status_after_quantity
+from sementa.lots import create_lot, get_lot, require_live_lot, status_after_quantity
 from sementa.records import Record, TimestampedRecord
 from sementa.store import Store, make_child_lister, make_getter, make_lister
 from sementa.taxa import get_taxon
@@ -185,8 +185,7 @@ def sow_cycle(
         if cycle.expected_harvest_date and cycle.expected_harvest_date <= sown:
             raise ValidationError("expected_harvest_date must fall after sowing_date")
         lot = get_lot(store, cycle.source_lot_id)
-        if lot.status not in ("available", "reserved"):
-            raise RuleRefusedError(f"source lot {lot.code} is {lot.status}")
+        require_live_lot(lot, label="source lot")
         if quantity > lot.quantity_seeds:
             raise ValidationError(
                 f"seeds_sown {quantity} exceeds source lot {lot.code} stock {lot.quantity_seeds}"
@@ -335,11 +334,9 @@ def close_cycle(store: Store, cycle_id: int, target: str, *, reason: str) -> Reg
     note = validation.require_reason(reason)
     with store.transaction():
         cycle = get_cycle(store, cycle_id)
-        allowed = declarations.REGENERATION_TRANSITIONS[cycle.status]
-        if wanted not in allowed:
-            raise RuleRefusedError(
-                f"cycle {cycle.code} cannot move from {cycle.status} to {wanted}"
-            )
+        validation.require_transition(
+            "cycle", cycle.code, cycle.status, wanted, declarations.REGENERATION_TRANSITIONS
+        )
         _set_status(store, cycle, wanted, note)
     return get_cycle(store, cycle_id)
 

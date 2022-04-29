@@ -19,7 +19,7 @@ import datetime
 from sementa import declarations, validation
 from sementa.distribution_rules import check_approvable, move_seed
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
-from sementa.lots import get_lot
+from sementa.lots import get_lot, require_live_lot
 from sementa.parties import get_recipient
 from sementa.permits import valid_permit_for
 from sementa.phyto import valid_certificate_for
@@ -129,19 +129,24 @@ list_items = make_child_lister(
 )
 
 
+def _draft_request(store: Store, request_id: int) -> DistributionRequest:
+    """The request, refusing item changes once it leaves draft."""
+    request = get_request(store, request_id)
+    if request.status != "draft":
+        raise RuleRefusedError(
+            f"request {request.code} is {request.status}; items change only in draft"
+        )
+    return request
+
+
 def add_item(
     store: Store, request_id: int, *, lot_id: int, quantity_seeds: int
 ) -> DistributionItem:
     quantity = validation.require_int("quantity_seeds", quantity_seeds, minimum=1)
     with store.transaction():
-        request = get_request(store, request_id)
-        if request.status != "draft":
-            raise RuleRefusedError(
-                f"request {request.code} is {request.status}; items change only in draft"
-            )
+        request = _draft_request(store, request_id)
         lot = get_lot(store, lot_id)
-        if lot.status not in ("available", "reserved"):
-            raise RuleRefusedError(f"lot {lot.code} is {lot.status} and cannot be distributed")
+        require_live_lot(lot, suffix=" and cannot be distributed")
         if quantity > lot.quantity_seeds:
             raise ValidationError(
                 f"quantity {quantity} exceeds lot {lot.code} stock {lot.quantity_seeds}"
@@ -168,11 +173,7 @@ def add_item(
 
 def remove_item(store: Store, request_id: int, item_id: int) -> None:
     with store.transaction():
-        request = get_request(store, request_id)
-        if request.status != "draft":
-            raise RuleRefusedError(
-                f"request {request.code} is {request.status}; items change only in draft"
-            )
+        _draft_request(store, request_id)
         item = record_from_row(
             DistributionItem, store.require_row("distribution item", "distribution_items", item_id)
         )
@@ -197,11 +198,9 @@ def transition_request(
     effective_today = validation.resolve_today(today)
     with store.transaction():
         request = get_request(store, request_id)
-        allowed = declarations.REQUEST_TRANSITIONS[request.status]
-        if target not in allowed:
-            raise RuleRefusedError(
-                f"request {request.code} cannot move from {request.status} to {target}"
-            )
+        validation.require_transition(
+            "request", request.code, request.status, target, declarations.REQUEST_TRANSITIONS
+        )
         if target == "submitted" and not list_items(store, request_id):
             raise RuleRefusedError(f"request {request.code} has no items to submit")
         if target == "approved":

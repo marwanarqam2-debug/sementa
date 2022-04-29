@@ -12,7 +12,7 @@ from __future__ import annotations
 import dataclasses
 
 from sementa import declarations, validation
-from sementa.errors import ConflictError, RuleRefusedError
+from sementa.errors import RuleRefusedError
 from sementa.records import TimestampedRecord
 from sementa.store import Store, make_code_getter, make_getter, make_lister
 
@@ -96,8 +96,7 @@ def set_chamber_status(store: Store, chamber_id: int, status: str) -> Chamber:
     target = validation.require_choice("status", status, declarations.CHAMBER_STATUSES)
     with store.transaction():
         chamber = get_chamber(store, chamber_id)
-        if chamber.status == target:
-            raise ConflictError(f"chamber {chamber.code} is already {target}")
+        validation.require_status_change("chamber", chamber.code, chamber.status, target)
         if target == "decommissioned":
             used, _capacity = chamber_occupancy(store, chamber_id)
             if used:
@@ -105,6 +104,12 @@ def set_chamber_status(store: Store, chamber_id: int, status: str) -> Chamber:
                     f"chamber {chamber.code} still holds {used} lots and cannot"
                     " be decommissioned"
                 )
-        store.execute("UPDATE chambers SET status = ? WHERE id = ?", (target, chamber_id))
-        store.audit("chamber.status", "chamber", chamber_id, f"{chamber.status} -> {target}")
+        store.status_update(
+            "chambers",
+            target,
+            chamber_id,
+            "chamber.status",
+            "chamber",
+            f"{chamber.status} -> {target}",
+        )
     return get_chamber(store, chamber_id)

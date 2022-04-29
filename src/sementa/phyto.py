@@ -83,9 +83,8 @@ def revoke_certificate(store: Store, certificate_id: int, *, reason: str) -> Phy
             raise RuleRefusedError(
                 f"certificate {certificate.code} is {certificate.status} and cannot be revoked"
             )
-        store.audited_update(
+        store.status_update(
             "phyto_certificates",
-            "status",
             "revoked",
             certificate_id,
             "phyto.revoke",
