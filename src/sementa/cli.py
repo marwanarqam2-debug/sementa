@@ -15,6 +15,8 @@ from collections.abc import Callable, Sequence
 from sementa import (
     __version__,
     cli_characterization,
+    cli_distribution,
+    cli_health,
     cli_missions,
     cli_monitoring,
     cli_operations,
@@ -46,8 +48,8 @@ HANDLERS: dict[str, Handler] = {
     "backup": cli_operations.handle_backup,
     "restore": cli_operations.handle_restore,
     "audit": cli_operations.handle_audit,
-    "recipient": cli_operations.handle_recipient,
-    "distribution": cli_operations.handle_distribution,
+    "recipient": cli_distribution.handle_recipient,
+    "distribution": cli_distribution.handle_distribution,
     "regeneration": cli_regeneration.handle_regeneration,
     "characterization": cli_characterization.handle_characterization,
     "quarantine": cli_quarantine.handle_quarantine,
@@ -56,6 +58,7 @@ HANDLERS: dict[str, Handler] = {
     "permit": cli_permits.handle_permit,
     "invoice": cli_permits.handle_invoice,
     "monitoring": cli_monitoring.handle_monitoring,
+    "seed-health": cli_health.handle_seed_health,
 }
 
 
@@ -77,6 +80,7 @@ def build_parser() -> argparse.ArgumentParser:
     cli_registry.add_registry_commands(subparsers)
     cli_missions.add_mission_commands(subparsers)
     cli_operations.add_operation_commands(subparsers)
+    cli_distribution.add_distribution_commands(subparsers)
     cli_regeneration.add_regeneration_commands(subparsers)
     cli_characterization.add_characterization_commands(subparsers)
     cli_quarantine.add_quarantine_commands(subparsers)
@@ -84,6 +88,7 @@ def build_parser() -> argparse.ArgumentParser:
     cli_permits.add_permit_commands(subparsers)
     cli_monitoring.add_monitoring_commands(subparsers)
     cli_viability.add_viability_commands(subparsers)
+    cli_health.add_seed_health_commands(subparsers)
     return parser
 
 
