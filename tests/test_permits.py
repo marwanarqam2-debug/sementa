@@ -4,16 +4,15 @@ import datetime
 
 import pytest
 
-from conftest import TODAY, make_viability_test, merged
+from conftest import TODAY, make_invoice, make_request, make_viability_test, merged
 from sementa.distribution import (
-    add_item,
-    create_request,
     get_request,
     set_payment,
     transition_request,
 )
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.invoices import (
+    get_invoice,
     invoice_summary,
     issue_invoice,
     list_invoices,
@@ -53,20 +52,10 @@ def approved_request(store: Store, seeded_ids: dict[str, int]) -> int:
     recipient = create_recipient(
         store, code="RCP-1", name="University", recipient_type="institution", country="KE"
     )
-    request = create_request(
-        store,
-        code="REQ-1",
-        recipient_id=recipient.id,
-        purpose="research",
-        requested_date="2026-05-20",
-        fee_per_item="12.50",
-        shipping="30.00",
-        today=TODAY,
-    )
-    add_item(store, request.id, lot_id=seeded_ids["lot"], quantity_seeds=200)
-    transition_request(store, request.id, "submitted")
-    transition_request(store, request.id, "approved")
-    return request.id
+    request_id = make_request(store, recipient.id, seeded_ids["lot"])
+    transition_request(store, request_id, "submitted")
+    transition_request(store, request_id, "approved")
+    return request_id
 
 
 def test_permit_lifecycle_and_expiry(store: Store) -> None:
@@ -115,24 +104,10 @@ def test_permit_link_rules_and_mission_gate(store: Store) -> None:
 
 def test_invoice_partial_then_full_payment(store: Store, seeded_ids: dict[str, int]) -> None:
     request_id = approved_request(store, seeded_ids)
-    invoice = issue_invoice(
-        store,
-        code="INV-1",
-        request_id=request_id,
-        issued_date="2026-06-01",
-        due_date="2026-07-01",
-        today=TODAY,
-    )
+    invoice = get_invoice(store, make_invoice(store, request_id))
     assert invoice.amount_cents == 4250 and invoice.status == "issued"
     with pytest.raises(ConflictError, match="already has live invoice"):
-        issue_invoice(
-            store,
-            code="INV-2",
-            request_id=request_id,
-            issued_date="2026-06-01",
-            due_date="2026-07-01",
-            today=TODAY,
-        )
+        make_invoice(store, request_id, code="INV-2")
     with pytest.raises(RuleRefusedError, match="billed on invoice"):
         set_payment(store, request_id, "paid")
     partial = record_payment(
@@ -177,14 +152,7 @@ def test_invoice_void_overdue_and_receivables(store: Store, seeded_ids: dict[str
     voided = void_invoice(store, invoice.id, reason="issued to wrong recipient")
     assert voided.status == "void"
     assert [i.code for i in list_invoices(store, status="void")] == ["INV-1"]
-    replacement = issue_invoice(
-        store,
-        code="INV-2",
-        request_id=request_id,
-        issued_date="2026-06-01",
-        due_date="2026-07-01",
-        today=TODAY,
-    )
+    replacement = get_invoice(store, make_invoice(store, request_id, code="INV-2"))
     record_payment(
         store, replacement.id, paid_date="2026-06-01", amount="1.00", method="cash", today=TODAY
     )

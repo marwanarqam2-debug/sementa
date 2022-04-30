@@ -1,11 +1,16 @@
 import datetime
+import json
 import pathlib
 
 import pytest
 
 from sementa.accessions import create_accession
 from sementa.chambers import create_chamber
+from sementa.cli import main
+from sementa.distribution import add_item, create_request
+from sementa.invoices import issue_invoice
 from sementa.lots import create_lot
+from sementa.missions import create_mission
 from sementa.parties import create_donor
 from sementa.store import Store
 from sementa.taxa import create_taxon
@@ -109,3 +114,67 @@ def make_viability_test(store: Store, lot_id: int, **overrides: object) -> int:
         "today": TODAY,
     }
     return record_test(store, **merged(fields, overrides)).id  # type: ignore[arg-type]
+
+
+def run(db: str, *args: str) -> int:
+    """One CLI invocation as the curator against a test database."""
+    return main(["--db", db, "--actor", "curator", *args])
+
+
+def run_ok(db: str, *args: str) -> None:
+    assert run(db, *args) == 0, args
+
+
+def run_json(db: str, capsys: pytest.CaptureFixture[str], *args: str) -> tuple[int, object]:
+    capsys.readouterr()
+    code = main(["--db", db, "--actor", "curator", "--json", *args])
+    out = capsys.readouterr().out
+    return code, json.loads(out) if out.strip() else None
+
+
+def make_mission(store: Store, **overrides: str) -> int:
+    fields = {
+        "code": "MSN-2026-01",
+        "title": "Highland cereals survey",
+        "lead_collector": "A. Collector",
+        "start_date": "2026-03-01",
+        "end_date": "2026-03-21",
+        "country": "ET",
+        "permit_reference": "PERMIT-9",
+    }
+    return create_mission(store, **merged(fields, overrides)).id
+
+
+def make_request(
+    store: Store,
+    recipient_id: int,
+    lot_id: int | None = None,
+    code: str = "REQ-1",
+    **overrides: object,
+) -> int:
+    """A research distribution request, optionally with one item."""
+    fields: dict[str, object] = {
+        "code": code,
+        "recipient_id": recipient_id,
+        "purpose": "research",
+        "requested_date": "2026-05-20",
+        "fee_per_item": "12.50",
+        "shipping": "30.00",
+        "today": TODAY,
+    }
+    request = create_request(store, **merged(fields, overrides))  # type: ignore[arg-type]
+    if lot_id is not None:
+        add_item(store, request.id, lot_id=lot_id, quantity_seeds=200)
+    return request.id
+
+
+def make_invoice(store: Store, request_id: int, code: str = "INV-1") -> int:
+    """A standard issued invoice for an approved request."""
+    return issue_invoice(
+        store,
+        code=code,
+        request_id=request_id,
+        issued_date="2026-06-01",
+        due_date="2026-07-01",
+        today=TODAY,
+    ).id
