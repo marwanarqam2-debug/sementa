@@ -94,14 +94,14 @@ def set_party_status(
         code = typing.cast(str, dataclasses.asdict(typing.cast(typing.Any, party))["code"])
         if current == target:
             raise ConflictError(f"{spec.entity} {code} {spec.status_label}is already {target}")
-        store.audited_update(
+        store.status_update(
             spec.table,
-            spec.status_field,
             target,
             party_id,
             spec.status_action,
             spec.entity,
             f"{current} -> {target}",
+            field=spec.status_field,
         )
     return get_party(store, party_id, spec=spec, record_type=record_type)
 

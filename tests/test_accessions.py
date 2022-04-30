@@ -36,16 +36,11 @@ def donor_id(store: Store) -> int:
 
 
 def test_create_donated_accession(store: Store, taxon_id: int, donor_id: int) -> None:
-    accession = create_accession(
-        store,
-        number="ACC-0001",
-        taxon_id=taxon_id,
-        donor_id=donor_id,
-        acquisition_date="2022-01-15",
-        origin_country="EG",
-        biological_status="landrace",
-        today=TODAY,
+    accession_id = make_accession(
+        store, taxon_id, donor_id, origin_country="EG", biological_status="landrace"
     )
+    accession = get_accession_by_number(store, "ACC-0001")
+    assert accession.id == accession_id
     assert accession.status == "active"
     assert get_accession_by_number(store, "ACC-0001").id == accession.id
     assert accession.as_dict()["acquisition_date"] == "2022-01-15"
@@ -113,14 +108,12 @@ def test_collected_accession_with_coordinates(store: Store, taxon_id: int) -> No
 def test_status_lifecycle_and_deaccession_reason(
     store: Store, taxon_id: int, donor_id: int
 ) -> None:
-    accession = create_accession(
-        store,
-        number="ACC-0001",
-        taxon_id=taxon_id,
-        donor_id=donor_id,
-        acquisition_date="2022-01-15",
-        today=TODAY,
+    accession = (
+        get_accession_by_number(store, "ACC-0001")
+        if make_accession(store, taxon_id, donor_id)
+        else None
     )
+    assert accession is not None
     held = set_accession_status(store, accession.id, "quarantine")
     assert held.status == "quarantine"
     with pytest.raises(ConflictError, match="already quarantine"):

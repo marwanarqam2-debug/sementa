@@ -1,8 +1,8 @@
 """Approval rules and seed movement for distribution requests.
 
 Kept apart from the request lifecycle so the commitment-point
-checks (quantity, accession status, viability floor, donor
-agreement, recipient standing) can be read and tested as one
+checks (quantity, accession status, viability floor, seed
+health, donor agreement, recipient standing) can be read and tested as one
 policy unit.
 """
 
@@ -13,8 +13,9 @@ import typing
 from sementa import declarations
 from sementa.accessions import get_accession
 from sementa.errors import RuleRefusedError, ValidationError
-from sementa.lots import get_lot, status_after_quantity
+from sementa.lots import get_lot, require_live_lot, status_after_quantity
 from sementa.parties import get_donor, get_recipient
+from sementa.seed_health import distribution_blockers
 from sementa.store import Store
 from sementa.viability import latest_test
 
@@ -33,8 +34,7 @@ def check_approvable(
         raise RuleRefusedError(f"request {request.code} has no items to approve")
     for item in items:
         lot = get_lot(store, item.lot_id)
-        if lot.status not in ("available", "reserved"):
-            raise RuleRefusedError(f"lot {lot.code} is {lot.status}")
+        require_live_lot(lot)
         if item.quantity_seeds > lot.quantity_seeds:
             raise RuleRefusedError(
                 f"lot {lot.code} holds {lot.quantity_seeds} seeds,"
@@ -52,6 +52,14 @@ def check_approvable(
                     f"donor {donor.code} agreement is expired;"
                     f" accession {accession.number} cannot be distributed"
                 )
+        blockers = distribution_blockers(store, lot.id)
+        if blockers:
+            # A positive seed-borne organism is not waivable the way
+            # a viability shortfall is: shipping it spreads it.
+            # Treat and retest, or quarantine the accession.
+            raise RuleRefusedError(
+                f"lot {lot.code} is blocked for distribution: " + "; ".join(blockers)
+            )
         test = latest_test(store, lot.id)
         if test is None and not waiver_reason:
             raise RuleRefusedError(

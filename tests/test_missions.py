@@ -2,29 +2,15 @@ import datetime
 
 import pytest
 
-from conftest import merged
+from conftest import make_mission
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.missions import (
-    create_mission,
     get_mission_by_code,
     list_missions,
     mission_accession_count,
     transition_mission,
 )
 from sementa.store import Store
-
-
-def make_mission(store: Store, **overrides: str) -> int:
-    fields = {
-        "code": "MSN-2026-01",
-        "title": "Highland cereals survey",
-        "lead_collector": "A. Collector",
-        "start_date": "2026-03-01",
-        "end_date": "2026-03-21",
-        "country": "ET",
-        "permit_reference": "PERMIT-9",
-    }
-    return create_mission(store, **merged(fields, overrides)).id
 
 
 def test_create_mission_duration_and_lookup(store: Store) -> None:

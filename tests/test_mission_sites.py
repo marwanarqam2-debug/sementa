@@ -3,8 +3,7 @@ import pathlib
 
 import pytest
 
-from conftest import TODAY, make_taxon, merged
-from sementa.cli import main
+from conftest import TODAY, make_mission, make_taxon, merged, run
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.mission_planning import (
     itinerary_conflicts,
@@ -23,7 +22,6 @@ from sementa.mission_sites import (
 from sementa.missions import create_mission, transition_mission
 from sementa.permits import create_permit
 from sementa.store import Store
-from test_missions import make_mission
 
 DURING = datetime.date(2026, 3, 10)
 
@@ -326,10 +324,6 @@ def test_mission_audit_trail_covers_itinerary(store: Store) -> None:
 @pytest.fixture()
 def db(tmp_path: pathlib.Path) -> str:
     return str(tmp_path / "collection.db")
-
-
-def run(db: str, *args: str) -> int:
-    return main(["--db", db, "--actor", "curator", *args])
 
 
 def test_mission_itinerary_cli(db: str, capsys: pytest.CaptureFixture[str]) -> None:

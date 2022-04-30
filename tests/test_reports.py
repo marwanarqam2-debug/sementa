@@ -12,9 +12,9 @@ from sementa.reports import (
     audit_trail,
     chamber_utilisation,
     collection_summary,
-    lots_below_viability_floor,
 )
 from sementa.store import Store
+from sementa.viability_stats import lots_below_viability_floor
 
 
 def seed_collection(store: Store) -> None:

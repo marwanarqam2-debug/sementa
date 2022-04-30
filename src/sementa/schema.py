@@ -583,6 +583,72 @@ MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_participants_mission" " ON mission_participants(mission_id)",
         ),
     ),
+    (
+        10,
+        "seed health and dormancy tables",
+        (
+            """
+            CREATE TABLE health_tests (
+                id INTEGER PRIMARY KEY,
+                lot_id INTEGER NOT NULL REFERENCES seed_lots(id),
+                test_date TEXT NOT NULL,
+                organism TEXT NOT NULL,
+                method TEXT NOT NULL
+                    CHECK (method IN ('blotter','agar','pcr',
+                        'visual','grow_out')),
+                seeds_tested INTEGER NOT NULL CHECK (seeds_tested > 0),
+                infected_seeds INTEGER NOT NULL
+                    CHECK (infected_seeds >= 0),
+                result TEXT NOT NULL
+                    CHECK (result IN ('positive','negative',
+                        'inconclusive')),
+                analyst TEXT NOT NULL,
+                notes TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                CHECK (infected_seeds <= seeds_tested),
+                -- The result is derived from the counts in the domain
+                -- module; this CHECK is the same rule at rest, so no
+                -- writer can store a verdict its counts contradict.
+                -- 'inconclusive' is the analyst's assertion (failed
+                -- assay) and is consistent with any count.
+                CHECK ((result = 'positive' AND infected_seeds > 0)
+                    OR (result = 'negative' AND infected_seeds = 0)
+                    OR result = 'inconclusive')
+            )
+            """,
+            """
+            CREATE TABLE dormancy_treatments (
+                id INTEGER PRIMARY KEY,
+                lot_id INTEGER NOT NULL REFERENCES seed_lots(id),
+                treatment_date TEXT NOT NULL,
+                method TEXT NOT NULL
+                    CHECK (method IN ('scarification','stratification',
+                        'smoke','heat','chemical','leaching','light',
+                        'none')),
+                duration_days INTEGER NOT NULL DEFAULT 0
+                    CHECK (duration_days >= 0),
+                temperature_c REAL,
+                applied_by TEXT NOT NULL,
+                viability_test_id INTEGER
+                    REFERENCES viability_tests(id),
+                notes TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                -- 'none' is the untreated control arm: no duration,
+                -- no temperature. Stratification/heat without a
+                -- temperature cannot be repeated, so it is refused
+                -- here as well as in the domain module.
+                CHECK (method != 'none'
+                    OR (duration_days = 0 AND temperature_c IS NULL)),
+                CHECK (method NOT IN ('stratification','heat')
+                    OR temperature_c IS NOT NULL),
+                CHECK (method != 'stratification' OR duration_days >= 1)
+            )
+            """,
+            "CREATE INDEX idx_health_tests_lot" " ON health_tests(lot_id, test_date)",
+            "CREATE INDEX idx_health_tests_result" " ON health_tests(result, lot_id)",
+            "CREATE INDEX idx_dormancy_lot" " ON dormancy_treatments(lot_id, treatment_date)",
+        ),
+    ),
 )
 
 

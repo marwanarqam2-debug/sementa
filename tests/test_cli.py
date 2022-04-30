@@ -3,27 +3,13 @@ import pathlib
 
 import pytest
 
+from conftest import run, run_json, run_ok
 from sementa.cli import main
 
 
 @pytest.fixture()
 def db(tmp_path: pathlib.Path) -> str:
     return str(tmp_path / "collection.db")
-
-
-def run(db: str, *args: str) -> int:
-    return main(["--db", db, "--actor", "curator", *args])
-
-
-def run_ok(db: str, *args: str) -> None:
-    assert run(db, *args) == 0, args
-
-
-def run_json(db: str, capsys: pytest.CaptureFixture[str], *args: str) -> tuple[int, object]:
-    capsys.readouterr()
-    code = main(["--db", db, "--actor", "curator", "--json", *args])
-    out = capsys.readouterr().out
-    return code, json.loads(out) if out.strip() else None
 
 
 def seed(db: str) -> None:

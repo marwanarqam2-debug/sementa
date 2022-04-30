@@ -11,10 +11,11 @@ import datetime
 
 from sementa import declarations
 from sementa.accessions import count_accessions
+from sementa.health_reports import positive_lots
 from sementa.store import Store
 from sementa.taxa import count_taxa
 from sementa.validation import require_int, require_pagination, resolve_today
-from sementa.viability_stats import lots_due_for_retest
+from sementa.viability_stats import lots_below_viability_floor, lots_due_for_retest
 
 
 def _grouped_counts(store: Store, sql: str) -> dict[str, int]:
@@ -90,45 +91,6 @@ def chamber_utilisation(store: Store) -> list[dict[str, object]]:
             }
         )
     return report
-
-
-def lots_below_viability_floor(
-    store: Store, floor: float = declarations.REGENERATION_VIABILITY_FLOOR
-) -> list[dict[str, object]]:
-    """Live lots whose latest test fell below the regeneration floor."""
-    rows = store.fetch_all(
-        """
-        SELECT lot.id AS lot_id, lot.code AS lot_code,
-               acc.number AS accession_number,
-               test.test_date AS test_date,
-               test.normal_seedlings AS normal_seedlings,
-               test.seeds_tested AS seeds_tested
-        FROM seed_lots AS lot
-        JOIN accessions AS acc ON acc.id = lot.accession_id
-        JOIN viability_tests AS test ON test.id = (
-            SELECT t.id FROM viability_tests AS t
-            WHERE t.lot_id = lot.id
-            ORDER BY t.test_date DESC, t.id DESC LIMIT 1
-        )
-        WHERE lot.status IN ('available', 'reserved')
-          AND acc.status != 'deaccessioned'
-          AND 100.0 * test.normal_seedlings / test.seeds_tested < ?
-        ORDER BY 100.0 * test.normal_seedlings / test.seeds_tested, lot.code
-        """,
-        (floor,),
-    )
-    return [
-        {
-            "lot_id": int(row["lot_id"]),
-            "lot_code": str(row["lot_code"]),
-            "accession_number": str(row["accession_number"]),
-            "last_test_date": str(row["test_date"]),
-            "germination_percent": round(
-                100.0 * int(row["normal_seedlings"]) / int(row["seeds_tested"]), 2
-            ),
-        }
-        for row in rows
-    ]
 
 
 def accessions_without_live_lots(store: Store) -> list[dict[str, object]]:
@@ -347,6 +309,7 @@ def compliance_dashboard(store: Store, *, today: datetime.date | None = None) ->
         " AND opened_date <= date(?, '-90 days')",
         (effective.isoformat(),),
     )
+    checks["lots_health_positive"] = len({row["lot_id"] for row in positive_lots(store)})
     count(
         "accessions_without_safety_deposit",
         "SELECT COUNT(*) AS n FROM accessions AS acc WHERE acc.status = 'active'"
@@ -356,6 +319,7 @@ def compliance_dashboard(store: Store, *, today: datetime.date | None = None) ->
     )
     severity = {
         "missions_active_without_permit": "high",
+        "lots_health_positive": "high",
         "permits_suspended_or_revoked": "high",
         "invoices_overdue": "medium",
         "quarantine_open_over_90d": "medium",

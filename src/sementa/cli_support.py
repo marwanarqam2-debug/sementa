@@ -32,3 +32,12 @@ def page_arguments(parser: argparse.ArgumentParser) -> None:
     """Shared listing bounds; domain validation rejects bad values."""
     parser.add_argument("--limit", type=int, default=500)
     parser.add_argument("--offset", type=int, default=0)
+
+
+def sample_test_arguments(parser: argparse.ArgumentParser) -> None:
+    """Arguments every sampled lot test shares (viability, health)."""
+    parser.add_argument("--lot-id", required=True, type=int)
+    parser.add_argument("--test-date", required=True)
+    parser.add_argument("--seeds-tested", required=True, type=int)
+    parser.add_argument("--analyst", required=True)
+    parser.add_argument("--notes", default="")

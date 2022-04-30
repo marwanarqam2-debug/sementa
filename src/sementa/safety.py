@@ -15,7 +15,7 @@ import datetime
 
 from sementa import accessions, declarations, validation
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
-from sementa.lots import create_lot, get_lot, status_after_quantity
+from sementa.lots import create_lot, get_lot, require_live_lot, status_after_quantity
 from sementa.records import TimestampedRecord, records_from_rows
 from sementa.store import Store, make_getter, make_lister
 
@@ -88,16 +88,15 @@ def set_site_agreement(store: Store, site_id: int, agreement_status: str) -> Par
     )
     with store.transaction():
         site = get_site(store, site_id)
-        if site.agreement_status == target:
-            raise ConflictError(f"site {site.code} agreement is already {target}")
-        store.audited_update(
+        validation.require_status_change("site agreement", site.code, site.agreement_status, target)
+        store.status_update(
             "partner_sites",
-            "agreement_status",
             target,
             site_id,
             "safety.site_agreement",
             "partner_site",
             f"{site.agreement_status} -> {target}",
+            field="agreement_status",
         )
     return get_site(store, site_id)
 
@@ -175,14 +174,11 @@ list_deposits = make_lister(
 
 
 def _transition(store: Store, deposit: SafetyDeposit, target: str, detail: str = "") -> None:
-    allowed = declarations.DEPOSIT_TRANSITIONS[deposit.status]
-    if target not in allowed:
-        raise RuleRefusedError(
-            f"deposit {deposit.code} cannot move from {deposit.status} to {target}"
-        )
-    store.audited_update(
+    validation.require_transition(
+        "deposit", deposit.code, deposit.status, target, declarations.DEPOSIT_TRANSITIONS
+    )
+    store.status_update(
         "safety_deposits",
-        "status",
         target,
         deposit.id,
         "safety.deposit_transition",
@@ -199,8 +195,7 @@ def ship_deposit(
     with store.transaction():
         deposit = get_deposit(store, deposit_id)
         lot = get_lot(store, deposit.lot_id)
-        if lot.status not in ("available", "reserved"):
-            raise RuleRefusedError(f"source lot {lot.code} is {lot.status}")
+        require_live_lot(lot, label="source lot")
         if deposit.quantity_seeds > lot.quantity_seeds:
             raise ValidationError(
                 f"deposit needs {deposit.quantity_seeds} seeds, lot {lot.code}"

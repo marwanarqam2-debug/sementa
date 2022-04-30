@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.11.0] - 2023-12-22
+
+### Added
+
+- seed-health testing with derived results and distribution blocking, dormancy treatments with effectiveness verdicts, organism/coverage/retest/stale reporting, and quarantine suggestions.
+
+### Changed
+
+- distribution CLI extracted from operations; sampled-test and live-lot rules unified; state-transition and status-change refusals shared; test helpers consolidated in conftest.
+
 ## [0.10.0] - 2023-12-22
 
 ### Added

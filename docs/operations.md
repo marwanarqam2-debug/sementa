@@ -68,6 +68,23 @@ exiting 1. Taxa must already exist; import never invents them.
 `backup DEST` snapshots the database; `restore SRC DEST` verifies
 integrity and refuses to overwrite.
 
+## Seed health and dormancy
+
+Record pathogen and pest assays with `seed-health record-test`;
+the result is derived from the infected count, with `inconclusive`
+reserved for assays that failed. A lot whose latest test for any
+organism is positive is blocked for distribution and cannot be
+waived past approval -- treat and retest, or quarantine it.
+`seed-health positive`, `inconclusive`, `retest-queue`,
+`quarantine-suggestions`, and `stale` are the working queues
+(exit 1 when non-empty); `organisms` and `coverage` show the
+collection-wide picture and how much of it has evidence at all.
+Dormancy treatments (`seed-health record-treatment`, including the
+untreated `none` control) can link their follow-up viability test;
+`seed-health effectiveness ID` compares germination either side of
+the treatment, `methods` shows protocol usage and dose, and
+`effectiveness-summary` tallies verdicts by method.
+
 ## Distribution
 
 Register recipients (`recipient add`), open a request in draft

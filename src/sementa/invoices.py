@@ -177,9 +177,7 @@ def void_invoice(store: Store, invoice_id: int, *, reason: str) -> Invoice:
             raise ConflictError(f"invoice {invoice.code} is already void")
         if paid_cents(store, invoice_id) > 0:
             raise RuleRefusedError(f"invoice {invoice.code} has payments; refund before voiding")
-        store.audited_update(
-            "invoices", "status", "void", invoice_id, "invoice.void", "invoice", note
-        )
+        store.status_update("invoices", "void", invoice_id, "invoice.void", "invoice", note)
     return get_invoice(store, invoice_id)
 
 

@@ -11,7 +11,7 @@ import datetime
 import decimal
 import re
 
-from sementa.errors import ValidationError
+from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 
 _CODE_PATTERN = re.compile(r"^[A-Z0-9][A-Z0-9._-]{0,63}$")
 _COUNTRY_PATTERN = re.compile(r"^[A-Z]{2}$")
@@ -170,6 +170,29 @@ def require_choice(field: str, value: str | None, choices: tuple[str, ...]) -> s
 def optional_choice(field: str, value: str | None, choices: tuple[str, ...]) -> str | None:
     """Validate an optional filter value; absent stays absent."""
     return require_choice(field, value, choices) if value is not None else None
+
+
+def require_status_change(label: str, code: str, current: str, target: str) -> None:
+    """Refuse a no-op status change as a conflict, one wording."""
+    if current == target:
+        raise ConflictError(f"{label} {code} is already {target}")
+
+
+def require_transition(
+    label: str,
+    code: str,
+    current: str,
+    target: str,
+    transitions: dict[str, tuple[str, ...]],
+) -> None:
+    """Refuse a state-machine jump the vocabulary does not allow.
+
+    Every lifecycle (mission, request, cycle, deposit) states its
+    allowed moves as data in declarations; the refusal wording is
+    shared so operators see one consistent message shape.
+    """
+    if target not in transitions[current]:
+        raise RuleRefusedError(f"{label} {code} cannot move from {current} to {target}")
 
 
 def require_coordinates(

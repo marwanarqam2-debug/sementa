@@ -117,11 +117,9 @@ def transition_mission(
     effective_today = validation.resolve_today(today)
     with store.transaction():
         mission = get_mission(store, mission_id)
-        allowed = declarations.MISSION_TRANSITIONS[mission.status]
-        if target not in allowed:
-            raise RuleRefusedError(
-                f"mission {mission.code} cannot move from {mission.status} to {target}"
-            )
+        validation.require_transition(
+            "mission", mission.code, mission.status, target, declarations.MISSION_TRANSITIONS
+        )
         if target == "completed" and effective_today < mission.start_date:
             raise RuleRefusedError(
                 f"mission {mission.code} cannot complete before its start date"

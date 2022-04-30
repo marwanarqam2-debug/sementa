@@ -2,7 +2,7 @@ import datetime
 
 import pytest
 
-from conftest import make_viability_test
+from conftest import make_request, make_viability_test
 from sementa.accessions import set_accession_status
 from sementa.distribution import (
     add_item,
@@ -22,6 +22,7 @@ from sementa.lots import create_lot, discard_lot, get_lot
 from sementa.parties import create_recipient, set_agreement_status, set_recipient_status
 from sementa.permits import create_permit
 from sementa.phyto import issue_certificate
+from sementa.seed_health import record_health_test
 from sementa.store import Store
 
 TODAY = datetime.date(2026, 6, 1)
@@ -34,24 +35,6 @@ def seeded(store: Store, seeded_ids: dict[str, int]) -> dict[str, int]:
         store, code="RCP-1", name="University", recipient_type="institution", country="KE"
     )
     return {**seeded_ids, "recipient": recipient.id}
-
-
-def make_request(
-    store: Store, seeded: dict[str, int], code: str = "REQ-1", *, with_item: bool = True
-) -> int:
-    request = create_request(
-        store,
-        code=code,
-        recipient_id=seeded["recipient"],
-        purpose="research",
-        requested_date="2026-05-20",
-        fee_per_item="12.50",
-        shipping="30.00",
-        today=TODAY,
-    )
-    if with_item:
-        add_item(store, request.id, lot_id=seeded["lot"], quantity_seeds=200)
-    return request.id
 
 
 def approve(store: Store, request_id: int) -> None:
@@ -83,7 +66,7 @@ def certify(store: Store, request_id: int) -> None:
 
 
 def test_full_distribution_lifecycle(store: Store, seeded: dict[str, int]) -> None:
-    request_id = make_request(store, seeded)
+    request_id = make_request(store, seeded["recipient"], seeded["lot"])
     summary = request_summary(store, request_id)
     assert summary["total_cents"] == 4250
     assert summary["total_usd"] == "42.50"
@@ -108,7 +91,7 @@ def test_full_distribution_lifecycle(store: Store, seeded: dict[str, int]) -> No
 
 
 def test_cancel_approved_returns_seed(store: Store, seeded: dict[str, int]) -> None:
-    request_id = make_request(store, seeded)
+    request_id = make_request(store, seeded["recipient"], seeded["lot"])
     approve(store, request_id)
     assert get_lot(store, seeded["lot"]).quantity_seeds == 4800
     transition_request(store, request_id, "cancelled")
@@ -117,7 +100,7 @@ def test_cancel_approved_returns_seed(store: Store, seeded: dict[str, int]) -> N
 
 def test_approval_rules(store: Store, seeded: dict[str, int]) -> None:
     # Quarantined accession blocks approval.
-    request_id = make_request(store, seeded)
+    request_id = make_request(store, seeded["recipient"], seeded["lot"])
     transition_request(store, request_id, "submitted")
     set_accession_status(store, seeded["accession"], "quarantine")
     with pytest.raises(RuleRefusedError, match="quarantine"):
@@ -136,7 +119,7 @@ def test_approval_rules(store: Store, seeded: dict[str, int]) -> None:
 
 def test_viability_floor_and_waiver(store: Store, seeded: dict[str, int]) -> None:
     make_viability_test(store, seeded["lot"], test_date="2026-05-15", normal_seedlings=150)
-    request_id = make_request(store, seeded)
+    request_id = make_request(store, seeded["recipient"], seeded["lot"])
     transition_request(store, request_id, "submitted")
     with pytest.raises(RuleRefusedError, match="below"):
         transition_request(store, request_id, "approved")
@@ -191,7 +174,7 @@ def test_fee_parsing_is_exact_cents(store: Store, seeded: dict[str, int]) -> Non
             fee_per_item="1.005",
             today=TODAY,
         )
-    request = get_request(store, make_request(store, seeded))
+    request = get_request(store, make_request(store, seeded["recipient"], seeded["lot"]))
     assert request.fee_per_item_cents == 1250
     assert request.shipping_cents == 3000
 
@@ -263,7 +246,7 @@ def test_untested_lot_needs_waiver(store: Store, seeded: dict[str, int]) -> None
 
 
 def test_mta_and_payment_edges(store: Store, seeded: dict[str, int]) -> None:
-    request_id = make_request(store, seeded)
+    request_id = make_request(store, seeded["recipient"], seeded["lot"])
     with pytest.raises(ValidationError, match="needs its reference"):
         set_mta(store, request_id, reference="", status="signed")
     with pytest.raises(ConflictError, match="already unpaid"):
@@ -277,21 +260,21 @@ def test_mta_and_payment_edges(store: Store, seeded: dict[str, int]) -> None:
 def test_remove_item_from_wrong_request(store: Store, seeded: dict[str, int]) -> None:
     from sementa.errors import NotFoundError
 
-    request_id = make_request(store, seeded)
+    request_id = make_request(store, seeded["recipient"], seeded["lot"])
     item = list_items(store, request_id)[0]
-    other = get_request(store, make_request(store, seeded, "REQ-3", with_item=False))
+    other = get_request(store, make_request(store, seeded["recipient"], None, "REQ-3"))
     with pytest.raises(NotFoundError):
         remove_item(store, other.id, item.id)
 
 
 def test_payment_frozen_on_terminal_requests(store: Store, seeded: dict[str, int]) -> None:
-    request_id = make_request(store, seeded)
+    request_id = make_request(store, seeded["recipient"], seeded["lot"])
     assert get_request_by_code(store, "REQ-1").id == request_id
     transition_request(store, request_id, "submitted")
     transition_request(store, request_id, "rejected")
     with pytest.raises(RuleRefusedError, match="payment is frozen"):
         set_payment(store, request_id, "paid")
-    cancelled_id = make_request(store, seeded, "REQ-9", with_item=False)
+    cancelled_id = make_request(store, seeded["recipient"], None, "REQ-9")
     transition_request(store, cancelled_id, "cancelled")
     with pytest.raises(RuleRefusedError, match="payment is frozen"):
         set_payment(store, cancelled_id, "waived")
@@ -300,7 +283,7 @@ def test_payment_frozen_on_terminal_requests(store: Store, seeded: dict[str, int
 def test_cancel_refused_when_lot_discarded_after_approval(
     store: Store, seeded: dict[str, int]
 ) -> None:
-    request_id = make_request(store, seeded)
+    request_id = make_request(store, seeded["recipient"], seeded["lot"])
     approve(store, request_id)
     discard_lot(store, seeded["lot"], reason="mould found in store")
     with pytest.raises(RuleRefusedError, match="discarded"):
@@ -313,7 +296,7 @@ def test_cancel_refused_when_lot_discarded_after_approval(
 
 
 def test_payment_frozen_after_shipment(store: Store, seeded: dict[str, int]) -> None:
-    request_id = make_request(store, seeded)
+    request_id = make_request(store, seeded["recipient"], seeded["lot"])
     approve(store, request_id)
     set_mta(store, request_id, reference="MTA-7", status="signed")
     set_payment(store, request_id, "paid")
@@ -321,3 +304,36 @@ def test_payment_frozen_after_shipment(store: Store, seeded: dict[str, int]) -> 
     transition_request(store, request_id, "shipped", today=TODAY)
     with pytest.raises(RuleRefusedError, match="payment is frozen"):
         set_payment(store, request_id, "unpaid")
+
+
+def test_positive_health_test_blocks_approval_even_with_waiver(
+    store: Store, seeded: dict[str, int]
+) -> None:
+    record_health_test(
+        store,
+        lot_id=seeded["lot"],
+        test_date="2026-05-15",
+        organism="Fusarium oxysporum",
+        method="blotter",
+        seeds_tested=400,
+        infected_seeds=8,
+        analyst="lab",
+        today=TODAY,
+    )
+    request_id = make_request(store, seeded["recipient"], seeded["lot"])
+    transition_request(store, request_id, "submitted")
+    with pytest.raises(RuleRefusedError, match="blocked for distribution"):
+        transition_request(store, request_id, "approved", waiver_reason="urgent")
+    # A newer negative test supersedes the positive and unblocks.
+    record_health_test(
+        store,
+        lot_id=seeded["lot"],
+        test_date="2026-05-25",
+        organism="Fusarium oxysporum",
+        method="agar",
+        seeds_tested=400,
+        infected_seeds=0,
+        analyst="lab",
+        today=TODAY,
+    )
+    assert transition_request(store, request_id, "approved").status == "approved"

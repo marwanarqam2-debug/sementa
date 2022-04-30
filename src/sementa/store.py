@@ -67,6 +67,8 @@ KNOWN_TABLES: frozenset[str] = frozenset(
         "alert_acknowledgements",
         "mission_sites",
         "mission_participants",
+        "health_tests",
+        "dormancy_treatments",
     }
 )
 
@@ -355,6 +357,25 @@ class Store:
         """
         self.update_field(table, field, value, row_id)
         self.audit(action, entity, row_id, detail)
+
+    def status_update(
+        self,
+        table: str,
+        target: str,
+        row_id: int,
+        action: str,
+        entity: str,
+        detail: str = "",
+        *,
+        field: str = "status",
+    ) -> None:
+        """A status-field change plus audit, the common audited_update.
+
+        Most lifecycle writes set a ``status`` column; naming that
+        shape keeps callers from restating the column and keeps the
+        audit pairing in the one place audited_update defines it.
+        """
+        self.audited_update(table, field, target, row_id, action, entity, detail)
 
     def list_records(
         self,

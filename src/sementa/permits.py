@@ -16,7 +16,7 @@ import datetime
 
 from sementa import declarations, validation
 from sementa.accessions import get_accession
-from sementa.errors import ConflictError, RuleRefusedError, ValidationError
+from sementa.errors import RuleRefusedError, ValidationError
 from sementa.missions import get_mission
 from sementa.records import TimestampedRecord, record_from_row
 from sementa.store import Store, make_getter, make_lister
@@ -110,13 +110,11 @@ def set_permit_status(store: Store, permit_id: int, status: str, *, reason: str 
         raise ValidationError(f"a {target} permit needs the recorded reason")
     with store.transaction():
         permit = get_permit(store, permit_id)
-        if permit.status == target:
-            raise ConflictError(f"permit {permit.code} is already {target}")
+        validation.require_status_change("permit", permit.code, permit.status, target)
         if permit.status == "revoked":
             raise RuleRefusedError(f"permit {permit.code} is revoked and cannot be reinstated")
-        store.audited_update(
+        store.status_update(
             "permits",
-            "status",
             target,
             permit_id,
             "permit.status",

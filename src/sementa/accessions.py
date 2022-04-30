@@ -134,8 +134,7 @@ def set_accession_status(
             raise RuleRefusedError(
                 f"accession {accession.number} is deaccessioned and cannot change status"
             )
-        if accession.status == target:
-            raise ConflictError(f"accession {accession.number} is already {target}")
+        validation.require_status_change("accession", accession.number, accession.status, target)
         if accession.status == "quarantine" and target == "active":
             open_cases = store.fetch_one(
                 "SELECT COUNT(*) AS n FROM quarantine_cases WHERE accession_id = ?"

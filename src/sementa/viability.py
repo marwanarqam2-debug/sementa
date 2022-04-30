@@ -14,8 +14,8 @@ import datetime
 import math
 
 from sementa import declarations, validation
-from sementa.errors import RuleRefusedError, ValidationError
-from sementa.lots import get_lot
+from sementa.errors import ValidationError
+from sementa.lots import get_lot, require_sample_lot
 from sementa.records import TimestampedRecord, record_from_row
 from sementa.store import Store, make_getter, make_lister
 
@@ -87,6 +87,23 @@ def wilson_interval(successes: int, trials: int, z: float = 1.96) -> tuple[float
     return max(0.0, (centre - margin) * 100.0), min(100.0, (centre + margin) * 100.0)
 
 
+def sample_record_values(
+    lot_id: int, test_date: datetime.date, analyst: str, notes: str
+) -> dict[str, object]:
+    """Fields every sampled test record shares, validated once.
+
+    Viability and seed-health tests are both dated analyst records
+    drawn from a lot; their method-specific counts are merged over
+    this base by the recording module.
+    """
+    return {
+        "lot_id": validation.require_int("lot_id", lot_id, minimum=1),
+        "test_date": test_date.isoformat(),
+        "analyst": validation.require_text("analyst", analyst, max_length=120),
+        "notes": validation.optional_text("notes", notes, max_length=500),
+    }
+
+
 def record_test(
     store: Store,
     *,
@@ -119,24 +136,15 @@ def record_test(
             f"outcome counts sum to {sum(counts.values())}, more than" f" seeds_tested {tested}"
         )
     values = {
-        "lot_id": validation.require_int("lot_id", lot_id, minimum=1),
-        "test_date": tested_on.isoformat(),
+        **sample_record_values(lot_id, tested_on, analyst, notes),
         "method": validation.require_choice("method", method, declarations.TEST_METHODS),
         "purpose": validation.require_choice("purpose", purpose, declarations.TEST_PURPOSES),
         "replicates": validation.require_int("replicates", replicates, minimum=1, maximum=16),
         "seeds_tested": tested,
         **counts,
-        "analyst": validation.require_text("analyst", analyst, max_length=120),
-        "notes": validation.optional_text("notes", notes, max_length=500),
     }
     with store.transaction():
-        lot = get_lot(store, lot_id)
-        if lot.status == "discarded":
-            raise RuleRefusedError(f"lot {lot.code} is discarded and cannot be tested")
-        if tested > lot.quantity_seeds:
-            raise ValidationError(
-                f"seeds_tested {tested} exceeds lot {lot.code} quantity" f" {lot.quantity_seeds}"
-            )
+        lot = require_sample_lot(store, lot_id, tested)
         test_id = store.insert("viability_tests", values)
         store.audit(
             "viability.record",

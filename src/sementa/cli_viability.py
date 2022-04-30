@@ -5,7 +5,13 @@ from __future__ import annotations
 import argparse
 
 from sementa import declarations, viability, viability_analysis, viability_stats
-from sementa.cli_support import HandlerResult, listing_payload, page_arguments, record_result
+from sementa.cli_support import (
+    HandlerResult,
+    listing_payload,
+    page_arguments,
+    record_result,
+    sample_test_arguments,
+)
 from sementa.store import Store
 
 
@@ -15,9 +21,7 @@ def add_viability_commands(
     group = subparsers.add_parser("viability", help="viability testing")
     sub = group.add_subparsers(dest="viability_command", required=True)
     record = sub.add_parser("record", help="record a viability test")
-    record.add_argument("--lot-id", required=True, type=int)
-    record.add_argument("--test-date", required=True)
-    record.add_argument("--seeds-tested", required=True, type=int)
+    sample_test_arguments(record)
     record.add_argument("--normal-seedlings", required=True, type=int)
     record.add_argument("--replicates", type=int, default=4)
     record.add_argument("--abnormal-seedlings", type=int, default=0)
@@ -25,8 +29,6 @@ def add_viability_commands(
     record.add_argument("--dead-seeds", type=int, default=0)
     record.add_argument("--method", default="germination", choices=declarations.TEST_METHODS)
     record.add_argument("--purpose", default="monitoring", choices=declarations.TEST_PURPOSES)
-    record.add_argument("--analyst", required=True)
-    record.add_argument("--notes", default="")
     listing = sub.add_parser("list", help="list viability tests")
     listing.add_argument("--lot-id", type=int)
     page_arguments(listing)
