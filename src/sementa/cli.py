@@ -25,6 +25,7 @@ from sementa import (
     cli_regeneration,
     cli_registry,
     cli_safety,
+    cli_transfer,
     cli_viability,
 )
 from sementa.cli_support import HandlerResult
@@ -43,11 +44,11 @@ HANDLERS: dict[str, Handler] = {
     "lot": cli_operations.handle_lot,
     "viability": cli_viability.handle_viability,
     "report": cli_operations.handle_report,
-    "export": cli_operations.handle_export,
-    "import": cli_operations.handle_import,
-    "backup": cli_operations.handle_backup,
-    "restore": cli_operations.handle_restore,
-    "audit": cli_operations.handle_audit,
+    "export": cli_transfer.handle_export,
+    "import": cli_transfer.handle_import,
+    "backup": cli_transfer.handle_backup,
+    "restore": cli_transfer.handle_restore,
+    "audit": cli_transfer.handle_audit,
     "recipient": cli_distribution.handle_recipient,
     "distribution": cli_distribution.handle_distribution,
     "regeneration": cli_regeneration.handle_regeneration,
@@ -59,6 +60,7 @@ HANDLERS: dict[str, Handler] = {
     "invoice": cli_permits.handle_invoice,
     "monitoring": cli_monitoring.handle_monitoring,
     "seed-health": cli_health.handle_seed_health,
+    "verify-export": cli_transfer.handle_verify_export,
 }
 
 
@@ -89,6 +91,7 @@ def build_parser() -> argparse.ArgumentParser:
     cli_monitoring.add_monitoring_commands(subparsers)
     cli_viability.add_viability_commands(subparsers)
     cli_health.add_seed_health_commands(subparsers)
+    cli_transfer.add_transfer_commands(subparsers)
     return parser
 
 

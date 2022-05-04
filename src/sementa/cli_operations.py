@@ -1,17 +1,12 @@
-"""CLI handlers for operations: seed lots, reports,
-import/export, backup/restore, and the audit trail.
-"""
+"""CLI handlers for operations: seed lots and collection reports."""
 
 from __future__ import annotations
 
 import argparse
-import pathlib
-import sys
 
-from sementa import declarations, lots, reports, transfer, viability_stats
+from sementa import declarations, lots, reports, viability_stats
 from sementa.cli_support import HandlerResult, listing_payload, page_arguments, record_result
-from sementa.errors import ValidationError
-from sementa.store import Store, write_owner_only_text
+from sementa.store import Store
 
 
 def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
@@ -58,23 +53,6 @@ def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.Argum
     report_sub.add_parser("below-floor", help="lots below the viability floor")
     report_sub.add_parser("without-lots", help="active accessions with no live seed")
     report_sub.add_parser("compliance", help="compliance dashboard (exit 1 if attention needed)")
-
-    export = subparsers.add_parser("export", help="export accessions as CSV")
-    export.add_argument("--output", help="write to this file instead of stdout")
-    importing = subparsers.add_parser("import", help="import accessions from CSV")
-    importing.add_argument("input", help="CSV file path, or - for stdin")
-    importing.add_argument("--donor-id", type=int)
-
-    backup = subparsers.add_parser("backup", help="snapshot the database")
-    backup.add_argument("destination")
-    restore = subparsers.add_parser("restore", help="restore a backup to a new file")
-    restore.add_argument("source")
-    restore.add_argument("destination")
-
-    audit = subparsers.add_parser("audit", help="audit trail")
-    audit.add_argument("--entity")
-    audit.add_argument("--by-actor", help="only entries by this actor")
-    page_arguments(audit)
 
 
 def handle_lot(store: Store, args: argparse.Namespace) -> HandlerResult:
@@ -134,45 +112,3 @@ def handle_report(store: Store, args: argparse.Namespace) -> HandlerResult:
         return dashboard, 0 if dashboard["compliant"] else 1
     rows = reports.accessions_without_live_lots(store)
     return rows, 1 if rows else 0
-
-
-def handle_export(store: Store, args: argparse.Namespace) -> HandlerResult:
-    text = transfer.export_accessions_csv(store)
-    if args.output:
-        try:
-            # Exports carry collection data; created owner-only so
-            # there is no world-readable window (see store.py).
-            written = write_owner_only_text(pathlib.Path(args.output), text)
-        except OSError as exc:
-            raise ValidationError(f"cannot write export file: {exc}") from exc
-        return {"output": args.output, "bytes": written}, 0
-    return text.rstrip("\n"), 0
-
-
-def handle_import(store: Store, args: argparse.Namespace) -> HandlerResult:
-    if args.input == "-":
-        text = sys.stdin.read()
-    else:
-        try:
-            text = pathlib.Path(args.input).read_text(encoding="utf-8")
-        except OSError as exc:
-            raise ValidationError(f"cannot read import file: {exc}") from exc
-    result = transfer.import_accessions_csv(store, text, donor_id=args.donor_id)
-    return result.as_dict(), 1 if result.partial else 0
-
-
-def handle_backup(store: Store, args: argparse.Namespace) -> HandlerResult:
-    target = transfer.backup_database(store, args.destination)
-    return {"backup": str(target)}, 0
-
-
-def handle_restore(store: Store, args: argparse.Namespace) -> HandlerResult:
-    target = transfer.restore_database(args.source, args.destination)
-    return {"restored": str(target)}, 0
-
-
-def handle_audit(store: Store, args: argparse.Namespace) -> HandlerResult:
-    rows = reports.audit_trail(
-        store, entity=args.entity, actor=args.by_actor, limit=args.limit, offset=args.offset
-    )
-    return rows, 0
