@@ -7,7 +7,8 @@ testing, regeneration grow-outs, trait characterization, quarantine,
 safety duplication at partner sites, permits, invoicing, storage
 monitoring, viability trend and retest forecasting, seed-health
 testing and dormancy treatments, and distribution under material transfer agreements, with cross-entity rules, reporting, CSV import/export,
-verified backup/restore, and an audit trail for every mutation.
+verified backup/restore, MCPD/Darwin Core/JSON transfer formats
+with checksum manifests and dry-run import, and an audit trail for every mutation.
 
 It is built for a small genebank team running a real collection from
 one SQLite file: no server, no runtime dependencies beyond the

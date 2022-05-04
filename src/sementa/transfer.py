@@ -35,14 +35,20 @@ ACCESSION_COLUMNS = (
 
 
 @dataclasses.dataclass(frozen=True)
-class ImportResult:
-    imported: int
+class PartialImport:
+    """Shared import outcome: failures are reported, never hidden."""
+
     failed: int
     errors: tuple[str, ...]
 
     @property
     def partial(self) -> bool:
         return self.failed > 0
+
+
+@dataclasses.dataclass(frozen=True)
+class ImportResult(PartialImport):
+    imported: int = 0
 
     def as_dict(self) -> dict[str, object]:
         return {
