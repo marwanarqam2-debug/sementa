@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.12.0] - 2023-12-22
+
+### Added
+
+- transfer formats: MCPD-like passport and Darwin Core exports, lots and viability CSV, round-trippable JSON accessions with taxa, checksum manifests with verification, and dry-run import.
+
+### Changed
+
+- transfer CLI extracted from operations; import outcome reporting unified.
+
 ## [0.11.0] - 2023-12-22
 
 ### Added

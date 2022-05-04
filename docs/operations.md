@@ -62,11 +62,19 @@ whose latest germination fell under the floor.
 
 ## Import, export, backup
 
-`export` writes accessions as CSV; `import FILE --donor-id ID`
-imports with per-row errors reported by line and a partial result
-exiting 1. Taxa must already exist; import never invents them.
-`backup DEST` snapshots the database; `restore SRC DEST` verifies
-integrity and refuses to overwrite.
+`export` writes accessions as CSV by default; `--format` also
+offers MCPD-like passport CSV (`mcpd`), Darwin Core occurrences
+(`dwc`), seed lots (`lots`), viability tests (`viability`), and a
+round-trippable JSON of taxa plus accessions (`json`). Exports are
+deterministic and whole-collection; `--manifest-output FILE`
+writes a sidecar checksum manifest and `verify-export FILE
+MANIFEST` recomputes it. `import FILE --donor-id ID` imports CSV
+(or JSON with `--format json`) with per-row errors and a partial
+result exiting 1; `--dry-run` rehearses the real import and rolls
+it back. CSV import requires taxa to exist; JSON import creates or
+reuses identical taxa and resolves donors/missions by code, never
+creating them. `backup DEST` snapshots the database; `restore SRC
+DEST` verifies integrity and refuses to overwrite.
 
 ## Seed health and dormancy
 
