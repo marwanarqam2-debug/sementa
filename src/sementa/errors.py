@@ -20,6 +20,7 @@ class ErrorCode(enum.Enum):
     NOT_FOUND = "not_found"
     CONFLICT = "conflict"
     RULE_REFUSED = "rule_refused"
+    PERMISSION_DENIED = "permission_denied"
     STORE = "store"
     IMPORT_ROW = "import_row"
 
@@ -74,6 +75,15 @@ class RuleRefusedError(SementaError):
 
     def __init__(self, message: str) -> None:
         super().__init__(ErrorCode.RULE_REFUSED, message)
+
+
+class PermissionDeniedError(SementaError):
+    """The actor's role (or segregation of duties) refuses this."""
+
+    exit_status = 1
+
+    def __init__(self, message: str) -> None:
+        super().__init__(ErrorCode.PERMISSION_DENIED, message)
 
 
 class StoreError(SementaError):

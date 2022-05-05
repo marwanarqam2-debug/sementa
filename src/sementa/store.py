@@ -6,8 +6,9 @@ transaction instead of committing early, so a domain operation that
 calls another domain operation is still atomic as a whole.
 
 The database file is created owner-only (0600). Every mutation is
-audited with the store's actor; the actor is attribution, not
-authentication (see SECURITY.md).
+audited with the store's actor; enrolled operators' roles are
+enforced here (see access_control.py), but the actor is still
+attribution, not authentication (see SECURITY.md).
 """
 
 from __future__ import annotations
@@ -21,8 +22,8 @@ import sqlite3
 from collections.abc import Callable, Iterator, Sequence
 from typing import Any, NoReturn
 
-from sementa import schema
-from sementa.errors import ConflictError, NotFoundError, StoreError
+from sementa import declarations, schema
+from sementa.errors import ConflictError, NotFoundError, PermissionDeniedError, StoreError
 from sementa.records import RecordT, record_from_row, records_from_rows
 from sementa.validation import (
     optional_choice,
@@ -69,6 +70,8 @@ KNOWN_TABLES: frozenset[str] = frozenset(
         "mission_participants",
         "health_tests",
         "dormancy_treatments",
+        "operators",
+        "access_policy",
     }
 )
 
@@ -76,6 +79,7 @@ KNOWN_TABLES: frozenset[str] = frozenset(
 # records.TimestampedRecord); insert() stamps it when the caller
 # did not supply one, so the value is generated in exactly one place.
 TIMESTAMPED_TABLES: frozenset[str] = KNOWN_TABLES - {
+    "access_policy",
     "distribution_items",
     "grow_out_plots",
     "trait_scale_values",
@@ -122,10 +126,15 @@ def write_owner_only_text(path: pathlib.Path, text: str) -> int:
 class Store:
     """A collection database plus the actor mutations are attributed to."""
 
-    def __init__(self, path: str | pathlib.Path, actor: str) -> None:
+    def __init__(self, path: str | pathlib.Path, actor: str, *, strict_actor: bool = False) -> None:
         self.path = pathlib.Path(path)
         self.actor = require_actor(actor)
         self._depth = 0
+        # strict_actor only ever adds strictness for this process;
+        # the stored access_policy can require it for everyone and
+        # cannot be switched off per-invocation.
+        self._strict_requested = strict_actor
+        self._migrating = True
         if str(self.path) != ":memory:" and not self.path.exists():
             try:
                 with contextlib.suppress(FileExistsError):
@@ -145,6 +154,7 @@ class Store:
             with contextlib.suppress(OSError):
                 os.chmod(self.path, 0o600)
         self._migrate()
+        self._migrating = False
 
     def close(self) -> None:
         self.connection.close()
@@ -175,6 +185,87 @@ class Store:
     def schema_version(self) -> int:
         return int(self.connection.execute("PRAGMA user_version").fetchone()[0])
 
+    @property
+    def strict_actor(self) -> bool:
+        """Stored policy, or this process asked for strictness."""
+        if self._strict_requested:
+            return True
+        if self._migrating:
+            return False
+        row = self.fetch_one("SELECT strict_actor FROM access_policy WHERE id = 1")
+        return bool(row["strict_actor"]) if row is not None else False
+
+    def current_operator(self) -> sqlite3.Row | None:
+        """The enrolled operator whose code is the actor, if any."""
+        if self._migrating:
+            return None
+        return self.fetch_one("SELECT * FROM operators WHERE code = ?", (self.actor,))
+
+    def require_known_actor(self) -> None:
+        """Read gate: suspended always refused, unknown in strict mode."""
+        row = self.current_operator()
+        if row is not None and row["status"] != "active":
+            raise PermissionDeniedError(f"operator {self.actor} is suspended")
+        if row is None and self.strict_actor:
+            raise PermissionDeniedError(
+                f"unknown operator {self.actor!r}: strict-actor mode requires"
+                " an enrolled operator code as --actor"
+            )
+
+    def require_mutation(self, action: str = "mutate") -> None:
+        """Write gate, checked inside every outermost transaction.
+
+        A known viewer's or suspended operator's role binds even
+        before strict mode; an unknown actor keeps local-owner
+        rights until an admin enables strict mode.
+        """
+        if self._migrating:
+            return
+        row = self.current_operator()
+        if row is not None and row["status"] != "active":
+            raise PermissionDeniedError(f"operator {self.actor} is suspended")
+        if row is not None and row["role"] == "viewer":
+            raise PermissionDeniedError(f"operator {self.actor} is a viewer and cannot {action}")
+        if row is None and self.strict_actor:
+            raise PermissionDeniedError(
+                f"unknown operator {self.actor!r}: strict-actor mode requires"
+                " an enrolled operator code as --actor"
+            )
+
+    def require_privileged(self, action: str) -> None:
+        """Privileged decisions need a curator or admin."""
+        self.require_mutation(action)
+        row = self.current_operator()
+        if row is not None and row["role"] not in declarations.OPERATOR_PRIVILEGED_ROLES:
+            raise PermissionDeniedError(
+                f"operator {self.actor} ({row['role']}) may not {action};"
+                " privileged actions require a curator or admin"
+            )
+
+    def require_segregated(self, action: str, entity_id: int, creation_action: str) -> None:
+        """Segregation of duties, strict mode only, failing closed.
+
+        The creator/opener is the actor on the creation audit row,
+        read inside the caller's transaction so the check and the
+        decision commit or roll back together.
+        """
+        if not self.strict_actor:
+            return
+        row = self.fetch_one(
+            "SELECT actor FROM audit_log WHERE action = ? AND entity_id = ?" " ORDER BY id LIMIT 1",
+            (creation_action, entity_id),
+        )
+        if row is None:
+            raise PermissionDeniedError(
+                f"cannot verify segregation of duties for {action}:"
+                f" no {creation_action} audit entry for id {entity_id}"
+            )
+        if str(row["actor"]) == self.actor:
+            raise PermissionDeniedError(
+                f"segregation of duties: {self.actor} created this record"
+                f" and cannot also {action} it"
+            )
+
     @contextlib.contextmanager
     def transaction(self) -> Iterator[None]:
         """Atomic write boundary; nested calls join the outer transaction."""
@@ -188,6 +279,7 @@ class Store:
         self.connection.execute("BEGIN IMMEDIATE")
         self._depth = 1
         try:
+            self.require_mutation()
             yield
         except BaseException:
             self.connection.rollback()
@@ -291,6 +383,7 @@ class Store:
 
     def audit(self, action: str, entity: str, entity_id: int, detail: str = "") -> None:
         """Record a mutation; call inside the mutation's transaction."""
+        self.require_mutation()
         self.execute(
             "INSERT INTO audit_log (actor, action, entity, entity_id, detail, created_at)"
             " VALUES (?, ?, ?, ?, ?, ?)",

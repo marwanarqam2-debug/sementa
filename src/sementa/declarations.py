@@ -151,3 +151,10 @@ DORMANCY_METHODS = (
     "light",
     "none",
 )
+
+OPERATOR_ROLES = ("curator", "technician", "viewer", "admin")
+OPERATOR_STATUSES = ("active", "suspended")
+# Roles allowed privileged decisions: distribution approval,
+# quarantine clearance/condemnation, lot discard, invoice void,
+# accession deaccession, and payment waiver.
+OPERATOR_PRIVILEGED_ROLES = ("curator", "admin")
