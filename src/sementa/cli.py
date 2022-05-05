@@ -14,6 +14,8 @@ from collections.abc import Callable, Sequence
 
 from sementa import (
     __version__,
+    access_control,
+    cli_access,
     cli_characterization,
     cli_distribution,
     cli_health,
@@ -61,6 +63,7 @@ HANDLERS: dict[str, Handler] = {
     "monitoring": cli_monitoring.handle_monitoring,
     "seed-health": cli_health.handle_seed_health,
     "verify-export": cli_transfer.handle_verify_export,
+    "operator": cli_access.handle_operator,
 }
 
 
@@ -73,7 +76,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--actor",
         default="local",
-        help="actor recorded in the audit trail for mutations (default local)",
+        help="actor in the audit trail; an operator code in strict mode (default local)",
+    )
+    parser.add_argument(
+        "--strict-actor",
+        action="store_true",
+        help="require --actor to be an enrolled active operator for this run",
     )
     parser.add_argument("--json", action="store_true", help="emit JSON instead of text")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -92,6 +100,7 @@ def build_parser() -> argparse.ArgumentParser:
     cli_viability.add_viability_commands(subparsers)
     cli_health.add_seed_health_commands(subparsers)
     cli_transfer.add_transfer_commands(subparsers)
+    cli_access.add_access_commands(subparsers)
     return parser
 
 
@@ -103,7 +112,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
-        with Store(args.db, actor=args.actor) as store:
+        with Store(args.db, actor=args.actor, strict_actor=args.strict_actor) as store:
             if args.command in ("init", "health"):
                 payload: object = {
                     "database": str(store.path),
@@ -113,6 +122,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 }
                 _emit(payload, as_json=args.json)
                 return 0
+            if not (args.command == "operator" and args.operator_command in ("whoami", "check")):
+                access_control.require_known_actor(store)
             handler = HANDLERS[args.command]
             payload, exit_status = handler(store, args)
             _emit(payload, as_json=args.json)
