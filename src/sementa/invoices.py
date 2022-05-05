@@ -172,6 +172,7 @@ def record_payment(
 def void_invoice(store: Store, invoice_id: int, *, reason: str) -> Invoice:
     note = validation.require_reason(reason)
     with store.transaction():
+        store.require_privileged("void an invoice")
         invoice = get_invoice(store, invoice_id)
         if invoice.status == "void":
             raise ConflictError(f"invoice {invoice.code} is already void")

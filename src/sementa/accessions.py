@@ -129,6 +129,8 @@ def set_accession_status(
     """Quarantine/release/deaccession with the reason kept on the record."""
     target = validation.require_choice("status", status, declarations.ACCESSION_STATUSES)
     with store.transaction():
+        if target == "deaccessioned":
+            store.require_privileged("deaccession an accession")
         accession = get_accession(store, accession_id)
         if accession.status == "deaccessioned":
             raise RuleRefusedError(

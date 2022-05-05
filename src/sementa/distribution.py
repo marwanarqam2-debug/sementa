@@ -201,6 +201,11 @@ def transition_request(
         validation.require_transition(
             "request", request.code, request.status, target, declarations.REQUEST_TRANSITIONS
         )
+        if target == "approved":
+            store.require_privileged("approve a distribution request")
+            store.require_segregated("approve", request_id, "distribution.create")
+        elif target == "rejected" or (target == "cancelled" and request.status == "approved"):
+            store.require_privileged(f"move a distribution request to {target}")
         if target == "submitted" and not list_items(store, request_id):
             raise RuleRefusedError(f"request {request.code} has no items to submit")
         if target == "approved":
@@ -284,6 +289,8 @@ def set_payment(store: Store, request_id: int, payment_status: str) -> Distribut
         "payment_status", payment_status, declarations.PAYMENT_STATUSES
     )
     with store.transaction():
+        if target == "waived":
+            store.require_privileged("waive a distribution payment")
         request = get_request(store, request_id)
         if request.status in ("shipped", "received", "rejected", "cancelled"):
             raise RuleRefusedError(f"request {request.code} is {request.status}; payment is frozen")
