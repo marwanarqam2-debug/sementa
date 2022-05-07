@@ -5,6 +5,21 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.13.0] - 2023-12-22
+
+### Added
+
+- Operators with viewer/technician/curator/admin roles, strict-actor mode, and segregation of duties for distribution approval and quarantine clearance
+
+### Changed
+
+- Privileged decisions (distribution approval/rejection, approved-request cancellation, payment waiver, quarantine clearance/condemnation, lot discard, invoice void, deaccession) require a curator or admin once operators are enrolled
+- Viability CLI handlers use the shared cli_support module namespace instead of a repeated import block
+
+### Fixed
+
+- Quarantine case creation audits under the same quarantine_case entity as later case actions
+
 ## [0.12.0] - 2023-12-22
 
 ### Added
