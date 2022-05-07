@@ -250,6 +250,7 @@ def move_lot(store: Store, lot_id: int, chamber_id: int | None) -> SeedLot:
 def discard_lot(store: Store, lot_id: int, *, reason: str) -> SeedLot:
     note = validation.require_reason(reason)
     with store.transaction():
+        store.require_privileged("discard a lot")
         lot = get_lot(store, lot_id)
         if lot.status == "discarded":
             raise ConflictError(f"lot {lot.code} is already discarded")

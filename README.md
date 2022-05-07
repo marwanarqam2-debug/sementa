@@ -28,7 +28,8 @@ a volume on `/data` for the collection database.
 
 ## Quick start
 
-Global options (`--db`, `--actor`, `--json`) come before the command.
+Global options (`--db`, `--actor`, `--strict-actor`, `--json`) come
+before the command.
 
 ```bash
 sementa --db collection.db --actor curator init
@@ -48,6 +49,20 @@ Every command accepts `--json` for machine-readable output. Exit
 codes are stable: `0` answered, `1` negative or partial answer
 (not found, conflict, partial import, retests due), `2` unusable
 input or environment.
+
+To roll out operator roles, enrol an admin first, enrol everyone
+else as that admin, then enable strict mode; afterwards every
+command needs `--actor <operator-code>`:
+
+```bash
+sementa --db collection.db --actor local operator add \
+  --code ADMIN-1 --name "Ada Admin" --role admin
+sementa --db collection.db --actor ADMIN-1 operator add \
+  --code CUR-1 --name "Cora Curator" --role curator
+sementa --db collection.db --actor ADMIN-1 operator enable-strict
+sementa --db collection.db --actor CUR-1 operator whoami
+sementa --db collection.db --actor CUR-1 operator summary
+```
 
 ## What it enforces
 
@@ -74,8 +89,15 @@ input or environment.
   inconclusive assays queue for retest, coverage and stale
   evidence are reported, and dormancy treatment effectiveness is
   judged by interval separation, not point differences.
+- Access control: operators carry viewer/technician/curator/admin
+  roles; privileged decisions (distribution approval, quarantine
+  clearance, lot discard, invoice void, deaccession, payment
+  waiver) need a curator or admin. Strict-actor mode requires an
+  enrolled operator code for every command and enforces
+  segregation of duties. Roles are authorisation inside the CLI,
+  not authentication — see `SECURITY.md`.
 - Audit: every mutation attributed to an actor in the same
-  transaction. Attribution, not authentication — see `SECURITY.md`.
+  transaction.
 
 ## Tests
 

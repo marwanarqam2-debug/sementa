@@ -4,14 +4,7 @@ from __future__ import annotations
 
 import argparse
 
-from sementa import declarations, viability, viability_analysis, viability_stats
-from sementa.cli_support import (
-    HandlerResult,
-    listing_payload,
-    page_arguments,
-    record_result,
-    sample_test_arguments,
-)
+from sementa import cli_support, declarations, viability, viability_analysis, viability_stats
 from sementa.store import Store
 
 
@@ -21,7 +14,7 @@ def add_viability_commands(
     group = subparsers.add_parser("viability", help="viability testing")
     sub = group.add_subparsers(dest="viability_command", required=True)
     record = sub.add_parser("record", help="record a viability test")
-    sample_test_arguments(record)
+    cli_support.sample_test_arguments(record)
     record.add_argument("--normal-seedlings", required=True, type=int)
     record.add_argument("--replicates", type=int, default=4)
     record.add_argument("--abnormal-seedlings", type=int, default=0)
@@ -31,7 +24,7 @@ def add_viability_commands(
     record.add_argument("--purpose", default="monitoring", choices=declarations.TEST_PURPOSES)
     listing = sub.add_parser("list", help="list viability tests")
     listing.add_argument("--lot-id", type=int)
-    page_arguments(listing)
+    cli_support.page_arguments(listing)
     due = sub.add_parser("due", help="lots due for retest (exit 1 if any)")
     due.add_argument("--tested-only", action="store_true", help="exclude never-tested lots")
     trend = sub.add_parser("trend", help="germination trend for one lot")
@@ -51,10 +44,10 @@ def add_viability_commands(
     sizing.add_argument("--expected-percent", type=float, default=90.0)
 
 
-def handle_viability(store: Store, args: argparse.Namespace) -> HandlerResult:
+def handle_viability(store: Store, args: argparse.Namespace) -> cli_support.HandlerResult:
     command = args.viability_command
     if command == "record":
-        return record_result(
+        return cli_support.record_result(
             viability.record_test(
                 store,
                 lot_id=args.lot_id,
@@ -75,7 +68,7 @@ def handle_viability(store: Store, args: argparse.Namespace) -> HandlerResult:
         tests = viability.list_tests(
             store, lot_id=args.lot_id, limit=args.limit, offset=args.offset
         )
-        return listing_payload(tests)
+        return cli_support.listing_payload(tests)
     if command == "due":
         due = viability_stats.lots_due_for_retest(store, include_untested=not args.tested_only)
         return [item.as_dict() for item in due], 1 if due else 0

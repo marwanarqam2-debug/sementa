@@ -649,6 +649,42 @@ MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_dormancy_lot" " ON dormancy_treatments(lot_id, treatment_date)",
         ),
     ),
+    (
+        11,
+        "operators and access policy",
+        (
+            """
+            CREATE TABLE operators (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                role TEXT NOT NULL
+                    CHECK (role IN ('curator','technician','viewer','admin')),
+                status TEXT NOT NULL DEFAULT 'active'
+                    CHECK (status IN ('active','suspended')),
+                created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE access_policy (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                strict_actor INTEGER NOT NULL DEFAULT 0
+                    CHECK (strict_actor IN (0, 1)),
+                updated_by TEXT NOT NULL DEFAULT '',
+                updated_at TEXT
+            )
+            """,
+            # Strict mode off until an admin enables it: existing
+            # single-operator databases migrate without behaviour
+            # change, and the singleton row always exists to read.
+            "INSERT INTO access_policy (id, strict_actor) VALUES (1, 0)",
+            "CREATE INDEX idx_operators_role_status" " ON operators(role, status)",
+            # Segregation lookups read audit_log by (action,
+            # entity_id); the existing idx_audit_entity covers
+            # (entity, entity_id), and creation actions are unique
+            # per entity type, so no new audit index is needed.
+        ),
+    ),
 )
 
 

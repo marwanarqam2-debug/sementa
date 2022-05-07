@@ -1,8 +1,10 @@
 # Operations guide
 
 Global options come before the command: `--db PATH` (default
-`sementa.db`), `--actor NAME` (recorded in the audit trail), and
-`--json` for machine-readable output. Exit codes: `0` answered,
+`sementa.db`), `--actor NAME` (recorded in the audit trail; an
+operator code in strict mode), `--strict-actor` (require an
+enrolled operator for this run), and `--json` for
+machine-readable output. Exit codes: `0` answered,
 `1` negative or partial answer, `2` unusable input.
 
 ## Registering material
@@ -207,3 +209,31 @@ range), `monitoring streaks` reports the longest run of consecutive
 out-of-band days, and `monitoring stale` lists operational chambers
 with no reading inside the interval (exit 1 when any) -- sensor
 silence is not evidence of good conditions.
+
+
+## Operators, roles, and strict mode
+
+Enrol operators before relying on roles: the first operator must
+be an admin, created by the local owner (`operator add --code
+ADMIN-1 --name ... --role admin`); after that only an active
+admin can enrol or suspend operators or toggle strict mode, and
+an admin cannot suspend themselves. Viewers read but cannot
+mutate, technicians do day-to-day work, and curators and admins
+additionally make privileged decisions: approving or rejecting
+distribution, cancelling an approved request, waiving payment,
+clearing or condemning quarantine, discarding lots, voiding
+invoices, and deaccessioning accessions. A known viewer's or
+suspended operator's limits bind immediately; unknown actors keep
+local-owner rights until an admin runs `operator enable-strict`.
+Strict mode is stored in the database and then applies to every
+invocation: `--actor` must be an enrolled active operator code
+for reads and mutations, and segregation of duties applies — the
+distribution approver cannot be the request creator and the
+quarantine clearer cannot be the case opener. `operator whoami`
+and `operator check --action mutate|privileged|admin|read` stay
+available to diagnose a lockout (check exits 1 when the answer is
+no); `operator summary` reports role coverage, suspensions,
+whether unknown actors can still mutate, and enrolled operators
+who have never acted. Roles are not authentication: see
+`SECURITY.md` before relying on them against anyone with direct
+database-file access.

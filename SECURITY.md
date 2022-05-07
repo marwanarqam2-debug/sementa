@@ -1,14 +1,37 @@
 # Security
 
-## Actor attribution, not authentication
+## Actor attribution, roles, and authentication
 
 Every mutation records an actor (`--actor`, default `local`) in the
-audit trail. This is attribution for operational accountability: it
-records who the operator said they were. Sementa does not
-authenticate actors, and anyone with write access to the database
-file can write as any actor. Deployments that need authentication
-must put the database behind OS accounts or a service layer that
-enforces identity before invoking the CLI.
+audit trail. Operators can be enrolled with roles: viewer (read
+only), technician (day-to-day mutation), curator (mutation plus
+privileged decisions), and admin (curator plus operator
+administration). Privileged decisions include approving or
+rejecting distribution, cancelling an approved request, waiving
+payment, clearing or condemning quarantine, discarding a lot,
+voiding an invoice, and deaccessioning an accession. A known
+viewer's or suspended operator's role binds as soon as they are
+enrolled. An admin can also enable strict-actor mode, stored in
+the database: then `--actor` must be an enrolled active operator
+code for reads and mutations alike, and segregation of duties
+applies — a distribution approver cannot be the request creator,
+and a quarantine clearer cannot be the case opener, with the
+creator read from the audit trail and missing evidence failing
+closed. `--strict-actor` adds that strictness for one invocation;
+it can never switch stored policy off.
+
+None of this is authentication. Sementa does not verify that the
+person invoking the CLI is the named operator, and anyone with
+write access to the database file can write as any actor, enrol
+operators, or switch strict mode off. Roles stop honest mistakes
+and casual misuse inside the CLI and make the audit trail mean
+something when identity is supplied from outside. Deployments
+that need authentication must put the database behind OS
+accounts or a service layer that supplies `--actor` from a
+verified identity and denies direct file access. There is no
+in-CLI recovery back door if every admin is locked out: recovery
+is restoring a backup or direct SQL by the file owner, both of
+which already imply full control of the collection file.
 
 ## Database and backups
 

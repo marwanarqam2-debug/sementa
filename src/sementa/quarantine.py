@@ -100,7 +100,12 @@ def open_case(
                     f"lot {lot.code} belongs to accession {lot.accession_id}, not {accession_id}"
                 )
         case_id = store.create_coded_record(
-            "quarantine_cases", code, values, "quarantine case", "quarantine.open"
+            "quarantine_cases",
+            code,
+            values,
+            "quarantine case",
+            "quarantine.open",
+            "quarantine_case",
         )
         if accession.status == "active":
             store.execute(
@@ -247,6 +252,8 @@ def clear_case(
     cleared = validation.parse_past_date("cleared_date", cleared_date, today)
     with store.transaction():
         case = _require_open_case(store, case_id)
+        store.require_privileged("clear a quarantine case")
+        store.require_segregated("clear", case_id, "quarantine.open")
         last_treatment = store.fetch_one(
             "SELECT MAX(treatment_date) AS latest, MAX(withholding_days) AS withholding"
             " FROM quarantine_treatments WHERE case_id = ?",
@@ -308,6 +315,7 @@ def condemn_case(
     closed = validation.parse_past_date("closed_date", closed_date, today)
     with store.transaction():
         case = _require_open_case(store, case_id)
+        store.require_privileged("condemn a quarantine case")
         store.execute(
             "UPDATE quarantine_cases SET status = 'condemned', closed_date = ? WHERE id = ?",
             (closed.isoformat(), case_id),
