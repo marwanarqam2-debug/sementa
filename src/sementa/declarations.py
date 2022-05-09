@@ -158,3 +158,14 @@ OPERATOR_STATUSES = ("active", "suspended")
 # quarantine clearance/condemnation, lot discard, invoice void,
 # accession deaccession, and payment waiver.
 OPERATOR_PRIVILEGED_ROLES = ("curator", "admin")
+
+INVENTORY_AUDIT_STATUSES = ("planned", "counting", "completed", "cancelled")
+INVENTORY_AUDIT_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "planned": ("counting", "cancelled"),
+    "counting": ("completed", "cancelled"),
+    "completed": (),
+    "cancelled": (),
+}
+# 'unresolved' is the state every counted variance starts in; the
+# other three are decisions recorded by resolve_variance.
+AUDIT_COUNT_RESOLUTIONS = ("unresolved", "accepted", "adjusted", "recount")
