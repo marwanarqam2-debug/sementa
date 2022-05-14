@@ -27,14 +27,22 @@ class Record:
     """Base for entity dataclasses: the primary key and as_dict.
 
     Every entity table's first column is its integer id, declared
-    here once. Entities with derived values declare them in
-    derived_fields(); as_dict merges them over the plain mapping.
+    here once. Entities with derived values name the properties in
+    DERIVED (rendered, dates as ISO strings), or override
+    derived_fields() when the mapping needs computation; as_dict
+    merges the result over the plain field mapping.
     """
 
     id: int
 
+    DERIVED: typing.ClassVar[tuple[str, ...]] = ()
+
     def derived_fields(self) -> dict[str, object]:
-        return {}
+        rendered: dict[str, object] = {}
+        for name in self.DERIVED:
+            value = getattr(self, name)
+            rendered[name] = value.isoformat() if isinstance(value, datetime.date) else value
+        return rendered
 
     def as_dict(self) -> dict[str, object]:
         if not dataclasses.is_dataclass(self):

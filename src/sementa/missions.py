@@ -33,8 +33,7 @@ class Mission(TimestampedRecord):
     def duration_days(self) -> int:
         return (self.end_date - self.start_date).days + 1
 
-    def derived_fields(self) -> dict[str, object]:
-        return {"duration_days": self.duration_days}
+    DERIVED = ("duration_days",)
 
 
 def create_mission(

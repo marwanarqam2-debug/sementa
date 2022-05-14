@@ -40,8 +40,7 @@ class SeedLot(TimestampedRecord):
             return None
         return self.quantity_seeds * self.thousand_seed_weight_g / 1000.0
 
-    def derived_fields(self) -> dict[str, object]:
-        return {"estimated_weight_g": self.estimated_weight_g}
+    DERIVED = ("estimated_weight_g",)
 
 
 def status_after_quantity(lot: SeedLot, new_quantity: int) -> str:
