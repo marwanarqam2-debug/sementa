@@ -237,3 +237,32 @@ whether unknown actors can still mutate, and enrolled operators
 who have never acted. Roles are not authentication: see
 `SECURITY.md` before relying on them against anyone with direct
 database-file access.
+
+
+## Inventory audits and cycle counts
+
+Plan a count with `inventory plan --code AUD-1 --planned-date
+2026-06-01 --auditor NAME` (add `--chamber-id ID` to scope it to
+one chamber; without it the audit covers every live lot, including
+unchambered ones). `inventory start ID` snapshots each in-scope
+lot's quantity as the expected figure, so later movements show as
+variance rather than rewriting the baseline. Record shelf counts
+with `inventory count ID --lot-id ID --counted-seeds N
+--counted-by NAME`; `inventory variance ID` reports shrinkage and
+open variances and exits 1 while any remain open. Resolve each
+discrepancy with `inventory resolve ID --lot-id ID --resolution
+accepted|adjusted|recount --note ...`: accepted explains the
+variance, adjusted moves the lot to the counted quantity, recount
+asks the counting team to count again. Accepting or adjusting is
+a privileged curator/admin decision; recount is not. `inventory
+complete ID` requires every snapshotted lot counted, or a
+`--waiver-reason` for the remainder. `inventory overdue` lists
+planned or counting audits past their planned date (exit 1 when
+any), `inventory coverage` shows when each chamber was last
+covered by a completed count, and both overdue audits and
+unresolved variances appear on `report compliance`. `inventory
+lot-history --lot-id ID` shows every count of one lot across
+audits and exits 1 on repeat disagreement; `inventory shrinkage`
+groups net and gross variance by chamber (unchambered lots group
+separately), with `--only-open` exiting 1 while any variance in
+the grouping is still open.

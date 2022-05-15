@@ -5,6 +5,18 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.14.0] - 2023-12-22
+
+### Added
+
+- Inventory audits and cycle counts: planned chamber or whole-collection counts, snapshot at start, variance report, accept/adjust/recount resolution, overdue and chamber coverage, per-lot count history, shrinkage by chamber, and counting progress
+
+### Changed
+
+- Accepting or adjusting an inventory variance is a privileged curator/admin decision; recount stays with the counting team
+- Compliance dashboard reports overdue inventory audits and unresolved variances
+- CLI command groups register through one COMMAND_GROUPS table; simple derived record fields declare DERIVED names on the record base instead of repeating derived_fields methods
+
 ## [0.13.0] - 2023-12-22
 
 ### Added
