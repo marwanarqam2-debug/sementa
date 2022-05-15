@@ -5,7 +5,8 @@ genetic resources collections: taxa, donors, collecting missions,
 accessions, storage chambers, seed lots, viability (germination)
 testing, regeneration grow-outs, trait characterization, quarantine,
 safety duplication at partner sites, permits, invoicing, storage
-monitoring, viability trend and retest forecasting, seed-health
+monitoring, inventory audits and cycle counts, viability trend
+and retest forecasting, seed-health
 testing and dormancy treatments, and distribution under material transfer agreements, with cross-entity rules, reporting, CSV import/export,
 verified backup/restore, MCPD/Darwin Core/JSON transfer formats
 with checksum manifests and dry-run import, and an audit trail for every mutation.
@@ -96,6 +97,10 @@ sementa --db collection.db --actor CUR-1 operator summary
   enrolled operator code for every command and enforces
   segregation of duties. Roles are authorisation inside the CLI,
   not authentication — see `SECURITY.md`.
+- Inventory: cycle counts snapshot expected quantities at start,
+  variances resolve by acceptance, adjustment, or recount, and
+  overdue audits and unresolved variances surface on the
+  compliance dashboard.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

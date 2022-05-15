@@ -317,6 +317,21 @@ def compliance_dashboard(store: Store, *, today: datetime.date | None = None) ->
         "  WHERE dep.accession_id = acc.id"
         "  AND dep.status IN ('shipped','stored','verified'))",
     )
+    count(
+        "inventory_audits_overdue",
+        "SELECT COUNT(*) AS n FROM inventory_audits"
+        " WHERE status IN ('planned','counting') AND planned_date < ?",
+        (effective.isoformat(),),
+    )
+    count(
+        "inventory_variances_unresolved",
+        "SELECT COUNT(*) AS n FROM audit_counts AS c"
+        " JOIN inventory_audits AS a ON a.id = c.audit_id"
+        " WHERE a.status IN ('counting','completed')"
+        " AND c.counted_seeds IS NOT NULL"
+        " AND c.counted_seeds != c.expected_seeds"
+        " AND c.resolution IN ('unresolved','recount')",
+    )
     severity = {
         "missions_active_without_permit": "high",
         "lots_health_positive": "high",
@@ -327,6 +342,8 @@ def compliance_dashboard(store: Store, *, today: datetime.date | None = None) ->
         "certificates_expiring_30d": "low",
         "requests_approved_unpaid": "low",
         "accessions_without_safety_deposit": "low",
+        "inventory_audits_overdue": "medium",
+        "inventory_variances_unresolved": "medium",
     }
     rank = {"high": 0, "medium": 1, "low": 2}
     attention = [

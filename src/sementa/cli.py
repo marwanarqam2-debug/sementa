@@ -19,6 +19,7 @@ from sementa import (
     cli_characterization,
     cli_distribution,
     cli_health,
+    cli_inventory,
     cli_missions,
     cli_monitoring,
     cli_operations,
@@ -64,7 +65,30 @@ HANDLERS: dict[str, Handler] = {
     "seed-health": cli_health.handle_seed_health,
     "verify-export": cli_transfer.handle_verify_export,
     "operator": cli_access.handle_operator,
+    "inventory": cli_inventory.handle_inventory,
 }
+
+
+# Every command group registers its own subparsers; build_parser
+# walks this table so a new group is one entry here plus its
+# HANDLERS row, not another copy of the registration call.
+COMMAND_GROUPS = (
+    cli_registry.add_registry_commands,
+    cli_missions.add_mission_commands,
+    cli_operations.add_operation_commands,
+    cli_distribution.add_distribution_commands,
+    cli_regeneration.add_regeneration_commands,
+    cli_characterization.add_characterization_commands,
+    cli_quarantine.add_quarantine_commands,
+    cli_safety.add_safety_commands,
+    cli_permits.add_permit_commands,
+    cli_monitoring.add_monitoring_commands,
+    cli_viability.add_viability_commands,
+    cli_health.add_seed_health_commands,
+    cli_transfer.add_transfer_commands,
+    cli_access.add_access_commands,
+    cli_inventory.add_inventory_commands,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -87,20 +111,8 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
     subparsers.add_parser("init", help="create or migrate the database")
     subparsers.add_parser("health", help="report database and schema status")
-    cli_registry.add_registry_commands(subparsers)
-    cli_missions.add_mission_commands(subparsers)
-    cli_operations.add_operation_commands(subparsers)
-    cli_distribution.add_distribution_commands(subparsers)
-    cli_regeneration.add_regeneration_commands(subparsers)
-    cli_characterization.add_characterization_commands(subparsers)
-    cli_quarantine.add_quarantine_commands(subparsers)
-    cli_safety.add_safety_commands(subparsers)
-    cli_permits.add_permit_commands(subparsers)
-    cli_monitoring.add_monitoring_commands(subparsers)
-    cli_viability.add_viability_commands(subparsers)
-    cli_health.add_seed_health_commands(subparsers)
-    cli_transfer.add_transfer_commands(subparsers)
-    cli_access.add_access_commands(subparsers)
+    for register in COMMAND_GROUPS:
+        register(subparsers)
     return parser
 
 

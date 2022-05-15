@@ -43,8 +43,7 @@ class DormancyTreatment(TimestampedRecord):
         """First day the treatment is complete and seed can be tested."""
         return self.treatment_date + datetime.timedelta(days=self.duration_days)
 
-    def derived_fields(self) -> dict[str, object]:
-        return {"end_date": self.end_date.isoformat()}
+    DERIVED = ("end_date",)
 
 
 def _check_linked_test(

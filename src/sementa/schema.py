@@ -685,6 +685,78 @@ MIGRATIONS: tuple[Migration, ...] = (
             # per entity type, so no new audit index is needed.
         ),
     ),
+    (
+        12,
+        "inventory audit and cycle count tables",
+        (
+            """
+            CREATE TABLE inventory_audits (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                chamber_id INTEGER REFERENCES chambers(id),
+                planned_date TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'planned'
+                    CHECK (status IN ('planned','counting',
+                        'completed','cancelled')),
+                auditor TEXT NOT NULL,
+                notes TEXT NOT NULL DEFAULT '',
+                started_date TEXT,
+                completed_date TEXT,
+                waiver_reason TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                -- Lifecycle dates exist exactly when the status says
+                -- they should; a cancelled audit may have started
+                -- but never completed, and a waiver only ever
+                -- explains uncounted lots on a completed audit.
+                CHECK (status != 'planned'
+                    OR (started_date IS NULL AND completed_date IS NULL)),
+                CHECK (status != 'counting'
+                    OR (started_date IS NOT NULL
+                        AND completed_date IS NULL)),
+                CHECK (status != 'completed'
+                    OR (started_date IS NOT NULL
+                        AND completed_date IS NOT NULL
+                        AND completed_date >= started_date)),
+                CHECK (completed_date IS NULL OR status = 'completed'),
+                CHECK (waiver_reason = '' OR status = 'completed')
+            )
+            """,
+            """
+            CREATE TABLE audit_counts (
+                id INTEGER PRIMARY KEY,
+                audit_id INTEGER NOT NULL
+                    REFERENCES inventory_audits(id),
+                lot_id INTEGER NOT NULL REFERENCES seed_lots(id),
+                expected_seeds INTEGER NOT NULL
+                    CHECK (expected_seeds >= 0),
+                counted_seeds INTEGER
+                    CHECK (counted_seeds IS NULL OR counted_seeds >= 0),
+                counted_by TEXT NOT NULL DEFAULT '',
+                counted_date TEXT,
+                resolution TEXT NOT NULL DEFAULT 'unresolved'
+                    CHECK (resolution IN ('unresolved','accepted',
+                        'adjusted','recount')),
+                resolution_note TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                UNIQUE (audit_id, lot_id),
+                -- A count is all-or-nothing: figure, counter and
+                -- date arrive together or not at all, and every
+                -- resolution decision carries its note.
+                CHECK ((counted_seeds IS NULL)
+                    = (counted_date IS NULL)),
+                CHECK ((counted_seeds IS NULL) = (counted_by = '')),
+                CHECK (resolution = 'unresolved'
+                    OR (counted_seeds IS NOT NULL
+                        AND resolution_note != ''))
+            )
+            """,
+            "CREATE INDEX idx_audits_status_planned" " ON inventory_audits(status, planned_date)",
+            "CREATE INDEX idx_audits_chamber"
+            " ON inventory_audits(chamber_id, status, completed_date)",
+            "CREATE INDEX idx_audit_counts_audit" " ON audit_counts(audit_id, resolution)",
+            "CREATE INDEX idx_audit_counts_lot ON audit_counts(lot_id)",
+        ),
+    ),
 )
 
 
