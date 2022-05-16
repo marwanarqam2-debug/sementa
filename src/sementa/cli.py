@@ -24,6 +24,7 @@ from sementa import (
     cli_monitoring,
     cli_operations,
     cli_permits,
+    cli_quality,
     cli_quarantine,
     cli_regeneration,
     cli_registry,
@@ -66,6 +67,7 @@ HANDLERS: dict[str, Handler] = {
     "verify-export": cli_transfer.handle_verify_export,
     "operator": cli_access.handle_operator,
     "inventory": cli_inventory.handle_inventory,
+    "quality": cli_quality.handle_quality,
 }
 
 
@@ -88,6 +90,7 @@ COMMAND_GROUPS = (
     cli_transfer.add_transfer_commands,
     cli_access.add_access_commands,
     cli_inventory.add_inventory_commands,
+    cli_quality.add_quality_commands,
 )
 
 
