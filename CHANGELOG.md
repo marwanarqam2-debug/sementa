@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.15.0] - 2023-12-22
+
+### Added
+
+- Data-quality checks: duplicate accession and taxon candidates with reasons and severity, passport completeness per accession/taxon/family, orphan registry rows, stale accessions, and a quality dashboard
+
+### Changed
+
+- Quality test setup shares duplicate-pair, collecting-pair, and complete-accession helpers instead of repeating accession blocks
+
 ## [0.14.0] - 2023-12-22
 
 ### Added
