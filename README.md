@@ -5,7 +5,8 @@ genetic resources collections: taxa, donors, collecting missions,
 accessions, storage chambers, seed lots, viability (germination)
 testing, regeneration grow-outs, trait characterization, quarantine,
 safety duplication at partner sites, permits, invoicing, storage
-monitoring, inventory audits and cycle counts, viability trend
+monitoring, inventory audits and cycle counts, data-quality and
+duplicate detection, viability trend
 and retest forecasting, seed-health
 testing and dormancy treatments, and distribution under material transfer agreements, with cross-entity rules, reporting, CSV import/export,
 verified backup/restore, MCPD/Darwin Core/JSON transfer formats
@@ -101,6 +102,10 @@ sementa --db collection.db --actor CUR-1 operator summary
   variances resolve by acceptance, adjustment, or recount, and
   overdue audits and unresolved variances surface on the
   compliance dashboard.
+- Data quality: duplicate accession/taxon candidates with reasons
+  and severity, passport completeness per accession/taxon/family,
+  orphan registry rows, and stale accessions, behind one
+  dashboard that can gate a pre-export checklist.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

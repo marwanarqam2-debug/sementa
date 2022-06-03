@@ -266,3 +266,26 @@ audits and exits 1 on repeat disagreement; `inventory shrinkage`
 groups net and gross variance by chamber (unchambered lots group
 separately), with `--only-open` exiting 1 while any variance in
 the grouping is still open.
+
+
+## Data quality checks
+
+Run `quality dashboard` before an export or a distribution round;
+it exits 1 while any check bites and lists attention items worst
+first. `quality duplicates` flags accession pairs that may be one
+gathering recorded twice (identical collecting number within a
+taxon is high severity; same origin and acquisition date medium;
+a fuzzy collecting-number match low, with sequential numbers
+never fuzzy-flagged) and taxon pairs that may be one taxon under
+two spellings or authorities. Candidates are advisory: nothing is
+merged automatically, and deaccessioned accessions are excluded.
+`quality completeness` scores passport fields (origin country,
+collecting number, coordinates, biological status, provenance)
+per accession, or grouped with `--by taxon|family`, least
+complete first. `quality orphans` lists taxa and donors nothing
+points at, empty operational chambers, and recipients who never
+ordered. `quality stale --older-than-days 1095` lists accessions
+with no lot or test activity inside the window, with the reason
+(no lots, no tests, or no recent activity). Every check exits 1
+when it finds something, so the dashboard can gate a scheduled
+job.
