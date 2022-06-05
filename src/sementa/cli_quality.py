@@ -10,82 +10,101 @@ from __future__ import annotations
 import argparse
 
 from sementa import data_quality
-from sementa.cli_support import HandlerResult
+from sementa.cli_support import (
+    Handler,
+    HandlerResult,
+    Subparsers,
+    add_group,
+    cmd,
+    dispatch,
+    flagged,
+)
 from sementa.store import Store
 
+_COMMANDS = (
+    cmd(
+        "duplicates",
+        "duplicate accession/taxon candidates (exit 1 if any)",
+        "--kind=all@accession|taxon|all --similarity=0.85:float ...limit",
+    ),
+    cmd(
+        "completeness",
+        "passport completeness below a percent (exit 1 if any)",
+        "--by=accession@accession|taxon|family --below=100.0:float ...limit",
+    ),
+    cmd("orphans", "unused registry rows, empty chambers (exit 1 if any)"),
+    cmd(
+        "stale",
+        "accessions without recent lot/test activity (exit 1 if any)",
+        "--older-than-days=1095:int ...limit",
+    ),
+    cmd(
+        "dashboard",
+        "all quality checks with severity (exit 1 if any issue)",
+        "--older-than-days=1095:int --similarity=0.85:float",
+    ),
+)
 
-def add_quality_commands(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
-    quality = subparsers.add_parser("quality", help="data-quality and duplicate checks")
-    quality_sub = quality.add_subparsers(dest="quality_command", required=True)
 
-    duplicates = quality_sub.add_parser(
-        "duplicates", help="duplicate accession/taxon candidates (exit 1 if any)"
+def add_quality_commands(subparsers: Subparsers) -> None:
+    add_group(
+        subparsers, "quality", "data-quality and duplicate checks", "quality_command", _COMMANDS
     )
-    duplicates.add_argument("--kind", choices=("accession", "taxon", "all"), default="all")
-    duplicates.add_argument("--similarity", type=float, default=0.85)
-    duplicates.add_argument("--limit", type=int, default=500)
-
-    completeness = quality_sub.add_parser(
-        "completeness", help="passport completeness below a percent (exit 1 if any)"
-    )
-    completeness.add_argument("--by", choices=("accession", "taxon", "family"), default="accession")
-    completeness.add_argument("--below", type=float, default=100.0)
-    completeness.add_argument("--limit", type=int, default=500)
-
-    quality_sub.add_parser("orphans", help="unused registry rows, empty chambers (exit 1 if any)")
-
-    stale = quality_sub.add_parser(
-        "stale", help="accessions without recent lot/test activity (exit 1 if any)"
-    )
-    stale.add_argument("--older-than-days", type=int, default=1095)
-    stale.add_argument("--limit", type=int, default=500)
-
-    dashboard = quality_sub.add_parser(
-        "dashboard", help="all quality checks with severity (exit 1 if any issue)"
-    )
-    dashboard.add_argument("--older-than-days", type=int, default=1095)
-    dashboard.add_argument("--similarity", type=float, default=0.85)
 
 
-def handle_quality(store: Store, args: argparse.Namespace) -> HandlerResult:
-    if args.quality_command == "duplicates":
-        accessions = (
-            data_quality.duplicate_accession_candidates(
-                store, similarity=args.similarity, limit=args.limit
-            )
-            if args.kind in ("accession", "all")
-            else []
+def _duplicates(store: Store, args: argparse.Namespace) -> HandlerResult:
+    accessions = (
+        data_quality.duplicate_accession_candidates(
+            store, similarity=args.similarity, limit=args.limit
         )
-        taxa = (
-            data_quality.duplicate_taxon_candidates(
-                store, similarity=args.similarity, limit=args.limit
-            )
-            if args.kind in ("taxon", "all")
-            else []
+        if args.kind in ("accession", "all")
+        else []
+    )
+    taxa = (
+        data_quality.duplicate_taxon_candidates(store, similarity=args.similarity, limit=args.limit)
+        if args.kind in ("taxon", "all")
+        else []
+    )
+    if args.kind == "accession":
+        return flagged(accessions)
+    if args.kind == "taxon":
+        return flagged(taxa)
+    payload = {"accession_candidates": accessions, "taxon_candidates": taxa}
+    return flagged(payload, when=bool(accessions or taxa))
+
+
+def _completeness(store: Store, args: argparse.Namespace) -> HandlerResult:
+    if args.by == "accession":
+        rows = data_quality.accession_completeness(store, below=args.below, limit=args.limit)
+    else:
+        rows = data_quality.collection_completeness(
+            store, group_by=args.by, below=args.below, limit=args.limit
         )
-        if args.kind == "accession":
-            return accessions, 1 if accessions else 0
-        if args.kind == "taxon":
-            return taxa, 1 if taxa else 0
-        payload = {"accession_candidates": accessions, "taxon_candidates": taxa}
-        return payload, 1 if accessions or taxa else 0
-    if args.quality_command == "completeness":
-        if args.by == "accession":
-            rows = data_quality.accession_completeness(store, below=args.below, limit=args.limit)
-        else:
-            rows = data_quality.collection_completeness(
-                store, group_by=args.by, below=args.below, limit=args.limit
-            )
-        return rows, 1 if rows else 0
-    if args.quality_command == "orphans":
-        orphans = data_quality.orphan_entities(store)
-        return orphans, 1 if any(orphans.values()) else 0
-    if args.quality_command == "stale":
-        rows = data_quality.stale_accessions(
-            store, older_than_days=args.older_than_days, limit=args.limit
-        )
-        return rows, 1 if rows else 0
+    return flagged(rows)
+
+
+def _orphans(store: Store, args: argparse.Namespace) -> HandlerResult:
+    orphans = data_quality.orphan_entities(store)
+    return flagged(orphans, when=any(orphans.values()))
+
+
+def _dashboard(store: Store, args: argparse.Namespace) -> HandlerResult:
     dashboard = data_quality.quality_dashboard(
         store, older_than_days=args.older_than_days, similarity=args.similarity
     )
-    return dashboard, 0 if dashboard["healthy"] else 1
+    return flagged(dashboard, when=not dashboard["healthy"])
+
+
+_HANDLERS: dict[str, Handler] = {
+    "duplicates": _duplicates,
+    "completeness": _completeness,
+    "orphans": _orphans,
+    "stale": lambda s, a: flagged(
+        data_quality.stale_accessions(s, older_than_days=a.older_than_days, limit=a.limit)
+    ),
+    "dashboard": _dashboard,
+}
+
+
+def handle_quality(store: Store, args: argparse.Namespace) -> HandlerResult:
+    return dispatch(args.quality_command, _HANDLERS, store, args)
