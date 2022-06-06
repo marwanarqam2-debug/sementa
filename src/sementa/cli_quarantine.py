@@ -4,153 +4,114 @@ from __future__ import annotations
 
 import argparse
 
-from sementa import declarations, phyto, quarantine, reports
-from sementa.cli_support import HandlerResult, listing_payload, page_arguments, record_result
+from sementa import phyto, quarantine, reports
+from sementa.cli_support import (
+    Handler,
+    HandlerResult,
+    Subparsers,
+    add_group,
+    cmd,
+    dispatch,
+    flagged,
+    listing_payload,
+    pick,
+    record_result,
+)
 from sementa.store import Store
 
+_QUARANTINE = (
+    cmd(
+        "open",
+        "open a case and quarantine the accession",
+        "--code! --accession-id!:int --lot-id:int --reason!@QUARANTINE_REASONS"
+        " --organism= --inspector! --opened-date! ...notes",
+    ),
+    cmd("list", "list quarantine cases", "--status@QUARANTINE_STATUSES --accession-id:int ...page"),
+    cmd("show", "show a case with inspections and treatments", "case_id:int"),
+    cmd(
+        "inspect",
+        "record an inspection",
+        "case_id:int --inspection-date! --inspector! --method!@INSPECTION_METHODS"
+        " --result!@INSPECTION_RESULTS --findings=",
+    ),
+    cmd(
+        "treat",
+        "record a treatment",
+        "case_id:int --treatment-date! --type!@TREATMENT_TYPES>treatment_type"
+        " --details! --applied-by! --withholding-days=0:int",
+    ),
+    cmd("clear", "clear a case on a negative inspection", "case_id:int --cleared-date!"),
+    cmd("condemn", "condemn the material in a case", "case_id:int --reason! --closed-date!"),
+    cmd("stale", "open cases ageing unresolved (exit 1 if any)", "--older-than-days=90:int"),
+    cmd("stats", "quarantine case load and clearance rate"),
+)
+_PHYTO = (
+    cmd(
+        "issue",
+        "record an issued certificate",
+        "--code! --request-id!:int --issuing-authority! --issued-date! --expiry-date!",
+    ),
+    cmd("list", "list certificates", "--request-id:int ...page"),
+    cmd("revoke", "revoke a certificate", "certificate_id:int --reason!"),
+    cmd("expiring", "certificates expiring soon", "--within-days=14:int"),
+)
 
-def add_quarantine_commands(
-    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
-) -> None:
-    group = subparsers.add_parser("quarantine", help="quarantine cases")
-    sub = group.add_subparsers(dest="quarantine_command", required=True)
-    open_case = sub.add_parser("open", help="open a case and quarantine the accession")
-    open_case.add_argument("--code", required=True)
-    open_case.add_argument("--accession-id", required=True, type=int)
-    open_case.add_argument("--lot-id", type=int)
-    open_case.add_argument("--reason", required=True, choices=declarations.QUARANTINE_REASONS)
-    open_case.add_argument("--organism", default="")
-    open_case.add_argument("--inspector", required=True)
-    open_case.add_argument("--opened-date", required=True)
-    open_case.add_argument("--notes", default="")
-    quarantine_cases_parser = sub.add_parser("list", help="list quarantine cases")
-    quarantine_cases_parser.add_argument("--status", choices=declarations.QUARANTINE_STATUSES)
-    quarantine_cases_parser.add_argument("--accession-id", type=int)
-    page_arguments(quarantine_cases_parser)
-    case_show = sub.add_parser("show", help="show a case with inspections and treatments")
-    case_show.add_argument("case_id", type=int)
-    inspect = sub.add_parser("inspect", help="record an inspection")
-    inspect.add_argument("case_id", type=int)
-    inspect.add_argument("--inspection-date", required=True)
-    inspect.add_argument("--inspector", required=True)
-    inspect.add_argument("--method", required=True, choices=declarations.INSPECTION_METHODS)
-    inspect.add_argument("--result", required=True, choices=declarations.INSPECTION_RESULTS)
-    inspect.add_argument("--findings", default="")
-    treat = sub.add_parser("treat", help="record a treatment")
-    treat.add_argument("case_id", type=int)
-    treat.add_argument("--treatment-date", required=True)
-    treat.add_argument(
-        "--type", required=True, choices=declarations.TREATMENT_TYPES, dest="treatment_type"
-    )
-    treat.add_argument("--details", required=True)
-    treat.add_argument("--applied-by", required=True)
-    treat.add_argument("--withholding-days", type=int, default=0)
-    clear = sub.add_parser("clear", help="clear a case on a negative inspection")
-    clear.add_argument("case_id", type=int)
-    clear.add_argument("--cleared-date", required=True)
-    condemn = sub.add_parser("condemn", help="condemn the material in a case")
-    condemn.add_argument("case_id", type=int)
-    condemn.add_argument("--reason", required=True)
-    condemn.add_argument("--closed-date", required=True)
-    stale = sub.add_parser("stale", help="open cases ageing unresolved (exit 1 if any)")
-    stale.add_argument("--older-than-days", type=int, default=90)
-    sub.add_parser("stats", help="quarantine case load and clearance rate")
 
-    cert = subparsers.add_parser("phyto", help="phytosanitary certificates")
-    cert_sub = cert.add_subparsers(dest="phyto_command", required=True)
-    phyto_issue = cert_sub.add_parser("issue", help="record an issued certificate")
-    phyto_issue.add_argument("--code", required=True)
-    phyto_issue.add_argument("--request-id", required=True, type=int)
-    phyto_issue.add_argument("--issuing-authority", required=True)
-    phyto_issue.add_argument("--issued-date", required=True)
-    phyto_issue.add_argument("--expiry-date", required=True)
-    certs = cert_sub.add_parser("list", help="list certificates")
-    certs.add_argument("--request-id", type=int)
-    page_arguments(certs)
-    revoke = cert_sub.add_parser("revoke", help="revoke a certificate")
-    revoke.add_argument("certificate_id", type=int)
-    revoke.add_argument("--reason", required=True)
-    expiring = cert_sub.add_parser("expiring", help="certificates expiring soon")
-    expiring.add_argument("--within-days", type=int, default=14)
+def add_quarantine_commands(subparsers: Subparsers) -> None:
+    add_group(subparsers, "quarantine", "quarantine cases", "quarantine_command", _QUARANTINE)
+    add_group(subparsers, "phyto", "phytosanitary certificates", "phyto_command", _PHYTO)
+
+
+_QUARANTINE_HANDLERS: dict[str, Handler] = {
+    "open": lambda s, a: record_result(
+        quarantine.open_case(
+            s, **pick(a, "code accession_id lot_id reason organism inspector opened_date notes")
+        )
+    ),
+    "list": lambda s, a: listing_payload(
+        quarantine.list_cases(s, a.status, a.accession_id, a.limit, a.offset)
+    ),
+    "show": lambda s, a: (quarantine.case_summary(s, a.case_id), 0),
+    "inspect": lambda s, a: record_result(
+        quarantine.record_inspection(
+            s, a.case_id, **pick(a, "inspection_date inspector method result findings")
+        )
+    ),
+    "treat": lambda s, a: record_result(
+        quarantine.record_treatment(
+            s,
+            a.case_id,
+            **pick(a, "treatment_date treatment_type details applied_by withholding_days"),
+        )
+    ),
+    "clear": lambda s, a: record_result(
+        quarantine.clear_case(s, a.case_id, cleared_date=a.cleared_date)
+    ),
+    "condemn": lambda s, a: record_result(
+        quarantine.condemn_case(s, a.case_id, reason=a.reason, closed_date=a.closed_date)
+    ),
+    "stats": lambda s, a: (reports.quarantine_summary(s), 0),
+    "stale": lambda s, a: flagged(quarantine.stale_cases(s, older_than_days=a.older_than_days)),
+}
+_PHYTO_HANDLERS: dict[str, Handler] = {
+    "issue": lambda s, a: record_result(
+        phyto.issue_certificate(
+            s, **pick(a, "code request_id issuing_authority issued_date expiry_date")
+        )
+    ),
+    "list": lambda s, a: listing_payload(
+        phyto.list_certificates(s, **pick(a, "request_id limit offset"))
+    ),
+    "expiring": lambda s, a: flagged(phyto.expiring_certificates(s, within_days=a.within_days)),
+    "revoke": lambda s, a: record_result(
+        phyto.revoke_certificate(s, a.certificate_id, reason=a.reason)
+    ),
+}
 
 
 def handle_quarantine(store: Store, args: argparse.Namespace) -> HandlerResult:
-    command = args.quarantine_command
-    if command == "open":
-        case = quarantine.open_case(
-            store,
-            code=args.code,
-            accession_id=args.accession_id,
-            lot_id=args.lot_id,
-            reason=args.reason,
-            organism=args.organism,
-            inspector=args.inspector,
-            opened_date=args.opened_date,
-            notes=args.notes,
-        )
-        return record_result(case)
-    if command == "list":
-        cases = quarantine.list_cases(
-            store, args.status, args.accession_id, args.limit, args.offset
-        )
-        return listing_payload(cases)
-    if command == "show":
-        return quarantine.case_summary(store, args.case_id), 0
-    if command == "inspect":
-        inspection = quarantine.record_inspection(
-            store,
-            args.case_id,
-            inspection_date=args.inspection_date,
-            inspector=args.inspector,
-            method=args.method,
-            result=args.result,
-            findings=args.findings,
-        )
-        return record_result(inspection)
-    if command == "treat":
-        treatment = quarantine.record_treatment(
-            store,
-            args.case_id,
-            treatment_date=args.treatment_date,
-            treatment_type=args.treatment_type,
-            details=args.details,
-            applied_by=args.applied_by,
-            withholding_days=args.withholding_days,
-        )
-        return record_result(treatment)
-    if command == "clear":
-        return record_result(
-            quarantine.clear_case(store, args.case_id, cleared_date=args.cleared_date)
-        )
-    if command == "condemn":
-        return record_result(
-            quarantine.condemn_case(
-                store, args.case_id, reason=args.reason, closed_date=args.closed_date
-            )
-        )
-    if command == "stats":
-        return reports.quarantine_summary(store), 0
-    stale = quarantine.stale_cases(store, older_than_days=args.older_than_days)
-    return stale, 1 if stale else 0
+    return dispatch(args.quarantine_command, _QUARANTINE_HANDLERS, store, args)
 
 
 def handle_phyto(store: Store, args: argparse.Namespace) -> HandlerResult:
-    if args.phyto_command == "issue":
-        certificate = phyto.issue_certificate(
-            store,
-            code=args.code,
-            request_id=args.request_id,
-            issuing_authority=args.issuing_authority,
-            issued_date=args.issued_date,
-            expiry_date=args.expiry_date,
-        )
-        return record_result(certificate)
-    if args.phyto_command == "list":
-        certificates = phyto.list_certificates(
-            store, request_id=args.request_id, limit=args.limit, offset=args.offset
-        )
-        return listing_payload(certificates)
-    if args.phyto_command == "expiring":
-        expiring = phyto.expiring_certificates(store, within_days=args.within_days)
-        return expiring, 1 if expiring else 0
-    return record_result(phyto.revoke_certificate(store, args.certificate_id, reason=args.reason))
+    return dispatch(args.phyto_command, _PHYTO_HANDLERS, store, args)
