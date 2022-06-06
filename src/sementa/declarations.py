@@ -169,3 +169,23 @@ INVENTORY_AUDIT_TRANSITIONS: dict[str, tuple[str, ...]] = {
 # 'unresolved' is the state every counted variance starts in; the
 # other three are decisions recorded by resolve_variance.
 AUDIT_COUNT_RESOLUTIONS = ("unresolved", "accepted", "adjusted", "recount")
+
+# Partner agreements: the signed instruments behind donor, recipient,
+# and partner-site relationships. The party kinds name which registry
+# the counterparty lives in; kinds name what the instrument governs.
+AGREEMENT_PARTY_KINDS = ("donor", "recipient", "partner_site")
+AGREEMENT_KINDS = (
+    "material_transfer",
+    "collecting",
+    "exchange",
+    "safety_duplication",
+    "data_sharing",
+    "research",
+)
+PARTNER_AGREEMENT_STATUSES = ("draft", "signed", "expired", "terminated")
+PARTNER_AGREEMENT_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "draft": ("signed", "terminated"),
+    "signed": ("expired", "terminated"),
+    "expired": (),
+    "terminated": (),
+}

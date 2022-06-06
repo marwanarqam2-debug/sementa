@@ -16,6 +16,7 @@ from sementa import (
     __version__,
     access_control,
     cli_access,
+    cli_agreements,
     cli_characterization,
     cli_distribution,
     cli_health,
@@ -68,6 +69,7 @@ HANDLERS: dict[str, Handler] = {
     "operator": cli_access.handle_operator,
     "inventory": cli_inventory.handle_inventory,
     "quality": cli_quality.handle_quality,
+    "agreement": cli_agreements.handle_agreement,
 }
 
 
@@ -91,6 +93,7 @@ COMMAND_GROUPS = (
     cli_access.add_access_commands,
     cli_inventory.add_inventory_commands,
     cli_quality.add_quality_commands,
+    cli_agreements.add_agreement_commands,
 )
 
 

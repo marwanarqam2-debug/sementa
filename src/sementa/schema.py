@@ -757,6 +757,51 @@ MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_audit_counts_lot ON audit_counts(lot_id)",
         ),
     ),
+    (
+        13,
+        "partner agreement tables",
+        (
+            """
+            CREATE TABLE partner_agreements (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                party_kind TEXT NOT NULL
+                    CHECK (party_kind IN ('donor','recipient','partner_site')),
+                donor_id INTEGER REFERENCES donors(id),
+                recipient_id INTEGER REFERENCES recipients(id),
+                partner_site_id INTEGER REFERENCES partner_sites(id),
+                kind TEXT NOT NULL
+                    CHECK (kind IN ('material_transfer','collecting','exchange',
+                        'safety_duplication','data_sharing','research')),
+                reference TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'draft'
+                    CHECK (status IN ('draft','signed','expired','terminated')),
+                signed_date TEXT,
+                expiry_date TEXT,
+                closed_date TEXT,
+                supersedes_id INTEGER REFERENCES partner_agreements(id),
+                terms_summary TEXT NOT NULL DEFAULT '',
+                termination_reason TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                -- Exactly the counterparty column the party kind names.
+                CHECK ((party_kind = 'donor') = (donor_id IS NOT NULL)),
+                CHECK ((party_kind = 'recipient') = (recipient_id IS NOT NULL)),
+                CHECK ((party_kind = 'partner_site')
+                    = (partner_site_id IS NOT NULL)),
+                CHECK (status = 'draft' OR signed_date IS NOT NULL),
+                CHECK (expiry_date IS NULL OR signed_date IS NULL
+                    OR expiry_date > signed_date),
+                CHECK (status != 'terminated' OR termination_reason != ''),
+                CHECK ((status IN ('expired','terminated'))
+                    = (closed_date IS NOT NULL))
+            )
+            """,
+            "CREATE INDEX idx_agreements_party"
+            " ON partner_agreements(party_kind, donor_id, recipient_id, partner_site_id)",
+            "CREATE INDEX idx_agreements_status_expiry"
+            " ON partner_agreements(status, expiry_date)",
+        ),
+    ),
 )
 
 
