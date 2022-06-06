@@ -167,11 +167,16 @@ def _transition(
             target,
             declarations.PARTNER_AGREEMENT_TRANSITIONS,
         )
-        store.status_update(
-            "partner_agreements", target, agreement_id, action, "partner agreement", detail
+        # One UPDATE for status plus its companion fields: the schema
+        # CHECKs tie them together (signed needs signed_date, closed
+        # states need closed_date), so no intermediate row may exist.
+        fields = {"status": target, **(extra or {})}
+        assignments = ", ".join(f"{field} = ?" for field in fields)
+        store.execute(
+            f"UPDATE partner_agreements SET {assignments} WHERE id = ?",  # noqa: S608
+            [*fields.values(), agreement_id],
         )
-        for field, value in (extra or {}).items():
-            store.update_field("partner_agreements", field, value, agreement_id)
+        store.audit(action, "partner agreement", agreement_id, detail)
     return get_agreement(store, agreement_id)
 
 
