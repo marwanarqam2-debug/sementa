@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.16.0] - 2023-12-22
+
+### Added
+
+- Partner agreements: signed instruments for donors, recipients, and partner sites with kind, reference, signed/expiry dates, supersession lineage, termination, expiry sweep, expiring/coverage reports, and a dashboard; safety deposit planning requires a live tracked safety-duplication instrument once any are on record
+
+### Changed
+
+- CLI command groups declare parser specs as data and handlers as dispatch tables (`cli_support` spec grammar, vocabularies resolved from declarations); registry, monitoring, quality, missions, quarantine, and safety groups converted, deleting their hand-written parser and dispatch plumbing
+
 ## [0.15.0] - 2023-12-22
 
 ### Added

@@ -106,6 +106,10 @@ sementa --db collection.db --actor CUR-1 operator summary
   and severity, passport completeness per accession/taxon/family,
   orphan registry rows, and stale accessions, behind one
   dashboard that can gate a pre-export checklist.
+- Agreements: partner instruments (donor, recipient, partner site)
+  carry kind, signed/expiry dates, and supersession lineage;
+  expiring and uncovered parties are reported, and tracked
+  safety-duplication instruments must be live to plan a deposit.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 
