@@ -16,9 +16,10 @@
    `reports.py`, `transfer.py`) — entities as frozen dataclasses,
    cross-entity rules, state machines, derivations. Check-then-write
    rules re-read inside the write lock.
-4. **CLI** (`cli.py`, `cli_registry.py`, `cli_operations.py`,
-   `render.py`) — parse, call, format. Renderers never derive;
-   handlers never contain rules.
+4. **CLI** (`cli.py`, `cli_*.py`, `cli_support.py`, `render.py`) —
+   parse, call, format. Each group declares its parser as a spec
+   string and its handler as a dispatch table in `cli_support`
+   terms; renderers never derive and handlers never contain rules.
 
 ## Invariants
 

@@ -13,7 +13,7 @@ from __future__ import annotations
 import dataclasses
 import datetime
 
-from sementa import accessions, declarations, validation
+from sementa import accessions, agreements, declarations, validation
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.lots import create_lot, get_lot, require_live_lot, status_after_quantity
 from sementa.records import TimestampedRecord, records_from_rows
@@ -147,6 +147,10 @@ def plan_deposit(
                 f"site {site.code} agreement is {site.agreement_status};"
                 " deposits need a signed agreement"
             )
+        # Once safety-duplication instruments are tracked for the
+        # site, one of them must actually be live; the registry
+        # status alone no longer authorises a deposit.
+        agreements.check_live_agreement(store, "partner_site", site_id, kind="safety_duplication")
         duplicate = store.fetch_one(
             "SELECT id FROM safety_deposits WHERE accession_id = ? AND site_id = ?"
             " AND status IN ('planned','shipped','stored','verified')",

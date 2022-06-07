@@ -289,3 +289,22 @@ with no lot or test activity inside the window, with the reason
 (no lots, no tests, or no recent activity). Every check exits 1
 when it finds something, so the dashboard can gate a scheduled
 job.
+
+## Partner agreements
+
+Registry rows carry a coarse agreement status; `agreement add`
+records the instrument itself -- party (`--party-kind
+donor|recipient|partner_site`, `--party-id`), `--kind`
+(material_transfer, collecting, exchange, safety_duplication,
+data_sharing, research), reference, and terms. Drafts are signed
+with `agreement sign ID --signed-date DATE --expiry-date DATE`;
+`agreement renew ID --code NEW --signed-date DATE` creates the
+successor instrument linked to the one it supersedes, and
+`agreement terminate ID --reason ...` closes one early.
+`agreement expiring` lists signed instruments nearing expiry,
+`agreement expire-overdue` closes those already past it, and
+`agreement coverage` / `agreement dashboard` show which donors,
+recipients, and partner sites have no live agreement at all (exit 1
+while any). Once safety-duplication instruments are tracked for a
+partner site, planning a deposit there requires one of them to be
+live; sites with none on record keep the registry-status rule.

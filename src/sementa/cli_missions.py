@@ -1,175 +1,131 @@
 """CLI handlers for collecting missions and their itinerary depth.
 
-Extracted from cli_registry.py, which keeps taxa, donors, accessions,
-and chambers; the mission parser and handler move here unchanged
-(add/list/show/transition, same flags, same dest) and gain the site,
-participant, readiness, conflict, and yield subcommands. Handlers
-parse, call, and format only; every rule lives in missions.py and
-mission_sites.py. Readiness and conflicts follow the house negative-
-answer convention: exit 1 when the answer is "not ready" / "yes,
-double-booked", like monitoring alerts and expiring permits.
+Handlers parse, call, and format only; every rule lives in
+missions.py and mission_sites.py. Readiness and conflicts follow
+the house negative-answer convention: exit 1 when the answer is
+"not ready" / "yes, double-booked", like monitoring alerts.
 """
 
 from __future__ import annotations
 
 import argparse
 
-from sementa import declarations, mission_planning, mission_sites, missions
-from sementa.cli_support import HandlerResult, listing_payload, page_arguments, record_result
+from sementa import mission_planning, mission_sites, missions
+from sementa.cli_support import (
+    Handler,
+    HandlerResult,
+    Subparsers,
+    add_group,
+    cmd,
+    dispatch,
+    flagged,
+    listing_payload,
+    pick,
+    record_result,
+)
 from sementa.store import Store
 
+_COMMANDS = (
+    cmd(
+        "add",
+        "plan a collecting mission",
+        "--code! --title! --lead-collector! --start-date! --end-date!"
+        " --region= --country= --permit-reference=",
+    ),
+    cmd("list", "list missions", "--status@MISSION_STATUSES ...page"),
+    cmd("show", "show a mission with its accession count", "mission_id:int"),
+    cmd("transition", "move a mission's status", "mission_id:int status@MISSION_STATUSES"),
+    cmd(
+        "site-add",
+        "plan a collecting site on a mission",
+        "mission_id:int --code! --name! --planned-date --latitude:float --longitude:float"
+        " --habitat= --target-taxon-id:int ...notes",
+    ),
+    cmd("sites", "list a mission's sites in itinerary order", "mission_id:int"),
+    cmd(
+        "site-visit",
+        "record a site visit and its yield",
+        "site_id:int --visited-date! --collections-made=0:int ...notes",
+    ),
+    cmd("site-skip", "skip a planned site, with reason", "site_id:int --reason!"),
+    cmd(
+        "participant-add",
+        "add a person to a mission's roster",
+        "mission_id:int --name! --role!@MISSION_PARTICIPANT_ROLES --organisation= --contact-email=",
+    ),
+    cmd("participants", "list a mission's roster", "mission_id:int"),
+    cmd(
+        "participant-remove",
+        "remove a person from a planned mission's roster",
+        "participant_id:int",
+    ),
+    cmd("readiness", "check permit, sites, and roster (exit 1 if not ready)", "mission_id:int"),
+    cmd("conflicts", "overlapping missions claiming the team (exit 1 if any)", "mission_id:int"),
+    cmd("site-yield", "collections made per site against accessions registered", "mission_id:int"),
+)
 
-def add_mission_commands(
-    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
-) -> None:
-    mission = subparsers.add_parser("mission", help="manage collecting missions")
-    mission_sub = mission.add_subparsers(dest="mission_command", required=True)
-    mission_add = mission_sub.add_parser("add", help="plan a collecting mission")
-    mission_add.add_argument("--code", required=True)
-    mission_add.add_argument("--title", required=True)
-    mission_add.add_argument("--lead-collector", required=True)
-    mission_add.add_argument("--start-date", required=True)
-    mission_add.add_argument("--end-date", required=True)
-    mission_add.add_argument("--region", default="")
-    mission_add.add_argument("--country", default="")
-    mission_add.add_argument("--permit-reference", default="")
-    missions_parser = mission_sub.add_parser("list", help="list missions")
-    missions_parser.add_argument("--status", choices=declarations.MISSION_STATUSES)
-    page_arguments(missions_parser)
-    mission_show = mission_sub.add_parser("show", help="show a mission with its accession count")
-    mission_show.add_argument("mission_id", type=int)
-    transition = mission_sub.add_parser("transition", help="move a mission's status")
-    transition.add_argument("mission_id", type=int)
-    transition.add_argument("status", choices=declarations.MISSION_STATUSES)
 
-    site_add = mission_sub.add_parser("site-add", help="plan a collecting site on a mission")
-    site_add.add_argument("mission_id", type=int)
-    site_add.add_argument("--code", required=True)
-    site_add.add_argument("--name", required=True)
-    site_add.add_argument("--planned-date")
-    site_add.add_argument("--latitude", type=float)
-    site_add.add_argument("--longitude", type=float)
-    site_add.add_argument("--habitat", default="")
-    site_add.add_argument("--target-taxon-id", type=int)
-    site_add.add_argument("--notes", default="")
-    sites = mission_sub.add_parser("sites", help="list a mission's sites in itinerary order")
-    sites.add_argument("mission_id", type=int)
-    site_visit = mission_sub.add_parser("site-visit", help="record a site visit and its yield")
-    site_visit.add_argument("site_id", type=int)
-    site_visit.add_argument("--visited-date", required=True)
-    site_visit.add_argument("--collections-made", type=int, default=0)
-    site_visit.add_argument("--notes", default="")
-    site_skip = mission_sub.add_parser("site-skip", help="skip a planned site, with reason")
-    site_skip.add_argument("site_id", type=int)
-    site_skip.add_argument("--reason", required=True)
+def add_mission_commands(subparsers: Subparsers) -> None:
+    add_group(subparsers, "mission", "manage collecting missions", "mission_command", _COMMANDS)
 
-    participant_add = mission_sub.add_parser(
-        "participant-add", help="add a person to a mission's roster"
-    )
-    participant_add.add_argument("mission_id", type=int)
-    participant_add.add_argument("--name", required=True)
-    participant_add.add_argument(
-        "--role", required=True, choices=declarations.MISSION_PARTICIPANT_ROLES
-    )
-    participant_add.add_argument("--organisation", default="")
-    participant_add.add_argument("--contact-email", default="")
-    participants = mission_sub.add_parser("participants", help="list a mission's roster")
-    participants.add_argument("mission_id", type=int)
-    participant_remove = mission_sub.add_parser(
-        "participant-remove", help="remove a person from a planned mission's roster"
-    )
-    participant_remove.add_argument("participant_id", type=int)
 
-    readiness = mission_sub.add_parser(
-        "readiness", help="check permit, sites, and roster (exit 1 if not ready)"
-    )
-    readiness.add_argument("mission_id", type=int)
-    conflicts = mission_sub.add_parser(
-        "conflicts", help="overlapping missions claiming the team (exit 1 if any)"
-    )
-    conflicts.add_argument("mission_id", type=int)
-    site_yield = mission_sub.add_parser(
-        "site-yield", help="collections made per site against accessions registered"
-    )
-    site_yield.add_argument("mission_id", type=int)
+def _show(store: Store, args: argparse.Namespace) -> HandlerResult:
+    mission = missions.get_mission(store, args.mission_id)
+    payload = mission.as_dict()
+    payload["accession_count"] = missions.mission_accession_count(store, mission.id)
+    return payload, 0
+
+
+def _remove_participant(store: Store, args: argparse.Namespace) -> HandlerResult:
+    mission_sites.remove_participant(store, args.participant_id)
+    return {"removed_participant_id": args.participant_id}, 0
+
+
+def _readiness(store: Store, args: argparse.Namespace) -> HandlerResult:
+    readiness = mission_planning.mission_readiness(store, args.mission_id)
+    return flagged(readiness, when=not readiness["ready"])
+
+
+_HANDLERS: dict[str, Handler] = {
+    "add": lambda s, a: record_result(
+        missions.create_mission(
+            s,
+            **pick(
+                a, "code title lead_collector start_date end_date region country permit_reference"
+            ),
+        )
+    ),
+    "show": _show,
+    "list": lambda s, a: listing_payload(
+        missions.list_missions(s, **pick(a, "status limit offset"))
+    ),
+    "transition": lambda s, a: record_result(
+        missions.transition_mission(s, a.mission_id, a.status)
+    ),
+    "site-add": lambda s, a: record_result(
+        mission_sites.add_site(
+            s,
+            a.mission_id,
+            **pick(a, "code name planned_date latitude longitude habitat target_taxon_id notes"),
+        )
+    ),
+    "sites": lambda s, a: listing_payload(mission_sites.list_sites(s, a.mission_id)),
+    "site-visit": lambda s, a: record_result(
+        mission_sites.visit_site(s, a.site_id, **pick(a, "visited_date collections_made notes"))
+    ),
+    "site-skip": lambda s, a: record_result(mission_sites.skip_site(s, a.site_id, reason=a.reason)),
+    "participant-add": lambda s, a: record_result(
+        mission_sites.add_participant(
+            s, a.mission_id, **pick(a, "name role organisation contact_email")
+        )
+    ),
+    "participants": lambda s, a: listing_payload(mission_sites.list_participants(s, a.mission_id)),
+    "participant-remove": _remove_participant,
+    "readiness": _readiness,
+    "conflicts": lambda s, a: flagged(mission_planning.itinerary_conflicts(s, a.mission_id)),
+    "site-yield": lambda s, a: (mission_planning.site_yield_summary(s, a.mission_id), 0),
+}
 
 
 def handle_mission(store: Store, args: argparse.Namespace) -> HandlerResult:
-    command = args.mission_command
-    if command == "add":
-        mission = missions.create_mission(
-            store,
-            code=args.code,
-            title=args.title,
-            lead_collector=args.lead_collector,
-            start_date=args.start_date,
-            end_date=args.end_date,
-            region=args.region,
-            country=args.country,
-            permit_reference=args.permit_reference,
-        )
-        return record_result(mission)
-    if command == "show":
-        mission = missions.get_mission(store, args.mission_id)
-        payload = mission.as_dict()
-        payload["accession_count"] = missions.mission_accession_count(store, mission.id)
-        return payload, 0
-    if command == "list":
-        missions_rows = missions.list_missions(
-            store, status=args.status, limit=args.limit, offset=args.offset
-        )
-        return listing_payload(missions_rows)
-    if command == "transition":
-        return record_result(missions.transition_mission(store, args.mission_id, args.status))
-    if command == "site-add":
-        return record_result(
-            mission_sites.add_site(
-                store,
-                args.mission_id,
-                code=args.code,
-                name=args.name,
-                planned_date=args.planned_date,
-                latitude=args.latitude,
-                longitude=args.longitude,
-                habitat=args.habitat,
-                target_taxon_id=args.target_taxon_id,
-                notes=args.notes,
-            )
-        )
-    if command == "sites":
-        return listing_payload(mission_sites.list_sites(store, args.mission_id))
-    if command == "site-visit":
-        return record_result(
-            mission_sites.visit_site(
-                store,
-                args.site_id,
-                visited_date=args.visited_date,
-                collections_made=args.collections_made,
-                notes=args.notes,
-            )
-        )
-    if command == "site-skip":
-        return record_result(mission_sites.skip_site(store, args.site_id, reason=args.reason))
-    if command == "participant-add":
-        return record_result(
-            mission_sites.add_participant(
-                store,
-                args.mission_id,
-                name=args.name,
-                role=args.role,
-                organisation=args.organisation,
-                contact_email=args.contact_email,
-            )
-        )
-    if command == "participants":
-        return listing_payload(mission_sites.list_participants(store, args.mission_id))
-    if command == "participant-remove":
-        mission_sites.remove_participant(store, args.participant_id)
-        return {"removed_participant_id": args.participant_id}, 0
-    if command == "readiness":
-        readiness = mission_planning.mission_readiness(store, args.mission_id)
-        return readiness, 0 if readiness["ready"] else 1
-    if command == "conflicts":
-        conflicts = mission_planning.itinerary_conflicts(store, args.mission_id)
-        return conflicts, 1 if conflicts else 0
-    return mission_planning.site_yield_summary(store, args.mission_id), 0
+    return dispatch(args.mission_command, _HANDLERS, store, args)
