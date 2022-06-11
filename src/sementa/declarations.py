@@ -6,8 +6,6 @@ them, and validation refuses anything outside them, so a status can
 never exist in one layer and be unknown in another.
 """
 
-from __future__ import annotations
-
 STORAGE_BEHAVIOURS = ("orthodox", "recalcitrant", "intermediate", "unknown")
 MATING_SYSTEMS = ("selfing", "outcrossing", "mixed", "apomictic", "unknown")
 LIFE_FORMS = ("annual", "biennial", "perennial", "unknown")
@@ -189,3 +187,6 @@ PARTNER_AGREEMENT_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "expired": (),
     "terminated": (),
 }
+
+VIABILITY_GROUPINGS = ("method", "purpose", "analyst", "storage_behaviour", "family")
+OPERATOR_CHECK_ACTIONS = ("read", "mutate", "privileged", "admin")

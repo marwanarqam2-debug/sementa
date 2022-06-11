@@ -1,138 +1,106 @@
 """CLI handlers for distribution: recipients and requests under MTA.
 
-Extracted from cli_operations, which keeps lots, reports, and
-transfer; distribution is its own workflow with its own rules.
+Request show accepts an id or a code; transition answers with the
+full summary so the operator sees items, fees, and state together
+after every move.
 """
-
-from __future__ import annotations
 
 import argparse
 
-from sementa import declarations, distribution, parties
-from sementa.cli_support import HandlerResult, listing_payload, page_arguments, record_result
+from sementa import cli_support as cli
+from sementa import distribution, parties
 from sementa.store import Store
 
+_RECIPIENT = (
+    (
+        "add",
+        "register a recipient",
+        "--code! --name! --type!@RECIPIENT_TYPES>recipient_type --country= --contact-email=",
+    ),
+    ("list", "list recipients", "--status@RECIPIENT_STATUSES ...page"),
+    ("status", "activate or suspend a recipient", "recipient_id:int status@RECIPIENT_STATUSES"),
+)
+_DISTRIBUTION = (
+    (
+        "add",
+        "open a distribution request",
+        "--code! --recipient-id!:int --purpose!@DISTRIBUTION_PURPOSES --requested-date!"
+        " --fee-per-item=0~usd --shipping=0~usd",
+    ),
+    ("list", "list distribution requests", "--status@REQUEST_STATUSES --recipient-id:int ...page"),
+    ("show", "show a request with items and total", "request~request-ref"),
+    (
+        "add-item",
+        "add a seed lot to a draft request",
+        "request_id:int --lot-id!:int --quantity-seeds!:int",
+    ),
+    ("remove-item", "remove an item from a draft", "request_id:int item_id:int"),
+    (
+        "transition",
+        "move a request's status",
+        "request_id:int status@REQUEST_STATUSES --waiver-reason=",
+    ),
+    (
+        "mta",
+        "record material transfer agreement state",
+        "request_id:int --reference= --status!@MTA_STATUSES",
+    ),
+    ("payment", "record payment state", "request_id:int payment_status@PAYMENT_STATUSES"),
+)
 
-def add_distribution_commands(
-    subparsers: argparse._SubParsersAction[argparse.ArgumentParser],
-) -> None:
-    recipient = subparsers.add_parser("recipient", help="manage distribution recipients")
-    recipient_sub = recipient.add_subparsers(dest="recipient_command", required=True)
-    recipient_add = recipient_sub.add_parser("add", help="register a recipient")
-    recipient_add.add_argument("--code", required=True)
-    recipient_add.add_argument("--name", required=True)
-    recipient_add.add_argument(
-        "--type", required=True, choices=declarations.RECIPIENT_TYPES, dest="recipient_type"
+
+def _add_request(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
+    request = distribution.create_request(
+        store, **cli.pick(args, "code recipient_id purpose requested_date fee_per_item shipping")
     )
-    recipient_add.add_argument("--country", default="")
-    recipient_add.add_argument("--contact-email", default="")
-    recipients_parser = recipient_sub.add_parser("list", help="list recipients")
-    recipients_parser.add_argument("--status", choices=declarations.RECIPIENT_STATUSES)
-    page_arguments(recipients_parser)
-    recipient_status = recipient_sub.add_parser("status", help="activate or suspend a recipient")
-    recipient_status.add_argument("recipient_id", type=int)
-    recipient_status.add_argument("status", choices=declarations.RECIPIENT_STATUSES)
-
-    request = subparsers.add_parser("distribution", help="distribution requests")
-    request_sub = request.add_subparsers(dest="distribution_command", required=True)
-    request_add = request_sub.add_parser("add", help="open a distribution request")
-    request_add.add_argument("--code", required=True)
-    request_add.add_argument("--recipient-id", required=True, type=int)
-    request_add.add_argument("--purpose", required=True, choices=declarations.DISTRIBUTION_PURPOSES)
-    request_add.add_argument("--requested-date", required=True)
-    request_add.add_argument("--fee-per-item", default="0", help="USD amount, exact cents")
-    request_add.add_argument("--shipping", default="0", help="USD amount, exact cents")
-    distribution_requests_parser = request_sub.add_parser("list", help="list distribution requests")
-    distribution_requests_parser.add_argument("--status", choices=declarations.REQUEST_STATUSES)
-    distribution_requests_parser.add_argument("--recipient-id", type=int)
-    page_arguments(distribution_requests_parser)
-    request_show = request_sub.add_parser("show", help="show a request with items and total")
-    request_show.add_argument("request", help="request id or code")
-    item = request_sub.add_parser("add-item", help="add a seed lot to a draft request")
-    item.add_argument("request_id", type=int)
-    item.add_argument("--lot-id", required=True, type=int)
-    item.add_argument("--quantity-seeds", required=True, type=int)
-    remove = request_sub.add_parser("remove-item", help="remove an item from a draft")
-    remove.add_argument("request_id", type=int)
-    remove.add_argument("item_id", type=int)
-    transition = request_sub.add_parser("transition", help="move a request's status")
-    transition.add_argument("request_id", type=int)
-    transition.add_argument("status", choices=declarations.REQUEST_STATUSES)
-    transition.add_argument("--waiver-reason", default="")
-    mta = request_sub.add_parser("mta", help="record material transfer agreement state")
-    mta.add_argument("request_id", type=int)
-    mta.add_argument("--reference", default="")
-    mta.add_argument("--status", required=True, choices=declarations.MTA_STATUSES)
-    payment = request_sub.add_parser("payment", help="record payment state")
-    payment.add_argument("request_id", type=int)
-    payment.add_argument("payment_status", choices=declarations.PAYMENT_STATUSES)
+    return request.as_dict(item_count=0), 0
 
 
-def handle_recipient(store: Store, args: argparse.Namespace) -> HandlerResult:
-    if args.recipient_command == "add":
-        recipient = parties.create_recipient(
-            store,
-            code=args.code,
-            name=args.name,
-            recipient_type=args.recipient_type,
-            country=args.country,
-            contact_email=args.contact_email,
-        )
-        return record_result(recipient)
-    if args.recipient_command == "list":
-        recipients_rows = parties.list_recipients(
-            store, status=args.status, limit=args.limit, offset=args.offset
-        )
-        return listing_payload(recipients_rows)
-    recipient = parties.set_recipient_status(store, args.recipient_id, args.status)
-    return record_result(recipient)
+def _show_request(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
+    request_id = (
+        int(args.request)
+        if str(args.request).isdigit()
+        else distribution.get_request_by_code(store, args.request).id
+    )
+    return distribution.request_summary(store, request_id), 0
 
 
-def handle_distribution(store: Store, args: argparse.Namespace) -> HandlerResult:
-    if args.distribution_command == "add":
-        request = distribution.create_request(
-            store,
-            code=args.code,
-            recipient_id=args.recipient_id,
-            purpose=args.purpose,
-            requested_date=args.requested_date,
-            fee_per_item=args.fee_per_item,
-            shipping=args.shipping,
-        )
-        return request.as_dict(item_count=0), 0
-    if args.distribution_command == "list":
-        requests = distribution.list_requests(
-            store,
-            status=args.status,
-            recipient_id=args.recipient_id,
-            limit=args.limit,
-            offset=args.offset,
-        )
-        return listing_payload(requests)
-    if args.distribution_command == "show":
-        request_id = (
-            int(args.request)
-            if str(args.request).isdigit()
-            else distribution.get_request_by_code(store, args.request).id
-        )
-        return distribution.request_summary(store, request_id), 0
-    if args.distribution_command == "add-item":
-        item = distribution.add_item(
-            store, args.request_id, lot_id=args.lot_id, quantity_seeds=args.quantity_seeds
-        )
-        return record_result(item)
-    if args.distribution_command == "remove-item":
-        distribution.remove_item(store, args.request_id, args.item_id)
-        return {"removed_item": args.item_id}, 0
-    if args.distribution_command == "transition":
-        request = distribution.transition_request(
-            store, args.request_id, args.status, waiver_reason=args.waiver_reason
-        )
-        return distribution.request_summary(store, request.id), 0
-    if args.distribution_command == "mta":
-        request = distribution.set_mta(
-            store, args.request_id, reference=args.reference, status=args.status
-        )
-        return record_result(request)
+def _remove_item(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
+    distribution.remove_item(store, args.request_id, args.item_id)
+    return {"removed_item": args.item_id}, 0
+
+
+def _transition(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
+    request = distribution.transition_request(
+        store, args.request_id, args.status, waiver_reason=args.waiver_reason
+    )
+    return distribution.request_summary(store, request.id), 0
+
+
+def _payment(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     request = distribution.set_payment(store, args.request_id, args.payment_status)
     return distribution.request_summary(store, request.id), 0
+
+
+_RECIPIENT_HANDLERS: dict[str, cli.Handler] = {
+    "add": cli.record(parties.create_recipient, "code name recipient_type country contact_email"),
+    "list": cli.listing(parties.list_recipients, "status limit offset"),
+    "status": cli.record(parties.set_recipient_status, by="recipient_id", pos="status"),
+}
+_DISTRIBUTION_HANDLERS: dict[str, cli.Handler] = {
+    "add": _add_request,
+    "list": cli.listing(distribution.list_requests, "status recipient_id limit offset"),
+    "show": _show_request,
+    "add-item": cli.record(distribution.add_item, "lot_id quantity_seeds", by="request_id"),
+    "remove-item": _remove_item,
+    "transition": _transition,
+    "mta": cli.record(distribution.set_mta, "reference status", by="request_id"),
+    "payment": _payment,
+}
+
+RECIPIENT = cli.Group(
+    "recipient", "manage distribution recipients", _RECIPIENT, _RECIPIENT_HANDLERS
+)
+DISTRIBUTION = cli.Group(
+    "distribution", "distribution requests", _DISTRIBUTION, _DISTRIBUTION_HANDLERS
+)

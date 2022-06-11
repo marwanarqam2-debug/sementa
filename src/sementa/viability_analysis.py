@@ -198,7 +198,7 @@ def compare_tests(first: ViabilityTest, second: ViabilityTest) -> dict[str, obje
     }
 
 
-GROUPINGS = ("method", "purpose", "analyst", "storage_behaviour", "family")
+GROUPINGS = declarations.VIABILITY_GROUPINGS
 
 
 def grouped_summary(store: Store, group_by: str) -> list[dict[str, object]]:

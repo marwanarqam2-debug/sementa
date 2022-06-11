@@ -1,50 +1,42 @@
-"""CLI handlers for partner agreements: spec, dispatch, format."""
+"""CLI handlers for partner agreements: spec, dispatch, format.
 
-from __future__ import annotations
+Expiring, coverage, and dashboard are negative answers (exit 1
+while instruments need renewal or parties are uncovered), matching
+the report convention used across the CLI.
+"""
 
 import argparse
 
 from sementa import agreements
-from sementa.cli_support import (
-    Handler,
-    HandlerResult,
-    Subparsers,
-    add_group,
-    cmd,
-    dispatch,
-    flagged,
-    listing_payload,
-    pick,
-    record_result,
-)
+from sementa import cli_support as cli
 from sementa.store import Store
 
 _COMMANDS = (
-    cmd(
+    (
         "add",
         "record a partner agreement",
         "--code! --party-kind!@AGREEMENT_PARTY_KINDS --party-id!:int --kind!@AGREEMENT_KINDS"
         " --reference= --status=draft@draft|signed --signed-date --expiry-date --terms=",
     ),
-    cmd(
+    (
         "list",
         "list partner agreements",
         "--status@PARTNER_AGREEMENT_STATUSES --party-kind@AGREEMENT_PARTY_KINDS"
         " --kind@AGREEMENT_KINDS ...page",
     ),
-    cmd("show", "show one agreement", "agreement_id:int"),
-    cmd("sign", "sign a draft agreement", "agreement_id:int --signed-date! --expiry-date"),
-    cmd("terminate", "terminate an agreement with reason", "agreement_id:int --reason!"),
-    cmd(
+    ("show", "show one agreement", "agreement_id:int"),
+    ("sign", "sign a draft agreement", "agreement_id:int --signed-date! --expiry-date"),
+    ("terminate", "terminate an agreement with reason", "agreement_id:int --reason!"),
+    (
         "renew",
         "renew a signed or expired agreement",
         "agreement_id:int --code! --signed-date! --expiry-date --reference=",
     ),
-    cmd("party", "agreements for one party", "party_kind@AGREEMENT_PARTY_KINDS party_id:int"),
-    cmd("expiring", "signed agreements expiring soon (exit 1 if any)", "--within-days=90:int"),
-    cmd("expire-overdue", "close signed agreements past expiry (exit 1 if any)"),
-    cmd("coverage", "parties without a live agreement (exit 1 if any)"),
-    cmd(
+    ("party", "agreements for one party", "party_kind@AGREEMENT_PARTY_KINDS party_id:int"),
+    ("expiring", "signed agreements expiring soon (exit 1 if any)", "--within-days=90:int"),
+    ("expire-overdue", "close signed agreements past expiry (exit 1 if any)"),
+    ("coverage", "parties without a live agreement (exit 1 if any)"),
+    (
         "dashboard",
         "agreement counts, expiry, coverage (exit 1 if attention)",
         "--within-days=90:int",
@@ -52,49 +44,37 @@ _COMMANDS = (
 )
 
 
-def add_agreement_commands(subparsers: Subparsers) -> None:
-    add_group(subparsers, "agreement", "partner agreements", "agreement_command", _COMMANDS)
-
-
-def _add(store: Store, args: argparse.Namespace) -> HandlerResult:
+def _add(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     agreement = agreements.create_agreement(
         store,
         terms_summary=args.terms,
-        **pick(args, "code party_kind party_id kind reference status signed_date expiry_date"),
+        **cli.pick(args, "code party_kind party_id kind reference status signed_date expiry_date"),
     )
-    return record_result(agreement)
+    return cli.record_result(agreement)
 
 
-def _coverage(store: Store, args: argparse.Namespace) -> HandlerResult:
+def _coverage(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     coverage = agreements.agreement_coverage(store)
-    return flagged(coverage, when=bool(coverage["uncovered_total"]))
+    return cli.flagged(coverage, when=bool(coverage["uncovered_total"]))
 
 
-def _dashboard(store: Store, args: argparse.Namespace) -> HandlerResult:
+def _dashboard(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     dashboard = agreements.agreement_dashboard(store, within_days=args.within_days)
-    return flagged(dashboard, when=not dashboard["healthy"])
+    return cli.flagged(dashboard, when=not dashboard["healthy"])
 
 
-_HANDLERS: dict[str, Handler] = {
+_HANDLERS: dict[str, cli.Handler] = {
     "add": _add,
-    "list": lambda s, a: listing_payload(
-        agreements.list_agreements(s, **pick(a, "status party_kind kind limit offset"))
+    "list": cli.listing(agreements.list_agreements, "status party_kind kind limit offset"),
+    "show": cli.record(agreements.get_agreement, by="agreement_id"),
+    "sign": cli.record(agreements.sign_agreement, "signed_date expiry_date", by="agreement_id"),
+    "terminate": cli.record(agreements.terminate_agreement, "reason", by="agreement_id"),
+    "renew": cli.record(
+        agreements.renew_agreement, "code signed_date expiry_date reference", by="agreement_id"
     ),
-    "show": lambda s, a: record_result(agreements.get_agreement(s, a.agreement_id)),
-    "sign": lambda s, a: record_result(
-        agreements.sign_agreement(s, a.agreement_id, **pick(a, "signed_date expiry_date"))
-    ),
-    "terminate": lambda s, a: record_result(
-        agreements.terminate_agreement(s, a.agreement_id, reason=a.reason)
-    ),
-    "renew": lambda s, a: record_result(
-        agreements.renew_agreement(
-            s, a.agreement_id, **pick(a, "code signed_date expiry_date reference")
-        )
-    ),
-    "party": lambda s, a: listing_payload(agreements.party_agreements(s, a.party_kind, a.party_id)),
-    "expiring": lambda s, a: flagged(agreements.expiring_agreements(s, within_days=a.within_days)),
-    "expire-overdue": lambda s, a: flagged(
+    "party": cli.listing(agreements.party_agreements, by="party_kind", pos="party_id"),
+    "expiring": cli.flagged_answer(agreements.expiring_agreements, "within_days"),
+    "expire-overdue": lambda s, a: cli.flagged(
         [agreement.as_dict() for agreement in agreements.expire_overdue(s)]
     ),
     "coverage": _coverage,
@@ -102,5 +82,4 @@ _HANDLERS: dict[str, Handler] = {
 }
 
 
-def handle_agreement(store: Store, args: argparse.Namespace) -> HandlerResult:
-    return dispatch(args.agreement_command, _HANDLERS, store, args)
+GROUP = cli.Group("agreement", "partner agreements", _COMMANDS, _HANDLERS)

@@ -12,8 +12,6 @@ agreements on record: a party with none keeps the registry-status
 behaviour it had before instruments were tracked.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 

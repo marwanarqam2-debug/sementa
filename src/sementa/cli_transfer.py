@@ -1,4 +1,3 @@
-# ===== src/sementa/cli_transfer.py =====
 """CLI handlers for import/export, backup/restore, and audit.
 
 Extracted from cli_operations so the transfer surface (formats,
@@ -8,8 +7,6 @@ size budget. The legacy spellings keep working unchanged:
 ``import FILE [--donor-id N]`` still the accession CSV import.
 """
 
-from __future__ import annotations
-
 import argparse
 import json
 import pathlib
@@ -17,9 +14,9 @@ import sys
 import typing
 from collections.abc import Callable
 
+from sementa import cli_support as cli
 from sementa import reports, transfer, transfer_formats, transfer_import
 from sementa.accessions import count_accessions
-from sementa.cli_support import HandlerResult, page_arguments
 from sementa.errors import ValidationError
 from sementa.store import Store, write_owner_only_text
 from sementa.transfer import ACCESSION_COLUMNS
@@ -35,43 +32,31 @@ _BUNDLE_EXPORTS: dict[str, Callable[[Store], ExportBundle]] = {
 }
 
 
-def add_transfer_commands(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
-    export = subparsers.add_parser("export", help="export collection data")
-    export.add_argument(
-        "--format",
-        default="csv",
-        choices=EXPORT_FORMATS,
-        help="csv (default), mcpd, json, lots, viability, or dwc",
-    )
-    export.add_argument("--output", help="write to this file instead of stdout")
-    export.add_argument(
-        "--manifest-output", help="write the sha256/row-count manifest to this file"
-    )
-    importing = subparsers.add_parser("import", help="import accessions")
-    importing.add_argument("input", help="input file path, or - for stdin")
-    importing.add_argument("--format", default="csv", choices=("csv", "json"))
-    importing.add_argument(
-        "--donor-id", type=int, help="donor for donation rows without a donor code"
-    )
-    importing.add_argument(
-        "--dry-run", action="store_true", help="validate against this database, write nothing"
-    )
-    verify = subparsers.add_parser(
-        "verify-export", help="check an export file against its manifest"
-    )
-    verify.add_argument("input", help="export file path")
-    verify.add_argument("manifest", help="manifest JSON file path")
+_COMMANDS = (
+    (
+        "export",
+        "export collection data",
+        "--format=csv@csv|mcpd|json|lots|viability|dwc~export-format"
+        " --output~output-file --manifest-output~manifest-output",
+    ),
+    (
+        "import",
+        "import accessions",
+        "input~input-file --format=csv@csv|json --donor-id:int~donor-fallback --dry-run+~dry-run",
+    ),
+    (
+        "verify-export",
+        "check an export file against its manifest",
+        "input~export-file manifest~manifest-file",
+    ),
+    ("backup", "snapshot the database", "destination"),
+    ("restore", "restore a backup to a new file", "source destination"),
+    ("audit", "audit trail", "--entity --by-actor~by-actor ...page"),
+)
 
-    backup = subparsers.add_parser("backup", help="snapshot the database")
-    backup.add_argument("destination")
-    restore = subparsers.add_parser("restore", help="restore a backup to a new file")
-    restore.add_argument("source")
-    restore.add_argument("destination")
 
-    audit = subparsers.add_parser("audit", help="audit trail")
-    audit.add_argument("--entity")
-    audit.add_argument("--by-actor", help="only entries by this actor")
-    page_arguments(audit)
+def add_transfer_commands(subparsers: cli.Subparsers) -> None:
+    cli.add_commands(subparsers, _COMMANDS)
 
 
 def _export_bundle(store: Store, format_name: str) -> ExportBundle:
@@ -95,7 +80,7 @@ def _write(path: str, text: str, label: str) -> int:
         raise ValidationError(f"cannot write {label} file: {exc}") from exc
 
 
-def handle_export(store: Store, args: argparse.Namespace) -> HandlerResult:
+def handle_export(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     if args.output and args.output == args.manifest_output:
         raise ValidationError("--output and --manifest-output must differ")
     bundle = _export_bundle(store, args.format)
@@ -127,7 +112,7 @@ def _read_input(path: str, label: str) -> str:
         raise ValidationError(f"cannot read {label} file: {exc}") from exc
 
 
-def handle_import(store: Store, args: argparse.Namespace) -> HandlerResult:
+def handle_import(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     text = _read_input(args.input, "import")
     if args.dry_run:
         report = transfer_import.dry_run_import(store, args.format, text, donor_id=args.donor_id)
@@ -139,7 +124,7 @@ def handle_import(store: Store, args: argparse.Namespace) -> HandlerResult:
     return result.as_dict(), 1 if result.partial else 0
 
 
-def handle_verify_export(store: Store, args: argparse.Namespace) -> HandlerResult:
+def handle_verify_export(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     text = _read_input(args.input, "export")
     try:
         parsed: object = json.loads(_read_input(args.manifest, "manifest"))
@@ -157,17 +142,17 @@ def handle_verify_export(store: Store, args: argparse.Namespace) -> HandlerResul
     }, 0
 
 
-def handle_backup(store: Store, args: argparse.Namespace) -> HandlerResult:
+def handle_backup(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     target = transfer.backup_database(store, args.destination)
     return {"backup": str(target)}, 0
 
 
-def handle_restore(store: Store, args: argparse.Namespace) -> HandlerResult:
+def handle_restore(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     target = transfer.restore_database(args.source, args.destination)
     return {"restored": str(target)}, 0
 
 
-def handle_audit(store: Store, args: argparse.Namespace) -> HandlerResult:
+def handle_audit(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     rows = reports.audit_trail(
         store, entity=args.entity, actor=args.by_actor, limit=args.limit, offset=args.offset
     )

@@ -5,8 +5,6 @@ out of range, fractional where integers are required, or unparseable
 fails loudly with :class:`ValidationError` naming the field.
 """
 
-from __future__ import annotations
-
 import datetime
 import decimal
 import re
