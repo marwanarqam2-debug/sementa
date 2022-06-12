@@ -1,6 +1,7 @@
 import datetime
 import json
 import pathlib
+import shlex
 
 import pytest
 
@@ -178,3 +179,16 @@ def make_invoice(store: Store, request_id: int, code: str = "INV-1") -> int:
         due_date="2026-07-01",
         today=TODAY,
     ).id
+
+
+def run_line(db: str, line: str) -> int:
+    """One CLI invocation written as a shell-style line."""
+    return run(db, *shlex.split(line))
+
+
+def run_ok_line(db: str, line: str) -> None:
+    assert run_line(db, line) == 0, line
+
+
+def run_json_line(db: str, capsys: pytest.CaptureFixture[str], line: str) -> tuple[int, object]:
+    return run_json(db, capsys, *shlex.split(line))

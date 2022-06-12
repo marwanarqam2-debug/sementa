@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import TODAY, make_chamber, make_lot, merged, run_json
+from conftest import TODAY, make_chamber, make_lot, merged, run_json, run_json_line
 from sementa import access_control, reports
 from sementa.chambers import set_chamber_status
 from sementa.errors import (
@@ -417,17 +417,8 @@ def test_inventory_cli_flow(
     assert code == 0 and isinstance(report, dict) and report["shrinkage_percent"] == 2.0
     assert get_lot(store, seeded_ids["lot"]).quantity_seeds == 4900
 
-    code, late = run_json(
-        db,
-        capsys,
-        "inventory",
-        "plan",
-        "--code",
-        "AUD-LATE",
-        "--planned-date",
-        "2026-05-01",
-        "--auditor",
-        "curator",
+    code, late = run_json_line(
+        db, capsys, "inventory" " plan --code AUD-LATE --planned-date 2022-05-01 --auditor curator"
     )
     assert code == 0 and isinstance(late, dict)
     code, overdue = run_json(db, capsys, "inventory", "overdue")

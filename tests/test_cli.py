@@ -3,7 +3,7 @@ import pathlib
 
 import pytest
 
-from conftest import run, run_json, run_ok
+from conftest import run, run_json, run_json_line, run_line, run_ok, run_ok_line
 from sementa.cli import main
 
 
@@ -14,59 +14,37 @@ def db(tmp_path: pathlib.Path) -> str:
 
 def seed(db: str) -> None:
     """One taxon, donor, accession, chamber, and lot via the real CLI."""
-    run_ok(db, "init")
-    run_ok(
+    run_ok_line(db, "init")
+    run_ok_line(
         db,
-        *"taxon add --genus Triticum --species aestivum --family Poaceae".split(),
-        "--storage-behaviour",
-        "orthodox",
+        "taxon add --genus Triticum --species aestivum --family Poaceae"
+        " --storage-behaviour orthodox",
     )
-    run_ok(
-        db,
-        *"donor add --code DNR-1 --name Institute --type institution".split(),
-        "--agreement-status",
-        "signed",
+    run_ok_line(
+        db, "donor add --code DNR-1 --name Institute --type institution --agreement-status signed"
     )
-    run_ok(
+    run_ok_line(
         db,
-        *"accession add --number ACC-0001 --taxon-id 1 --donor-id 1".split(),
-        "--acquisition-date",
-        "2022-01-15",
-        "--origin-country",
-        "EG",
-        "--biological-status",
-        "landrace",
+        "accession add --number ACC-0001 --taxon-id 1 --donor-id 1"
+        " --acquisition-date 2022-01-15 --origin-country EG --biological-status landrace",
     )
-    run_ok(
+    run_ok_line(
         db,
-        *"chamber add --code BASE-1 --name Base-vault --type base".split(),
-        "--temperature-c",
-        "-18",
-        "--relative-humidity",
-        "15",
-        "--capacity-lots",
-        "100",
+        "chamber add --code BASE-1 --name Base-vault --type base"
+        " --temperature-c -18 --relative-humidity 15 --capacity-lots 100",
     )
-    run_ok(
+    run_ok_line(
         db,
-        *"lot add --code LOT-1 --accession-id 1 --chamber-id 1".split(),
-        "--harvest-year",
-        "2025",
-        "--quantity-seeds",
-        "5000",
+        "lot add --code LOT-1 --accession-id 1 --chamber-id 1"
+        " --harvest-year 2025 --quantity-seeds 5000",
     )
 
 
 def record_viability(db: str, normal: str = "196") -> None:
-    run_ok(
+    run_ok_line(
         db,
-        *"viability record --lot-id 1 --test-date 2022-05-01".split(),
-        "--seeds-tested",
-        "200",
-        "--normal-seedlings",
-        normal,
-        "--analyst",
-        "lab",
+        "viability record --lot-id 1 --test-date 2022-05-01 --seeds-tested 200"
+        f" --normal-seedlings {normal} --analyst lab",
     )
 
 
@@ -75,21 +53,12 @@ def test_full_workflow_text_and_json(db: str, capsys: pytest.CaptureFixture[str]
     code, payload = run_json(db, capsys, "accession", "show", "ACC-0001")
     assert code == 0
     assert isinstance(payload, dict) and payload["number"] == "ACC-0001"
-    code, payload = run_json(
+    code, payload = run_json_line(
         db,
         capsys,
-        "viability",
-        "record",
-        "--lot-id",
-        "1",
-        "--test-date",
-        "2026-05-01",
-        "--seeds-tested",
-        "200",
-        "--normal-seedlings",
-        "184",
-        "--analyst",
-        "lab",
+        "viability"
+        " record --lot-id 1 --test-date 2022-05-01 --seeds-tested 200"
+        " --normal-seedlings 184 --analyst lab",
     )
     assert code == 0
     assert isinstance(payload, dict) and payload["germination_percent"] == 92.0
@@ -109,20 +78,7 @@ def test_exit_code_contract(db: str, capsys: pytest.CaptureFixture[str]) -> None
     assert run(db, "accession", "show", "ACC-9999") == 1
     assert "not_found" in capsys.readouterr().err
     # Unusable input: invalid genus -> 2.
-    assert (
-        run(
-            db,
-            "taxon",
-            "add",
-            "--genus",
-            "triticum",
-            "--species",
-            "aestivum",
-            "--family",
-            "Poaceae",
-        )
-        == 2
-    )
+    assert run_line(db, "taxon add --genus triticum --species aestivum --family Poaceae") == 2
     # Conflict -> 1.
     assert run(db, "donor", "add", "--code", "DNR-1", "--name", "Again", "--type", "person") == 1
     # Untested lot is due -> 1; after a fresh test -> 0.
@@ -136,22 +92,11 @@ def test_exit_code_contract(db: str, capsys: pytest.CaptureFixture[str]) -> None
 def test_mission_and_lot_operations(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     seed(db)
     assert (
-        run(
+        run_line(
             db,
-            "mission",
-            "add",
-            "--code",
-            "MSN-1",
-            "--title",
-            "Survey",
-            "--lead-collector",
-            "A",
-            "--start-date",
-            "2026-03-01",
-            "--end-date",
-            "2026-03-10",
-            "--permit-reference",
-            "P-1",
+            "mission"
+            " add --code MSN-1 --title Survey --lead-collector A --start-date"
+            " 2022-03-01 --end-date 2022-03-10 --permit-reference P-1",
         )
         == 0
     )
@@ -222,39 +167,16 @@ def test_list_and_status_commands(db: str, capsys: pytest.CaptureFixture[str]) -
 def test_distribution_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     seed(db)
     assert (
-        run(
-            db,
-            "recipient",
-            "add",
-            "--code",
-            "RCP-1",
-            "--name",
-            "University",
-            "--type",
-            "institution",
-            "--country",
-            "KE",
-        )
+        run_line(db, "recipient add --code RCP-1 --name University --type institution --country KE")
         == 0
     )
     record_viability(db, "190")
     assert (
-        run(
+        run_line(
             db,
-            "distribution",
-            "add",
-            "--code",
-            "REQ-1",
-            "--recipient-id",
-            "1",
-            "--purpose",
-            "research",
-            "--requested-date",
-            "2026-05-20",
-            "--fee-per-item",
-            "12.50",
-            "--shipping",
-            "30.00",
+            "distribution"
+            " add --code REQ-1 --recipient-id 1 --purpose research --requested-date"
+            " 2022-05-20 --fee-per-item 12.50 --shipping 30.00",
         )
         == 0
     )
@@ -305,49 +227,21 @@ def test_regeneration_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) 
     code, payload = run_json(db, capsys, "regeneration", "due")
     assert code == 1  # candidates exist: negative answer
     assert isinstance(payload, list) and payload[0]["accession_number"] == "ACC-0001"
-    run_ok(
+    run_ok_line(
         db,
-        "regeneration",
-        "plan",
-        "--code",
-        "REG-1",
-        "--accession-id",
-        "1",
-        "--source-lot-id",
-        "1",
-        "--reason",
-        "low_viability",
-        "--site",
-        "North field",
+        "regeneration"
+        " plan --code REG-1 --accession-id 1 --source-lot-id 1 --reason"
+        " low_viability --site 'North field'",
     )
     code, payload = run_json(db, capsys, "regeneration", "due")
     assert code == 0 and payload == []
     run_ok(db, "regeneration", "sow", "1", "--seeds-sown", "200", "--sowing-date", "2026-03-01")
-    run_ok(
-        db,
-        "regeneration",
-        "add-plot",
-        "1",
-        "--plot-code",
-        "P1",
-        "--row-count",
-        "10",
-        "--plants",
-        "170",
-    )
+    run_ok_line(db, "regeneration add-plot 1 --plot-code P1 --row-count 10 --plants 170")
     run_ok(db, "regeneration", "establish", "1", "--plants-established", "170")
-    code, payload = run_json(
+    code, payload = run_json_line(
         db,
         capsys,
-        "regeneration",
-        "harvest",
-        "1",
-        "--harvested-seeds",
-        "20000",
-        "--new-lot-code",
-        "LOT-REG-1",
-        "--chamber-id",
-        "1",
+        "regeneration" " harvest 1 --harvested-seeds 20000 --new-lot-code LOT-REG-1 --chamber-id 1",
     )
     assert code == 0
     assert isinstance(payload, dict) and payload["multiplication_ratio"] == 100.0
@@ -355,20 +249,11 @@ def test_regeneration_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) 
     run_ok(db, "regeneration", "list", "--status", "harvested")
     run_ok(db, "regeneration", "show", "1")
     capsys.readouterr()
-    run_ok(
+    run_ok_line(
         db,
-        "regeneration",
-        "plan",
-        "--code",
-        "REG-2",
-        "--accession-id",
-        "1",
-        "--source-lot-id",
-        "1",
-        "--reason",
-        "low_stock",
-        "--site",
-        "North field",
+        "regeneration"
+        " plan --code REG-2 --accession-id 1 --source-lot-id 1 --reason"
+        " low_stock --site 'North field'",
     )
     run_ok(db, "regeneration", "close", "2", "cancelled", "--reason", "field flooded")
     assert (
