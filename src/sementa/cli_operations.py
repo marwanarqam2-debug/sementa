@@ -1,114 +1,69 @@
-"""CLI handlers for operations: seed lots and collection reports."""
+"""CLI handlers for operations: seed lots and collection reports.
 
-from __future__ import annotations
+Below-floor, without-lots, and compliance reports exit 1 while they
+flag anything; summary and chambers are headline views, exit 0.
+"""
 
 import argparse
 
-from sementa import declarations, lots, reports, viability_stats
-from sementa.cli_support import HandlerResult, listing_payload, page_arguments, record_result
+from sementa import cli_support as cli
+from sementa import lots, reports, viability_stats
 from sementa.store import Store
 
+_LOT = (
+    (
+        "add",
+        "register a seed lot",
+        "--code! --accession-id!:int --harvest-year!:int --quantity-seeds!:int --chamber-id:int"
+        " --thousand-seed-weight-g:float --moisture-percent:float"
+        " --container-type=foil_pouch@CONTAINER_TYPES",
+    ),
+    ("list", "list seed lots", "--accession-id:int --chamber-id:int --status@LOT_STATUSES ...page"),
+    ("show", "show one seed lot by code", "code"),
+    (
+        "split",
+        "split off a child lot",
+        "lot_id:int --new-code! --quantity-seeds!:int --chamber-id:int",
+    ),
+    ("adjust", "recorded quantity adjustment", "lot_id:int --delta!:int --reason!"),
+    ("move", "move a lot to another chamber", "lot_id:int --chamber-id:int"),
+    ("discard", "discard a lot with a reason", "lot_id:int --reason!"),
+)
+_REPORT = (
+    ("summary", "headline collection numbers"),
+    ("chambers", "chamber utilisation"),
+    ("below-floor", "lots below the viability floor"),
+    ("without-lots", "active accessions with no live seed"),
+    ("compliance", "compliance dashboard (exit 1 if attention needed)"),
+)
 
-def add_operation_commands(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
-    lot = subparsers.add_parser("lot", help="manage seed lots")
-    lot_sub = lot.add_subparsers(dest="lot_command", required=True)
-    lot_add = lot_sub.add_parser("add", help="register a seed lot")
-    lot_add.add_argument("--code", required=True)
-    lot_add.add_argument("--accession-id", required=True, type=int)
-    lot_add.add_argument("--harvest-year", required=True, type=int)
-    lot_add.add_argument("--quantity-seeds", required=True, type=int)
-    lot_add.add_argument("--chamber-id", type=int)
-    lot_add.add_argument("--thousand-seed-weight-g", type=float)
-    lot_add.add_argument("--moisture-percent", type=float)
-    lot_add.add_argument(
-        "--container-type", default="foil_pouch", choices=declarations.CONTAINER_TYPES
-    )
-    seed_lots_parser = lot_sub.add_parser("list", help="list seed lots")
-    seed_lots_parser.add_argument("--accession-id", type=int)
-    seed_lots_parser.add_argument("--chamber-id", type=int)
-    seed_lots_parser.add_argument("--status", choices=declarations.LOT_STATUSES)
-    page_arguments(seed_lots_parser)
-    lot_show = lot_sub.add_parser("show", help="show one seed lot by code")
-    lot_show.add_argument("code")
-    split = lot_sub.add_parser("split", help="split off a child lot")
-    split.add_argument("lot_id", type=int)
-    split.add_argument("--new-code", required=True)
-    split.add_argument("--quantity-seeds", required=True, type=int)
-    split.add_argument("--chamber-id", type=int)
-    adjust = lot_sub.add_parser("adjust", help="recorded quantity adjustment")
-    adjust.add_argument("lot_id", type=int)
-    adjust.add_argument("--delta", required=True, type=int)
-    adjust.add_argument("--reason", required=True)
-    move = lot_sub.add_parser("move", help="move a lot to another chamber")
-    move.add_argument("lot_id", type=int)
-    move.add_argument("--chamber-id", type=int)
-    discard = lot_sub.add_parser("discard", help="discard a lot with a reason")
-    discard.add_argument("lot_id", type=int)
-    discard.add_argument("--reason", required=True)
-
-    report = subparsers.add_parser("report", help="collection reports")
-    report_sub = report.add_subparsers(dest="report_command", required=True)
-    report_sub.add_parser("summary", help="headline collection numbers")
-    report_sub.add_parser("chambers", help="chamber utilisation")
-    report_sub.add_parser("below-floor", help="lots below the viability floor")
-    report_sub.add_parser("without-lots", help="active accessions with no live seed")
-    report_sub.add_parser("compliance", help="compliance dashboard (exit 1 if attention needed)")
+_LOT_HANDLERS: dict[str, cli.Handler] = {
+    "add": cli.record(
+        lots.create_lot,
+        "code accession_id harvest_year quantity_seeds chamber_id"
+        " thousand_seed_weight_g moisture_percent container_type",
+    ),
+    "list": cli.listing(lots.list_lots, "accession_id chamber_id status limit offset"),
+    "show": cli.record(lots.get_lot_by_code, by="code"),
+    "split": cli.record(lots.split_lot, "new_code quantity_seeds chamber_id", by="lot_id"),
+    "adjust": cli.record(lots.adjust_lot_quantity, "delta reason", by="lot_id"),
+    "move": cli.record(lots.move_lot, by="lot_id", pos="chamber_id"),
+    "discard": cli.record(lots.discard_lot, "reason", by="lot_id"),
+}
 
 
-def handle_lot(store: Store, args: argparse.Namespace) -> HandlerResult:
-    if args.lot_command == "add":
-        lot = lots.create_lot(
-            store,
-            code=args.code,
-            accession_id=args.accession_id,
-            harvest_year=args.harvest_year,
-            quantity_seeds=args.quantity_seeds,
-            chamber_id=args.chamber_id,
-            thousand_seed_weight_g=args.thousand_seed_weight_g,
-            moisture_percent=args.moisture_percent,
-            container_type=args.container_type,
-        )
-        return record_result(lot)
-    if args.lot_command == "list":
-        lots_rows = lots.list_lots(
-            store,
-            accession_id=args.accession_id,
-            chamber_id=args.chamber_id,
-            status=args.status,
-            limit=args.limit,
-            offset=args.offset,
-        )
-        return listing_payload(lots_rows)
-    if args.lot_command == "show":
-        return record_result(lots.get_lot_by_code(store, args.code))
-    if args.lot_command == "split":
-        lot = lots.split_lot(
-            store,
-            args.lot_id,
-            new_code=args.new_code,
-            quantity_seeds=args.quantity_seeds,
-            chamber_id=args.chamber_id,
-        )
-        return record_result(lot)
-    if args.lot_command == "adjust":
-        lot = lots.adjust_lot_quantity(store, args.lot_id, delta=args.delta, reason=args.reason)
-        return record_result(lot)
-    if args.lot_command == "move":
-        return record_result(lots.move_lot(store, args.lot_id, args.chamber_id))
-    lot = lots.discard_lot(store, args.lot_id, reason=args.reason)
-    return record_result(lot)
+def _compliance(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
+    dashboard = reports.compliance_dashboard(store)
+    return cli.flagged(dashboard, when=not dashboard["compliant"])
 
 
-def handle_report(store: Store, args: argparse.Namespace) -> HandlerResult:
-    if args.report_command == "summary":
-        return reports.collection_summary(store), 0
-    if args.report_command == "chambers":
-        return reports.chamber_utilisation(store), 0
-    if args.report_command == "below-floor":
-        rows = viability_stats.lots_below_viability_floor(store)
-        return rows, 1 if rows else 0
-    if args.report_command == "compliance":
-        dashboard = reports.compliance_dashboard(store)
-        return dashboard, 0 if dashboard["compliant"] else 1
-    rows = reports.accessions_without_live_lots(store)
-    return rows, 1 if rows else 0
+_REPORT_HANDLERS: dict[str, cli.Handler] = {
+    "summary": cli.answer(reports.collection_summary),
+    "chambers": cli.answer(reports.chamber_utilisation),
+    "below-floor": cli.flagged_answer(viability_stats.lots_below_viability_floor),
+    "compliance": _compliance,
+    "without-lots": cli.flagged_answer(reports.accessions_without_live_lots),
+}
+
+LOT = cli.Group("lot", "manage seed lots", _LOT, _LOT_HANDLERS)
+REPORT = cli.Group("report", "collection reports", _REPORT, _REPORT_HANDLERS)

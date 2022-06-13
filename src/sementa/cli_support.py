@@ -10,8 +10,6 @@ function answers), so groups cannot drift from the contract the
 others follow and a new command is a row, not a copied block.
 """
 
-from __future__ import annotations
-
 import argparse
 import dataclasses
 import re
@@ -49,6 +47,7 @@ class Arg:
     choices: tuple[str, ...] | None = None
     dest: str | None = None
     action: str | None = None
+    help_text: str = ""
 
 
 def req(
@@ -125,6 +124,7 @@ class Command:
 #   --flag=unknown@VOCAB                   default plus choices
 #   --type!@DONOR_TYPES>donor_type         dest override after ">"
 #   --force+        boolean switch
+#   --fee=0~usd     help text by key from HELP_TEXTS below
 #   ...page ...notes ...reason ...limit ...sample-test
 #                   shared argument sets, expanded in place
 #
@@ -132,6 +132,31 @@ class Command:
 # malformed spec fails the test suite, never a curator's invocation.
 
 _EXPANSIONS: dict[str, tuple[Arg, ...]] = {}
+
+# Per-argument help that more than one command needs, keyed for the
+# ~key spec suffix so the wording stays identical everywhere.
+HELP_TEXTS: dict[str, str] = {
+    "usd": "USD amount, exact cents",
+    "request-ref": "request id or code",
+    "operator-code": "operator code; used as --actor",
+    "suspend-reason": "required when suspending",
+    "scale-values": "comma-separated qualitative states",
+    "core-trait": "core trait for completeness checks",
+    "organism": "pathogen or pest name",
+    "only-open": "exit 1 if any open",
+    "output-file": "write to this file instead of stdout",
+    "input-file": "input file path, or - for stdin",
+    "export-file": "export file path",
+    "manifest-file": "manifest JSON file path",
+    "by-actor": "only entries by this actor",
+    "tested-only": "exclude never-tested lots",
+    "health-result": "derived from the counts; assert only inconclusive",
+    "follow-up-test": "follow-up viability test, if already run",
+    "export-format": "csv (default), mcpd, json, lots, viability, or dwc",
+    "manifest-output": "write the sha256/row-count manifest to this file",
+    "donor-fallback": "donor for donation rows without a donor code",
+    "dry-run": "validate against this database, write nothing",
+}
 
 
 def _register_expansions() -> None:
@@ -149,11 +174,12 @@ def _register_expansions() -> None:
 _TOKEN = re.compile(
     r"^(?P<name>--[a-z][a-z0-9-]*|[a-z][a-z0-9_]*)"
     r"(?P<required>!)?"
-    r"(?:=(?P<default>[^:@>+]*))?"
+    r"(?:=(?P<default>[^:@>+~]*))?"
     r"(?::(?P<kind>int|float))?"
     r"(?:@(?P<choices>[A-Z][A-Z_]*|[a-z0-9_]+(?:\|[a-z0-9_]+)+))?"
     r"(?:>(?P<dest>[a-z][a-z0-9_]*))?"
-    r"(?P<switch>\+)?$"
+    r"(?P<switch>\+)?"
+    r"(?:~(?P<help>[a-z][a-z-]*))?$"
 )
 
 
@@ -189,14 +215,23 @@ def _parse_token(token: str) -> tuple[Arg, ...]:
         raise ValueError(f"malformed CLI spec token: {token!r}")
     parts = match.groupdict()
     kind = parts["kind"] or "str"
+    help_text = ""
+    if parts["help"]:
+        if parts["help"] not in HELP_TEXTS:
+            raise ValueError(f"unknown help key in CLI spec token {token!r}: {parts['help']}")
+        help_text = HELP_TEXTS[parts["help"]]
     if parts["switch"]:
         if not parts["name"].startswith("--") or parts["required"] or parts["default"] is not None:
             raise ValueError(f"switch token takes no other marks: {token!r}")
-        return (flag(parts["name"]),)
+        return (dataclasses.replace(flag(parts["name"]), help_text=help_text),)
     if not parts["name"].startswith("--"):
         if parts["required"] or parts["default"] is not None or parts["dest"]:
             raise ValueError(f"positional token takes no !, =, or > marks: {token!r}")
-        return (pos(parts["name"], kind, choices=_choices(parts["choices"], token)),)
+        return (
+            Arg(
+                parts["name"], kind, choices=_choices(parts["choices"], token), help_text=help_text
+            ),
+        )
     if parts["required"] and parts["default"] is not None:
         raise ValueError(f"required option cannot carry a default: {token!r}")
     return (
@@ -207,6 +242,7 @@ def _parse_token(token: str) -> tuple[Arg, ...]:
             default=_default(parts["default"], kind, token),
             choices=_choices(parts["choices"], token),
             dest=parts["dest"],
+            help_text=help_text,
         ),
     )
 
@@ -224,9 +260,13 @@ _register_expansions()
 
 def _add_argument(parser: argparse.ArgumentParser, arg: Arg) -> None:
     if arg.action is not None:
-        parser.add_argument(arg.name, action=arg.action, default=arg.default)
+        parser.add_argument(
+            arg.name, action=arg.action, default=arg.default, help=arg.help_text or None
+        )
         return
     kwargs: dict[str, object] = {"type": _KINDS[arg.kind]}
+    if arg.help_text:
+        kwargs["help"] = arg.help_text
     if arg.choices is not None:
         kwargs["choices"] = arg.choices
     if arg.dest is not None:
@@ -253,9 +293,13 @@ def add_group(
             _add_argument(parser, arg)
 
 
-def add_commands(subparsers: Subparsers, commands: tuple[Command, ...]) -> None:
+def add_commands(
+    subparsers: Subparsers,
+    commands: tuple[Command | tuple[str, str] | tuple[str, str, str], ...],
+) -> None:
     """Register top-level commands (no enclosing group) from a spec."""
-    for command in commands:
+    for row in commands:
+        command = row if isinstance(row, Command) else cmd(*row)
         parser = subparsers.add_parser(command.name, help=command.help)
         for arg in command.args:
             _add_argument(parser, arg)
@@ -269,6 +313,40 @@ def pick(args: argparse.Namespace, names: str) -> dict[str, typing.Any]:
     restating ``field=args.field`` for every parameter.
     """
     return {name: getattr(args, name) for name in names.split()}
+
+
+class Group:
+    """One command group: spec plus dispatch table, self-registering.
+
+    A group module declares its commands as ``(name, help, spec)``
+    rows and its handlers as a dispatch table, and binds them here;
+    registration and dispatch (including the ``<name>_command``
+    namespace attribute) are derived, not restated per group.
+    """
+
+    def __init__(
+        self,
+        name: str,
+        help_text: str,
+        commands: tuple[Command | tuple[str, str] | tuple[str, str, str], ...],
+        handlers: dict[str, Handler],
+    ) -> None:
+        self.name = name
+        self.help = help_text
+        self.commands = tuple(
+            command if isinstance(command, Command) else cmd(*command) for command in commands
+        )
+        self.handlers = handlers
+
+    @property
+    def dest(self) -> str:
+        return f"{self.name.replace('-', '_')}_command"
+
+    def register(self, subparsers: Subparsers) -> None:
+        add_group(subparsers, self.name, self.help, self.dest, self.commands)
+
+    def handle(self, store: Store, args: argparse.Namespace) -> HandlerResult:
+        return dispatch(getattr(args, self.dest), self.handlers, store, args)
 
 
 def dispatch(
@@ -297,6 +375,59 @@ def flagged(rows: object, *, when: bool | None = None) -> HandlerResult:
     """
     condition = bool(rows) if when is None else when
     return rows, 1 if condition else 0
+
+
+# Handler-row factories: most rows are "call the domain function with
+# these namespace fields, format the answer this way". Declaring the
+# row as data (function, field list, optional positional id field)
+# replaces a copied lambda per command. ``by`` names a positional id
+# argument; ``pos`` names further positional fields in order.
+
+
+def _row(
+    func: typing.Callable[..., object],
+    fields: str,
+    by: str,
+    pos: str,
+    wrap: typing.Callable[[typing.Any], HandlerResult],
+) -> Handler:
+    def handle(store: Store, args: argparse.Namespace) -> HandlerResult:
+        positional = [getattr(args, name) for name in (by, *pos.split()) if name]
+        return wrap(func(store, *positional, **pick(args, fields)))
+
+    return handle
+
+
+def record(
+    func: typing.Callable[..., RecordLike], fields: str = "", *, by: str = "", pos: str = ""
+) -> Handler:
+    """Row answering with one record."""
+    return _row(func, fields, by, pos, record_result)
+
+
+def listing(
+    func: typing.Callable[..., typing.Sequence[RecordLike]],
+    fields: str = "",
+    *,
+    by: str = "",
+    pos: str = "",
+) -> Handler:
+    """Row answering with a list of records."""
+    return _row(func, fields, by, pos, listing_payload)
+
+
+def answer(
+    func: typing.Callable[..., object], fields: str = "", *, by: str = "", pos: str = ""
+) -> Handler:
+    """Row answering with a report payload, exit 0."""
+    return _row(func, fields, by, pos, lambda payload: (payload, 0))
+
+
+def flagged_answer(
+    func: typing.Callable[..., object], fields: str = "", *, by: str = "", pos: str = ""
+) -> Handler:
+    """Row answering with a report payload, exit 1 when it flags."""
+    return _row(func, fields, by, pos, flagged)
 
 
 def page_arguments(parser: argparse.ArgumentParser) -> None:

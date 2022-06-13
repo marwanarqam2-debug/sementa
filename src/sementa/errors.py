@@ -8,8 +8,6 @@ Exit statuses, applied by every CLI handler:
   database, malformed file). Nothing was written.
 """
 
-from __future__ import annotations
-
 import enum
 
 

@@ -34,7 +34,7 @@ from sementa.errors import ConflictError, PermissionDeniedError, RuleRefusedErro
 from sementa.records import TimestampedRecord
 from sementa.store import Store, make_code_getter, make_getter, make_lister, utc_now
 
-CHECK_ACTIONS = ("read", "mutate", "privileged", "admin")
+CHECK_ACTIONS = declarations.OPERATOR_CHECK_ACTIONS
 
 
 @dataclasses.dataclass(frozen=True)

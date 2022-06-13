@@ -3,7 +3,7 @@ import pathlib
 
 import pytest
 
-from conftest import TODAY, make_mission, make_taxon, merged, run
+from conftest import TODAY, make_mission, make_taxon, merged, run, run_line
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.mission_planning import (
     itinerary_conflicts,
@@ -330,42 +330,21 @@ def test_mission_itinerary_cli(db: str, capsys: pytest.CaptureFixture[str]) -> N
     # A window safely in the past: the CLI has no injectable clock,
     # and site-visit refuses future dates.
     assert (
-        run(
+        run_line(
             db,
-            "mission",
-            "add",
-            "--code",
-            "MSN-CLI",
-            "--title",
-            "Survey",
-            "--lead-collector",
-            "A. Collector",
-            "--start-date",
-            "2020-03-01",
-            "--end-date",
-            "2020-03-21",
-            "--permit-reference",
-            "P-1",
+            "mission"
+            " add --code MSN-CLI --title Survey --lead-collector 'A. Collector' --start-date"
+            " 2020-03-01 --end-date 2020-03-21 --permit-reference P-1",
         )
         == 0
     )
     assert run(db, "mission", "readiness", "1") == 1  # no sites or roster yet
     assert (
-        run(
+        run_line(
             db,
-            "mission",
-            "site-add",
-            "1",
-            "--code",
-            "S1",
-            "--name",
-            "North ridge",
-            "--planned-date",
-            "2020-03-05",
-            "--latitude",
-            "9.03",
-            "--longitude",
-            "38.74",
+            "mission"
+            " site-add 1 --code S1 --name 'North ridge' --planned-date"
+            " 2020-03-05 --latitude 9.03 --longitude 38.74",
         )
         == 0
     )
@@ -375,19 +354,7 @@ def test_mission_itinerary_cli(db: str, capsys: pytest.CaptureFixture[str]) -> N
     assert run(db, "mission", "readiness", "1") == 0
     assert run(db, "mission", "conflicts", "1") == 0
     assert run(db, "mission", "transition", "1", "active") == 0
-    assert (
-        run(
-            db,
-            "mission",
-            "site-visit",
-            "1",
-            "--visited-date",
-            "2020-03-05",
-            "--collections-made",
-            "14",
-        )
-        == 0
-    )
+    assert run_line(db, "mission site-visit 1 --visited-date 2020-03-05 --collections-made 14") == 0
     assert run(db, "mission", "sites", "1") == 0
     assert "visited" in capsys.readouterr().out
     assert run(db, "mission", "participants", "1") == 0

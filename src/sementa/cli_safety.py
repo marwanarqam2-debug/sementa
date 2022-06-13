@@ -1,116 +1,81 @@
-"""CLI handlers for safety duplication: spec, dispatch, format."""
+"""CLI handlers for safety duplication: spec, dispatch, format.
 
-from __future__ import annotations
+Coverage exits 1 while active accessions exist in only one place,
+and overdue exits 1 while partner verifications are past their
+interval; both are designed to gate a scheduled check.
+"""
 
 import argparse
 
+from sementa import cli_support as cli
 from sementa import safety
-from sementa.cli_support import (
-    Handler,
-    HandlerResult,
-    Subparsers,
-    add_group,
-    cmd,
-    dispatch,
-    flagged,
-    listing_payload,
-    pick,
-    record_result,
-)
 from sementa.store import Store
 
 _COMMANDS = (
-    cmd(
+    (
         "add-site",
         "register a partner site",
-        "--code! --name! --country! --contact-email="
-        " --agreement-status=pending@AGREEMENT_STATUSES --storage-conditions=",
+        "--code! --name! --country! --contact-email= --agreement-status=pending@AGREEMENT_STATUSES"
+        " --storage-conditions=",
     ),
-    cmd("sites", "list partner sites", "--agreement-status@AGREEMENT_STATUSES ...page"),
-    cmd(
+    ("sites", "list partner sites", "--agreement-status@AGREEMENT_STATUSES ...page"),
+    (
         "site-agreement",
         "set a site's agreement status",
         "site_id:int agreement_status@AGREEMENT_STATUSES",
     ),
-    cmd(
+    (
         "plan",
         "plan a safety deposit",
-        "--code! --accession-id!:int --lot-id!:int --site-id!:int"
-        " --quantity-seeds!:int --agreement-reference=",
+        "--code! --accession-id!:int --lot-id!:int --site-id!:int --quantity-seeds!:int"
+        " --agreement-reference=",
     ),
-    cmd(
+    (
         "list",
         "list safety deposits",
         "--status@DEPOSIT_STATUSES --accession-id:int --site-id:int ...page",
     ),
-    cmd("show", "show one deposit with site and accession", "deposit_id:int"),
-    cmd("ship", "ship a planned deposit", "deposit_id:int --shipped-date!"),
-    cmd("store", "confirm partner storage", "deposit_id:int --stored-date!"),
-    cmd("verify", "record partner verification", "deposit_id:int --verified-date!"),
-    cmd(
+    ("show", "show one deposit with site and accession", "deposit_id:int"),
+    ("ship", "ship a planned deposit", "deposit_id:int --shipped-date!"),
+    ("store", "confirm partner storage", "deposit_id:int --stored-date!"),
+    ("verify", "record partner verification", "deposit_id:int --verified-date!"),
+    (
         "return",
         "return a deposit into a fresh lot",
         "deposit_id:int --new-lot-code! --chamber-id:int",
     ),
-    cmd("lost", "mark a deposit lost", "deposit_id:int --reason!"),
-    cmd("cancel", "cancel a planned deposit", "deposit_id:int --reason!"),
-    cmd("coverage", "safety coverage across active accessions"),
-    cmd("overdue", "deposits overdue verification (exit 1 if any)", "--interval-years=5:int"),
+    ("lost", "mark a deposit lost", "deposit_id:int --reason!"),
+    ("cancel", "cancel a planned deposit", "deposit_id:int --reason!"),
+    ("coverage", "safety coverage across active accessions"),
+    ("overdue", "deposits overdue verification (exit 1 if any)", "--interval-years=5:int"),
 )
 
 
-def add_safety_commands(subparsers: Subparsers) -> None:
-    add_group(
-        subparsers, "safety", "safety duplication at partner sites", "safety_command", _COMMANDS
-    )
-
-
-def _coverage(store: Store, args: argparse.Namespace) -> HandlerResult:
+def _coverage(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     coverage = safety.safety_coverage(store)
-    return flagged(coverage, when=bool(coverage["without_deposit"]))
+    return cli.flagged(coverage, when=bool(coverage["without_deposit"]))
 
 
-_HANDLERS: dict[str, Handler] = {
-    "add-site": lambda s, a: record_result(
-        safety.create_site(
-            s, **pick(a, "code name country contact_email agreement_status storage_conditions")
-        )
+_HANDLERS: dict[str, cli.Handler] = {
+    "add-site": cli.record(
+        safety.create_site, "code name country contact_email agreement_status storage_conditions"
     ),
-    "sites": lambda s, a: listing_payload(
-        safety.list_sites(s, a.agreement_status, a.limit, a.offset)
+    "sites": cli.listing(safety.list_sites, by="agreement_status", pos="limit offset"),
+    "site-agreement": cli.record(safety.set_site_agreement, by="site_id", pos="agreement_status"),
+    "plan": cli.record(
+        safety.plan_deposit, "code accession_id lot_id site_id quantity_seeds agreement_reference"
     ),
-    "site-agreement": lambda s, a: record_result(
-        safety.set_site_agreement(s, a.site_id, a.agreement_status)
-    ),
-    "plan": lambda s, a: record_result(
-        safety.plan_deposit(
-            s, **pick(a, "code accession_id lot_id site_id quantity_seeds agreement_reference")
-        )
-    ),
-    "list": lambda s, a: listing_payload(
-        safety.list_deposits(s, a.status, a.accession_id, a.site_id, a.limit, a.offset)
-    ),
-    "show": lambda s, a: (safety.deposit_summary(s, a.deposit_id), 0),
-    "ship": lambda s, a: record_result(
-        safety.ship_deposit(s, a.deposit_id, shipped_date=a.shipped_date)
-    ),
-    "store": lambda s, a: record_result(
-        safety.confirm_stored(s, a.deposit_id, stored_date=a.stored_date)
-    ),
-    "verify": lambda s, a: record_result(
-        safety.verify_deposit(s, a.deposit_id, verified_date=a.verified_date)
-    ),
-    "return": lambda s, a: record_result(
-        safety.return_deposit(s, a.deposit_id, new_lot_code=a.new_lot_code, chamber_id=a.chamber_id)
-    ),
-    "lost": lambda s, a: record_result(safety.mark_lost(s, a.deposit_id, reason=a.reason)),
-    "cancel": lambda s, a: record_result(safety.cancel_deposit(s, a.deposit_id, reason=a.reason)),
+    "list": cli.listing(safety.list_deposits, by="status", pos="accession_id site_id limit offset"),
+    "show": cli.answer(safety.deposit_summary, by="deposit_id"),
+    "ship": cli.record(safety.ship_deposit, "shipped_date", by="deposit_id"),
+    "store": cli.record(safety.confirm_stored, "stored_date", by="deposit_id"),
+    "verify": cli.record(safety.verify_deposit, "verified_date", by="deposit_id"),
+    "return": cli.record(safety.return_deposit, "new_lot_code chamber_id", by="deposit_id"),
+    "lost": cli.record(safety.mark_lost, "reason", by="deposit_id"),
+    "cancel": cli.record(safety.cancel_deposit, "reason", by="deposit_id"),
     "coverage": _coverage,
-    "overdue": lambda s, a: flagged(
-        safety.overdue_verifications(s, interval_years=a.interval_years)
-    ),
+    "overdue": cli.flagged_answer(safety.overdue_verifications, "interval_years"),
 }
 
 
-def handle_safety(store: Store, args: argparse.Namespace) -> HandlerResult:
-    return dispatch(args.safety_command, _HANDLERS, store, args)
+GROUP = cli.Group("safety", "safety duplication at partner sites", _COMMANDS, _HANDLERS)

@@ -5,6 +5,12 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.16.1] - 2023-12-22
+
+### Changed
+
+- Every CLI group now declares its parser as spec rows and its handler as a dispatch table of row factories, registered through one GROUPS table; the duplication gate passes again after the conversion (raw 30.89%, filtered 17.88%, 8 repeated blocks) with filtered/block ceilings ratcheted down
+
 ## [0.16.0] - 2023-12-22
 
 ### Added

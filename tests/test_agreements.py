@@ -5,7 +5,7 @@ import pathlib
 
 import pytest
 
-from conftest import TODAY, make_donor, run, run_json, run_ok
+from conftest import TODAY, make_donor, run, run_json, run_ok, run_ok_line
 from sementa import agreements, safety
 from sementa.errors import NotFoundError, RuleRefusedError, ValidationError
 from sementa.parties import create_recipient
@@ -139,15 +139,19 @@ def test_safety_deposit_requires_live_tracked_agreement(
     site_id = safety.create_site(
         store, code="SITE-1", name="Partner", country="NO", agreement_status="signed"
     ).id
+
+    def plan(code: str) -> safety.SafetyDeposit:
+        return safety.plan_deposit(
+            store,
+            code=code,
+            accession_id=seeded_ids["accession"],
+            lot_id=seeded_ids["lot"],
+            site_id=site_id,
+            quantity_seeds=100,
+        )
+
     # No tracked instruments: registry status governs, as before.
-    deposit = safety.plan_deposit(
-        store,
-        code="DEP-1",
-        accession_id=seeded_ids["accession"],
-        lot_id=seeded_ids["lot"],
-        site_id=site_id,
-        quantity_seeds=100,
-    )
+    deposit = plan("DEP-1")
     assert deposit.status == "planned"
     safety.cancel_deposit(store, deposit.id, reason="replan")
     # Track an expired instrument: now it must be live to plan again.
@@ -163,14 +167,7 @@ def test_safety_deposit_requires_live_tracked_agreement(
         today=TODAY,
     )
     with pytest.raises(RuleRefusedError, match="no live safety_duplication"):
-        safety.plan_deposit(
-            store,
-            code="DEP-2",
-            accession_id=seeded_ids["accession"],
-            lot_id=seeded_ids["lot"],
-            site_id=site_id,
-            quantity_seeds=100,
-        )
+        plan("DEP-2")
     agreements.create_agreement(
         store,
         code="AGR-SD-2",
@@ -181,14 +178,7 @@ def test_safety_deposit_requires_live_tracked_agreement(
         signed_date="2026-01-01",
         today=TODAY,
     )
-    planned = safety.plan_deposit(
-        store,
-        code="DEP-2",
-        accession_id=seeded_ids["accession"],
-        lot_id=seeded_ids["lot"],
-        site_id=site_id,
-        quantity_seeds=100,
-    )
+    planned = plan("DEP-2")
     assert planned.code == "DEP-2"
 
 
@@ -197,18 +187,8 @@ def test_agreement_cli_round_trip(
 ) -> None:
     db = str(tmp_path / "collection.db")
     run_ok(db, "donor", "add", "--code", "DNR-1", "--name", "Institute", "--type", "institution")
-    run_ok(
-        db,
-        "agreement",
-        "add",
-        "--code",
-        "AGR-1",
-        "--party-kind",
-        "donor",
-        "--party-id",
-        "1",
-        "--kind",
-        "material_transfer",
+    run_ok_line(
+        db, "agreement" " add --code AGR-1 --party-kind donor --party-id 1 --kind material_transfer"
     )
     code, payload = run_json(db, capsys, "agreement", "show", "1")
     assert code == 0 and payload["status"] == "draft"

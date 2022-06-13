@@ -5,8 +5,6 @@ emits them verbatim; text mode renders records as key/value lines
 and lists as aligned tables with a header row.
 """
 
-from __future__ import annotations
-
 import json
 
 
