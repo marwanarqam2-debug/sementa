@@ -79,15 +79,19 @@ def open_case(
 ) -> QuarantineCase:
     opened = validation.parse_past_date("opened_date", opened_date, today)
     values = {
-        "accession_id": validation.require_int("accession_id", accession_id, minimum=1),
+        **validation.field_values(
+            "accession_id:int1 reason@QUARANTINE_REASONS organism:opt160"
+            " inspector:text120 notes:opt",
+            accession_id=accession_id,
+            reason=reason,
+            organism=organism,
+            inspector=inspector,
+            notes=notes,
+        ),
         "lot_id": lot_id,
-        "reason": validation.require_choice("reason", reason, declarations.QUARANTINE_REASONS),
-        "organism": validation.optional_text("organism", organism, max_length=160),
         "status": "open",
         "opened_date": opened.isoformat(),
         "closed_date": None,
-        "inspector": validation.require_text("inspector", inspector, max_length=120),
-        "notes": validation.optional_text("notes", notes, max_length=500),
     }
     with store.transaction():
         accession = get_accession(store, accession_id)
@@ -157,12 +161,15 @@ def record_inspection(
 ) -> Inspection:
     inspected = validation.parse_past_date("inspection_date", inspection_date, today)
     values = {
+        **validation.field_values(
+            "inspector:text120 method@INSPECTION_METHODS result@INSPECTION_RESULTS findings:opt",
+            inspector=inspector,
+            method=method,
+            result=result,
+            findings=findings,
+        ),
         "case_id": case_id,
         "inspection_date": inspected.isoformat(),
-        "inspector": validation.require_text("inspector", inspector, max_length=120),
-        "method": validation.require_choice("method", method, declarations.INSPECTION_METHODS),
-        "result": validation.require_choice("result", result, declarations.INSPECTION_RESULTS),
-        "findings": validation.optional_text("findings", findings, max_length=500),
     }
     with store.transaction():
         case = _require_open_case(store, case_id)
@@ -192,16 +199,16 @@ def record_treatment(
 ) -> Treatment:
     treated = validation.parse_past_date("treatment_date", treatment_date, today)
     values = {
+        **validation.field_values(
+            "treatment_type@TREATMENT_TYPES details:text500 applied_by:text120"
+            " withholding_days:int0..3650",
+            treatment_type=treatment_type,
+            details=details,
+            applied_by=applied_by,
+            withholding_days=withholding_days,
+        ),
         "case_id": case_id,
         "treatment_date": treated.isoformat(),
-        "treatment_type": validation.require_choice(
-            "treatment_type", treatment_type, declarations.TREATMENT_TYPES
-        ),
-        "details": validation.require_text("details", details, max_length=500),
-        "applied_by": validation.require_text("applied_by", applied_by, max_length=120),
-        "withholding_days": validation.require_int(
-            "withholding_days", withholding_days, minimum=0, maximum=3650
-        ),
     }
     with store.transaction():
         case = _require_open_case(store, case_id)

@@ -134,3 +134,46 @@ def test_pagination_bounds() -> None:
         require_pagination(-1, 0)
     with pytest.raises(ValidationError, match="offset"):
         require_pagination(10, -5)
+
+
+def test_field_values_spec_grammar() -> None:
+    from sementa.validation import field_values
+
+    row = field_values(
+        "genus:latin species:epithet authority:opt80 life_form@LIFE_FORMS"
+        " count:int1..10 ratio:opt-num0..100 when:date fee:money"
+        " country:opt-country contact:email maybe@LIFE_FORMS? ref:code",
+        genus="Triticum",
+        species="aestivum",
+        authority="",
+        life_form="annual",
+        count=3,
+        ratio=None,
+        when="2026-01-01",
+        fee="12.50",
+        country="EG",
+        contact="",
+        maybe=None,
+        ref="AGR-1",
+    )
+    assert row["fee"] == 1250 and row["when"] == "2026-01-01" and row["maybe"] is None
+    assert row["genus"] == "Triticum" and row["count"] == 3
+
+
+@pytest.mark.parametrize(
+    "spec,values",
+    [
+        ("name:bogus", {"name": "x"}),
+        ("name@NO_SUCH_VOCABULARY", {"name": "x"}),
+        ("name:text", {}),
+        ("name!!", {"name": "x"}),
+        ("count:int5", {"count": 2}),
+        ("count:opt-int1", {"count": 0}),
+        ("when:opt-date", {"when": "not-a-date"}),
+    ],
+)
+def test_field_values_refuses_bad_specs_and_values(spec: str, values: dict[str, object]) -> None:
+    from sementa.validation import field_values
+
+    with pytest.raises((ValueError, ValidationError)):
+        field_values(spec, **values)

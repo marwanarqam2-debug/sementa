@@ -50,20 +50,19 @@ def create_taxon(
     mating_system: str = "unknown",
     storage_behaviour: str = "unknown",
 ) -> Taxon:
-    values = {
-        "genus": validation.require_latin_name("genus", genus),
-        "species": validation.require_epithet("species", species),
-        "authority": validation.optional_text("authority", authority, max_length=80),
-        "family": validation.require_latin_name("family", family),
-        "common_name": validation.optional_text("common_name", common_name, max_length=120),
-        "life_form": validation.require_choice("life_form", life_form, declarations.LIFE_FORMS),
-        "mating_system": validation.require_choice(
-            "mating_system", mating_system, declarations.MATING_SYSTEMS
-        ),
-        "storage_behaviour": validation.require_choice(
-            "storage_behaviour", storage_behaviour, declarations.STORAGE_BEHAVIOURS
-        ),
-    }
+    values = validation.field_values(
+        "genus:latin species:epithet authority:opt80 family:latin common_name:opt120"
+        " life_form@LIFE_FORMS mating_system@MATING_SYSTEMS"
+        " storage_behaviour@STORAGE_BEHAVIOURS",
+        genus=genus,
+        species=species,
+        authority=authority,
+        family=family,
+        common_name=common_name,
+        life_form=life_form,
+        mating_system=mating_system,
+        storage_behaviour=storage_behaviour,
+    )
     with store.transaction():
         duplicate = store.fetch_one(
             "SELECT id FROM taxa WHERE genus = ? AND species = ? AND authority = ?",

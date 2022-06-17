@@ -112,23 +112,22 @@ def add_site(
     planned = validation.optional_date("planned_date", planned_date)
     clean_latitude, clean_longitude = validation.require_coordinates(latitude, longitude)
     values = {
+        **validation.field_values(
+            "name:text habitat:opt200 target_taxon_id:opt-int1 notes:opt",
+            name=name,
+            habitat=habitat,
+            target_taxon_id=target_taxon_id,
+            notes=notes,
+        ),
         "mission_id": mission_id,
         "code": clean_code,
-        "name": validation.require_text("name", name, max_length=200),
         "latitude": clean_latitude,
         "longitude": clean_longitude,
-        "habitat": validation.optional_text("habitat", habitat, max_length=200),
-        "target_taxon_id": (
-            validation.require_int("target_taxon_id", target_taxon_id, minimum=1)
-            if target_taxon_id is not None
-            else None
-        ),
         "planned_date": planned.isoformat() if planned is not None else None,
         "status": "planned",
         "visited_date": None,
         "collections_made": 0,
         "skip_reason": "",
-        "notes": validation.optional_text("notes", notes, max_length=500),
     }
     with store.transaction():
         mission = get_mission(store, mission_id)
@@ -249,11 +248,14 @@ def add_participant(
     clean_name = validation.require_text("name", name, max_length=120)
     clean_role = validation.require_choice("role", role, declarations.MISSION_PARTICIPANT_ROLES)
     values = {
+        **validation.field_values(
+            "organisation:opt200 contact_email:email",
+            organisation=organisation,
+            contact_email=contact_email,
+        ),
         "mission_id": mission_id,
         "name": clean_name,
         "role": clean_role,
-        "organisation": validation.optional_text("organisation", organisation, max_length=200),
-        "contact_email": validation.optional_email("contact_email", contact_email),
     }
     with store.transaction():
         mission = get_mission(store, mission_id)

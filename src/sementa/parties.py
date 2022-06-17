@@ -18,13 +18,7 @@ from sementa import declarations
 from sementa.errors import ConflictError
 from sementa.records import RecordT, TimestampedRecord, record_from_row
 from sementa.store import Store, make_lister
-from sementa.validation import (
-    optional_country,
-    optional_email,
-    require_choice,
-    require_code,
-    require_text,
-)
+from sementa.validation import field_values, require_choice, require_code
 
 
 @dataclasses.dataclass(frozen=True)
@@ -52,10 +46,13 @@ def create_party(
     status_value: str,
 ) -> RecordT:
     values: dict[str, object] = {
-        "name": require_text("name", name, max_length=160),
+        **field_values(
+            "name:text160 country:opt-country contact_email:email",
+            name=name,
+            country=country,
+            contact_email=contact_email,
+        ),
         spec.type_field: require_choice(spec.type_field, party_type, spec.type_choices),
-        "country": optional_country("country", country),
-        "contact_email": optional_email("contact_email", contact_email),
         spec.status_field: require_choice(spec.status_field, status_value, spec.status_choices),
     }
     with store.transaction():

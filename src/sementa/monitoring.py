@@ -94,8 +94,9 @@ def record_reading(
                 "recorded_date": recorded.isoformat(),
                 "temperature_c": temperature,
                 "relative_humidity": humidity,
-                "recorded_by": validation.require_text("recorded_by", recorded_by, max_length=120),
-                "notes": validation.optional_text("notes", notes, max_length=500),
+                **validation.field_values(
+                    "recorded_by:text120 notes:opt", recorded_by=recorded_by, notes=notes
+                ),
                 "severity": severity,
             },
         )

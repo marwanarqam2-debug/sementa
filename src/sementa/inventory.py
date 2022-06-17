@@ -108,15 +108,14 @@ def plan_audit(
     refuses no date.
     """
     values = {
-        "chamber_id": (
-            validation.require_int("chamber_id", chamber_id, minimum=1)
-            if chamber_id is not None
-            else None
+        **validation.field_values(
+            "chamber_id:opt-int1 planned_date:date auditor:text120 notes:opt",
+            chamber_id=chamber_id,
+            planned_date=planned_date,
+            auditor=auditor,
+            notes=notes,
         ),
-        "planned_date": validation.parse_date("planned_date", planned_date).isoformat(),
         "status": "planned",
-        "auditor": validation.require_text("auditor", auditor, max_length=120),
-        "notes": validation.optional_text("notes", notes, max_length=500),
         "started_date": None,
         "completed_date": None,
         "waiver_reason": "",

@@ -97,10 +97,13 @@ def sample_record_values(
     this base by the recording module.
     """
     return {
-        "lot_id": validation.require_int("lot_id", lot_id, minimum=1),
+        **validation.field_values(
+            "lot_id:int1 analyst:text120 notes:opt",
+            lot_id=lot_id,
+            analyst=analyst,
+            notes=notes,
+        ),
         "test_date": test_date.isoformat(),
-        "analyst": validation.require_text("analyst", analyst, max_length=120),
-        "notes": validation.optional_text("notes", notes, max_length=500),
     }
 
 

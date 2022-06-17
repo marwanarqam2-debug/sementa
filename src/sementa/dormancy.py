@@ -91,18 +91,17 @@ def record_dormancy_treatment(
     if checked_method == "stratification" and duration < 1:
         raise ValidationError("stratification duration_days must be at least 1")
     values = {
-        "lot_id": validation.require_int("lot_id", lot_id, minimum=1),
+        **validation.field_values(
+            "lot_id:int1 applied_by:text120 viability_test_id:opt-int1 notes:opt",
+            lot_id=lot_id,
+            applied_by=applied_by,
+            viability_test_id=viability_test_id,
+            notes=notes,
+        ),
         "treatment_date": treated_on.isoformat(),
         "method": checked_method,
         "duration_days": duration,
         "temperature_c": temperature,
-        "applied_by": validation.require_text("applied_by", applied_by, max_length=120),
-        "viability_test_id": (
-            validation.require_int("viability_test_id", viability_test_id, minimum=1)
-            if viability_test_id is not None
-            else None
-        ),
-        "notes": validation.optional_text("notes", notes, max_length=500),
     }
     with store.transaction():
         lot = get_lot(store, lot_id)

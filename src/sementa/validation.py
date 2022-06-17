@@ -257,3 +257,116 @@ def require_date_order(
     """Refuse a window whose end predates its start."""
     if later < earlier:
         raise ValidationError(f"{later_field} {later} predates {earlier_field} {earlier}")
+
+
+# -- Field specs ------------------------------------------------------
+#
+# Create functions validate a flat bag of fields before insert.
+# field_values declares that bag as one spec string instead of a
+# hand-written dict of validator calls restating every field name:
+#
+#   name:text160   required text, max length   name:opt300  optional
+#   name:latin     capitalised Latin name      name:epithet species word
+#   name:code      identifier code             name:country ISO alpha-2
+#   name:opt-country / name:email              optional country / email
+#   name:int1      integer, minimum            name:int0..100  bounded
+#   name:opt-int1  optional integer, minimum
+#   name:num-90..90  number in range           name:opt-num0..100
+#   name:date      ISO date, stored as ISO     name:opt-date
+#   name:money     USD amount -> integer cents name:reason  recorded reason
+#   name@VOCAB     choice from declarations    name@VOCAB?  optional choice
+#   name:any       pass through (already validated by the caller)
+#
+# Unknown kinds, vocabularies, or missing values raise immediately:
+# a malformed spec is a programming error, never curator input.
+
+_FIELD_TOKEN = re.compile(
+    r"^(?P<name>[a-z][a-z0-9_]*)"
+    r"(?::(?P<kind>[a-z][a-z0-9-]*(?:-?[0-9]+(?:\.[0-9]+)?(?:\.\.-?[0-9]+(?:\.[0-9]+)?)?)?))?"
+    r"(?:@(?P<vocab>[A-Z][A-Z_]*)(?P<optional>\?)?)?$"
+)
+
+
+def _field_value(name: str, kind: str, vocab: str | None, optional: bool, value: object) -> object:
+    if vocab is not None:
+        from sementa import declarations
+
+        choices = getattr(declarations, vocab, None)
+        if not isinstance(choices, tuple):
+            raise ValueError(f"unknown vocabulary in field spec: {vocab}")
+        if optional:
+            return optional_choice(name, value if isinstance(value, str) else None, choices)
+        return require_choice(name, value if isinstance(value, str) else None, choices)
+    text = value if isinstance(value, str) else None
+    if kind == "any":
+        return value
+    if kind == "latin":
+        return require_latin_name(name, text)
+    if kind == "epithet":
+        return require_epithet(name, text)
+    if kind == "code":
+        return require_code(name, text)
+    if kind == "country":
+        return require_country(name, text)
+    if kind == "opt-country":
+        return optional_country(name, text)
+    if kind == "email":
+        return optional_email(name, text)
+    if kind == "reason":
+        return require_reason(text)
+    if kind == "money":
+        return parse_money_cents(name, text or "")
+    if kind == "date":
+        return parse_date(
+            name, value if isinstance(value, str | datetime.date) else None
+        ).isoformat()
+    if kind == "opt-date":
+        parsed = optional_date(name, value if isinstance(value, str | datetime.date) else None)
+        return parsed.isoformat() if parsed else None
+    match = re.fullmatch(r"(text|opt)([0-9]*)", kind)
+    if match:
+        limit = (
+            int(match.group(2)) if match.group(2) else (200 if match.group(1) == "text" else 500)
+        )
+        if match.group(1) == "text":
+            return require_text(name, text, max_length=limit)
+        return optional_text(name, text, max_length=limit)
+    match = re.fullmatch(r"(opt-)?int(-?[0-9]+)(?:\.\.(-?[0-9]+))?", kind)
+    if match:
+        if match.group(1) and value is None:
+            return None
+        maximum = int(match.group(3)) if match.group(3) else None
+        return require_int(
+            name,
+            value if isinstance(value, int) else None,
+            minimum=int(match.group(2)),
+            maximum=maximum,
+        )
+    match = re.fullmatch(r"(opt-)?num(-?[0-9.]+)\.\.(-?[0-9.]+)", kind)
+    if match:
+        number = value if isinstance(value, int | float) else None
+        if match.group(1):
+            return optional_number(
+                name, number, minimum=float(match.group(2)), maximum=float(match.group(3))
+            )
+        return require_number(
+            name, number, minimum=float(match.group(2)), maximum=float(match.group(3))
+        )
+    raise ValueError(f"unknown kind in field spec for {name}: {kind!r}")
+
+
+def field_values(spec: str, **values: object) -> dict[str, object]:
+    """Validate ``values`` against a field spec; returns the row dict."""
+    row: dict[str, object] = {}
+    for token in spec.split():
+        match = _FIELD_TOKEN.match(token)
+        if match is None:
+            raise ValueError(f"malformed field spec token: {token!r}")
+        parts = match.groupdict()
+        name = parts["name"]
+        if name not in values:
+            raise ValueError(f"field spec names {name} but no value was given")
+        row[name] = _field_value(
+            name, parts["kind"] or "any", parts["vocab"], bool(parts["optional"]), values[name]
+        )
+    return row
