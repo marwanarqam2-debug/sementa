@@ -347,7 +347,7 @@ def overdue_verifications(
         cutoff_date = effective.replace(year=effective.year - years, day=28)
     cutoff = cutoff_date.isoformat()
     return store.query_dicts(
-        "SELECT dep.code AS code, acc.number AS accession_number,"
+        "SELECT dep.id AS deposit_id, dep.code AS code, acc.number AS accession_number,"
         " site.code AS site_code, dep.last_verified_date AS last_verified_date"
         " FROM safety_deposits AS dep"
         " JOIN accessions AS acc ON acc.id = dep.accession_id"

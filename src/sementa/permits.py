@@ -154,7 +154,7 @@ def expiring_permits(
     effective = validation.resolve_today(today)
     horizon = effective + datetime.timedelta(days=window)
     return store.query_dicts(
-        "SELECT code, permit_type, country, expiry_date,"
+        "SELECT id AS permit_id, code, permit_type, country, expiry_date,"
         " CAST(julianday(expiry_date) - julianday(?) AS INTEGER) AS days_left"
         " FROM permits WHERE status = 'active' AND expiry_date BETWEEN ? AND ?"
         " ORDER BY expiry_date, code",

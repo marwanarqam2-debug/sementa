@@ -360,7 +360,7 @@ def expiring_agreements(
     as_of = validation.resolve_today(today)
     horizon = as_of + datetime.timedelta(days=window)
     rows = store.query_dicts(
-        "SELECT code, party_kind, kind, expiry_date,"
+        "SELECT id AS agreement_id, code, party_kind, kind, expiry_date,"
         " CAST(julianday(expiry_date) - julianday(?) AS INTEGER) AS days_remaining"
         " FROM partner_agreements"
         " WHERE status = 'signed' AND expiry_date IS NOT NULL"
