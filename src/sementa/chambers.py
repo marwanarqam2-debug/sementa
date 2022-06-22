@@ -7,8 +7,6 @@ type so a data-entry slip cannot record a base chamber at room
 temperature and quietly poison every longevity estimate downstream.
 """
 
-from __future__ import annotations
-
 import dataclasses
 
 from sementa import declarations, validation

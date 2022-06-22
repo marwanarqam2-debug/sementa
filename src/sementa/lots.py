@@ -7,8 +7,6 @@ accession accepts no new lots, and quantity changes are recorded
 adjustments with reasons -- never silent edits.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 
@@ -92,9 +90,8 @@ def create_lot(
     container_type: str = "foil_pouch",
     today: datetime.date | None = None,
 ) -> SeedLot:
-    effective_today = validation.resolve_today(today)
     year = validation.require_int(
-        "harvest_year", harvest_year, minimum=1900, maximum=effective_today.year
+        "harvest_year", harvest_year, minimum=1900, maximum=validation.resolve_today(today).year
     )
     values = {
         **validation.field_values(

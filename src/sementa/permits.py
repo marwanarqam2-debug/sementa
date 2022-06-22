@@ -9,8 +9,6 @@ Mission activation and international shipment consult this module
 instead of trusting a free-text reference alone.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 

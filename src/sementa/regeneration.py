@@ -10,8 +10,6 @@ is recorded, because a tiny grow-out bottlenecks the accession's
 genetic diversity even when the seed count looks healthy.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 

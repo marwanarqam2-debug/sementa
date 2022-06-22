@@ -11,8 +11,6 @@ Shipment additionally requires a signed material transfer agreement
 integer USD cents; totals are derived, never stored.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 

@@ -6,8 +6,6 @@ mission cannot complete before it starts: the state machine and the
 date window are both enforced here, not left to callers.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 

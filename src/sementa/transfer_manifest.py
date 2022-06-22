@@ -9,8 +9,6 @@ and Sementa versions are attested only, so an export from an older
 schema still verifies.
 """
 
-from __future__ import annotations
-
 import csv
 import dataclasses
 import hashlib

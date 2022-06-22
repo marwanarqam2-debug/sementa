@@ -7,8 +7,6 @@ a pair, and deaccessioning is a recorded decision with a reason --
 never a delete, because the number must never be reused.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 

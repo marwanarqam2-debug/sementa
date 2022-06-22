@@ -8,8 +8,6 @@ Coverage reporting answers the curator's real question: which active
 accessions exist in only one place?
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 

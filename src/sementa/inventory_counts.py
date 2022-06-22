@@ -11,8 +11,6 @@ not yet decided -- and are settled in
 :mod:`sementa.inventory_variance`.
 """
 
-from __future__ import annotations
-
 import datetime
 
 from sementa import validation

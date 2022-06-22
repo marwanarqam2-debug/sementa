@@ -9,8 +9,6 @@ negative inspection proves nothing. Phytosanitary certificates gate
 international shipment in the distribution rules.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 

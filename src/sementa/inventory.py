@@ -18,8 +18,6 @@ accept, adjust the lot, or recount -- lives in
 :mod:`sementa.inventory_variance`.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 

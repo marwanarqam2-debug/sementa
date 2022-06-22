@@ -7,8 +7,6 @@ whether two tests differ beyond sampling noise, and how groups of
 tests compare when weighted by the seed actually tested.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 import math

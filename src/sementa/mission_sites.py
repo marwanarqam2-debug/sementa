@@ -21,8 +21,6 @@ import cycle; the collecting-permit lookup it shares with mission
 activation lives in missions.valid_collecting_permit.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 

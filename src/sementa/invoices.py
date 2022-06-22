@@ -8,8 +8,6 @@ paid exactly when the invoice is settled, never by hand while a live
 invoice exists. Money is integer USD cents throughout.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 

@@ -104,7 +104,7 @@ def create_task(
     }
     with store.transaction():
         task_id = store.create_coded_record(
-            "work_tasks", code or _next_code(store), values, "work task", "task.create"
+            "work_tasks", code or _next_code(store), values, "work task", "task.create", "work_task"
         )
     return get_task(store, task_id)
 
@@ -250,7 +250,7 @@ def generate_tasks(
                 "completed_date": None,
             }
             task_id = store.create_coded_record(
-                "work_tasks", _next_code(store), values, "work task", "task.generate"
+                "work_tasks", _next_code(store), values, "work task", "task.generate", "work_task"
             )
             created.append(get_task(store, task_id))
     return {
@@ -269,18 +269,18 @@ def _transition(
     detail: str = "",
     extra: dict[str, object] | None = None,
 ) -> WorkTask:
-    with store.transaction():
-        task = get_task(store, task_id)
-        validation.require_transition(
-            "task", task.code, task.status, target, declarations.TASK_TRANSITIONS
-        )
-        fields = {"status": target, **(extra or {})}
-        assignments = ", ".join(f"{field} = ?" for field in fields)
-        store.execute(
-            f"UPDATE work_tasks SET {assignments} WHERE id = ?",  # noqa: S608
-            [*fields.values(), task_id],
-        )
-        store.audit(action, "work_task", task_id, detail or f"{task.status} -> {target}")
+    task = get_task(store, task_id)
+    store.transition_record(
+        "work_tasks",
+        task,
+        target,
+        declarations.TASK_TRANSITIONS,
+        label="task",
+        action=action,
+        entity="work_task",
+        detail=detail,
+        extra=extra,
+    )
     return get_task(store, task_id)
 
 
@@ -394,15 +394,16 @@ def workload(store: Store, *, today: datetime.date | None = None) -> dict[str, o
         )
     }
     overdue = overdue_tasks(store, today=as_of)
+    by_assignee, by_kind = grouped("assignee"), grouped("kind")
     return {
         "as_of": as_of.isoformat(),
-        "open_total": sum(grouped("kind").values()),
-        "by_assignee": grouped("assignee"),
-        "by_kind": grouped("kind"),
+        "open_total": sum(by_kind.values()),
+        "by_assignee": by_assignee,
+        "by_kind": by_kind,
         "by_priority": grouped("priority"),
         "due_by_month": months,
         "overdue_count": len(overdue),
-        "unassigned": grouped("assignee").get("", 0),
+        "unassigned": by_assignee.get("", 0),
     }
 
 
@@ -419,4 +420,67 @@ def schedule_dashboard(store: Store, *, today: datetime.date | None = None) -> d
         "overdue": overdue,
         "attention": attention,
         "healthy": not attention,
+    }
+
+
+def task_history(store: Store, task_id: int) -> list[dict[str, object]]:
+    """Audit trail for one task, oldest first."""
+    task = get_task(store, task_id)
+    return store.query_dicts(
+        "SELECT actor, action, detail, created_at FROM audit_log"
+        " WHERE entity = 'work_task' AND entity_id = ? ORDER BY id",
+        (task.id,),
+    )
+
+
+def capacity_plan(
+    store: Store,
+    *,
+    weeks: int = 8,
+    weekly_capacity: int = 20,
+    today: datetime.date | None = None,
+) -> dict[str, object]:
+    """Open tasks bucketed by due week against a weekly capacity.
+
+    Overdue work lands in the first bucket (it is due now, whatever
+    its date says); each bucket flags whether the queue exceeds the
+    team's stated weekly throughput, which is the number a curator
+    needs before generating another round of tasks.
+    """
+    horizon = validation.require_int("weeks", weeks, minimum=1, maximum=52)
+    capacity = validation.require_int("weekly_capacity", weekly_capacity, minimum=1, maximum=10000)
+    as_of = validation.resolve_today(today)
+    buckets: list[dict[str, object]] = []
+    for index in range(horizon):
+        start = as_of + datetime.timedelta(days=7 * index)
+        end = start + datetime.timedelta(days=7)
+        # The first bucket also absorbs everything already overdue.
+        lower = "0001-01-01" if index == 0 else start.isoformat()
+        rows = store.query_dicts(
+            "SELECT kind, COUNT(*) AS n FROM work_tasks"
+            " WHERE status IN ('open','in_progress')"
+            " AND due_date >= ? AND due_date < ? GROUP BY kind",
+            (lower, end.isoformat()),
+        )
+        by_kind = {str(row["kind"]): int(str(row["n"])) for row in rows}
+        total = sum(by_kind.values())
+        buckets.append(
+            {
+                "week_start": start.isoformat(),
+                "tasks_due": total,
+                "by_kind": by_kind,
+                "capacity": capacity,
+                "overloaded": total > capacity,
+            }
+        )
+    later = store.fetch_one(
+        "SELECT COUNT(*) AS n FROM work_tasks WHERE status IN ('open','in_progress')"
+        " AND due_date >= ?",
+        ((as_of + datetime.timedelta(days=7 * horizon)).isoformat(),),
+    )
+    return {
+        "as_of": as_of.isoformat(),
+        "weeks": buckets,
+        "beyond_horizon": int(later["n"]) if later is not None else 0,
+        "overloaded_weeks": sum(1 for bucket in buckets if bucket["overloaded"]),
     }

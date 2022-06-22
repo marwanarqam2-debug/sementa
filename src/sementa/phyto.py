@@ -8,8 +8,6 @@ Revocation is recorded, never a delete, so a shipment refused for a
 revoked certificate can be explained from the audit trail.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 

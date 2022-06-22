@@ -6,8 +6,6 @@ be dried and frozen like orthodox seed, so chamber placement and
 viability scheduling consult this record rather than re-asking.
 """
 
-from __future__ import annotations
-
 import dataclasses
 
 from sementa import declarations, validation

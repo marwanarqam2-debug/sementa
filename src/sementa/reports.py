@@ -5,8 +5,6 @@ Every count comes from a grouped query so report cost stays flat
 as the collection grows.
 """
 
-from __future__ import annotations
-
 import datetime
 
 from sementa import declarations

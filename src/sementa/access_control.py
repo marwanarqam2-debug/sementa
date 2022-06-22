@@ -25,8 +25,6 @@ audit trail mean something when an OS account or service layer
 supplies the actor.
 """
 
-from __future__ import annotations
-
 import dataclasses
 
 from sementa import declarations, validation

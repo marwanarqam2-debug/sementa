@@ -10,8 +10,6 @@ reading inside the monitoring interval -- are reported too: silence
 from a sensor is not evidence of good conditions.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 

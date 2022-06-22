@@ -9,8 +9,6 @@ window, and only claims improvement when the Wilson intervals
 separate -- a two-point rise on 200 seeds is noise, not waking.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 

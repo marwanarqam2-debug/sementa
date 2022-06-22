@@ -22,8 +22,6 @@ decision recorded as a quarantine case, whose clearance rule
 Dormancy-breaking treatments live in :mod:`sementa.dormancy`.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 

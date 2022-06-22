@@ -7,8 +7,6 @@ Scheduling and trend interpretation live in viability_stats and
 viability_analysis; this module owns the recorded result itself.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 import math

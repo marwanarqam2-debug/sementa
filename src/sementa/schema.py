@@ -5,8 +5,6 @@ migration. The store checks contiguity (versions 1..N with no gaps)
 before applying anything, and applies each migration atomically.
 """
 
-from __future__ import annotations
-
 Migration = tuple[int, str, tuple[str, ...]]
 
 MIGRATIONS: tuple[Migration, ...] = (

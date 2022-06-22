@@ -8,8 +8,6 @@ once; the donor and recipient specs and their typed wrappers are
 declared below in this module.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import functools
 import typing

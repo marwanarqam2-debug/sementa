@@ -31,6 +31,7 @@ from sementa.validation import (
     require_actor,
     require_code,
     require_pagination,
+    require_transition,
 )
 
 # Identifiers cannot be bound parameters, so table names interpolated
@@ -473,6 +474,36 @@ class Store:
         audit pairing in the one place audited_update defines it.
         """
         self.audited_update(table, field, target, row_id, action, entity, detail)
+
+    def transition_record(
+        self,
+        table: str,
+        record: Any,
+        target: str,
+        transitions: dict[str, tuple[str, ...]],
+        *,
+        label: str,
+        action: str,
+        entity: str,
+        detail: str = "",
+        extra: dict[str, object] | None = None,
+    ) -> None:
+        """Validate and apply a lifecycle transition atomically.
+
+        Status and its companion fields (signed_date, completed_date,
+        closed_date) change in one UPDATE because the schema CHECKs
+        tie them together; no intermediate row may exist. The audit
+        entry rides in the same transaction.
+        """
+        with self.transaction():
+            require_transition(label, record.code, record.status, target, transitions)
+            fields = {"status": target, **(extra or {})}
+            assignments = ", ".join(f"{field} = ?" for field in fields)
+            self.execute(
+                f"UPDATE {table} SET {assignments} WHERE id = ?",
+                [*fields.values(), record.id],
+            )
+            self.audit(action, entity, record.id, detail or f"{record.status} -> {target}")
 
     def list_records(
         self,

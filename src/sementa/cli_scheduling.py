@@ -33,6 +33,8 @@ _COMMANDS = (
     ("overdue", "open tasks past due (exit 1 if any)"),
     ("workload", "open work by assignee, kind, priority, month"),
     ("dashboard", "queue health (exit 1 if attention)"),
+    ("history", "audit trail for one task", "task_id:int"),
+    ("capacity", "open tasks by due week vs capacity", "--weeks=8:int --weekly-capacity=20:int"),
 )
 
 
@@ -59,6 +61,8 @@ _HANDLERS: dict[str, cli.Handler] = {
     "overdue": cli.flagged_answer(scheduling.overdue_tasks),
     "workload": cli.answer(scheduling.workload),
     "dashboard": _dashboard,
+    "history": cli.answer(scheduling.task_history, by="task_id"),
+    "capacity": cli.answer(scheduling.capacity_plan, "weeks weekly_capacity"),
 }
 
 GROUP = cli.Group("schedule", "work queue and scheduling", _COMMANDS, _HANDLERS)
