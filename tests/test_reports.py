@@ -1,5 +1,4 @@
 from conftest import (
-    TODAY,
     make_accession,
     make_chamber,
     make_donor,
@@ -29,7 +28,7 @@ def seed_collection(store: Store) -> None:
 
 def test_collection_summary(store: Store) -> None:
     seed_collection(store)
-    summary = collection_summary(store, today=TODAY)
+    summary = collection_summary(store)
     assert summary["taxa"] == 1
     assert summary["accessions_total"] == 2
     assert summary["accessions_by_status"] == {"active": 2}

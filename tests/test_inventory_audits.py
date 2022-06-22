@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import TODAY, make_chamber, make_lot, merged, run_json, run_json_line
+from conftest import make_chamber, make_lot, merged, run_json, run_json_line
 from sementa import access_control, reports
 from sementa.chambers import set_chamber_status
 from sementa.errors import (
@@ -44,7 +44,7 @@ def plan(store: Store, code: str = "AUD-1", **overrides: object) -> int:
 
 def started(store: Store, code: str = "AUD-1", **overrides: object) -> int:
     audit_id = plan(store, code, **overrides)
-    start_audit(store, audit_id, started_date="2026-05-21", today=TODAY)
+    start_audit(store, audit_id, started_date="2026-05-21")
     return audit_id
 
 
@@ -54,7 +54,6 @@ def count(store: Store, audit_id: int, lot_id: int, counted: int, **overrides: o
         "counted_seeds": counted,
         "counted_by": "technician",
         "counted_date": "2026-05-22",
-        "today": TODAY,
     }
     return record_count(store, audit_id, **merged(fields, overrides)).id  # type: ignore[arg-type]
 
@@ -115,18 +114,18 @@ def test_overlapping_counts_and_transitions(store: Store, seeded_ids: dict[str, 
     other = active_chamber(store)
     base_audit = started(store, chamber_id=seeded_ids["chamber"])
     with pytest.raises(RuleRefusedError, match="cannot move from counting to counting"):
-        start_audit(store, base_audit, started_date="2026-05-21", today=TODAY)
+        start_audit(store, base_audit, started_date="2026-05-21")
     active_audit = started(store, "AUD-2", chamber_id=other)
     whole = plan(store, "AUD-3")
     with pytest.raises(ConflictError, match="overlapping scope"):
-        start_audit(store, whole, started_date="2026-05-21", today=TODAY)
+        start_audit(store, whole, started_date="2026-05-21")
     with pytest.raises(RuleRefusedError, match="cannot move from planned to completed"):
-        complete_audit(store, whole, completed_date="2026-05-22", today=TODAY)
+        complete_audit(store, whole, completed_date="2026-05-22")
     cancel_audit(store, base_audit, reason="vault sealed")
     cancel_audit(store, active_audit, reason="vault sealed")
-    start_audit(store, whole, started_date="2026-05-22", today=TODAY)
+    start_audit(store, whole, started_date="2026-05-22")
     with pytest.raises(RuleRefusedError, match="cannot move from counting to counting"):
-        start_audit(store, whole, started_date="2026-05-22", today=TODAY)
+        start_audit(store, whole, started_date="2026-05-22")
 
 
 def test_record_count_guards(store: Store, seeded_ids: dict[str, int]) -> None:
@@ -135,7 +134,7 @@ def test_record_count_guards(store: Store, seeded_ids: dict[str, int]) -> None:
     planned = plan(store, chamber_id=seeded_ids["chamber"])
     with pytest.raises(RuleRefusedError, match="not accepting counts"):
         count(store, planned, seeded_ids["lot"], 5000)
-    start_audit(store, planned, started_date="2026-05-21", today=TODAY)
+    start_audit(store, planned, started_date="2026-05-21")
     with pytest.raises(RuleRefusedError, match="not in the snapshot scope"):
         count(store, planned, outside, 10)
     with pytest.raises(NotFoundError):
@@ -157,17 +156,14 @@ def test_complete_requires_counts_or_waiver(store: Store, seeded_ids: dict[str, 
     audit_id = started(store, chamber_id=chamber_id)
     count(store, audit_id, seeded_ids["lot"], 5000)
     with pytest.raises(RuleRefusedError, match="1 uncounted"):
-        complete_audit(store, audit_id, completed_date="2026-05-23", today=TODAY)
+        complete_audit(store, audit_id, completed_date="2026-05-23")
     with pytest.raises(ValidationError, match="predates audit start"):
-        complete_audit(
-            store, audit_id, completed_date="2026-05-20", waiver_reason="sealed", today=TODAY
-        )
+        complete_audit(store, audit_id, completed_date="2026-05-20", waiver_reason="sealed")
     done = complete_audit(
         store,
         audit_id,
         completed_date="2026-05-23",
         waiver_reason="second vault sealed for repair",
-        today=TODAY,
     )
     assert done.status == "completed" and "sealed" in done.waiver_reason
     with pytest.raises(RuleRefusedError, match="cannot move from completed to cancelled"):
@@ -179,10 +175,8 @@ def test_complete_requires_counts_or_waiver(store: Store, seeded_ids: dict[str, 
     count(store, again, seeded_ids["lot"], 5000)
     count(store, again, second, 40)
     with pytest.raises(ValidationError, match="waiver reason does not apply"):
-        complete_audit(
-            store, again, completed_date="2026-05-24", waiver_reason="habit", today=TODAY
-        )
-    finished = complete_audit(store, again, completed_date="2026-05-24", today=TODAY)
+        complete_audit(store, again, completed_date="2026-05-24", waiver_reason="habit")
+    finished = complete_audit(store, again, completed_date="2026-05-24")
     assert finished.waiver_reason == ""
 
 
@@ -245,7 +239,7 @@ def test_resolve_accept_adjust_recount(store: Store, seeded_ids: dict[str, int])
     with pytest.raises(ConflictError, match="cannot be recounted"):
         count(store, audit_id, lot_a, 901)
 
-    complete_audit(store, audit_id, completed_date="2026-05-23", today=TODAY)
+    complete_audit(store, audit_id, completed_date="2026-05-23")
     with pytest.raises(RuleRefusedError, match="recount needs a new audit"):
         resolve(store, audit_id, lot_d, "recount", "unsure")
     resolve(store, audit_id, lot_d, "accepted", "known shipment, paperwork filed")
@@ -297,9 +291,7 @@ def test_resolve_discarded_depleted_and_already_moved(
         " AND detail LIKE '%already at counted%'"
     )
     assert detail is not None
-    complete_audit(
-        store, audit_id, completed_date="2026-05-23", waiver_reason="jar missing", today=TODAY
-    )
+    complete_audit(store, audit_id, completed_date="2026-05-23", waiver_reason="jar missing")
 
 
 def test_overdue_audits(store: Store, seeded_ids: dict[str, int]) -> None:
@@ -309,45 +301,40 @@ def test_overdue_audits(store: Store, seeded_ids: dict[str, int]) -> None:
         store, "AUD-STALL", planned_date="2026-05-25", chamber_id=seeded_ids["chamber"]
     )
     count(store, stalled, seeded_ids["lot"], 5000)
-    overdue = overdue_audits(store, today=TODAY)
+    overdue = overdue_audits(store)
     assert [row["audit_code"] for row in overdue] == ["AUD-LATE", "AUD-STALL"]
     assert overdue[0]["days_overdue"] == 31 and overdue[0]["chamber_code"] == "BASE-1"
     assert (overdue[1]["lots_expected"], overdue[1]["lots_counted"]) == (1, 1)
-    assert [row["audit_code"] for row in overdue_audits(store, grace_days=10, today=TODAY)] == [
-        "AUD-LATE"
-    ]
+    assert [row["audit_code"] for row in overdue_audits(store, grace_days=10)] == ["AUD-LATE"]
     cancel_audit(store, late, reason="superseded")
-    assert [row["audit_code"] for row in overdue_audits(store, today=TODAY)] == ["AUD-STALL"]
+    assert [row["audit_code"] for row in overdue_audits(store)] == ["AUD-STALL"]
     with pytest.raises(ValidationError, match="grace_days"):
-        overdue_audits(store, grace_days=-1, today=TODAY)
+        overdue_audits(store, grace_days=-1)
 
 
 def test_chamber_audit_coverage(store: Store, seeded_ids: dict[str, int]) -> None:
     active_chamber(store)
     retired = active_chamber(store, "OLD-1")
     set_chamber_status(store, retired, "decommissioned")
-    before = chamber_audit_coverage(store, today=TODAY)
+    before = chamber_audit_coverage(store)
     assert [row["chamber_code"] for row in before] == ["ACT-1", "BASE-1"]
     assert all(row["audit_due"] and row["days_since_last_audit"] is None for row in before)
 
     audit_id = started(store, chamber_id=seeded_ids["chamber"])
     count(store, audit_id, seeded_ids["lot"], 5000)
-    complete_audit(store, audit_id, completed_date="2026-05-22", today=TODAY)
-    rows = {row["chamber_code"]: row for row in chamber_audit_coverage(store, today=TODAY)}
+    complete_audit(store, audit_id, completed_date="2026-05-22")
+    rows = {row["chamber_code"]: row for row in chamber_audit_coverage(store)}
     assert rows["BASE-1"]["last_audit_code"] == "AUD-1"
     assert rows["BASE-1"]["days_since_last_audit"] == 10
     assert rows["BASE-1"]["audit_due"] is False and rows["ACT-1"]["audit_due"] is True
     assert rows["BASE-1"]["live_lots"] == 1 and rows["ACT-1"]["live_lots"] == 0
-    strict = {
-        row["chamber_code"]: row
-        for row in chamber_audit_coverage(store, interval_days=5, today=TODAY)
-    }
+    strict = {row["chamber_code"]: row for row in chamber_audit_coverage(store, interval_days=5)}
     assert strict["BASE-1"]["audit_due"] is True
 
     whole = started(store, "AUD-ALL", planned_date="2026-05-28")
     count(store, whole, seeded_ids["lot"], 5000, counted_date="2026-05-29")
-    complete_audit(store, whole, completed_date="2026-05-30", today=TODAY)
-    covered = {row["chamber_code"]: row for row in chamber_audit_coverage(store, today=TODAY)}
+    complete_audit(store, whole, completed_date="2026-05-30")
+    covered = {row["chamber_code"]: row for row in chamber_audit_coverage(store)}
     assert covered["ACT-1"]["last_completed_date"] == "2026-05-30"
     assert covered["ACT-1"]["last_audit_code"] == "AUD-ALL"
     assert covered["ACT-1"]["audit_due"] is False
@@ -433,7 +420,7 @@ def test_variance_decisions_privileged_and_on_compliance_dashboard(
 ) -> None:
     audit_id = started(store, planned_date="2026-05-01")
     count(store, audit_id, seeded_ids["lot"], 4900)
-    dashboard = reports.compliance_dashboard(store, today=TODAY)
+    dashboard = reports.compliance_dashboard(store)
     checks = dashboard["checks"]
     assert isinstance(checks, dict)
     assert checks["inventory_audits_overdue"] == 1
@@ -466,7 +453,7 @@ def test_variance_decisions_privileged_and_on_compliance_dashboard(
         resolution="accepted",
         note="shrinkage explained",
     )
-    dashboard = reports.compliance_dashboard(store, today=TODAY)
+    dashboard = reports.compliance_dashboard(store)
     checks = dashboard["checks"]
     assert isinstance(checks, dict)
     assert checks["inventory_variances_unresolved"] == 0
@@ -477,7 +464,7 @@ def test_lot_count_history_tracks_repeat_disagreement(
 ) -> None:
     first = started(store, "AUD-H1")
     count(store, first, seeded_ids["lot"], 4900)
-    complete_audit(store, first, completed_date="2026-05-23", today=TODAY)
+    complete_audit(store, first, completed_date="2026-05-23")
     resolve_variance(
         store,
         first,
@@ -526,7 +513,7 @@ def test_audit_progress_before_and_during_counting(
     before = audit_progress(store, audit_id)
     assert before["snapshotted_lots"] == 0
     assert before["percent_counted"] is None
-    start_audit(store, audit_id, started_date="2026-05-21", today=TODAY)
+    start_audit(store, audit_id, started_date="2026-05-21")
     during = audit_progress(store, audit_id)
     assert during["snapshotted_lots"] == 1
     assert during["uncounted_lots"] == 1

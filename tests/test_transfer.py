@@ -40,7 +40,6 @@ def test_export_import_round_trip(store: Store, taxon_id: int, tmp_path: pathlib
         biological_status="landrace",
         latitude=30.0,
         longitude=31.2,
-        today=TODAY,
     )
     exported = export_accessions_csv(store)
     assert "ACC-0001,Triticum,aestivum,donation,2022-01-15,EG,landrace,,30.0,31.2" in exported

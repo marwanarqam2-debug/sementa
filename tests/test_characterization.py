@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import TODAY, make_accession, merged
+from conftest import make_accession, merged
 from sementa.characterization import (
     Observation,
     accession_characterization,
@@ -39,7 +39,6 @@ def observe(store: Store, accession_id: int, trait_id: int, **overrides: object)
         "trait_id": trait_id,
         "observed_date": "2026-05-20",
         "observer": "field-team",
-        "today": TODAY,
     }
     return record_observation(store, **merged(fields, overrides))  # type: ignore[arg-type]
 

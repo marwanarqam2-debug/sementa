@@ -1,6 +1,6 @@
 import pytest
 
-from conftest import TODAY, make_accession, make_chamber, make_donor, make_taxon
+from conftest import make_accession, make_chamber, make_donor, make_taxon
 from sementa.accessions import create_accession, set_accession_status
 from sementa.chambers import create_chamber, set_chamber_status
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
@@ -40,7 +40,6 @@ def make_lot(store: Store, accession_id: int, chamber_id: int, code: str = "LOT-
         quantity_seeds=5000,
         thousand_seed_weight_g=45.0,
         moisture_percent=6.5,
-        today=TODAY,
     ).id
 
 
@@ -75,7 +74,6 @@ def test_recalcitrant_seed_refused_in_base_chamber(store: Store, chamber_id: int
         taxon_id=taxon.id,
         donor_id=donor.id,
         acquisition_date="2022-01-15",
-        today=TODAY,
     )
     with pytest.raises(RuleRefusedError, match="recalcitrant"):
         create_lot(
@@ -85,7 +83,6 @@ def test_recalcitrant_seed_refused_in_base_chamber(store: Store, chamber_id: int
             chamber_id=chamber_id,
             harvest_year=2026,
             quantity_seeds=100,
-            today=TODAY,
         )
 
 

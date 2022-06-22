@@ -3,7 +3,7 @@ import pathlib
 
 import pytest
 
-from conftest import TODAY, make_viability_test
+from conftest import make_viability_test
 from sementa.cli import main
 from sementa.errors import ValidationError
 from sementa.store import Store
@@ -109,19 +109,19 @@ def test_grouped_summary_weights_by_seed(store: Store, lot_id: int) -> None:
 
 
 def test_retest_forecast_buckets(store: Store, lot_id: int) -> None:
-    forecast = retest_forecast(store, months=12, today=TODAY)
+    forecast = retest_forecast(store, months=12)
     assert forecast[0] == {"period": "untested", "lots_due": 1}
     assert forecast[1] == {"period": "overdue", "lots_due": 0}
     # 92% orthodox: five-year interval, due May 2031, outside a year.
     make_viability_test(store, lot_id, normal_seedlings=184)
-    near = retest_forecast(store, months=12, today=TODAY)
+    near = retest_forecast(store, months=12)
     assert near[0]["lots_due"] == 0 and len(near) == 2
-    wide = retest_forecast(store, months=60, today=TODAY)
+    wide = retest_forecast(store, months=60)
     assert {"period": "2031-05", "lots_due": 1} in wide
     overdue = retest_forecast(store, months=12, today=datetime.date(2032, 1, 1))
     assert overdue[1] == {"period": "overdue", "lots_due": 1}
     with pytest.raises(ValidationError):
-        retest_forecast(store, months=0, today=TODAY)
+        retest_forecast(store, months=0)
 
 
 def test_viability_statistics_cli(

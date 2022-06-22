@@ -4,7 +4,7 @@ import datetime
 
 import pytest
 
-from conftest import TODAY, make_accession, merged
+from conftest import make_accession, merged
 from sementa.accessions import set_accession_status
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.lots import get_lot, list_lots
@@ -55,8 +55,8 @@ def plan(
 
 def stored_deposit(store: Store, ids: dict[str, int], site_id: int) -> int:
     deposit_id = plan(store, ids, site_id)
-    ship_deposit(store, deposit_id, shipped_date="2026-05-01", today=TODAY)
-    confirm_stored(store, deposit_id, stored_date="2026-05-10", today=TODAY)
+    ship_deposit(store, deposit_id, shipped_date="2026-05-01")
+    confirm_stored(store, deposit_id, stored_date="2026-05-10")
     return deposit_id
 
 
@@ -64,19 +64,19 @@ def test_full_deposit_lifecycle(store: Store, seeded_ids: dict[str, int], site_i
     assert safety_coverage(store)["without_deposit"] == ["ACC-0001"]
     deposit_id = plan(store, seeded_ids, site_id)
     assert get_lot(store, seeded_ids["lot"]).quantity_seeds == 5000  # plan deducts nothing
-    shipped = ship_deposit(store, deposit_id, shipped_date="2026-05-01", today=TODAY)
+    shipped = ship_deposit(store, deposit_id, shipped_date="2026-05-01")
     assert shipped.status == "shipped"
     assert get_lot(store, seeded_ids["lot"]).quantity_seeds == 4000
-    stored = confirm_stored(store, deposit_id, stored_date="2026-05-10", today=TODAY)
+    stored = confirm_stored(store, deposit_id, stored_date="2026-05-10")
     assert stored.last_verified_date == datetime.date(2026, 5, 10)
-    verified = verify_deposit(store, deposit_id, verified_date="2026-05-20", today=TODAY)
+    verified = verify_deposit(store, deposit_id, verified_date="2026-05-20")
     assert verified.status == "verified"
     coverage = safety_coverage(store)
     assert coverage["coverage_percent"] == 100.0 and coverage["without_deposit"] == []
     summary = deposit_summary(store, deposit_id)
     assert summary["site_code"] == "PARTNER-1" and summary["accession_number"] == "ACC-0001"
     returned = return_deposit(
-        store, deposit_id, new_lot_code="LOT-RET", chamber_id=seeded_ids["chamber"], today=TODAY
+        store, deposit_id, new_lot_code="LOT-RET", chamber_id=seeded_ids["chamber"]
     )
     assert returned.status == "returned"
     lots = list_lots(store, accession_id=seeded_ids["accession"])
@@ -98,7 +98,7 @@ def test_deposit_guards(store: Store, seeded_ids: dict[str, int], site_id: int) 
     with pytest.raises(ConflictError, match="already has a live deposit"):
         plan(store, seeded_ids, site_id, code="DEP-2")
     with pytest.raises(RuleRefusedError, match="cannot move from planned to stored"):
-        confirm_stored(store, deposit_id, stored_date="2026-05-10", today=TODAY)
+        confirm_stored(store, deposit_id, stored_date="2026-05-10")
     cancelled = cancel_deposit(store, deposit_id, reason="shipment postponed")
     assert cancelled.status == "cancelled"
     set_accession_status(store, seeded_ids["accession"], "quarantine")
@@ -120,12 +120,12 @@ def test_site_agreement_and_lost(store: Store, seeded_ids: dict[str, int], site_
 
 def test_overdue_verification(store: Store, seeded_ids: dict[str, int], site_id: int) -> None:
     deposit_id = stored_deposit(store, seeded_ids, site_id)
-    assert overdue_verifications(store, interval_years=5, today=TODAY) == []
+    assert overdue_verifications(store, interval_years=5) == []
     later = datetime.date(2031, 6, 1)
     overdue = overdue_verifications(store, interval_years=5, today=later)
     assert overdue[0]["code"] == "DEP-1" and overdue[0]["site_code"] == "PARTNER-1"
-    verify_deposit(store, deposit_id, verified_date="2026-05-20", today=TODAY)
-    reverified = verify_deposit(store, deposit_id, verified_date="2026-05-25", today=TODAY)
+    verify_deposit(store, deposit_id, verified_date="2026-05-20")
+    reverified = verify_deposit(store, deposit_id, verified_date="2026-05-25")
     assert reverified.last_verified_date == datetime.date(2026, 5, 25)
     with pytest.raises(ValidationError, match="predates storage"):
-        verify_deposit(store, deposit_id, verified_date="2026-05-01", today=TODAY)
+        verify_deposit(store, deposit_id, verified_date="2026-05-01")

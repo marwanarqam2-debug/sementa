@@ -2,7 +2,7 @@ import pathlib
 
 import pytest
 
-from conftest import TODAY, make_lot, make_viability_test, run_json
+from conftest import make_lot, make_viability_test, run_json
 from sementa.dormancy import (
     get_dormancy_treatment,
     link_treatment_test,
@@ -53,7 +53,6 @@ def make_health_test(store: Store, lot_id: int, **overrides: object) -> int:
         "seeds_tested": 400,
         "infected_seeds": 0,
         "analyst": "lab",
-        "today": TODAY,
     }
     return record_health_test(store, **{**fields, **overrides}).id  # type: ignore[arg-type]
 
@@ -67,7 +66,6 @@ def make_treatment(store: Store, lot_id: int, **overrides: object) -> int:
         "duration_days": 30,
         "temperature_c": 4.0,
         "applied_by": "curator",
-        "today": TODAY,
     }
     return record_dormancy_treatment(store, **{**fields, **overrides}).id  # type: ignore[arg-type]
 
@@ -465,14 +463,14 @@ def test_effectiveness_summary_tallies_verdicts(store: Store, lot_id: int) -> No
 
 def test_retest_queue_ages_inconclusive_lots(store: Store, lot_id: int) -> None:
     make_health_test(store, lot_id, result="inconclusive", test_date="2022-01-15")
-    queue = retest_queue(store, today=TODAY)
+    queue = retest_queue(store)
     assert len(queue) == 1
     assert queue[0]["waiting_days"] == 137
     assert queue[0]["age_band"] == "over_90_days"
     make_health_test(
         store, lot_id, organism="Ustilago maydis", result="inconclusive", test_date="2026-05-25"
     )
-    queue = retest_queue(store, today=TODAY)
+    queue = retest_queue(store)
     assert [row["age_band"] for row in queue] == ["over_90_days", "recent"]
 
 
@@ -498,7 +496,7 @@ def test_quarantine_suggestions_prompt_curator(store: Store, lot_id: int) -> Non
 
 def test_stale_health_evidence_ages_out(store: Store, lot_id: int) -> None:
     make_health_test(store, lot_id, test_date="2022-05-01")
-    assert stale_health_evidence(store, today=TODAY)[0]["evidence_age_days"] > 1095
-    assert stale_health_evidence(store, max_age_days=3650, today=TODAY) == []
+    assert stale_health_evidence(store)[0]["evidence_age_days"] > 1095
+    assert stale_health_evidence(store, max_age_days=3650) == []
     with pytest.raises(ValidationError):
-        stale_health_evidence(store, max_age_days=0, today=TODAY)
+        stale_health_evidence(store, max_age_days=0)

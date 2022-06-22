@@ -1,6 +1,5 @@
 """Partner agreements: lifecycle, expiry, coverage, safety gate."""
 
-import datetime
 import pathlib
 
 import pytest
@@ -18,7 +17,6 @@ def make_agreement(store: Store, donor_id: int, **overrides: object) -> int:
         "party_kind": "donor",
         "party_id": donor_id,
         "kind": "material_transfer",
-        "today": TODAY,
     }
     fields.update(overrides)
     return agreements.create_agreement(store, **fields).id  # type: ignore[arg-type]
@@ -41,18 +39,16 @@ def test_create_draft_sign_and_party_views(store: Store) -> None:
     assert draft.status == "draft" and draft.party_id == donor_id
     assert draft.as_dict()["party_id"] == donor_id
     signed = agreements.sign_agreement(
-        store, agreement_id, signed_date="2026-05-01", expiry_date="2028-05-01", today=TODAY
+        store, agreement_id, signed_date="2026-05-01", expiry_date="2028-05-01"
     )
     assert signed.status == "signed" and agreements.is_live(signed, TODAY)
     assert [row.id for row in agreements.party_agreements(store, "donor", donor_id)] == [
         agreement_id
     ]
-    assert agreements.live_agreements(
-        store, "donor", donor_id, kind="material_transfer", today=TODAY
-    )
+    assert agreements.live_agreements(store, "donor", donor_id, kind="material_transfer")
     assert agreements.list_agreements(store, status="signed")[0].id == agreement_id
     with pytest.raises(RuleRefusedError):
-        agreements.sign_agreement(store, agreement_id, signed_date="2026-05-02", today=TODAY)
+        agreements.sign_agreement(store, agreement_id, signed_date="2026-05-02")
 
 
 @pytest.mark.parametrize(
@@ -87,30 +83,25 @@ def test_create_refuses_missing_party_and_foreign_supersession(store: Store) -> 
 def test_terminate_renew_and_expire_overdue(store: Store) -> None:
     donor_id = make_donor(store)
     agreement_id = signed_agreement(store, donor_id, expiry_date="2026-05-01")
-    expired = agreements.expire_overdue(store, today=TODAY)
+    expired = agreements.expire_overdue(store)
     assert [row.id for row in expired] == [agreement_id]
     assert expired[0].status == "expired" and expired[0].closed_date == TODAY
-    assert agreements.expire_overdue(store, today=TODAY) == []
+    assert agreements.expire_overdue(store) == []
     renewed = agreements.renew_agreement(
         store,
         agreement_id,
         code="AGR-2",
         signed_date="2026-06-01",
         expiry_date="2029-06-01",
-        today=TODAY,
     )
     assert renewed.supersedes_id == agreement_id and agreements.is_live(renewed, TODAY)
-    terminated = agreements.terminate_agreement(
-        store, renewed.id, reason="partner withdrew", today=TODAY
-    )
+    terminated = agreements.terminate_agreement(store, renewed.id, reason="partner withdrew")
     assert terminated.status == "terminated"
     assert terminated.termination_reason == "partner withdrew"
     with pytest.raises(RuleRefusedError):
-        agreements.renew_agreement(
-            store, renewed.id, code="AGR-3", signed_date="2026-06-01", today=TODAY
-        )
+        agreements.renew_agreement(store, renewed.id, code="AGR-3", signed_date="2026-06-01")
     with pytest.raises(ValidationError):
-        agreements.terminate_agreement(store, agreement_id, reason="  ", today=TODAY)
+        agreements.terminate_agreement(store, agreement_id, reason="  ")
 
 
 def test_expiring_coverage_and_dashboard(store: Store) -> None:
@@ -119,18 +110,18 @@ def test_expiring_coverage_and_dashboard(store: Store) -> None:
         store, code="RCP-1", name="Breeder", recipient_type="breeder"
     ).id
     signed_agreement(store, donor_id, expiry_date="2026-08-01")
-    expiring = agreements.expiring_agreements(store, within_days=90, today=TODAY)
+    expiring = agreements.expiring_agreements(store, within_days=90)
     assert expiring[0]["code"] == "AGR-1" and expiring[0]["days_remaining"] == 61
-    assert agreements.expiring_agreements(store, within_days=30, today=TODAY) == []
-    coverage = agreements.agreement_coverage(store, today=TODAY)
+    assert agreements.expiring_agreements(store, within_days=30) == []
+    coverage = agreements.agreement_coverage(store)
     assert coverage["uncovered"]["donor"] == []
     assert coverage["uncovered"]["recipient"][0]["party_id"] == recipient_id
-    dashboard = agreements.agreement_dashboard(store, within_days=90, today=TODAY)
+    dashboard = agreements.agreement_dashboard(store, within_days=90)
     assert dashboard["by_status"] == {"signed": 1}
     assert dashboard["live_by_kind"] == {"material_transfer": 1}
     assert dashboard["healthy"] is False and len(dashboard["attention"]) == 2
     with pytest.raises(ValidationError):
-        agreements.expiring_agreements(store, within_days=-1, today=TODAY)
+        agreements.expiring_agreements(store, within_days=-1)
 
 
 def test_safety_deposit_requires_live_tracked_agreement(
@@ -164,7 +155,6 @@ def test_safety_deposit_requires_live_tracked_agreement(
         status="signed",
         signed_date="2020-01-01",
         expiry_date="2025-01-01",
-        today=TODAY,
     )
     with pytest.raises(RuleRefusedError, match="no live safety_duplication"):
         plan("DEP-2")
@@ -176,7 +166,6 @@ def test_safety_deposit_requires_live_tracked_agreement(
         kind="safety_duplication",
         status="signed",
         signed_date="2026-01-01",
-        today=TODAY,
     )
     planned = plan("DEP-2")
     assert planned.code == "DEP-2"
@@ -192,8 +181,7 @@ def test_agreement_cli_round_trip(
     )
     code, payload = run_json(db, capsys, "agreement", "show", "1")
     assert code == 0 and payload["status"] == "draft"
-    expiry = (datetime.date.today() + datetime.timedelta(days=30)).isoformat()
-    run_ok(db, "agreement", "sign", "1", "--signed-date", "2026-01-01", "--expiry-date", expiry)
+    run_ok_line(db, "agreement sign 1 --signed-date 2022-01-01 --expiry-date 2022-06-20")
     code, payload = run_json(db, capsys, "agreement", "party", "donor", "1")
     assert code == 0 and payload[0]["code"] == "AGR-1"
     assert run(db, "agreement", "expiring", "--within-days", "3650") == 1

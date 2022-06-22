@@ -13,11 +13,11 @@ from sementa.store import Store
 
 def test_generate_from_due_lists_and_dedupe(store: Store, seeded_ids: dict[str, int]) -> None:
     # Untested lot (viability retest, high) and low stock (regeneration).
-    result = scheduling.generate_tasks(store, today=TODAY)
+    result = scheduling.generate_tasks(store)
     kinds = {task["kind"] for task in result["created"]}
     assert "viability_retest" in kinds
     assert result["created_count"] == len(result["created"]) >= 1
-    again = scheduling.generate_tasks(store, today=TODAY)
+    again = scheduling.generate_tasks(store)
     assert again["created_count"] == 0
     assert again["skipped_existing"] == result["created_count"]
     tasks = scheduling.list_tasks(store, status="open")
@@ -38,18 +38,15 @@ def test_generate_agreement_renewal_within_horizon(
         status="signed",
         signed_date="2026-01-01",
         expiry_date="2026-07-15",
-        today=TODAY,
     )
-    result = scheduling.generate_tasks(store, horizon_days=90, today=TODAY)
+    result = scheduling.generate_tasks(store, horizon_days=90)
     renewal = [t for t in result["created"] if t["kind"] == "agreement_renewal"]
     assert len(renewal) == 1 and renewal[0]["due_date"] == "2026-07-15"
     assert renewal[0]["priority"] == "low"
 
 
 def test_manual_task_lifecycle(store: Store) -> None:
-    task = scheduling.create_task(
-        store, title="Order foil pouches", due_date="2026-06-10", today=TODAY
-    )
+    task = scheduling.create_task(store, title="Order foil pouches", due_date="2026-06-10")
     assert task.code == "TASK-0001" and task.priority == "low" and task.status == "open"
     assigned = scheduling.assign_task(store, task.id, assignee="curator")
     assert assigned.assignee == "curator"
@@ -58,7 +55,7 @@ def test_manual_task_lifecycle(store: Store) -> None:
     snoozed = scheduling.snooze_task(store, task.id, due_date="2026-06-20", reason="supplier delay")
     assert snoozed.due_date == datetime.date(2026, 6, 20)
     assert "supplier delay" in snoozed.notes
-    done = scheduling.complete_task(store, task.id, today=TODAY)
+    done = scheduling.complete_task(store, task.id)
     assert done.status == "done" and done.completed_date == TODAY
     with pytest.raises(RuleRefusedError):
         scheduling.assign_task(store, task.id, assignee="curator")
@@ -73,7 +70,7 @@ def test_task_validation_and_cancel(store: Store) -> None:
         scheduling.create_task(store, title="x", due_date="2026-06-10", entity_kind="seed_lot")
     with pytest.raises(ValidationError):
         scheduling.create_task(store, title="x", due_date="not-a-date")
-    task = scheduling.create_task(store, title="Clean dryer", due_date="2026-05-01", today=TODAY)
+    task = scheduling.create_task(store, title="Clean dryer", due_date="2026-05-01")
     assert task.priority == "high"  # 31 days overdue at TODAY
     with pytest.raises(ValidationError):
         scheduling.snooze_task(store, task.id, due_date="2026-05-01", reason="same day")
@@ -84,18 +81,16 @@ def test_task_validation_and_cancel(store: Store) -> None:
 
 
 def test_overdue_workload_and_dashboard(store: Store, seeded_ids: dict[str, int]) -> None:
-    scheduling.create_task(store, title="Old job", due_date="2026-05-01", today=TODAY)
-    scheduling.create_task(
-        store, title="Future job", due_date="2026-08-01", assignee="tech", today=TODAY
-    )
-    overdue = scheduling.overdue_tasks(store, today=TODAY)
+    scheduling.create_task(store, title="Old job", due_date="2026-05-01")
+    scheduling.create_task(store, title="Future job", due_date="2026-08-01", assignee="tech")
+    overdue = scheduling.overdue_tasks(store)
     assert [row["title"] for row in overdue] == ["Old job"]
     assert overdue[0]["days_overdue"] == 31
-    load = scheduling.workload(store, today=TODAY)
+    load = scheduling.workload(store)
     assert load["open_total"] == 2 and load["unassigned"] == 1
     assert load["by_assignee"] == {"": 1, "tech": 1}
     assert load["due_by_month"] == {"2026-05": 1, "2026-08": 1}
-    dashboard = scheduling.schedule_dashboard(store, today=TODAY)
+    dashboard = scheduling.schedule_dashboard(store)
     assert dashboard["healthy"] is False and len(dashboard["attention"]) == 2
     assert scheduling.list_tasks(store, assignee="tech")[0].title == "Future job"
 
@@ -123,9 +118,27 @@ def test_generated_task_completion_not_resurrected(
     store: Store, seeded_ids: dict[str, int]
 ) -> None:
     make_viability_test(store, seeded_ids["lot"], normal_seedlings=100)  # 50%: due soon
-    result = scheduling.generate_tasks(store, today=TODAY)
+    result = scheduling.generate_tasks(store)
     assert result["created_count"] >= 1
     for task in scheduling.list_tasks(store, status="open"):
-        scheduling.complete_task(store, task.id, today=TODAY)
-    again = scheduling.generate_tasks(store, today=TODAY)
+        scheduling.complete_task(store, task.id)
+    again = scheduling.generate_tasks(store)
     assert again["created_count"] == 0
+
+
+def test_task_history_and_capacity_plan(store: Store) -> None:
+    task = scheduling.create_task(store, title="Weekly count", due_date="2026-06-03")
+    scheduling.assign_task(store, task.id, assignee="tech")
+    scheduling.start_task(store, task.id)
+    history = scheduling.task_history(store, task.id)
+    assert [row["action"] for row in history] == ["task.create", "task.assign", "task.start"]
+    for index in range(3):
+        scheduling.create_task(store, title=f"Job {index}", due_date="2026-06-04")
+    scheduling.create_task(store, title="Far job", due_date="2027-01-01")
+    plan = scheduling.capacity_plan(store, weeks=2, weekly_capacity=2)
+    assert plan["weeks"][0]["tasks_due"] == 4
+    assert plan["weeks"][0]["overloaded"] is True
+    assert plan["weeks"][1]["tasks_due"] == 0
+    assert plan["beyond_horizon"] == 1 and plan["overloaded_weeks"] == 1
+    with pytest.raises(ValidationError):
+        scheduling.capacity_plan(store, weeks=0)

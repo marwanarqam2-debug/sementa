@@ -30,7 +30,6 @@ def open_pest_case(store: Store, ids: dict[str, int], code: str = "Q-1") -> int:
         organism="Sitophilus oryzae",
         inspector="inspector-a",
         opened_date="2026-04-01",
-        today=TODAY,
     ).id
 
 
@@ -47,7 +46,6 @@ def make_request(store: Store, code: str, country: str = "") -> int:
         recipient_id=recipient.id,
         purpose="research",
         requested_date="2026-05-20",
-        today=TODAY,
     ).id
 
 
@@ -58,7 +56,6 @@ def certify(store: Store, request_id: int, code: str, **overrides: object) -> ob
         "issuing_authority": "Authority",
         "issued_date": "2026-05-25",
         "expiry_date": "2026-06-25",
-        "today": TODAY,
     }
     return issue_certificate(store, **merged(fields, overrides))  # type: ignore[arg-type]
 
@@ -70,7 +67,6 @@ def open_simple(store: Store, accession_id: int, code: str, **overrides: object)
         "reason": "pest",
         "inspector": "inspector-a",
         "opened_date": "2026-04-01",
-        "today": TODAY,
     }
     return open_case(store, **merged(fields, overrides)).id  # type: ignore[arg-type]
 
@@ -83,7 +79,6 @@ def inspect(store: Store, case_id: int, result: str, date: str = "2026-04-10") -
         inspector="inspector-a",
         method="laboratory",
         result=result,
-        today=TODAY,
     )
 
 
@@ -93,7 +88,7 @@ def test_case_quarantines_and_clearance_releases(store: Store, seeded_ids: dict[
     with pytest.raises(RuleRefusedError, match="open quarantine case"):
         set_accession_status(store, seeded_ids["accession"], "active")
     with pytest.raises(RuleRefusedError, match="no negative inspection"):
-        clear_case(store, case_id, cleared_date="2026-04-05", today=TODAY)
+        clear_case(store, case_id, cleared_date="2026-04-05")
     inspect(store, case_id, "positive")
     record_treatment(
         store,
@@ -103,13 +98,12 @@ def test_case_quarantines_and_clearance_releases(store: Store, seeded_ids: dict[
         details="phosphine, 7 days",
         applied_by="inspector-a",
         withholding_days=14,
-        today=TODAY,
     )
     # Negative inspection before treatment does not count; none exists yet.
     with pytest.raises(RuleRefusedError, match="withholding period"):
-        clear_case(store, case_id, cleared_date="2026-04-20", today=TODAY)
+        clear_case(store, case_id, cleared_date="2026-04-20")
     inspect(store, case_id, "negative", date="2026-04-27")
-    cleared = clear_case(store, case_id, cleared_date="2026-04-27", today=TODAY)
+    cleared = clear_case(store, case_id, cleared_date="2026-04-27")
     assert cleared.status == "cleared" and cleared.closed_date is not None
     assert get_accession(store, seeded_ids["accession"]).status == "active"
     summary = case_summary(store, case_id)
@@ -122,14 +116,14 @@ def test_positive_after_negative_blocks_clearance(store: Store, seeded_ids: dict
     inspect(store, case_id, "negative")
     inspect(store, case_id, "positive", date="2026-04-15")
     with pytest.raises(RuleRefusedError, match="positive after"):
-        clear_case(store, case_id, cleared_date="2026-04-16", today=TODAY)
+        clear_case(store, case_id, cleared_date="2026-04-16")
 
 
 def test_condemn_discards_lot_and_deaccessions(store: Store, seeded_ids: dict[str, int]) -> None:
     case_id = open_pest_case(store, seeded_ids)
     inspect(store, case_id, "positive")
     condemned = condemn_case(
-        store, case_id, reason="untreatable infestation", closed_date="2026-04-20", today=TODAY
+        store, case_id, reason="untreatable infestation", closed_date="2026-04-20"
     )
     assert condemned.status == "condemned"
     assert get_lot(store, seeded_ids["lot"]).status == "discarded"
@@ -149,14 +143,13 @@ def test_case_guards_and_stale(store: Store, seeded_ids: dict[str, int]) -> None
             reason="pest",
             inspector="inspector-a",
             opened_date="2027-01-01",
-            today=TODAY,
         )
     case_id = open_pest_case(store, seeded_ids)
     with pytest.raises(ValidationError, match="predates case opening"):
         inspect(store, case_id, "negative", date="2026-03-01")
-    stale = stale_cases(store, older_than_days=30, today=TODAY)
+    stale = stale_cases(store, older_than_days=30)
     assert stale[0]["code"] == "Q-1" and stale[0]["days_open"] == 61
-    assert stale_cases(store, older_than_days=90, today=TODAY) == []
+    assert stale_cases(store, older_than_days=90) == []
 
 
 def test_certificate_lifecycle(store: Store, seeded_ids: dict[str, int]) -> None:
@@ -179,17 +172,17 @@ def test_quarantine_summary_and_expiring_certificates(
     from sementa.reports import quarantine_summary
 
     case_id = open_pest_case(store, seeded_ids)
-    summary = quarantine_summary(store, today=TODAY)
+    summary = quarantine_summary(store)
     assert summary["open_cases"] == 1
     assert summary["cases_by_reason"] == {"pest": 1}
     assert summary["clearance_rate_percent"] is None
     assert summary["oldest_open_case_date"] == "2026-04-01"
     inspect(store, case_id, "negative")
-    clear_case(store, case_id, cleared_date="2026-04-11", today=TODAY)
-    summary = quarantine_summary(store, today=TODAY)
+    clear_case(store, case_id, cleared_date="2026-04-11")
+    summary = quarantine_summary(store)
     assert summary["clearance_rate_percent"] == 100.0
     assert summary["mean_days_to_close"] == 10.0
-    assert expiring_certificates(store, within_days=14, today=TODAY) == []
+    assert expiring_certificates(store, within_days=14) == []
 
 
 def test_case_open_guards_and_future_dates(store: Store, seeded_ids: dict[str, int]) -> None:
@@ -209,13 +202,12 @@ def test_case_open_guards_and_future_dates(store: Store, seeded_ids: dict[str, i
             treatment_type="cleaning",
             details="sieved",
             applied_by="inspector-a",
-            today=TODAY,
         )
     with pytest.raises(ValidationError, match="in the future"):
-        clear_case(store, case_id, cleared_date="2027-01-01", today=TODAY)
+        clear_case(store, case_id, cleared_date="2027-01-01")
     with pytest.raises(ValidationError, match="in the future"):
-        condemn_case(store, case_id, reason="x", closed_date="2027-01-01", today=TODAY)
-    condemn_case(store, case_id, reason="untreatable", closed_date="2026-04-20", today=TODAY)
+        condemn_case(store, case_id, reason="x", closed_date="2027-01-01")
+    condemn_case(store, case_id, reason="untreatable", closed_date="2026-04-20")
     with pytest.raises(RuleRefusedError, match="deaccessioned"):
         open_simple(store, seeded_ids["accession"], "Q-2", opened_date="2026-04-21")
 
@@ -225,7 +217,7 @@ def test_expiring_certificate_listed(store: Store, seeded_ids: dict[str, int]) -
 
     request_id = make_request(store, "REQ-9", country="KE")
     certify(store, request_id, "PHYTO-9", expiry_date="2026-06-10")
-    expiring = expiring_certificates(store, within_days=14, today=TODAY)
+    expiring = expiring_certificates(store, within_days=14)
     assert expiring[0]["code"] == "PHYTO-9" and expiring[0]["days_remaining"] == 9
 
 
