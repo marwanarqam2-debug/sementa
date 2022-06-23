@@ -308,3 +308,29 @@ recipients, and partner sites have no live agreement at all (exit 1
 while any). Once safety-duplication instruments are tracked for a
 partner site, planning a deposit there requires one of them to be
 live; sites with none on record keep the registry-status rule.
+
+## Work queue and scheduling
+
+Every due list in the collection feeds one queue. `schedule
+generate` materialises viability retests, regeneration candidates,
+health retests, overdue safety verifications, agreement and permit
+renewals inside `--horizon-days` (default 90), and overdue
+inventory counts as tasks, deduped by kind, entity, and due date --
+regenerating never duplicates a task and never resurrects a
+completed one for the same due date. Priority derives from lateness
+unless set explicitly. Manual work joins the same queue with
+`schedule add --title ... --due-date DATE` (optional `--kind`,
+`--code`, `--priority`, `--assignee`, `--notes`); tasks move through
+`schedule assign ID --assignee NAME`, `schedule start ID`,
+`schedule complete ID` (optional `--completed-date`), `schedule
+cancel ID --reason ...`, `schedule reopen ID`, and `schedule snooze
+ID --due-date DATE --reason ...`, which keeps the reason in the task
+notes. Assigning to a suspended enrolled operator is refused.
+`schedule list` filters by `--status`, `--kind`, `--priority`, and
+`--assignee`; `schedule show ID` and `schedule history ID` show one
+task and its audit trail. `schedule overdue` and `schedule
+dashboard` exit 1 while work is past due or unassigned, `schedule
+workload` breaks open work down by assignee, kind, priority, and due
+month, and `schedule capacity --weeks N --weekly-capacity N`
+buckets open tasks by due week (overdue work lands in the first
+week) and flags weeks over capacity.
