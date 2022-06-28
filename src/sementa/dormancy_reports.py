@@ -14,8 +14,6 @@ treatments are never followed by a viability test has produced
 no evidence either way, however often it was applied.
 """
 
-from __future__ import annotations
-
 from sementa.dormancy import treatment_effectiveness
 from sementa.store import Store
 

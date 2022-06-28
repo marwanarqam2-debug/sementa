@@ -10,8 +10,6 @@ is recorded, because a tiny grow-out bottlenecks the accession's
 genetic diversity even when the seed count looks healthy.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 
@@ -102,11 +100,14 @@ def plan_cycle(
         else None
     )
     values = {
-        "accession_id": validation.require_int("accession_id", accession_id, minimum=1),
-        "source_lot_id": validation.require_int("source_lot_id", source_lot_id, minimum=1),
-        "reason": validation.require_choice("reason", reason, declarations.REGENERATION_REASONS),
+        **validation.field_values(
+            "accession_id:int1 source_lot_id:int1 reason@REGENERATION_REASONS site:text160",
+            accession_id=accession_id,
+            source_lot_id=source_lot_id,
+            reason=reason,
+            site=site,
+        ),
         "status": "planned",
-        "site": validation.require_text("site", site, max_length=160),
         "isolation_method": method,
         "isolation_distance_m": distance,
         "sowing_date": None,

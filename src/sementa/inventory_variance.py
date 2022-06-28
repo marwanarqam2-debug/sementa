@@ -18,8 +18,6 @@ its reason, status, and audit rules apply unchanged, inside the
 same transaction as the resolution.
 """
 
-from __future__ import annotations
-
 import datetime
 
 from sementa import declarations, validation

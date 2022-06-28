@@ -7,8 +7,6 @@ alone, so activation keeps its existing gate and readiness reports
 every blocker instead of retroactively refusing transitions.
 """
 
-from __future__ import annotations
-
 import datetime
 
 from sementa import validation

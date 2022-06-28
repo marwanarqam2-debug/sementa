@@ -2,7 +2,7 @@ import datetime
 
 import pytest
 
-from conftest import TODAY, make_viability_test
+from conftest import make_viability_test
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import adjust_lot_quantity, discard_lot
 from sementa.store import Store
@@ -31,7 +31,6 @@ def test_record_test_derives_percentages(store: Store, lot_id: int) -> None:
         dead_seeds=6,
         analyst="lab",
         purpose="initial",
-        today=TODAY,
     )
     assert test.germination_percent == 92.0
     assert test.viable_percent == 94.0
@@ -79,7 +78,7 @@ def test_retest_intervals() -> None:
 
 def test_lots_due_for_retest(store: Store, lot_id: int) -> None:
     # Untested lot is due immediately and listed first.
-    due = lots_due_for_retest(store, today=TODAY)
+    due = lots_due_for_retest(store)
     assert [d.lot_code for d in due] == ["LOT-1"]
     assert due[0].last_test_date is None
     # A fresh high-viability test pushes the due date out a decade.
@@ -87,7 +86,7 @@ def test_lots_due_for_retest(store: Store, lot_id: int) -> None:
     test = latest_test(store, lot_id)
     assert test is not None
     assert retest_due_date(test, "orthodox").year == 2036
-    assert lots_due_for_retest(store, today=TODAY) == []
+    assert lots_due_for_retest(store) == []
     # Ten years on, it is due again.
     later = lots_due_for_retest(store, today=datetime.date(2036, 6, 1))
     assert [d.lot_code for d in later] == ["LOT-1"]

@@ -7,8 +7,6 @@ as success) when any row failed. Unknown columns are refused up
 front rather than silently dropped.
 """
 
-from __future__ import annotations
-
 import csv
 import dataclasses
 import io

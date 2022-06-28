@@ -7,8 +7,6 @@ a pair, and deaccessioning is a recorded decision with a reason --
 never a delete, because the number must never be reused.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 
@@ -62,19 +60,19 @@ def create_accession(
     lat, lon = validation.require_coordinates(latitude, longitude)
     checked_taxon_id = validation.require_int("taxon_id", taxon_id, minimum=1)
     values = {
-        "number": validation.require_code("number", number),
+        **validation.field_values(
+            "number:code origin_country:opt-country"
+            " biological_status@BIOLOGICAL_STATUSES collecting_number:opt80",
+            number=number,
+            origin_country=origin_country,
+            biological_status=biological_status,
+            collecting_number=collecting_number,
+        ),
         "taxon_id": checked_taxon_id,
         "donor_id": donor_id,
         "mission_id": mission_id,
         "acquisition_source": source,
         "acquisition_date": acquired.isoformat(),
-        "origin_country": validation.optional_country("origin_country", origin_country),
-        "biological_status": validation.require_choice(
-            "biological_status", biological_status, declarations.BIOLOGICAL_STATUSES
-        ),
-        "collecting_number": validation.optional_text(
-            "collecting_number", collecting_number, max_length=80
-        ),
         "latitude": lat,
         "longitude": lon,
         "status": "active",

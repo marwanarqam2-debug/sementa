@@ -190,3 +190,34 @@ PARTNER_AGREEMENT_TRANSITIONS: dict[str, tuple[str, ...]] = {
 
 VIABILITY_GROUPINGS = ("method", "purpose", "analyst", "storage_behaviour", "family")
 OPERATOR_CHECK_ACTIONS = ("read", "mutate", "privileged", "admin")
+
+# Work-queue tasks: generated from the collection's own due lists
+# (retests, regeneration, verifications, renewals, counts) or added
+# by hand. Priority derives from how overdue the work already is.
+TASK_KINDS = (
+    "viability_retest",
+    "regeneration",
+    "health_retest",
+    "safety_verification",
+    "agreement_renewal",
+    "permit_renewal",
+    "inventory_count",
+    "manual",
+)
+TASK_PRIORITIES = ("low", "normal", "high", "critical")
+TASK_STATUSES = ("open", "in_progress", "done", "cancelled")
+TASK_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "open": ("in_progress", "done", "cancelled"),
+    "in_progress": ("open", "done", "cancelled"),
+    "done": (),
+    "cancelled": (),
+}
+TASK_ENTITY_KINDS = (
+    "seed_lot",
+    "accession",
+    "safety_deposit",
+    "partner_agreement",
+    "permit",
+    "inventory_audit",
+    "none",
+)

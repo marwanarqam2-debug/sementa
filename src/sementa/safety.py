@@ -8,8 +8,6 @@ Coverage reporting answers the curator's real question: which active
 accessions exist in only one place?
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 
@@ -56,17 +54,15 @@ def create_site(
     agreement_status: str = "pending",
     storage_conditions: str = "",
 ) -> PartnerSite:
-    values = {
-        "name": validation.require_text("name", name, max_length=160),
-        "country": validation.require_country("country", country),
-        "contact_email": validation.optional_email("contact_email", contact_email),
-        "agreement_status": validation.require_choice(
-            "agreement_status", agreement_status, declarations.AGREEMENT_STATUSES
-        ),
-        "storage_conditions": validation.optional_text(
-            "storage_conditions", storage_conditions, max_length=300
-        ),
-    }
+    values = validation.field_values(
+        "name:text160 country:country contact_email:email"
+        " agreement_status@AGREEMENT_STATUSES storage_conditions:opt300",
+        name=name,
+        country=country,
+        contact_email=contact_email,
+        agreement_status=agreement_status,
+        storage_conditions=storage_conditions,
+    )
     with store.transaction():
         site_id = store.create_coded_record(
             "partner_sites", code, values, "partner site", "safety.site_create"
@@ -113,14 +109,15 @@ def plan_deposit(
 ) -> SafetyDeposit:
     quantity = validation.require_int("quantity_seeds", quantity_seeds, minimum=1)
     values = {
-        "accession_id": validation.require_int("accession_id", accession_id, minimum=1),
-        "lot_id": validation.require_int("lot_id", lot_id, minimum=1),
-        "site_id": validation.require_int("site_id", site_id, minimum=1),
+        **validation.field_values(
+            "accession_id:int1 lot_id:int1 site_id:int1 agreement_reference:opt120",
+            accession_id=accession_id,
+            lot_id=lot_id,
+            site_id=site_id,
+            agreement_reference=agreement_reference,
+        ),
         "quantity_seeds": quantity,
         "status": "planned",
-        "agreement_reference": validation.optional_text(
-            "agreement_reference", agreement_reference, max_length=120
-        ),
         "shipped_date": None,
         "stored_date": None,
         "last_verified_date": None,
@@ -348,7 +345,7 @@ def overdue_verifications(
         cutoff_date = effective.replace(year=effective.year - years, day=28)
     cutoff = cutoff_date.isoformat()
     return store.query_dicts(
-        "SELECT dep.code AS code, acc.number AS accession_number,"
+        "SELECT dep.id AS deposit_id, dep.code AS code, acc.number AS accession_number,"
         " site.code AS site_code, dep.last_verified_date AS last_verified_date"
         " FROM safety_deposits AS dep"
         " JOIN accessions AS acc ON acc.id = dep.accession_id"

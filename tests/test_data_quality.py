@@ -1,7 +1,6 @@
 import pytest
 
 from conftest import (
-    TODAY,
     make_accession,
     make_chamber,
     make_donor,
@@ -130,7 +129,7 @@ def test_deaccessioned_accession_excluded_everywhere(store: Store) -> None:
     set_accession_status(store, gone_id, "deaccessioned", reason="duplicate of ACC-0001")
     assert duplicate_accession_candidates(store) == []
     assert [row["number"] for row in accession_completeness(store)] == ["ACC-0001"]
-    assert [row["number"] for row in stale_accessions(store, today=TODAY)] == ["ACC-0001"]
+    assert [row["number"] for row in stale_accessions(store)] == ["ACC-0001"]
     # The donor is still used: deaccessioned history counts as a reference.
     assert orphan_entities(store)["donors_without_accessions"] == []
 
@@ -284,9 +283,8 @@ def test_stale_accessions_reasons_and_boundary(store: Store) -> None:
         seeds_tested=400,
         infected_seeds=0,
         analyst="lab",
-        today=TODAY,
     )
-    stale = stale_accessions(store, today=TODAY)
+    stale = stale_accessions(store)
     assert {row["number"]: row["reasons"] for row in stale} == {
         "ACC-NOLOT": ["no_lots"],
         "ACC-NOTEST": ["no_tests"],
@@ -294,22 +292,22 @@ def test_stale_accessions_reasons_and_boundary(store: Store) -> None:
     }
     # Exactly at the window edge is not stale; one day inside it is.
     add(store, taxon_id, donor_id, "ACC-EDGE", acquisition_date="2025-06-01")
-    edge = stale_accessions(store, older_than_days=365, today=TODAY)
+    edge = stale_accessions(store, older_than_days=365)
     assert "ACC-EDGE" not in [row["number"] for row in edge]
-    edge = stale_accessions(store, older_than_days=364, today=TODAY)
+    edge = stale_accessions(store, older_than_days=364)
     assert "ACC-EDGE" in [row["number"] for row in edge]
     with pytest.raises(ValidationError, match="older_than_days"):
-        stale_accessions(store, older_than_days=-1, today=TODAY)
+        stale_accessions(store, older_than_days=-1)
 
 
 def test_dashboard_empty_and_messy(store: Store) -> None:
-    empty = quality_dashboard(store, today=TODAY)
+    empty = quality_dashboard(store)
     assert empty["healthy"] is True
     assert empty["mean_completeness_percent"] is None
     assert empty["attention"] == []
     duplicate_pair(store)
     make_chamber(store)
-    dashboard = quality_dashboard(store, today=TODAY)
+    dashboard = quality_dashboard(store)
     assert dashboard["healthy"] is False
     assert dashboard["accessions_assessed"] == 2
     assert dashboard["mean_completeness_percent"] == 60.0

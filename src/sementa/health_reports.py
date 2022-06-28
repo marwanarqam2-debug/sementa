@@ -21,8 +21,6 @@ health history remains on the lot summary, but they carry no
 distribution risk and must not inflate the working queues.
 """
 
-from __future__ import annotations
-
 import datetime
 
 from sementa import validation
@@ -143,11 +141,10 @@ def retest_queue(store: Store, *, today: datetime.date | None = None) -> list[di
     cannot hide behind this week's. Age bands make the backlog
     shape visible at a glance in the CLI output.
     """
-    effective = validation.resolve_today(today)
     queue: list[dict[str, object]] = []
     for row in inconclusive_lots(store):
         tested_on = datetime.date.fromisoformat(str(row["test_date"]))
-        waiting = (effective - tested_on).days
+        waiting = (validation.resolve_today(today) - tested_on).days
         if waiting > 90:
             band = "over_90_days"
         elif waiting > 30:

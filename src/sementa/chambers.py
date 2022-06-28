@@ -7,8 +7,6 @@ type so a data-entry slip cannot record a base chamber at room
 temperature and quietly poison every longevity estimate downstream.
 """
 
-from __future__ import annotations
-
 import dataclasses
 
 from sementa import declarations, validation
@@ -51,15 +49,15 @@ def create_chamber(
     kind = validation.require_choice("chamber_type", chamber_type, declarations.CHAMBER_TYPES)
     min_temp, max_temp, max_rh = CONDITION_ENVELOPES[kind]
     values = {
-        "name": validation.require_text("name", name, max_length=160),
+        **validation.field_values(
+            f"name:text160 temperature_c:num{min_temp}..{max_temp}"
+            f" relative_humidity:num0..{max_rh} capacity_lots:int1",
+            name=name,
+            temperature_c=temperature_c,
+            relative_humidity=relative_humidity,
+            capacity_lots=capacity_lots,
+        ),
         "chamber_type": kind,
-        "temperature_c": validation.require_number(
-            "temperature_c", temperature_c, minimum=min_temp, maximum=max_temp
-        ),
-        "relative_humidity": validation.require_number(
-            "relative_humidity", relative_humidity, minimum=0.0, maximum=max_rh
-        ),
-        "capacity_lots": validation.require_int("capacity_lots", capacity_lots, minimum=1),
         "status": "operational",
     }
     with store.transaction():

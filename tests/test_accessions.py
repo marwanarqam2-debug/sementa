@@ -79,7 +79,6 @@ def test_collected_accession_with_coordinates(store: Store, taxon_id: int) -> No
         collecting_number="COLL-77",
         latitude=9.03,
         longitude=38.74,
-        today=TODAY,
     )
     assert accession.latitude == 9.03
     with pytest.raises(ValidationError, match="together"):
@@ -91,7 +90,6 @@ def test_collected_accession_with_coordinates(store: Store, taxon_id: int) -> No
             acquisition_source="collecting",
             acquisition_date="2025-03-05",
             latitude=9.03,
-            today=TODAY,
         )
     with pytest.raises(ConflictError, match="already exists"):
         create_accession(
@@ -101,7 +99,6 @@ def test_collected_accession_with_coordinates(store: Store, taxon_id: int) -> No
             mission_id=mission.id,
             acquisition_source="collecting",
             acquisition_date="2025-03-06",
-            today=TODAY,
         )
 
 

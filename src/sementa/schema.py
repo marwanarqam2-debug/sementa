@@ -5,8 +5,6 @@ migration. The store checks contiguity (versions 1..N with no gaps)
 before applying anything, and applies each migration atomically.
 """
 
-from __future__ import annotations
-
 Migration = tuple[int, str, tuple[str, ...]]
 
 MIGRATIONS: tuple[Migration, ...] = (
@@ -800,6 +798,46 @@ MIGRATIONS: tuple[Migration, ...] = (
             " ON partner_agreements(party_kind, donor_id, recipient_id, partner_site_id)",
             "CREATE INDEX idx_agreements_status_expiry"
             " ON partner_agreements(status, expiry_date)",
+        ),
+    ),
+    (
+        14,
+        "work queue task tables",
+        (
+            """
+            CREATE TABLE work_tasks (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                kind TEXT NOT NULL
+                    CHECK (kind IN ('viability_retest','regeneration',
+                        'health_retest','safety_verification',
+                        'agreement_renewal','permit_renewal',
+                        'inventory_count','manual')),
+                title TEXT NOT NULL,
+                entity_kind TEXT NOT NULL DEFAULT 'none'
+                    CHECK (entity_kind IN ('seed_lot','accession',
+                        'safety_deposit','partner_agreement','permit',
+                        'inventory_audit','none')),
+                entity_id INTEGER,
+                due_date TEXT NOT NULL,
+                priority TEXT NOT NULL DEFAULT 'normal'
+                    CHECK (priority IN ('low','normal','high','critical')),
+                status TEXT NOT NULL DEFAULT 'open'
+                    CHECK (status IN ('open','in_progress','done','cancelled')),
+                assignee TEXT NOT NULL DEFAULT '',
+                source TEXT NOT NULL DEFAULT 'manual'
+                    CHECK (source IN ('manual','generated')),
+                dedupe_key TEXT UNIQUE,
+                notes TEXT NOT NULL DEFAULT '',
+                completed_date TEXT,
+                created_at TEXT NOT NULL,
+                CHECK ((entity_kind = 'none') = (entity_id IS NULL)),
+                CHECK ((status = 'done') = (completed_date IS NOT NULL)),
+                CHECK (source = 'generated' OR dedupe_key IS NULL)
+            )
+            """,
+            "CREATE INDEX idx_tasks_status_due ON work_tasks(status, due_date)",
+            "CREATE INDEX idx_tasks_assignee ON work_tasks(assignee, status)",
         ),
     ),
 )

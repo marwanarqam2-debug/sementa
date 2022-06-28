@@ -11,8 +11,6 @@ Shipment additionally requires a signed material transfer agreement
 integer USD cents; totals are derived, never stored.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 
@@ -74,15 +72,17 @@ def create_request(
 ) -> DistributionRequest:
     requested = validation.parse_past_date("requested_date", requested_date, today)
     values = {
-        "recipient_id": validation.require_int("recipient_id", recipient_id, minimum=1),
-        "purpose": validation.require_choice(
-            "purpose", purpose, declarations.DISTRIBUTION_PURPOSES
+        **validation.field_values(
+            "recipient_id:int1 purpose@DISTRIBUTION_PURPOSES"
+            " fee_per_item_cents:money shipping_cents:money",
+            recipient_id=recipient_id,
+            purpose=purpose,
+            fee_per_item_cents=fee_per_item,
+            shipping_cents=shipping,
         ),
         "status": "draft",
         "mta_reference": "",
         "mta_status": "none",
-        "fee_per_item_cents": validation.parse_money_cents("fee_per_item", fee_per_item),
-        "shipping_cents": validation.parse_money_cents("shipping", shipping),
         "payment_status": "unpaid",
         "waiver_reason": "",
         "requested_date": requested.isoformat(),

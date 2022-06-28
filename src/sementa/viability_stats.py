@@ -8,8 +8,6 @@ regeneration floor, with recalcitrant material monitored far more
 often than orthodox seed in a base chamber.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 

@@ -50,7 +50,6 @@ def certify(store: Store, request_id: int) -> None:
         issuing_authority="Plant Health Authority",
         issued_date="2026-05-25",
         expiry_date="2026-06-25",
-        today=TODAY,
     )
     create_permit(
         store,
@@ -61,7 +60,6 @@ def certify(store: Store, request_id: int) -> None:
         issued_date="2026-05-20",
         expiry_date="2026-12-31",
         request_id=request_id,
-        today=TODAY,
     )
 
 
@@ -83,7 +81,7 @@ def test_full_distribution_lifecycle(store: Store, seeded: dict[str, int]) -> No
         transition_request(store, request_id, "shipped")
     set_payment(store, request_id, "paid")
     certify(store, request_id)
-    shipped = transition_request(store, request_id, "shipped", today=TODAY)
+    shipped = transition_request(store, request_id, "shipped")
     assert shipped.shipped_date == TODAY
     received = transition_request(store, request_id, "received")
     assert received.status == "received"
@@ -136,7 +134,6 @@ def test_draft_item_rules(store: Store, seeded: dict[str, int]) -> None:
         recipient_id=seeded["recipient"],
         purpose="research",
         requested_date="2026-05-20",
-        today=TODAY,
     )
     with pytest.raises(RuleRefusedError, match="no items"):
         transition_request(store, request.id, "submitted")
@@ -150,7 +147,6 @@ def test_draft_item_rules(store: Store, seeded: dict[str, int]) -> None:
             recipient_id=seeded["recipient"],
             purpose="research",
             requested_date="2026-05-20",
-            today=TODAY,
         )
         add_item(store, other.id, lot_id=seeded["lot"], quantity_seeds=99999)
     remove_item(store, request.id, item.id)
@@ -172,7 +168,6 @@ def test_fee_parsing_is_exact_cents(store: Store, seeded: dict[str, int]) -> Non
             purpose="research",
             requested_date="2026-05-20",
             fee_per_item="1.005",
-            today=TODAY,
         )
     request = get_request(store, make_request(store, seeded["recipient"], seeded["lot"]))
     assert request.fee_per_item_cents == 1250
@@ -214,7 +209,6 @@ def test_recipient_registry(store: Store) -> None:
             recipient_id=recipient.id,
             purpose="research",
             requested_date="2026-05-20",
-            today=TODAY,
         )
 
 
@@ -225,7 +219,6 @@ def test_untested_lot_needs_waiver(store: Store, seeded: dict[str, int]) -> None
         accession_id=seeded["accession"],
         harvest_year=2025,
         quantity_seeds=1000,
-        today=TODAY,
     )
     request = create_request(
         store,
@@ -233,7 +226,6 @@ def test_untested_lot_needs_waiver(store: Store, seeded: dict[str, int]) -> None
         recipient_id=seeded["recipient"],
         purpose="conservation",
         requested_date="2026-05-20",
-        today=TODAY,
     )
     add_item(store, request.id, lot_id=lot.id, quantity_seeds=100)
     transition_request(store, request.id, "submitted")
@@ -301,7 +293,7 @@ def test_payment_frozen_after_shipment(store: Store, seeded: dict[str, int]) -> 
     set_mta(store, request_id, reference="MTA-7", status="signed")
     set_payment(store, request_id, "paid")
     certify(store, request_id)
-    transition_request(store, request_id, "shipped", today=TODAY)
+    transition_request(store, request_id, "shipped")
     with pytest.raises(RuleRefusedError, match="payment is frozen"):
         set_payment(store, request_id, "unpaid")
 
@@ -318,7 +310,6 @@ def test_positive_health_test_blocks_approval_even_with_waiver(
         seeds_tested=400,
         infected_seeds=8,
         analyst="lab",
-        today=TODAY,
     )
     request_id = make_request(store, seeded["recipient"], seeded["lot"])
     transition_request(store, request_id, "submitted")
@@ -334,6 +325,5 @@ def test_positive_health_test_blocks_approval_even_with_waiver(
         seeds_tested=400,
         infected_seeds=0,
         analyst="lab",
-        today=TODAY,
     )
     assert transition_request(store, request_id, "approved").status == "approved"

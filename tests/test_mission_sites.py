@@ -3,7 +3,7 @@ import pathlib
 
 import pytest
 
-from conftest import TODAY, make_mission, make_taxon, merged, run, run_line
+from conftest import make_mission, make_taxon, merged, run, run_line
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.mission_planning import (
     itinerary_conflicts,
@@ -145,7 +145,7 @@ def test_visit_after_completion_transcribes_field_notebook(store: Store) -> None
     site_id = list_sites(store, mission_id)[0].id
     transition_mission(store, mission_id, "active", today=DURING)
     transition_mission(store, mission_id, "completed", today=datetime.date(2026, 3, 22))
-    visited = visit_site(store, site_id, visited_date="2026-03-05", collections_made=3, today=TODAY)
+    visited = visit_site(store, site_id, visited_date="2026-03-05", collections_made=3)
     assert visited.status == "visited"
 
 

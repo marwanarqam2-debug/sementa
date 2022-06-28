@@ -12,8 +12,6 @@ Every export returns an ExportBundle (see transfer_manifest) so a
 manifest sidecar can attest its checksum and row counts.
 """
 
-from __future__ import annotations
-
 import csv
 import io
 import json

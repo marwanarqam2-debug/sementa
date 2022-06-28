@@ -110,6 +110,11 @@ sementa --db collection.db --actor CUR-1 operator summary
   carry kind, signed/expiry dates, and supersession lineage;
   expiring and uncovered parties are reported, and tracked
   safety-duplication instruments must be live to plan a deposit.
+- Scheduling: one work queue over every due list -- viability
+  retests, regeneration, health retests, safety verifications,
+  agreement/permit renewals, overdue counts -- generated idempotently
+  with lateness-derived priority, plus manual tasks, workload, and
+  weekly capacity planning.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

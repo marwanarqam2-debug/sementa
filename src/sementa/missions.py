@@ -6,8 +6,6 @@ mission cannot complete before it starts: the state machine and the
 date window are both enforced here, not left to callers.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 
@@ -53,15 +51,17 @@ def create_mission(
     if end < start:
         raise ValidationError(f"end_date {end} is before start_date {start}")
     values = {
-        "title": validation.require_text("title", title, max_length=200),
-        "lead_collector": validation.require_text("lead_collector", lead_collector, max_length=120),
-        "region": validation.optional_text("region", region, max_length=160),
-        "country": validation.optional_country("country", country),
+        **validation.field_values(
+            "title:text lead_collector:text120 region:opt160 country:opt-country"
+            " permit_reference:opt120",
+            title=title,
+            lead_collector=lead_collector,
+            region=region,
+            country=country,
+            permit_reference=permit_reference,
+        ),
         "start_date": start.isoformat(),
         "end_date": end.isoformat(),
-        "permit_reference": validation.optional_text(
-            "permit_reference", permit_reference, max_length=120
-        ),
         "status": "planned",
     }
     with store.transaction():

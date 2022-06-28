@@ -9,8 +9,6 @@ Mission activation and international shipment consult this module
 instead of trusting a free-text reference alone.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 
@@ -67,19 +65,20 @@ def create_permit(
     if required_link is not None and links[required_link] is None:
         raise ValidationError(f"a {kind} permit must link its {required_link[:-3]}")
     values = {
-        "permit_type": kind,
-        "issuing_authority": validation.require_text(
-            "issuing_authority", issuing_authority, max_length=200
+        **validation.field_values(
+            "issuing_authority:text country:country conditions:opt"
+            " mission_id:opt-int1 accession_id:opt-int1 request_id:opt-int1",
+            issuing_authority=issuing_authority,
+            country=country,
+            conditions=conditions,
+            mission_id=mission_id,
+            accession_id=accession_id,
+            request_id=request_id,
         ),
-        "country": validation.require_country("country", country),
+        "permit_type": kind,
         "issued_date": issued.isoformat(),
         "expiry_date": expiry.isoformat(),
         "status": "active",
-        "conditions": validation.optional_text("conditions", conditions, max_length=500),
-        **{
-            name: (validation.require_int(name, value, minimum=1) if value is not None else None)
-            for name, value in links.items()
-        },
     }
     with store.transaction():
         if mission_id is not None:
@@ -153,7 +152,7 @@ def expiring_permits(
     effective = validation.resolve_today(today)
     horizon = effective + datetime.timedelta(days=window)
     return store.query_dicts(
-        "SELECT code, permit_type, country, expiry_date,"
+        "SELECT id AS permit_id, code, permit_type, country, expiry_date,"
         " CAST(julianday(expiry_date) - julianday(?) AS INTEGER) AS days_left"
         " FROM permits WHERE status = 'active' AND expiry_date BETWEEN ? AND ?"
         " ORDER BY expiry_date, code",

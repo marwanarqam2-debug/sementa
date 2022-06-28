@@ -7,8 +7,6 @@ accession accepts no new lots, and quantity changes are recorded
 adjustments with reasons -- never silent edits.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 
@@ -92,25 +90,23 @@ def create_lot(
     container_type: str = "foil_pouch",
     today: datetime.date | None = None,
 ) -> SeedLot:
-    effective_today = validation.resolve_today(today)
     year = validation.require_int(
-        "harvest_year", harvest_year, minimum=1900, maximum=effective_today.year
+        "harvest_year", harvest_year, minimum=1900, maximum=validation.resolve_today(today).year
     )
     values = {
-        "accession_id": validation.require_int("accession_id", accession_id, minimum=1),
+        **validation.field_values(
+            "accession_id:int1 quantity_seeds:int0"
+            " thousand_seed_weight_g:opt-num0.001..10000 moisture_percent:opt-num0..100"
+            " container_type@CONTAINER_TYPES",
+            accession_id=accession_id,
+            quantity_seeds=quantity_seeds,
+            thousand_seed_weight_g=thousand_seed_weight_g,
+            moisture_percent=moisture_percent,
+            container_type=container_type,
+        ),
         "chamber_id": chamber_id,
         "parent_lot_id": None,
         "harvest_year": year,
-        "quantity_seeds": validation.require_int("quantity_seeds", quantity_seeds, minimum=0),
-        "thousand_seed_weight_g": validation.optional_number(
-            "thousand_seed_weight_g", thousand_seed_weight_g, minimum=0.001, maximum=10000.0
-        ),
-        "moisture_percent": validation.optional_number(
-            "moisture_percent", moisture_percent, minimum=0.0, maximum=100.0
-        ),
-        "container_type": validation.require_choice(
-            "container_type", container_type, declarations.CONTAINER_TYPES
-        ),
         "status": "available" if int(quantity_seeds) > 0 else "depleted",
     }
     with store.transaction():

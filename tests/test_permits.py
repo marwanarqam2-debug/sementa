@@ -42,7 +42,6 @@ def permit(store: Store, code: str = "PERMIT-1", **overrides: object) -> int:
         "country": "ET",
         "issued_date": "2026-01-01",
         "expiry_date": "2026-12-31",
-        "today": TODAY,
     }
     return create_permit(store, **merged(fields, overrides)).id  # type: ignore[arg-type]
 
@@ -61,13 +60,13 @@ def approved_request(store: Store, seeded_ids: dict[str, int]) -> int:
 def test_permit_lifecycle_and_expiry(store: Store) -> None:
     permit_id = permit(store, expiry_date="2026-06-20")
     assert [p.code for p in list_permits(store, status="active")] == ["PERMIT-1"]
-    expiring = expiring_permits(store, within_days=30, today=TODAY)
+    expiring = expiring_permits(store, within_days=30)
     assert expiring[0]["days_left"] == 19
     with pytest.raises(ValidationError, match="recorded reason"):
         set_permit_status(store, permit_id, "suspended")
     suspended = set_permit_status(store, permit_id, "suspended", reason="audit pending")
     assert suspended.status == "suspended"
-    assert expiring_permits(store, within_days=30, today=TODAY) == []
+    assert expiring_permits(store, within_days=30) == []
     set_permit_status(store, permit_id, "active")
     revoked = set_permit_status(store, permit_id, "revoked", reason="conditions breached")
     assert revoked.status == "revoked"
@@ -91,14 +90,14 @@ def test_permit_link_rules_and_mission_gate(store: Store) -> None:
         country="ET",
     )
     with pytest.raises(RuleRefusedError, match="collecting permit"):
-        transition_mission(store, mission.id, "active", today=TODAY)
+        transition_mission(store, mission.id, "active")
     permit(store, permit_type="collecting", mission_id=mission.id)
     assert valid_permit_for(store, "collecting", "mission_id", mission.id, TODAY) is not None
     assert (
         valid_permit_for(store, "collecting", "mission_id", mission.id, datetime.date(2027, 1, 1))
         is None
     )
-    started = transition_mission(store, mission.id, "active", today=TODAY)
+    started = transition_mission(store, mission.id, "active")
     assert started.status == "active"
 
 
@@ -117,22 +116,19 @@ def test_invoice_partial_then_full_payment(store: Store, seeded_ids: dict[str, i
         amount="20.00",
         method="bank_transfer",
         reference="TXN-1",
-        today=TODAY,
     )
     assert partial.status == "partially_paid"
     assert get_request(store, request_id).payment_status == "unpaid"
     summary = invoice_summary(store, invoice.id)
     assert summary["balance_cents"] == 2250 and summary["request_code"] == "REQ-1"
     with pytest.raises(ValidationError, match="exceeds balance"):
-        record_payment(
-            store, invoice.id, paid_date="2026-06-01", amount="99.00", method="card", today=TODAY
-        )
+        record_payment(store, invoice.id, paid_date="2026-06-01", amount="99.00", method="card")
     settled = record_payment(
-        store, invoice.id, paid_date="2026-06-01", amount="22.50", method="card", today=TODAY
+        store, invoice.id, paid_date="2026-06-01", amount="22.50", method="card"
     )
     assert settled.status == "paid"
     assert get_request(store, request_id).payment_status == "paid"
-    assert receivables_summary(store, today=TODAY)["outstanding_cents"] == 0
+    assert receivables_summary(store)["outstanding_cents"] == 0
 
 
 def test_invoice_void_overdue_and_receivables(store: Store, seeded_ids: dict[str, int]) -> None:
@@ -143,19 +139,16 @@ def test_invoice_void_overdue_and_receivables(store: Store, seeded_ids: dict[str
         request_id=request_id,
         issued_date="2026-05-01",
         due_date="2026-05-15",
-        today=TODAY,
     )
-    overdue = overdue_invoices(store, today=TODAY)
+    overdue = overdue_invoices(store)
     assert overdue[0]["days_overdue"] == 17 and overdue[0]["balance_cents"] == 4250
-    receivables = receivables_summary(store, today=TODAY)
+    receivables = receivables_summary(store)
     assert receivables["overdue_cents"] == 4250 and receivables["open_invoices"] == 1
     voided = void_invoice(store, invoice.id, reason="issued to wrong recipient")
     assert voided.status == "void"
     assert [i.code for i in list_invoices(store, status="void")] == ["INV-1"]
     replacement = get_invoice(store, make_invoice(store, request_id, code="INV-2"))
-    record_payment(
-        store, replacement.id, paid_date="2026-06-01", amount="1.00", method="cash", today=TODAY
-    )
+    record_payment(store, replacement.id, paid_date="2026-06-01", amount="1.00", method="cash")
     with pytest.raises(RuleRefusedError, match="has payments"):
         void_invoice(store, replacement.id, reason="duplicate")
 
@@ -163,12 +156,12 @@ def test_invoice_void_overdue_and_receivables(store: Store, seeded_ids: dict[str
 def test_compliance_dashboard_flags_attention(store: Store, seeded_ids: dict[str, int]) -> None:
     from sementa.reports import compliance_dashboard
 
-    clean = compliance_dashboard(store, today=TODAY)
+    clean = compliance_dashboard(store)
     assert clean["checks"]["accessions_without_safety_deposit"] == 1  # type: ignore[index]
     assert clean["compliant"] is False
     permit_id = permit(store, expiry_date="2026-06-20")
     set_permit_status(store, permit_id, "suspended", reason="audit")
-    dashboard = compliance_dashboard(store, today=TODAY)
+    dashboard = compliance_dashboard(store)
     checks = dashboard["checks"]
     assert isinstance(checks, dict)
     assert checks["permits_suspended_or_revoked"] == 1
@@ -192,15 +185,14 @@ def test_aging_buckets_and_renewal_forecast(store: Store, seeded_ids: dict[str, 
         request_id=request_id,
         issued_date="2026-01-01",
         due_date="2022-01-15",
-        today=TODAY,
     )
-    aging = aging_buckets(store, today=TODAY)
+    aging = aging_buckets(store)
     bands = aging["bands"]
     assert isinstance(bands, dict)
     assert bands["over_90"]["balance_cents"] == 4250
     assert aging["total_balance_cents"] == 4250
     permit(store, code="PERMIT-A", expiry_date="2026-09-30")
     permit(store, code="PERMIT-B", expiry_date="2026-09-15")
-    forecast = renewal_forecast(store, months=6, today=TODAY)
+    forecast = renewal_forecast(store, months=6)
     assert forecast[0]["expiry_month"] == "2026-09"
     assert forecast[0]["permits"] == 2

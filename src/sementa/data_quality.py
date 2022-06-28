@@ -2,8 +2,6 @@
 
 Read-only analytics; deaccessioned accessions are excluded throughout."""
 
-from __future__ import annotations
-
 import collections
 import datetime
 import difflib
@@ -315,7 +313,6 @@ def stale_accessions(
     stamp old records new.
     """
     threshold = require_int("older_than_days", older_than_days, minimum=0, maximum=36500)
-    effective = resolve_today(today)
     stale: list[dict[str, object]] = []
     rows = store.query_dicts("""
         SELECT acc.id AS accession_id, acc.number AS number, acc.status AS status,
@@ -330,7 +327,9 @@ def stale_accessions(
         LEFT JOIN health_tests AS ht ON ht.lot_id = lot.id
         WHERE acc.status != 'deaccessioned' GROUP BY acc.id""")
     for row in rows:
-        age = (effective - datetime.date.fromisoformat(str(row["last_activity_date"]))).days
+        age = (
+            resolve_today(today) - datetime.date.fromisoformat(str(row["last_activity_date"]))
+        ).days
         if age <= threshold:
             continue
         reason = (

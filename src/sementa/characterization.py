@@ -9,8 +9,6 @@ the regeneration grow-out they were scored in, tying phenotype back
 to the exact seed generation that produced it.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 

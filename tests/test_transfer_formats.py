@@ -7,7 +7,7 @@ import stat
 
 import pytest
 
-from conftest import TODAY, make_accession, make_donor, make_taxon, make_viability_test
+from conftest import make_accession, make_donor, make_taxon, make_viability_test
 from sementa.accessions import count_accessions, create_accession, get_accession_by_number
 from sementa.cli_transfer import handle_export, handle_import, handle_verify_export
 from sementa.errors import ValidationError
@@ -275,6 +275,5 @@ def test_export_of_empty_collection(store: Store) -> None:
         taxon_id=make_taxon(store),
         acquisition_source="exchange",
         acquisition_date="2022-01-15",
-        today=TODAY,
     )
     assert export_accessions_json(store).row_count == 1

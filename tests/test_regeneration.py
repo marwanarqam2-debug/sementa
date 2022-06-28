@@ -4,7 +4,7 @@ import datetime
 
 import pytest
 
-from conftest import TODAY, make_accession, make_lot, make_taxon, make_viability_test, merged
+from conftest import make_accession, make_lot, make_taxon, make_viability_test, merged
 from sementa.accessions import set_accession_status
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.lots import get_lot
@@ -51,7 +51,7 @@ def plan_for(
 def test_full_grow_out_cycle(store: Store, seeded_ids: dict[str, int]) -> None:
     cycle_id = plan(store, seeded_ids)
     assert get_lot(store, seeded_ids["lot"]).quantity_seeds == 5000  # plan deducts nothing
-    sown = sow_cycle(store, cycle_id, seeds_sown=200, sowing_date="2026-03-01", today=TODAY)
+    sown = sow_cycle(store, cycle_id, seeds_sown=200, sowing_date="2026-03-01")
     assert sown.status == "sown" and sown.sowing_date == datetime.date(2026, 3, 1)
     assert get_lot(store, seeded_ids["lot"]).quantity_seeds == 4800
     add_plot(store, cycle_id, plot_code="P1", row_count=10, plants=90)
@@ -65,7 +65,6 @@ def test_full_grow_out_cycle(store: Store, seeded_ids: dict[str, int]) -> None:
         harvested_seeds=20000,
         new_lot_code="LOT-REG-1",
         chamber_id=seeded_ids["chamber"],
-        today=TODAY,
     )
     assert harvested.status == "harvested"
     assert harvested.multiplication_ratio == 100.0
@@ -110,18 +109,17 @@ def test_population_floor_and_waiver(store: Store, seeded_ids: dict[str, int]) -
     assert minimum_population("outcrossing") == 50
     assert minimum_population("selfing") == 10
     cycle_id = plan(store, seeded_ids)
-    sow_cycle(store, cycle_id, seeds_sown=100, sowing_date="2026-03-01", today=TODAY)
+    sow_cycle(store, cycle_id, seeds_sown=100, sowing_date="2026-03-01")
     record_establishment(store, cycle_id, plants_established=5)
     # Seeded taxon mating system defaults to unknown: floor is 30.
     with pytest.raises(RuleRefusedError, match="bottleneck"):
-        harvest_cycle(store, cycle_id, harvested_seeds=500, new_lot_code="LOT-SMALL", today=TODAY)
+        harvest_cycle(store, cycle_id, harvested_seeds=500, new_lot_code="LOT-SMALL")
     harvested = harvest_cycle(
         store,
         cycle_id,
         harvested_seeds=500,
         new_lot_code="LOT-SMALL",
         waiver_reason="only surviving material after flood",
-        today=TODAY,
     )
     assert harvested.waiver_reason.startswith("only surviving")
 
@@ -141,12 +139,12 @@ def test_cycle_guards(store: Store, seeded_ids: dict[str, int]) -> None:
         )
     cycle_id = plan(store, seeded_ids)
     with pytest.raises(RuleRefusedError, match="cannot harvest"):
-        harvest_cycle(store, cycle_id, harvested_seeds=10, new_lot_code="LOT-E", today=TODAY)
+        harvest_cycle(store, cycle_id, harvested_seeds=10, new_lot_code="LOT-E")
     with pytest.raises(ValidationError, match="exceeds source lot"):
-        sow_cycle(store, cycle_id, seeds_sown=99999, sowing_date="2026-03-01", today=TODAY)
+        sow_cycle(store, cycle_id, seeds_sown=99999, sowing_date="2026-03-01")
     with pytest.raises(ValidationError, match="in the future"):
-        sow_cycle(store, cycle_id, seeds_sown=10, sowing_date="2027-01-01", today=TODAY)
-    sow_cycle(store, cycle_id, seeds_sown=50, sowing_date="2026-03-01", today=TODAY)
+        sow_cycle(store, cycle_id, seeds_sown=10, sowing_date="2027-01-01")
+    sow_cycle(store, cycle_id, seeds_sown=50, sowing_date="2026-03-01")
     with pytest.raises(ValidationError, match="exceeds seeds_sown"):
         record_establishment(store, cycle_id, plants_established=51)
     with pytest.raises(RuleRefusedError, match="cannot move from sown to cancelled"):
@@ -162,7 +160,7 @@ def test_plot_guards(store: Store, seeded_ids: dict[str, int]) -> None:
     add_plot(store, cycle_id, plot_code="P1", row_count=5, plants=0)
     with pytest.raises(ConflictError, match="already exists"):
         add_plot(store, cycle_id, plot_code="P1", row_count=5, plants=0)
-    sow_cycle(store, cycle_id, seeds_sown=40, sowing_date="2026-03-01", today=TODAY)
+    sow_cycle(store, cycle_id, seeds_sown=40, sowing_date="2026-03-01")
     with pytest.raises(ValidationError, match="more than seeds_sown"):
         add_plot(store, cycle_id, plot_code="P2", row_count=5, plants=41)
     assert [p.plot_code for p in list_plots(store, cycle_id)] == ["P1"]

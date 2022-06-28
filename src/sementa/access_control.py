@@ -25,8 +25,6 @@ audit trail mean something when an OS account or service layer
 supplies the actor.
 """
 
-from __future__ import annotations
-
 import dataclasses
 
 from sementa import declarations, validation
@@ -71,8 +69,7 @@ def _require_operator_admin(store: Store) -> None:
 
 def create_operator(store: Store, *, code: str, name: str, role: str) -> Operator:
     values = {
-        "name": validation.require_text("name", name, max_length=160),
-        "role": validation.require_choice("role", role, declarations.OPERATOR_ROLES),
+        **validation.field_values("name:text160 role@OPERATOR_ROLES", name=name, role=role),
         "status": "active",
     }
     with store.transaction():

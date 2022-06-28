@@ -3,7 +3,7 @@ import pathlib
 
 import pytest
 
-from conftest import TODAY, make_invoice, make_request, make_viability_test
+from conftest import make_invoice, make_request, make_viability_test
 from sementa import access_control
 from sementa.cli import main
 from sementa.distribution import transition_request
@@ -206,7 +206,6 @@ def open_pest_case(store: Store, seeded_ids: dict[str, int], **overrides: object
         "reason": "pest",
         "inspector": "Ivy",
         "opened_date": "2026-05-01",
-        "today": TODAY,
     }
     return open_case(store, **{**fields, **overrides}).id  # type: ignore[arg-type]
 
@@ -250,17 +249,16 @@ def test_clearer_must_not_be_case_opener(store: Store, seeded_ids: dict[str, int
             inspector="Ivy",
             method="visual",
             result="negative",
-            today=TODAY,
         )
         with pytest.raises(PermissionDeniedError, match="privileged"):
-            clear_case(technician, case_id, cleared_date="2026-05-11", today=TODAY)
+            clear_case(technician, case_id, cleared_date="2026-05-11")
     with (
         as_actor(store, "CUR-1") as opener,
         pytest.raises(PermissionDeniedError, match="segregation of duties"),
     ):
-        clear_case(opener, case_id, cleared_date="2026-05-11", today=TODAY)
+        clear_case(opener, case_id, cleared_date="2026-05-11")
     with as_actor(store, "CUR-2") as clearer:
-        cleared = clear_case(clearer, case_id, cleared_date="2026-05-11", today=TODAY)
+        cleared = clear_case(clearer, case_id, cleared_date="2026-05-11")
         assert cleared.status == "cleared"
 
 
@@ -269,11 +267,9 @@ def test_condemn_is_privileged(store: Store, seeded_ids: dict[str, int]) -> None
     with as_actor(store, "CUR-1") as opener:
         case_id = open_pest_case(opener, seeded_ids, reason="disease", lot_id=seeded_ids["lot"])
     with as_actor(store, "TECH-1") as technician, pytest.raises(PermissionDeniedError):
-        condemn_case(technician, case_id, reason="confirmed", closed_date="2026-05-11", today=TODAY)
+        condemn_case(technician, case_id, reason="confirmed", closed_date="2026-05-11")
     with as_actor(store, "CUR-2") as curator:
-        condemned = condemn_case(
-            curator, case_id, reason="confirmed", closed_date="2026-05-11", today=TODAY
-        )
+        condemned = condemn_case(curator, case_id, reason="confirmed", closed_date="2026-05-11")
         assert condemned.status == "condemned"
     assert get_lot(store, seeded_ids["lot"]).status == "discarded"
 

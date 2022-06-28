@@ -8,8 +8,6 @@ Revocation is recorded, never a delete, so a shipment refused for a
 revoked certificate can be explained from the audit trail.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 
@@ -46,9 +44,10 @@ def issue_certificate(
     expiry = validation.parse_date("expiry_date", expiry_date)
     validation.require_date_order("issued_date", issued, "expiry_date", expiry)
     values = {
-        "request_id": validation.require_int("request_id", request_id, minimum=1),
-        "issuing_authority": validation.require_text(
-            "issuing_authority", issuing_authority, max_length=160
+        **validation.field_values(
+            "request_id:int1 issuing_authority:text160",
+            request_id=request_id,
+            issuing_authority=issuing_authority,
         ),
         "issued_date": issued.isoformat(),
         "expiry_date": expiry.isoformat(),

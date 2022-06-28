@@ -5,6 +5,17 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.17.0] - 2023-12-22
+
+### Added
+
+- Work queue and scheduling: `schedule generate` materialises viability retests, regeneration candidates, health retests, safety verifications, agreement/permit renewals, and overdue inventory counts as deduped tasks with lateness-derived priority; manual tasks, assignment (refused for suspended operators), snooze with reason, overdue/workload/capacity reports, and a dashboard that exits 1 while work slips (migration 14)
+
+### Changed
+
+- Create/record functions declare validated fields in the `validation.field_values` spec grammar instead of hand-rolled per-field calls
+- The test suite freezes the injectable clock at one date, deleting ~170 threaded `today=TODAY` arguments; agreement/task lifecycle transitions share `Store.transition_record`
+
 ## [0.16.1] - 2023-12-22
 
 ### Changed

@@ -8,8 +8,6 @@ identical (never merged); donors/missions resolve by code and are
 never created. Dry run rolls the real import back, audit included.
 """
 
-from __future__ import annotations
-
 import contextlib
 import dataclasses
 import json

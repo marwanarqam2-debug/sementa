@@ -156,25 +156,18 @@ def _transition(
     detail: str,
     extra: dict[str, object] | None = None,
 ) -> PartnerAgreement:
-    with store.transaction():
-        agreement = get_agreement(store, agreement_id)
-        validation.require_transition(
-            "agreement",
-            agreement.code,
-            agreement.status,
-            target,
-            declarations.PARTNER_AGREEMENT_TRANSITIONS,
-        )
-        # One UPDATE for status plus its companion fields: the schema
-        # CHECKs tie them together (signed needs signed_date, closed
-        # states need closed_date), so no intermediate row may exist.
-        fields = {"status": target, **(extra or {})}
-        assignments = ", ".join(f"{field} = ?" for field in fields)
-        store.execute(
-            f"UPDATE partner_agreements SET {assignments} WHERE id = ?",  # noqa: S608
-            [*fields.values(), agreement_id],
-        )
-        store.audit(action, "partner agreement", agreement_id, detail)
+    agreement = get_agreement(store, agreement_id)
+    store.transition_record(
+        "partner_agreements",
+        agreement,
+        target,
+        declarations.PARTNER_AGREEMENT_TRANSITIONS,
+        label="agreement",
+        action=action,
+        entity="partner_agreement",
+        detail=detail,
+        extra=extra,
+    )
     return get_agreement(store, agreement_id)
 
 
@@ -290,9 +283,8 @@ def expire_overdue(store: Store, *, today: datetime.date | None = None) -> list[
 
 
 def is_live(agreement: PartnerAgreement, today: datetime.date | None = None) -> bool:
-    as_of = validation.resolve_today(today)
     return agreement.status == "signed" and (
-        agreement.expiry_date is None or agreement.expiry_date >= as_of
+        agreement.expiry_date is None or agreement.expiry_date >= validation.resolve_today(today)
     )
 
 
@@ -360,7 +352,7 @@ def expiring_agreements(
     as_of = validation.resolve_today(today)
     horizon = as_of + datetime.timedelta(days=window)
     rows = store.query_dicts(
-        "SELECT code, party_kind, kind, expiry_date,"
+        "SELECT id AS agreement_id, code, party_kind, kind, expiry_date,"
         " CAST(julianday(expiry_date) - julianday(?) AS INTEGER) AS days_remaining"
         " FROM partner_agreements"
         " WHERE status = 'signed' AND expiry_date IS NOT NULL"
