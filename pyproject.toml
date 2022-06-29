@@ -55,5 +55,5 @@ source = ["sementa"]
 branch = true
 
 [tool.coverage.report]
-fail_under = 95
+fail_under = 95.3
 show_missing = true
