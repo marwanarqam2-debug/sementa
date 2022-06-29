@@ -840,6 +840,45 @@ MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_tasks_assignee ON work_tasks(assignee, status)",
         ),
     ),
+    (
+        15,
+        "seed processing batches",
+        (
+            """
+            CREATE TABLE processing_batches (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                accession_id INTEGER NOT NULL REFERENCES accessions(id),
+                lot_id INTEGER REFERENCES seed_lots(id),
+                step TEXT NOT NULL
+                    CHECK (step IN ('cleaning','drying','sorting',
+                        'treatment','packaging')),
+                status TEXT NOT NULL DEFAULT 'planned'
+                    CHECK (status IN ('planned','in_progress','completed','failed')),
+                planned_date TEXT NOT NULL,
+                started_date TEXT,
+                completed_date TEXT,
+                input_seeds INTEGER NOT NULL CHECK (input_seeds >= 1),
+                output_seeds INTEGER CHECK (output_seeds >= 0),
+                moisture_before REAL CHECK (moisture_before BETWEEN 0 AND 100),
+                moisture_after REAL CHECK (moisture_after BETWEEN 0 AND 100),
+                purity_before REAL CHECK (purity_before BETWEEN 0 AND 100),
+                purity_after REAL CHECK (purity_after BETWEEN 0 AND 100),
+                equipment TEXT NOT NULL DEFAULT '',
+                operator TEXT NOT NULL DEFAULT '',
+                failure_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                CHECK ((status = 'completed') = (completed_date IS NOT NULL)),
+                CHECK ((status = 'failed') = (failure_reason != '')),
+                CHECK (status = 'planned' OR started_date IS NOT NULL),
+                CHECK (output_seeds IS NULL OR output_seeds <= input_seeds)
+            )
+            """,
+            "CREATE INDEX idx_processing_status ON processing_batches(status, planned_date)",
+            "CREATE INDEX idx_processing_accession ON processing_batches(accession_id, step)",
+        ),
+    ),
 )
 
 
