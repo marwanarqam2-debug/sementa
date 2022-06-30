@@ -12,7 +12,6 @@ agreements on record: a party with none keeps the registry-status
 behaviour it had before instruments were tracked.
 """
 
-import dataclasses
 import datetime
 
 from sementa import declarations, validation
@@ -29,7 +28,6 @@ PARTY_TABLES: dict[str, tuple[str, str, str]] = {
 }
 
 
-@dataclasses.dataclass(frozen=True)
 class PartnerAgreement(TimestampedRecord):
     code: str
     party_kind: str
@@ -391,26 +389,14 @@ def agreement_dashboard(
     today: datetime.date | None = None,
 ) -> dict[str, object]:
     """Counts by status/kind plus expiry and coverage attention."""
-    by_status = {
-        str(row["status"]): int(str(row["n"]))
-        for row in store.query_dicts(
-            "SELECT status, COUNT(*) AS n FROM partner_agreements GROUP BY status"
-        )
-    }
-    by_kind = {
-        str(row["kind"]): int(str(row["n"]))
-        for row in store.query_dicts(
-            "SELECT kind, COUNT(*) AS n FROM partner_agreements"
-            " WHERE status = 'signed' GROUP BY kind"
-        )
-    }
+    by_status = store.grouped_counts("partner_agreements", "status")
+    by_kind = store.grouped_counts("partner_agreements", "kind", "status = 'signed'")
     expiring = expiring_agreements(store, within_days=within_days, today=today)
     coverage = agreement_coverage(store, today=today)
-    attention: list[str] = []
-    if expiring:
-        attention.append(f"{len(expiring)} agreement(s) expiring within {within_days} days")
-    if coverage["uncovered_total"]:
-        attention.append(f"{coverage['uncovered_total']} party(ies) without a live agreement")
+    attention = validation.attention_lines(
+        (len(expiring), "{n} agreement(s) expiring within " + str(within_days) + " days"),
+        (int(str(coverage["uncovered_total"])), "{n} party(ies) without a live agreement"),
+    )
     return {
         "by_status": by_status,
         "live_by_kind": by_kind,

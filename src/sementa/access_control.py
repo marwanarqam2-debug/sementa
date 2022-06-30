@@ -25,8 +25,6 @@ audit trail mean something when an OS account or service layer
 supplies the actor.
 """
 
-import dataclasses
-
 from sementa import declarations, validation
 from sementa.errors import ConflictError, PermissionDeniedError, RuleRefusedError
 from sementa.records import TimestampedRecord
@@ -35,7 +33,6 @@ from sementa.store import Store, make_code_getter, make_getter, make_lister, utc
 CHECK_ACTIONS = declarations.OPERATOR_CHECK_ACTIONS
 
 
-@dataclasses.dataclass(frozen=True)
 class Operator(TimestampedRecord):
     code: str
     name: str
@@ -44,8 +41,7 @@ class Operator(TimestampedRecord):
 
 
 def _operator_count(store: Store) -> int:
-    row = store.fetch_one("SELECT COUNT(*) AS n FROM operators")
-    return int(row["n"]) if row is not None else 0
+    return store.count("operators")
 
 
 def _require_operator_admin(store: Store) -> None:

@@ -8,7 +8,6 @@ Coverage reporting answers the curator's real question: which active
 accessions exist in only one place?
 """
 
-import dataclasses
 import datetime
 
 from sementa import accessions, agreements, declarations, validation
@@ -20,7 +19,6 @@ from sementa.store import Store, make_getter, make_lister
 LIVE_DEPOSIT_STATUSES = ("shipped", "stored", "verified")
 
 
-@dataclasses.dataclass(frozen=True)
 class PartnerSite(TimestampedRecord):
     code: str
     name: str
@@ -30,7 +28,6 @@ class PartnerSite(TimestampedRecord):
     storage_conditions: str
 
 
-@dataclasses.dataclass(frozen=True)
 class SafetyDeposit(TimestampedRecord):
     code: str
     accession_id: int
@@ -175,16 +172,15 @@ list_deposits = make_lister(
 
 
 def _transition(store: Store, deposit: SafetyDeposit, target: str, detail: str = "") -> None:
-    validation.require_transition(
-        "deposit", deposit.code, deposit.status, target, declarations.DEPOSIT_TRANSITIONS
-    )
-    store.status_update(
+    store.transition_record(
         "safety_deposits",
+        deposit,
         target,
-        deposit.id,
-        "safety.deposit_transition",
-        "safety_deposit",
-        f"{deposit.status} -> {target}" + (f": {detail}" if detail else ""),
+        declarations.DEPOSIT_TRANSITIONS,
+        label="deposit",
+        action="safety.deposit_transition",
+        entity="safety_deposit",
+        detail=f"{deposit.status} -> {target}" + (f": {detail}" if detail else ""),
     )
 
 

@@ -7,7 +7,6 @@ a pair, and deaccessioning is a recorded decision with a reason --
 never a delete, because the number must never be reused.
 """
 
-import dataclasses
 import datetime
 
 from sementa import declarations, validation
@@ -16,7 +15,6 @@ from sementa.records import TimestampedRecord, record_from_row
 from sementa.store import Store, make_getter, make_lister
 
 
-@dataclasses.dataclass(frozen=True)
 class Accession(TimestampedRecord):
     number: str
     taxon_id: int
@@ -168,7 +166,4 @@ def count_accessions(store: Store, *, status: str | None = None) -> int:
         if status is not None
         else None
     )
-    row = store.fetch_one(
-        "SELECT COUNT(*) AS n FROM accessions WHERE (? IS NULL OR status = ?)", (wanted, wanted)
-    )
-    return int(row["n"]) if row is not None else 0
+    return store.count("accessions", "(? IS NULL OR status = ?)", (wanted, wanted))

@@ -13,14 +13,15 @@ from sementa.records import records_from_rows
 from sementa.store import Store
 from sementa.taxa import Taxon
 from sementa.validation import (
+    SEVERITY_RANK,
     require_choice,
     require_int,
     require_number,
     require_pagination,
     resolve_today,
+    severity_attention,
 )
 
-SEVERITY_RANK = {"high": 0, "medium": 1, "low": 2}
 # Scored passport fields; always-present fields are excluded (constants inflate scores).
 PASSPORT_FIELDS = (
     "origin_country",
@@ -381,12 +382,7 @@ def quality_dashboard(
         "chambers_empty": "low",
         "recipients_never_ordered": "low",
     }
-    attention = [
-        {"check": name, "severity": severity[name], "count": count}
-        for name, count in checks.items()
-        if count
-    ]
-    attention.sort(key=lambda i: (SEVERITY_RANK[str(i["severity"])], str(i["check"])))
+    attention = severity_attention(checks, severity)
     values = [float(str(r["completeness_percent"])) for r in completeness]
     return {
         "generated_on": effective.isoformat(),

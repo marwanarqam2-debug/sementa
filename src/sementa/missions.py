@@ -6,7 +6,6 @@ mission cannot complete before it starts: the state machine and the
 date window are both enforced here, not left to callers.
 """
 
-import dataclasses
 import datetime
 
 from sementa import declarations, validation
@@ -15,7 +14,6 @@ from sementa.records import TimestampedRecord
 from sementa.store import Store, make_code_getter, make_getter, make_lister
 
 
-@dataclasses.dataclass(frozen=True)
 class Mission(TimestampedRecord):
     code: str
     title: str
@@ -140,7 +138,4 @@ def transition_mission(
 
 def mission_accession_count(store: Store, mission_id: int) -> int:
     get_mission(store, mission_id)
-    row = store.fetch_one(
-        "SELECT COUNT(*) AS n FROM accessions WHERE mission_id = ?", (mission_id,)
-    )
-    return int(row["n"]) if row is not None else 0
+    return store.count("accessions", "mission_id = ?", (mission_id,))

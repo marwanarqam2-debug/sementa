@@ -321,6 +321,34 @@ class Store:
         """
         return [dict(row) for row in self.fetch_all(sql, parameters)]
 
+    def count(self, table: str, where: str = "", parameters: Sequence[Any] = ()) -> int:
+        """Row count for a known table, optionally filtered.
+
+        The table is allowlisted and every value stays a bound
+        parameter; ``where`` is a fixed clause written by the caller,
+        never user input.
+        """
+        if table not in KNOWN_TABLES:
+            raise StoreError(f"unknown table: {table}")
+        clause = f" WHERE {where}" if where else ""
+        row = self.fetch_one(f"SELECT COUNT(*) AS n FROM {table}{clause}", parameters)
+        return int(row["n"]) if row is not None else 0
+
+    def grouped_counts(
+        self, table: str, column: str, where: str = "", parameters: Sequence[Any] = ()
+    ) -> dict[str, int]:
+        """Counts grouped by one column: the dashboard breakdown shape."""
+        if table not in KNOWN_TABLES:
+            raise StoreError(f"unknown table: {table}")
+        if not re.fullmatch(r"[a-z_]+", column):
+            raise StoreError(f"grouping column is not allowed: {column}")
+        clause = f" WHERE {where}" if where else ""
+        rows = self.fetch_all(
+            f"SELECT {column} AS key, COUNT(*) AS n FROM {table}{clause} GROUP BY {column}",
+            parameters,
+        )
+        return {str(row["key"]): int(row["n"]) for row in rows}
+
     def require_row(self, entity: str, table: str, row_id: int) -> sqlite3.Row:
         """Fetch by primary key or raise a typed not-found answer.
 

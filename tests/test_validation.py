@@ -177,3 +177,16 @@ def test_field_values_refuses_bad_specs_and_values(spec: str, values: dict[str, 
 
     with pytest.raises((ValueError, ValidationError)):
         field_values(spec, **values)
+
+
+def test_attention_and_severity_helpers() -> None:
+    from sementa.validation import attention_lines, severity_attention
+
+    assert attention_lines((0, "{n} silent"), (3, "{n} loud")) == ["3 loud"]
+    assert attention_lines() == []
+    ranked = severity_attention(
+        {"minor": 2, "major": 1, "quiet": 0},
+        {"minor": "low", "major": "high", "quiet": "medium"},
+    )
+    assert [row["check"] for row in ranked] == ["major", "minor"]
+    assert ranked[0] == {"check": "major", "severity": "high", "count": 1}

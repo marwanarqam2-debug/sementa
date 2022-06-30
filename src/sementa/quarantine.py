@@ -9,7 +9,6 @@ negative inspection proves nothing. Phytosanitary certificates gate
 international shipment in the distribution rules.
 """
 
-import dataclasses
 import datetime
 
 from sementa import declarations, validation
@@ -22,7 +21,6 @@ from sementa.store import Store, make_child_lister, make_getter, make_lister
 OPEN_STATUSES = ("open", "inspection", "treatment")
 
 
-@dataclasses.dataclass(frozen=True)
 class QuarantineCase(TimestampedRecord):
     code: str
     accession_id: int
@@ -42,7 +40,6 @@ class QuarantineCase(TimestampedRecord):
         return {"days_open": self.days_open(datetime.date.today())}
 
 
-@dataclasses.dataclass(frozen=True)
 class Inspection(Record):
     case_id: int
     inspection_date: datetime.date
@@ -52,7 +49,6 @@ class Inspection(Record):
     findings: str
 
 
-@dataclasses.dataclass(frozen=True)
 class Treatment(Record):
     case_id: int
     treatment_date: datetime.date
@@ -131,12 +127,11 @@ list_cases = make_lister(
 
 
 def open_case_count(store: Store, accession_id: int) -> int:
-    row = store.fetch_one(
-        "SELECT COUNT(*) AS n FROM quarantine_cases WHERE accession_id = ?"
-        " AND status IN ('open','inspection','treatment')",
+    return store.count(
+        "quarantine_cases",
+        "accession_id = ? AND status IN ('open','inspection','treatment')",
         (accession_id,),
     )
-    return int(row["n"]) if row is not None else 0
 
 
 def _require_open_case(store: Store, case_id: int) -> QuarantineCase:

@@ -12,29 +12,23 @@ from sementa.accessions import count_accessions
 from sementa.health_reports import positive_lots
 from sementa.store import Store
 from sementa.taxa import count_taxa
-from sementa.validation import require_int, require_pagination, resolve_today
+from sementa.validation import require_int, require_pagination, resolve_today, severity_attention
 from sementa.viability_stats import lots_below_viability_floor, lots_due_for_retest
-
-
-def _grouped_counts(store: Store, sql: str) -> dict[str, int]:
-    return {str(row["key"]): int(row["n"]) for row in store.fetch_all(sql)}
 
 
 def collection_summary(store: Store, *, today: datetime.date | None = None) -> dict[str, object]:
     """Headline numbers a curator checks weekly."""
     effective_today = resolve_today(today)
-    accession_status = _grouped_counts(
-        store, "SELECT status AS key, COUNT(*) AS n FROM accessions GROUP BY status"
-    )
-    lot_status = _grouped_counts(
-        store, "SELECT status AS key, COUNT(*) AS n FROM seed_lots GROUP BY status"
-    )
-    storage_behaviour = _grouped_counts(
-        store,
-        "SELECT taxon.storage_behaviour AS key, COUNT(*) AS n"
-        " FROM accessions AS acc JOIN taxa AS taxon ON taxon.id = acc.taxon_id"
-        " WHERE acc.status != 'deaccessioned' GROUP BY taxon.storage_behaviour",
-    )
+    accession_status = store.grouped_counts("accessions", "status")
+    lot_status = store.grouped_counts("seed_lots", "status")
+    storage_behaviour = {
+        str(row["key"]): int(row["n"])
+        for row in store.fetch_all(
+            "SELECT taxon.storage_behaviour AS key, COUNT(*) AS n"
+            " FROM accessions AS acc JOIN taxa AS taxon ON taxon.id = acc.taxon_id"
+            " WHERE acc.status != 'deaccessioned' GROUP BY taxon.storage_behaviour"
+        )
+    }
     seed_row = store.fetch_one(
         "SELECT COALESCE(SUM(quantity_seeds), 0) AS total FROM seed_lots"
         " WHERE status IN ('available', 'reserved')"
@@ -202,12 +196,8 @@ def regeneration_candidates(
 def quarantine_summary(store: Store, *, today: datetime.date | None = None) -> dict[str, object]:
     """Case load by status and reason, clearance rate, and ageing."""
     effective_today = resolve_today(today)
-    by_status = _grouped_counts(
-        store, "SELECT status AS key, COUNT(*) AS n FROM quarantine_cases GROUP BY status"
-    )
-    by_reason = _grouped_counts(
-        store, "SELECT reason AS key, COUNT(*) AS n FROM quarantine_cases GROUP BY reason"
-    )
+    by_status = store.grouped_counts("quarantine_cases", "status")
+    by_reason = store.grouped_counts("quarantine_cases", "reason")
     closed = store.fetch_one(
         "SELECT AVG(julianday(closed_date) - julianday(opened_date)) AS mean_days,"
         " COUNT(*) AS n FROM quarantine_cases WHERE closed_date IS NOT NULL"
@@ -343,13 +333,7 @@ def compliance_dashboard(store: Store, *, today: datetime.date | None = None) ->
         "inventory_audits_overdue": "medium",
         "inventory_variances_unresolved": "medium",
     }
-    rank = {"high": 0, "medium": 1, "low": 2}
-    attention = [
-        {"check": name, "severity": severity[name], "count": value}
-        for name, value in checks.items()
-        if value > 0
-    ]
-    attention.sort(key=lambda item: (rank[str(item["severity"])], str(item["check"])))
+    attention = severity_attention(checks, severity)
     return {
         "generated_on": effective.isoformat(),
         "checks": checks,

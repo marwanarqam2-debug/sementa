@@ -29,7 +29,6 @@ from sementa.records import TimestampedRecord
 from sementa.store import Store, make_getter, make_lister
 
 
-@dataclasses.dataclass(frozen=True)
 class WorkTask(TimestampedRecord):
     code: str
     kind: str
@@ -377,15 +376,6 @@ def workload(store: Store, *, today: datetime.date | None = None) -> dict[str, o
     """Open work by assignee, kind, priority, and due month."""
     as_of = validation.resolve_today(today)
 
-    def grouped(column: str) -> dict[str, int]:
-        return {
-            str(row["bucket"]): int(str(row["n"]))
-            for row in store.query_dicts(
-                f"SELECT {column} AS bucket, COUNT(*) AS n FROM work_tasks"  # noqa: S608
-                " WHERE status IN ('open','in_progress') GROUP BY bucket"
-            )
-        }
-
     months = {
         str(row["bucket"]): int(str(row["n"]))
         for row in store.query_dicts(
@@ -394,13 +384,15 @@ def workload(store: Store, *, today: datetime.date | None = None) -> dict[str, o
         )
     }
     overdue = overdue_tasks(store, today=as_of)
-    by_assignee, by_kind = grouped("assignee"), grouped("kind")
+    open_where = "status IN ('open','in_progress')"
+    by_assignee = store.grouped_counts("work_tasks", "assignee", open_where)
+    by_kind = store.grouped_counts("work_tasks", "kind", open_where)
     return {
         "as_of": as_of.isoformat(),
         "open_total": sum(by_kind.values()),
         "by_assignee": by_assignee,
         "by_kind": by_kind,
-        "by_priority": grouped("priority"),
+        "by_priority": store.grouped_counts("work_tasks", "priority", open_where),
         "due_by_month": months,
         "overdue_count": len(overdue),
         "unassigned": by_assignee.get("", 0),
@@ -410,11 +402,10 @@ def workload(store: Store, *, today: datetime.date | None = None) -> dict[str, o
 def schedule_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[str, object]:
     load = workload(store, today=today)
     overdue = overdue_tasks(store, today=today)
-    attention: list[str] = []
-    if overdue:
-        attention.append(f"{len(overdue)} task(s) overdue")
-    if load["unassigned"]:
-        attention.append(f"{load['unassigned']} open task(s) unassigned")
+    attention = validation.attention_lines(
+        (len(overdue), "{n} task(s) overdue"),
+        (int(str(load["unassigned"])), "{n} open task(s) unassigned"),
+    )
     return {
         "workload": load,
         "overdue": overdue,

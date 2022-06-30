@@ -6,15 +6,12 @@ be dried and frozen like orthodox seed, so chamber placement and
 viability scheduling consult this record rather than re-asking.
 """
 
-import dataclasses
-
 from sementa import declarations, validation
 from sementa.errors import ConflictError
 from sementa.records import TimestampedRecord, record_from_row, records_from_rows
 from sementa.store import Store, make_getter
 
 
-@dataclasses.dataclass(frozen=True)
 class Taxon(TimestampedRecord):
     genus: str
     species: str
@@ -131,5 +128,4 @@ def list_taxa(
 
 
 def count_taxa(store: Store) -> int:
-    row = store.fetch_one("SELECT COUNT(*) AS n FROM taxa")
-    return int(row["n"]) if row is not None else 0
+    return store.count("taxa")

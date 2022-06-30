@@ -370,3 +370,31 @@ def field_values(spec: str, **values: object) -> dict[str, object]:
             name, parts["kind"] or "any", parts["vocab"], bool(parts["optional"]), values[name]
         )
     return row
+
+
+def attention_lines(*checks: tuple[int, str]) -> list[str]:
+    """Dashboard attention lines for the checks that fired.
+
+    Each check is ``(count, template)`` with ``{n}`` for the count;
+    zero counts stay silent. Every dashboard phrases its warnings
+    this way, so the if-append ladder lives here once.
+    """
+    return [template.format(n=count) for count, template in checks if count]
+
+
+SEVERITY_RANK = {"high": 0, "medium": 1, "low": 2}
+
+
+def severity_attention(checks: dict[str, int], severity: dict[str, str]) -> list[dict[str, object]]:
+    """Non-zero checks as attention rows, worst severity first.
+
+    Compliance and data-quality dashboards both count named checks
+    and rank them; the ranking shape lives here once.
+    """
+    attention: list[dict[str, object]] = [
+        {"check": name, "severity": severity[name], "count": count}
+        for name, count in checks.items()
+        if count
+    ]
+    attention.sort(key=lambda item: (SEVERITY_RANK[str(item["severity"])], str(item["check"])))
+    return attention
