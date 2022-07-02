@@ -37,6 +37,10 @@ _COMMANDS = (
     ("yields", "completed yield and quality change by step"),
     ("moisture-risks", "base-stored lots without target drying (exit 1 if any)"),
     ("dashboard", "processing health (exit 1 if attention)"),
+    ("history", "audit trail for one batch", "batch_id:int"),
+    ("timeline", "processing timeline for one accession", "accession_id:int"),
+    ("throughput", "completed batches and seed per operator"),
+    ("durations", "planned-to-completed days by step"),
 )
 
 
@@ -69,6 +73,10 @@ _HANDLERS: dict[str, cli.Handler] = {
     "yields": cli.answer(processing.step_yields),
     "moisture-risks": cli.flagged_answer(processing.moisture_risks),
     "dashboard": _dashboard,
+    "history": cli.answer(processing.batch_history, by="batch_id"),
+    "timeline": cli.answer(processing.accession_timeline, by="accession_id"),
+    "throughput": cli.answer(processing.operator_throughput),
+    "durations": cli.answer(processing.step_durations),
 }
 
 GROUP = cli.Group("processing", "seed processing batches", _COMMANDS, _HANDLERS)

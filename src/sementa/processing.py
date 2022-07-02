@@ -8,7 +8,6 @@ report final moisture, cleaning and sorting must report output and
 purity, and no step may output more seed than it took in.
 """
 
-import dataclasses
 import datetime
 
 from sementa import declarations, validation
@@ -19,7 +18,6 @@ from sementa.records import TimestampedRecord
 from sementa.store import Store, make_getter, make_lister
 
 
-@dataclasses.dataclass(frozen=True)
 class ProcessingBatch(TimestampedRecord):
     code: str
     accession_id: int
@@ -322,17 +320,11 @@ def processing_dashboard(store: Store, *, today: datetime.date | None = None) ->
     queue = processing_queue(store, today=today)
     overdue = [row for row in queue if row["overdue"]]
     risks = moisture_risks(store)
-    by_status = {
-        str(row["status"]): int(str(row["n"]))
-        for row in store.query_dicts(
-            "SELECT status, COUNT(*) AS n FROM processing_batches GROUP BY status"
-        )
-    }
-    attention: list[str] = []
-    if overdue:
-        attention.append(f"{len(overdue)} processing batch(es) overdue")
-    if risks:
-        attention.append(f"{len(risks)} base-stored lot(s) without target drying")
+    by_status = store.grouped_counts("processing_batches", "status")
+    attention = validation.attention_lines(
+        (len(overdue), "{n} processing batch(es) overdue"),
+        (len(risks), "{n} base-stored lot(s) without target drying"),
+    )
     return {
         "as_of": validation.resolve_today(today).isoformat(),
         "by_status": by_status,
@@ -343,3 +335,62 @@ def processing_dashboard(store: Store, *, today: datetime.date | None = None) ->
         "attention": attention,
         "healthy": not attention,
     }
+
+
+def batch_history(store: Store, batch_id: int) -> list[dict[str, object]]:
+    """Audit trail for one batch, oldest first."""
+    batch = get_batch(store, batch_id)
+    return store.query_dicts(
+        "SELECT actor, action, detail, created_at FROM audit_log"
+        " WHERE entity = 'processing_batch' AND entity_id = ? ORDER BY id",
+        (batch.id,),
+    )
+
+
+def accession_timeline(store: Store, accession_id: int) -> dict[str, object]:
+    """Every batch for one accession in planned order, with totals.
+
+    The timeline answers the intake question -- has this accession
+    been cleaned and dried, and what did processing cost in seed --
+    without joining the queue and yield reports by hand.
+    """
+    accession = get_accession(store, accession_id)
+    batches = list_batches(store, accession_id=accession_id, limit=500)
+    completed = [batch for batch in batches if batch.status == "completed"]
+    steps_done = sorted({batch.step for batch in completed})
+    drying = [batch for batch in completed if batch.step == "drying"]
+    return {
+        "accession_number": accession.number,
+        "batches": [batch.as_dict() for batch in batches],
+        "steps_completed": steps_done,
+        "steps_missing": [step for step in declarations.PROCESSING_STEPS if step not in steps_done],
+        "seed_in": sum(batch.input_seeds for batch in completed),
+        "seed_out": sum(batch.output_seeds or 0 for batch in completed),
+        "drying_target_met": any(batch.meets_drying_target for batch in drying),
+        "latest_moisture": drying[-1].moisture_after if drying else None,
+    }
+
+
+def operator_throughput(store: Store) -> list[dict[str, object]]:
+    """Completed batches and seed processed per operator."""
+    return store.query_dicts(
+        "SELECT operator, COUNT(*) AS batches, SUM(input_seeds) AS seed_in,"
+        " SUM(output_seeds) AS seed_out,"
+        " ROUND(100.0 * SUM(output_seeds) / SUM(input_seeds), 2) AS yield_percent"
+        " FROM processing_batches WHERE status = 'completed' AND operator != ''"
+        " GROUP BY operator ORDER BY batches DESC, operator"
+    )
+
+
+def step_durations(store: Store) -> list[dict[str, object]]:
+    """Planned-to-completed and started-to-completed days by step."""
+    return store.query_dicts(
+        "SELECT step, COUNT(*) AS batches,"
+        " ROUND(AVG(julianday(completed_date) - julianday(planned_date)), 1)"
+        "   AS avg_days_planned_to_done,"
+        " ROUND(AVG(julianday(completed_date) - julianday(started_date)), 1)"
+        "   AS avg_days_in_process,"
+        " MAX(julianday(completed_date) - julianday(planned_date)) AS worst_days_late"
+        " FROM processing_batches WHERE status = 'completed'"
+        " GROUP BY step ORDER BY step"
+    )

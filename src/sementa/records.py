@@ -37,6 +37,12 @@ class Record:
 
     DERIVED: typing.ClassVar[tuple[str, ...]] = ()
 
+    def __init_subclass__(cls, **kwargs: typing.Any) -> None:
+        # Every entity is a frozen dataclass; declaring that once
+        # here keeps the decorator off ~40 entity classes.
+        super().__init_subclass__(**kwargs)
+        dataclasses.dataclass(frozen=True)(cls)
+
     def derived_fields(self) -> dict[str, object]:
         rendered: dict[str, object] = {}
         for name in self.DERIVED:
@@ -57,7 +63,6 @@ class Record:
         return rendered
 
 
-@dataclasses.dataclass(frozen=True)
 class TimestampedRecord(Record):
     """A record whose table carries a creation timestamp.
 

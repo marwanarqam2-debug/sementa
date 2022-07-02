@@ -119,3 +119,29 @@ def test_processing_cli_round_trip(
     assert run(db, "processing", "dashboard") == 0
     code, payload = run_json(db, capsys, "processing", "yields")
     assert code == 0 and payload[0]["step"] == "drying"
+
+
+def test_timeline_throughput_durations_and_history(
+    store: Store, seeded_ids: dict[str, int]
+) -> None:
+    batch_id = _plan(store, seeded_ids, operator="tech")
+    processing.start_batch(store, batch_id, started_date="2026-05-21")
+    processing.complete_batch(
+        store, batch_id, output_seeds=4900, moisture_after=6.5, completed_date="2026-05-25"
+    )
+    timeline = processing.accession_timeline(store, seeded_ids["accession"])
+    assert timeline["steps_completed"] == ["drying"]
+    assert "cleaning" in timeline["steps_missing"]
+    assert timeline["seed_in"] == 5000 and timeline["seed_out"] == 4900
+    assert timeline["drying_target_met"] is True and timeline["latest_moisture"] == 6.5
+    throughput = processing.operator_throughput(store)
+    assert throughput[0]["operator"] == "tech" and throughput[0]["yield_percent"] == 98.0
+    durations = processing.step_durations(store)
+    assert durations[0]["avg_days_planned_to_done"] == 5.0
+    assert durations[0]["avg_days_in_process"] == 4.0
+    history = processing.batch_history(store, batch_id)
+    assert [row["action"] for row in history] == [
+        "processing.plan",
+        "processing.start",
+        "processing.complete",
+    ]
