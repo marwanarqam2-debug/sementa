@@ -7,7 +7,6 @@ Scheduling and trend interpretation live in viability_stats and
 viability_analysis; this module owns the recorded result itself.
 """
 
-import dataclasses
 import datetime
 import math
 
@@ -18,7 +17,6 @@ from sementa.records import TimestampedRecord, record_from_row
 from sementa.store import Store, make_getter, make_lister
 
 
-@dataclasses.dataclass(frozen=True)
 class ViabilityTest(TimestampedRecord):
     lot_id: int
     test_date: datetime.date

@@ -8,7 +8,6 @@ Revocation is recorded, never a delete, so a shipment refused for a
 revoked certificate can be explained from the audit trail.
 """
 
-import dataclasses
 import datetime
 
 from sementa import validation
@@ -17,7 +16,6 @@ from sementa.records import TimestampedRecord
 from sementa.store import Store, make_getter, make_lister
 
 
-@dataclasses.dataclass(frozen=True)
 class PhytoCertificate(TimestampedRecord):
     code: str
     request_id: int

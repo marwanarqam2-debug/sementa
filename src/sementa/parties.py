@@ -113,7 +113,6 @@ DONOR_SPEC = PartySpec(
 )
 
 
-@dataclasses.dataclass(frozen=True)
 class Donor(TimestampedRecord):
     code: str
     name: str
@@ -172,7 +171,6 @@ RECIPIENT_SPEC = PartySpec(
 )
 
 
-@dataclasses.dataclass(frozen=True)
 class Recipient(TimestampedRecord):
     code: str
     name: str

@@ -9,7 +9,6 @@ Mission activation and international shipment consult this module
 instead of trusting a free-text reference alone.
 """
 
-import dataclasses
 import datetime
 
 from sementa import declarations, validation
@@ -20,7 +19,6 @@ from sementa.records import TimestampedRecord, record_from_row
 from sementa.store import Store, make_getter, make_lister
 
 
-@dataclasses.dataclass(frozen=True)
 class Permit(TimestampedRecord):
     code: str
     permit_type: str

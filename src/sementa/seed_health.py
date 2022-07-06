@@ -22,7 +22,6 @@ decision recorded as a quarantine case, whose clearance rule
 Dormancy-breaking treatments live in :mod:`sementa.dormancy`.
 """
 
-import dataclasses
 import datetime
 
 from sementa import declarations, validation
@@ -33,7 +32,6 @@ from sementa.store import Store, make_getter, make_lister
 from sementa.viability import sample_record_values, wilson_interval
 
 
-@dataclasses.dataclass(frozen=True)
 class HealthTest(TimestampedRecord):
     lot_id: int
     test_date: datetime.date

@@ -10,7 +10,6 @@ reading inside the monitoring interval -- are reported too: silence
 from a sensor is not evidence of good conditions.
 """
 
-import dataclasses
 import datetime
 
 from sementa import declarations, validation
@@ -24,7 +23,6 @@ TEMPERATURE_BANDS = (2.0, 5.0)
 HUMIDITY_BANDS = (5.0, 10.0)
 
 
-@dataclasses.dataclass(frozen=True)
 class ChamberReading(TimestampedRecord):
     chamber_id: int
     recorded_date: datetime.date
@@ -35,7 +33,6 @@ class ChamberReading(TimestampedRecord):
     severity: str
 
 
-@dataclasses.dataclass(frozen=True)
 class AlertAcknowledgement(TimestampedRecord):
     reading_id: int
     acknowledged_date: datetime.date

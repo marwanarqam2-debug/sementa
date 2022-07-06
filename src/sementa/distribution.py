@@ -11,7 +11,6 @@ Shipment additionally requires a signed material transfer agreement
 integer USD cents; totals are derived, never stored.
 """
 
-import dataclasses
 import datetime
 
 from sementa import declarations, validation
@@ -25,7 +24,6 @@ from sementa.records import Record, TimestampedRecord, record_from_row
 from sementa.store import Store, make_child_lister, make_code_getter, make_getter, make_lister
 
 
-@dataclasses.dataclass(frozen=True)
 class DistributionRequest(TimestampedRecord):
     code: str
     recipient_id: int
@@ -52,7 +50,6 @@ class DistributionRequest(TimestampedRecord):
         return data
 
 
-@dataclasses.dataclass(frozen=True)
 class DistributionItem(Record):
     request_id: int
     lot_id: int

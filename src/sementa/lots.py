@@ -7,7 +7,6 @@ accession accepts no new lots, and quantity changes are recorded
 adjustments with reasons -- never silent edits.
 """
 
-import dataclasses
 import datetime
 
 from sementa import declarations, validation
@@ -19,7 +18,6 @@ from sementa.store import Store, make_code_getter, make_getter, make_lister
 from sementa.taxa import get_taxon
 
 
-@dataclasses.dataclass(frozen=True)
 class SeedLot(TimestampedRecord):
     code: str
     accession_id: int

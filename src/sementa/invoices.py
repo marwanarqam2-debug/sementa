@@ -8,7 +8,6 @@ paid exactly when the invoice is settled, never by hand while a live
 invoice exists. Money is integer USD cents throughout.
 """
 
-import dataclasses
 import datetime
 
 from sementa import declarations, validation
@@ -20,7 +19,6 @@ from sementa.store import Store, make_child_lister, make_getter, make_lister
 LIVE_INVOICE_STATUSES = ("draft", "issued", "partially_paid", "paid")
 
 
-@dataclasses.dataclass(frozen=True)
 class Invoice(TimestampedRecord):
     code: str
     request_id: int
@@ -31,7 +29,6 @@ class Invoice(TimestampedRecord):
     notes: str
 
 
-@dataclasses.dataclass(frozen=True)
 class InvoicePayment(TimestampedRecord):
     invoice_id: int
     paid_date: datetime.date

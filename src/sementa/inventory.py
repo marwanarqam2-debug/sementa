@@ -18,7 +18,6 @@ accept, adjust the lot, or recount -- lives in
 :mod:`sementa.inventory_variance`.
 """
 
-import dataclasses
 import datetime
 
 from sementa import chambers, declarations, validation
@@ -27,7 +26,6 @@ from sementa.records import TimestampedRecord
 from sementa.store import Store, make_code_getter, make_getter, make_lister, utc_now
 
 
-@dataclasses.dataclass(frozen=True)
 class InventoryAudit(TimestampedRecord):
     code: str
     chamber_id: int | None
@@ -47,7 +45,6 @@ class InventoryAudit(TimestampedRecord):
     DERIVED = ("scope",)
 
 
-@dataclasses.dataclass(frozen=True)
 class AuditCount(TimestampedRecord):
     audit_id: int
     lot_id: int
