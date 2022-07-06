@@ -50,24 +50,24 @@ def make_request(store: Store, code: str, country: str = "") -> int:
 
 
 def certify(store: Store, request_id: int, code: str, **overrides: object) -> object:
-    fields: dict[str, object] = {
-        "code": code,
-        "request_id": request_id,
-        "issuing_authority": "Authority",
-        "issued_date": "2026-05-25",
-        "expiry_date": "2026-06-25",
-    }
+    fields: dict[str, object] = dict(
+        code=code,
+        request_id=request_id,
+        issuing_authority="Authority",
+        issued_date="2026-05-25",
+        expiry_date="2026-06-25",
+    )
     return issue_certificate(store, **merged(fields, overrides))  # type: ignore[arg-type]
 
 
 def open_simple(store: Store, accession_id: int, code: str, **overrides: object) -> int:
-    fields: dict[str, object] = {
-        "code": code,
-        "accession_id": accession_id,
-        "reason": "pest",
-        "inspector": "inspector-a",
-        "opened_date": "2026-04-01",
-    }
+    fields: dict[str, object] = dict(
+        code=code,
+        accession_id=accession_id,
+        reason="pest",
+        inspector="inspector-a",
+        opened_date="2026-04-01",
+    )
     return open_case(store, **merged(fields, overrides)).id  # type: ignore[arg-type]
 
 

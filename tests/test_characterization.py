@@ -22,24 +22,24 @@ from sementa.store import Store
 
 
 def define(store: Store, code: str, **overrides: object) -> int:
-    fields: dict[str, object] = {
-        "code": code,
-        "name": code.title(),
-        "trait_type": "quantitative",
-        "unit": "cm",
-        "minimum_value": 0.0,
-        "maximum_value": 9.0,
-    }
+    fields: dict[str, object] = dict(
+        code=code,
+        name=code.title(),
+        trait_type="quantitative",
+        unit="cm",
+        minimum_value=0.0,
+        maximum_value=9.0,
+    )
     return define_trait(store, **merged(fields, overrides)).id  # type: ignore[arg-type]
 
 
 def observe(store: Store, accession_id: int, trait_id: int, **overrides: object) -> Observation:
-    fields: dict[str, object] = {
-        "accession_id": accession_id,
-        "trait_id": trait_id,
-        "observed_date": "2026-05-20",
-        "observer": "field-team",
-    }
+    fields: dict[str, object] = dict(
+        accession_id=accession_id,
+        trait_id=trait_id,
+        observed_date="2026-05-20",
+        observer="field-team",
+    )
     return record_observation(store, **merged(fields, overrides))  # type: ignore[arg-type]
 
 

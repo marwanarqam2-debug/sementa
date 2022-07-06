@@ -27,14 +27,14 @@ DURING = datetime.date(2026, 3, 10)
 
 
 def make_site(store: Store, mission_id: int, **overrides: object) -> int:
-    fields: dict[str, object] = {
-        "code": "S1",
-        "name": "North ridge",
-        "planned_date": "2026-03-05",
-        "latitude": 9.03,
-        "longitude": 38.74,
-        "habitat": "montane grassland",
-    }
+    fields: dict[str, object] = dict(
+        code="S1",
+        name="North ridge",
+        planned_date="2026-03-05",
+        latitude=9.03,
+        longitude=38.74,
+        habitat="montane grassland",
+    )
     return add_site(store, mission_id, **merged(fields, overrides)).id  # type: ignore[arg-type]
 
 

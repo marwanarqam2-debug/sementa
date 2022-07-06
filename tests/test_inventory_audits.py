@@ -34,11 +34,7 @@ from sementa.store import Store
 
 
 def plan(store: Store, code: str = "AUD-1", **overrides: object) -> int:
-    fields: dict[str, object] = {
-        "code": code,
-        "planned_date": "2026-05-20",
-        "auditor": "curator",
-    }
+    fields: dict[str, object] = dict(code=code, planned_date="2026-05-20", auditor="curator")
     return plan_audit(store, **merged(fields, overrides)).id  # type: ignore[arg-type]
 
 
@@ -49,12 +45,9 @@ def started(store: Store, code: str = "AUD-1", **overrides: object) -> int:
 
 
 def count(store: Store, audit_id: int, lot_id: int, counted: int, **overrides: object) -> int:
-    fields: dict[str, object] = {
-        "lot_id": lot_id,
-        "counted_seeds": counted,
-        "counted_by": "technician",
-        "counted_date": "2026-05-22",
-    }
+    fields: dict[str, object] = dict(
+        lot_id=lot_id, counted_seeds=counted, counted_by="technician", counted_date="2026-05-22"
+    )
     return record_count(store, audit_id, **merged(fields, overrides)).id  # type: ignore[arg-type]
 
 

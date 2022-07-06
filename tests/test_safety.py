@@ -43,13 +43,13 @@ def site_id(store: Store) -> int:
 def plan(
     store: Store, ids: dict[str, int], site_id: int, code: str = "DEP-1", **overrides: object
 ) -> int:
-    fields: dict[str, object] = {
-        "code": code,
-        "accession_id": ids["accession"],
-        "lot_id": ids["lot"],
-        "site_id": site_id,
-        "quantity_seeds": 1000,
-    }
+    fields: dict[str, object] = dict(
+        code=code,
+        accession_id=ids["accession"],
+        lot_id=ids["lot"],
+        site_id=site_id,
+        quantity_seeds=1000,
+    )
     return plan_deposit(store, **merged(fields, overrides)).id  # type: ignore[arg-type]
 
 

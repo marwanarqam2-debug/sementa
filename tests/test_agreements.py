@@ -12,22 +12,17 @@ from sementa.store import Store
 
 
 def make_agreement(store: Store, donor_id: int, **overrides: object) -> int:
-    fields: dict[str, object] = {
-        "code": "AGR-1",
-        "party_kind": "donor",
-        "party_id": donor_id,
-        "kind": "material_transfer",
-    }
+    fields: dict[str, object] = dict(
+        code="AGR-1", party_kind="donor", party_id=donor_id, kind="material_transfer"
+    )
     fields.update(overrides)
     return agreements.create_agreement(store, **fields).id  # type: ignore[arg-type]
 
 
 def signed_agreement(store: Store, donor_id: int, **overrides: object) -> int:
-    fields: dict[str, object] = {
-        "status": "signed",
-        "signed_date": "2026-01-01",
-        "expiry_date": "2027-01-01",
-    }
+    fields: dict[str, object] = dict(
+        status="signed", signed_date="2026-01-01", expiry_date="2027-01-01"
+    )
     fields.update(overrides)
     return make_agreement(store, donor_id, **fields)
 

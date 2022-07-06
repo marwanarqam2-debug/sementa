@@ -45,28 +45,28 @@ def lot_id(seeded_ids: dict[str, int]) -> int:
 
 def make_health_test(store: Store, lot_id: int, **overrides: object) -> int:
     """A standard blotter test; overrides carry the interesting part."""
-    fields: dict[str, object] = {
-        "lot_id": lot_id,
-        "test_date": "2026-05-01",
-        "organism": "Fusarium oxysporum",
-        "method": "blotter",
-        "seeds_tested": 400,
-        "infected_seeds": 0,
-        "analyst": "lab",
-    }
+    fields: dict[str, object] = dict(
+        lot_id=lot_id,
+        test_date="2026-05-01",
+        organism="Fusarium oxysporum",
+        method="blotter",
+        seeds_tested=400,
+        infected_seeds=0,
+        analyst="lab",
+    )
     return record_health_test(store, **{**fields, **overrides}).id  # type: ignore[arg-type]
 
 
 def make_treatment(store: Store, lot_id: int, **overrides: object) -> int:
     """A standard stratification; overrides carry the interesting part."""
-    fields: dict[str, object] = {
-        "lot_id": lot_id,
-        "treatment_date": "2026-03-10",
-        "method": "stratification",
-        "duration_days": 30,
-        "temperature_c": 4.0,
-        "applied_by": "curator",
-    }
+    fields: dict[str, object] = dict(
+        lot_id=lot_id,
+        treatment_date="2026-03-10",
+        method="stratification",
+        duration_days=30,
+        temperature_c=4.0,
+        applied_by="curator",
+    )
     return record_dormancy_treatment(store, **{**fields, **overrides}).id  # type: ignore[arg-type]
 
 

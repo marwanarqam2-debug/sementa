@@ -19,13 +19,13 @@ from sementa.store import Store
 
 
 def reading(store: Store, chamber_id: int, day: str, **overrides: object) -> int:
-    fields: dict[str, object] = {
-        "chamber_id": chamber_id,
-        "recorded_date": day,
-        "temperature_c": -18.0,
-        "relative_humidity": 15.0,
-        "recorded_by": "technician",
-    }
+    fields: dict[str, object] = dict(
+        chamber_id=chamber_id,
+        recorded_date=day,
+        temperature_c=-18.0,
+        relative_humidity=15.0,
+        recorded_by="technician",
+    )
     return record_reading(store, **merged(fields, overrides)).id  # type: ignore[arg-type]
 
 

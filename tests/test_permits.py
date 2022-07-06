@@ -35,14 +35,14 @@ from sementa.store import Store
 
 
 def permit(store: Store, code: str = "PERMIT-1", **overrides: object) -> int:
-    fields: dict[str, object] = {
-        "code": code,
-        "permit_type": "research",
-        "issuing_authority": "Authority",
-        "country": "ET",
-        "issued_date": "2026-01-01",
-        "expiry_date": "2026-12-31",
-    }
+    fields: dict[str, object] = dict(
+        code=code,
+        permit_type="research",
+        issuing_authority="Authority",
+        country="ET",
+        issued_date="2026-01-01",
+        expiry_date="2026-12-31",
+    )
     return create_permit(store, **merged(fields, overrides)).id  # type: ignore[arg-type]
 
 
