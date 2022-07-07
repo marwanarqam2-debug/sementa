@@ -41,6 +41,13 @@ _COMMANDS = (
     ("timeline", "processing timeline for one accession", "accession_id:int"),
     ("throughput", "completed batches and seed per operator"),
     ("durations", "planned-to-completed days by step"),
+    ("next-step", "recommended next processing step", "accession_id:int"),
+    ("families", "completed processing by taxon family"),
+    ("moisture-trend", "monthly drying moisture averages", "--months=12:int"),
+    ("failures", "failed batches by step with reasons"),
+    ("equipment", "batches and seed per equipment item"),
+    ("matrix", "accessions by furthest completed step"),
+    ("replan", "plan a replacement for a failed batch", "batch_id:int --code! --planned-date!"),
 )
 
 
@@ -77,6 +84,13 @@ _HANDLERS: dict[str, cli.Handler] = {
     "timeline": cli.answer(processing.accession_timeline, by="accession_id"),
     "throughput": cli.answer(processing.operator_throughput),
     "durations": cli.answer(processing.step_durations),
+    "next-step": cli.answer(processing.next_step, by="accession_id"),
+    "families": cli.answer(processing.family_processing),
+    "moisture-trend": cli.answer(processing.moisture_trend, "months"),
+    "failures": cli.answer(processing.failure_summary),
+    "equipment": cli.answer(processing.equipment_utilization),
+    "matrix": cli.answer(processing.step_matrix),
+    "replan": cli.record(processing.replan_failed, "code planned_date", by="batch_id"),
 }
 
 GROUP = cli.Group("processing", "seed processing batches", _COMMANDS, _HANDLERS)

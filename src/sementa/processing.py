@@ -9,6 +9,7 @@ purity, and no step may output more seed than it took in.
 """
 
 import datetime
+import typing
 
 from sementa import declarations, validation
 from sementa.accessions import get_accession
@@ -112,15 +113,14 @@ def plan_batch(
         "purity_after": None,
         "failure_reason": "",
     }
-    with store.transaction():
-        batch_id = store.create_coded_record(
-            "processing_batches",
-            code,
-            values,
-            "processing batch",
-            "processing.plan",
-            "processing_batch",
-        )
+    batch_id = store.create_coded_record(
+        "processing_batches",
+        code,
+        values,
+        "processing batch",
+        "processing.plan",
+        "processing_batch",
+    )
     return get_batch(store, batch_id)
 
 
@@ -393,4 +393,161 @@ def step_durations(store: Store) -> list[dict[str, object]]:
         " MAX(julianday(completed_date) - julianday(planned_date)) AS worst_days_late"
         " FROM processing_batches WHERE status = 'completed'"
         " GROUP BY step ORDER BY step"
+    )
+
+
+def next_step(store: Store, accession_id: int) -> dict[str, object]:
+    """Recommended next processing step for an accession.
+
+    Steps run cleaning, drying, sorting, treatment, packaging; the
+    recommendation is the first step with no completed batch, unless
+    one is already planned or in progress, in which case that batch
+    is the answer instead of planning a duplicate.
+    """
+    timeline = accession_timeline(store, accession_id)
+    batches = list_batches(store, accession_id=accession_id, limit=500)
+    active = [batch for batch in batches if batch.status in ("planned", "in_progress")]
+    if active:
+        batch = active[0]
+        return {
+            "accession_number": timeline["accession_number"],
+            "recommendation": "finish_active_batch",
+            "step": batch.step,
+            "batch_code": batch.code,
+            "batch_status": batch.status,
+        }
+    missing = typing.cast(list[str], timeline["steps_missing"])
+    if not missing:
+        return {
+            "accession_number": timeline["accession_number"],
+            "recommendation": "processing_complete",
+            "step": None,
+            "batch_code": None,
+            "batch_status": None,
+        }
+    return {
+        "accession_number": timeline["accession_number"],
+        "recommendation": "plan_next_step",
+        "step": missing[0],
+        "batch_code": None,
+        "batch_status": None,
+    }
+
+
+def family_processing(store: Store) -> list[dict[str, object]]:
+    """Completed processing aggregated by taxon family.
+
+    Families differ in seed size and drying behaviour; family-level
+    yield and moisture change show where the standard protocol is
+    losing seed or under-drying.
+    """
+    return store.query_dicts(
+        "SELECT taxon.family AS family, COUNT(*) AS batches,"
+        " SUM(batch.input_seeds) AS seed_in, SUM(batch.output_seeds) AS seed_out,"
+        " ROUND(100.0 * SUM(batch.output_seeds) / SUM(batch.input_seeds), 2)"
+        "   AS yield_percent,"
+        " ROUND(AVG(batch.moisture_after), 2) AS avg_final_moisture,"
+        " ROUND(AVG(batch.purity_after), 2) AS avg_final_purity"
+        " FROM processing_batches AS batch"
+        " JOIN accessions AS acc ON acc.id = batch.accession_id"
+        " JOIN taxa AS taxon ON taxon.id = acc.taxon_id"
+        " WHERE batch.status = 'completed'"
+        " GROUP BY taxon.family ORDER BY taxon.family"
+    )
+
+
+def moisture_trend(store: Store, *, months: int = 12) -> list[dict[str, object]]:
+    """Monthly final-moisture average for completed drying batches."""
+    window = validation.require_int("months", months, minimum=1, maximum=120)
+    return store.query_dicts(
+        "SELECT strftime('%Y-%m', completed_date) AS month, COUNT(*) AS batches,"
+        " ROUND(AVG(moisture_before), 2) AS avg_moisture_before,"
+        " ROUND(AVG(moisture_after), 2) AS avg_moisture_after,"
+        " SUM(CASE WHEN moisture_after <= ? THEN 1 ELSE 0 END) AS at_target"
+        " FROM processing_batches"
+        " WHERE status = 'completed' AND step = 'drying'"
+        " GROUP BY month ORDER BY month DESC LIMIT ?",
+        (declarations.DRYING_TARGET_MOISTURE, window),
+    )
+
+
+def failure_summary(store: Store) -> dict[str, object]:
+    """Failed batches by step with their recorded reasons."""
+    rows = store.query_dicts(
+        "SELECT code, step, failure_reason, planned_date FROM processing_batches"
+        " WHERE status = 'failed' ORDER BY planned_date, code"
+    )
+    return {
+        "failed_total": len(rows),
+        "by_step": store.grouped_counts("processing_batches", "step", "status = 'failed'"),
+        "failures": rows,
+    }
+
+
+def equipment_utilization(store: Store) -> list[dict[str, object]]:
+    """Batches and seed processed per named equipment item.
+
+    Equipment is free text until the equipment registry lands; the
+    utilization view still shows which dryer or cleaner carries the
+    load and which sits idle in the records.
+    """
+    return store.query_dicts(
+        "SELECT equipment, COUNT(*) AS batches,"
+        " SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed,"
+        " SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) AS failed,"
+        " SUM(input_seeds) AS seed_in"
+        " FROM processing_batches WHERE equipment != ''"
+        " GROUP BY equipment ORDER BY batches DESC, equipment"
+    )
+
+
+def step_matrix(store: Store) -> dict[str, object]:
+    """Accessions by furthest completed processing step.
+
+    The funnel view: how many accessions have completed each step,
+    and how many live accessions have no processing record at all.
+    """
+    rows = store.query_dicts(
+        "SELECT step, COUNT(DISTINCT accession_id) AS accessions"
+        " FROM processing_batches WHERE status = 'completed' GROUP BY step"
+    )
+    by_step = {str(row["step"]): int(str(row["accessions"])) for row in rows}
+    live = store.count("accessions", "status != 'deaccessioned'")
+    processed = store.fetch_one(
+        "SELECT COUNT(DISTINCT accession_id) AS n FROM processing_batches"
+        " WHERE status = 'completed'"
+    )
+    return {
+        "accessions_by_step": {
+            step: by_step.get(step, 0) for step in declarations.PROCESSING_STEPS
+        },
+        "live_accessions": live,
+        "with_completed_processing": int(processed["n"]) if processed is not None else 0,
+    }
+
+
+def replan_failed(store: Store, batch_id: int, *, code: str, planned_date: str) -> ProcessingBatch:
+    """Plan a replacement batch for a failed one, same step and input.
+
+    The failed batch stays as evidence; the replacement carries a
+    note naming it so the pair can be traced in either direction.
+    """
+    failed = get_batch(store, batch_id)
+    if failed.status != "failed":
+        raise RuleRefusedError(
+            f"batch {failed.code} is {failed.status}; only failed batches replan"
+        )
+    return plan_batch(
+        store,
+        code=code,
+        accession_id=failed.accession_id,
+        lot_id=failed.lot_id,
+        step=failed.step,
+        planned_date=planned_date,
+        input_seeds=failed.input_seeds,
+        moisture_before=failed.moisture_before,
+        purity_before=failed.purity_before,
+        equipment=failed.equipment,
+        operator=failed.operator,
+        notes=f"replans failed batch {failed.code}: {failed.failure_reason}",
     )
