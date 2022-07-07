@@ -11,8 +11,6 @@ enforced here (see access_control.py), but the actor is still
 attribution, not authentication (see SECURITY.md).
 """
 
-from __future__ import annotations
-
 import contextlib
 import datetime
 import os
@@ -165,7 +163,7 @@ class Store:
     def close(self) -> None:
         self.connection.close()
 
-    def __enter__(self) -> Store:
+    def __enter__(self) -> "Store":
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -383,10 +381,15 @@ class Store:
     def create_record(
         self, table: str, values: dict[str, Any], action: str, entity: str, detail: str
     ) -> int:
-        """Insert plus its audit entry; call inside a transaction."""
-        row_id = self.insert(table, values)
-        self.audit(action, entity, row_id, detail)
-        return row_id
+        """Insert plus its audit entry, atomically.
+
+        Opens its own transaction; nested inside a caller's
+        transaction it joins that one instead of committing early.
+        """
+        with self.transaction():
+            row_id = self.insert(table, values)
+            self.audit(action, entity, row_id, detail)
+            return row_id
 
     def create_coded_record(
         self,

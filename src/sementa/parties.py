@@ -53,10 +53,9 @@ def create_party(
         spec.type_field: require_choice(spec.type_field, party_type, spec.type_choices),
         spec.status_field: require_choice(spec.status_field, status_value, spec.status_choices),
     }
-    with store.transaction():
-        party_id = store.create_coded_record(
-            spec.table, code, values, spec.entity, f"{spec.entity}.create"
-        )
+    party_id = store.create_coded_record(
+        spec.table, code, values, spec.entity, f"{spec.entity}.create"
+    )
     return get_party(store, party_id, spec=spec, record_type=record_type)
 
 

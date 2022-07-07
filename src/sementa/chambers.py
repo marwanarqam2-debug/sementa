@@ -57,10 +57,7 @@ def create_chamber(
         "chamber_type": kind,
         "status": "operational",
     }
-    with store.transaction():
-        chamber_id = store.create_coded_record(
-            "chambers", code, values, "chamber", "chamber.create"
-        )
+    chamber_id = store.create_coded_record("chambers", code, values, "chamber", "chamber.create")
     return get_chamber(store, chamber_id)
 
 

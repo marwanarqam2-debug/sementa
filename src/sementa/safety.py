@@ -60,10 +60,9 @@ def create_site(
         agreement_status=agreement_status,
         storage_conditions=storage_conditions,
     )
-    with store.transaction():
-        site_id = store.create_coded_record(
-            "partner_sites", code, values, "partner site", "safety.site_create"
-        )
+    site_id = store.create_coded_record(
+        "partner_sites", code, values, "partner site", "safety.site_create"
+    )
     return get_site(store, site_id)
 
 

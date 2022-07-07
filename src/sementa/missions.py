@@ -62,10 +62,7 @@ def create_mission(
         "end_date": end.isoformat(),
         "status": "planned",
     }
-    with store.transaction():
-        mission_id = store.create_coded_record(
-            "missions", code, values, "mission", "mission.create"
-        )
+    mission_id = store.create_coded_record("missions", code, values, "mission", "mission.create")
     return get_mission(store, mission_id)
 
 

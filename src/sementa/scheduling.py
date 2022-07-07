@@ -101,10 +101,9 @@ def create_task(
         "dedupe_key": None,
         "completed_date": None,
     }
-    with store.transaction():
-        task_id = store.create_coded_record(
-            "work_tasks", code or _next_code(store), values, "work task", "task.create", "work_task"
-        )
+    task_id = store.create_coded_record(
+        "work_tasks", code or _next_code(store), values, "work task", "task.create", "work_task"
+    )
     return get_task(store, task_id)
 
 
@@ -227,31 +226,30 @@ def generate_tasks(
     as_of = validation.resolve_today(today)
     created: list[WorkTask] = []
     skipped = 0
-    with store.transaction():
-        for candidate in _candidates(store, as_of, horizon):
-            dedupe = f"{candidate.kind}:{candidate.entity_id}:{candidate.due_date.isoformat()}"
-            existing = store.fetch_one("SELECT id FROM work_tasks WHERE dedupe_key = ?", (dedupe,))
-            if existing is not None:
-                skipped += 1
-                continue
-            values = {
-                "kind": candidate.kind,
-                "title": candidate.title,
-                "entity_kind": candidate.entity_kind,
-                "entity_id": candidate.entity_id,
-                "due_date": candidate.due_date.isoformat(),
-                "priority": candidate.priority or priority_for(candidate.due_date, as_of),
-                "status": "open",
-                "assignee": "",
-                "source": "generated",
-                "dedupe_key": dedupe,
-                "notes": "",
-                "completed_date": None,
-            }
-            task_id = store.create_coded_record(
-                "work_tasks", _next_code(store), values, "work task", "task.generate", "work_task"
-            )
-            created.append(get_task(store, task_id))
+    for candidate in _candidates(store, as_of, horizon):
+        dedupe = f"{candidate.kind}:{candidate.entity_id}:{candidate.due_date.isoformat()}"
+        existing = store.fetch_one("SELECT id FROM work_tasks WHERE dedupe_key = ?", (dedupe,))
+        if existing is not None:
+            skipped += 1
+            continue
+        values = {
+            "kind": candidate.kind,
+            "title": candidate.title,
+            "entity_kind": candidate.entity_kind,
+            "entity_id": candidate.entity_id,
+            "due_date": candidate.due_date.isoformat(),
+            "priority": candidate.priority or priority_for(candidate.due_date, as_of),
+            "status": "open",
+            "assignee": "",
+            "source": "generated",
+            "dedupe_key": dedupe,
+            "notes": "",
+            "completed_date": None,
+        }
+        task_id = store.create_coded_record(
+            "work_tasks", _next_code(store), values, "work task", "task.generate", "work_task"
+        )
+        created.append(get_task(store, task_id))
     return {
         "created": [task.as_dict() for task in created],
         "created_count": len(created),

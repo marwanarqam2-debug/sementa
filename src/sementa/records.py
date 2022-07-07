@@ -8,8 +8,6 @@ hand-writing the same conversion per entity. A column that does not
 match a field, or a value that cannot convert, fails loudly.
 """
 
-from __future__ import annotations
-
 import dataclasses
 import datetime
 import functools
