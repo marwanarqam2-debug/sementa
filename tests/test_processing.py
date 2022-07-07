@@ -4,14 +4,14 @@ import pathlib
 
 import pytest
 
-from conftest import run, run_json, run_ok_line
+from conftest import run, run_json, run_ok_line, seed_cli_accession
 from sementa import processing
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.store import Store
 
 
 def _plan(store: Store, seeded_ids: dict[str, int], **overrides: object) -> int:
-    fields: dict[str, object] = dict(
+    fields = dict(
         code="PRC-1",
         accession_id=seeded_ids["accession"],
         step="drying",
@@ -87,20 +87,7 @@ def test_processing_cli_round_trip(
     tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     db = str(tmp_path / "collection.db")
-    run_ok_line(
-        db,
-        "taxon add --genus Triticum --species aestivum --family Poaceae"
-        " --storage-behaviour orthodox",
-    )
-    run_ok_line(
-        db,
-        "donor add --code DNR-1 --name Institute --type institution" " --agreement-status signed",
-    )
-    run_ok_line(
-        db,
-        "accession add --number ACC-0001 --taxon-id 1 --donor-id 1"
-        " --acquisition-date 2022-01-15",
-    )
+    seed_cli_accession(db)
     run_ok_line(
         db,
         "processing plan --code PRC-1 --accession-id 1 --step drying"
@@ -145,3 +132,117 @@ def test_timeline_throughput_durations_and_history(
         "processing.start",
         "processing.complete",
     ]
+
+
+def test_processing_cli_reports(tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
+    db = str(tmp_path / "collection.db")
+    seed_cli_accession(db)
+    run_ok_line(
+        db,
+        "processing plan --code PRC-9 --accession-id 1 --step cleaning"
+        " --planned-date 2022-05-20 --input-seeds 8000 --purity-before 80"
+        " --operator tech",
+    )
+    run_ok_line(db, "processing start 1 --started-date 2022-05-21")
+    run_ok_line(
+        db,
+        "processing complete 1 --output-seeds 7000 --purity-after 98"
+        " --completed-date 2022-05-22",
+    )
+    code, payload = run_json(db, capsys, "processing", "timeline", "1")
+    assert code == 0 and payload["steps_completed"] == ["cleaning"]
+    code, payload = run_json(db, capsys, "processing", "throughput")
+    assert code == 0 and payload[0]["seed_out"] == 7000
+    code, payload = run_json(db, capsys, "processing", "durations")
+    assert code == 0 and payload[0]["avg_days_in_process"] == 1.0
+    code, payload = run_json(db, capsys, "processing", "history", "1")
+    assert code == 0 and len(payload) == 3
+    assert run(db, "processing", "moisture-risks") == 0
+
+
+def test_next_step_recommendation(store: Store, seeded_ids: dict[str, int]) -> None:
+    accession_id = seeded_ids["accession"]
+    assert processing.next_step(store, accession_id)["step"] == "cleaning"
+    batch_id = _plan(store, seeded_ids, step="cleaning", moisture_before=None, purity_before=80.0)
+    active = processing.next_step(store, accession_id)
+    assert active["recommendation"] == "finish_active_batch"
+    assert active["batch_code"] == "PRC-1"
+    processing.start_batch(store, batch_id)
+    processing.complete_batch(store, batch_id, output_seeds=4200, purity_after=97.0)
+    assert processing.next_step(store, accession_id)["step"] == "drying"
+
+
+def test_family_moisture_and_failure_reports(store: Store, seeded_ids: dict[str, int]) -> None:
+    batch_id = _plan(store, seeded_ids)
+    processing.start_batch(store, batch_id, started_date="2026-05-21")
+    processing.complete_batch(
+        store, batch_id, output_seeds=4900, moisture_after=6.5, completed_date="2026-05-25"
+    )
+    failed_id = _plan(
+        store, seeded_ids, code="PRC-2", step="cleaning", moisture_before=None, purity_before=80.0
+    )
+    processing.fail_batch(store, failed_id, reason="screen torn")
+    families = processing.family_processing(store)
+    assert families[0]["family"] == "Poaceae" and families[0]["yield_percent"] == 98.0
+    trend = processing.moisture_trend(store)
+    assert trend[0]["month"] == "2026-05" and trend[0]["at_target"] == 1
+    failures = processing.failure_summary(store)
+    assert failures["failed_total"] == 1 and failures["by_step"] == {"cleaning": 1}
+    assert failures["failures"][0]["failure_reason"] == "screen torn"
+
+
+def test_equipment_and_step_matrix(store: Store, seeded_ids: dict[str, int]) -> None:
+    batch_id = _plan(store, seeded_ids, equipment="dryer-1")
+    processing.start_batch(store, batch_id)
+    processing.complete_batch(store, batch_id, output_seeds=4900, moisture_after=6.5)
+    equipment = processing.equipment_utilization(store)
+    assert equipment[0]["equipment"] == "dryer-1" and equipment[0]["completed"] == 1
+    matrix = processing.step_matrix(store)
+    assert matrix["accessions_by_step"]["drying"] == 1
+    assert matrix["accessions_by_step"]["cleaning"] == 0
+    assert matrix["live_accessions"] == 1
+    assert matrix["with_completed_processing"] == 1
+
+
+def test_processing_cli_analytics(
+    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    db = str(tmp_path / "collection.db")
+    seed_cli_accession(db)
+    run_ok_line(
+        db,
+        "processing plan --code PRC-7 --accession-id 1 --step drying"
+        " --planned-date 2022-05-20 --input-seeds 5000 --moisture-before 14"
+        " --equipment dryer-1 --operator tech",
+    )
+    run_ok_line(db, "processing start 1 --started-date 2022-05-21")
+    run_ok_line(
+        db,
+        "processing complete 1 --output-seeds 4900 --moisture-after 6.5"
+        " --completed-date 2022-05-25",
+    )
+    for command, key in (
+        ("families", "family"),
+        ("equipment", "equipment"),
+        ("moisture-trend", "month"),
+        ("matrix", "live_accessions"),
+    ):
+        code, payload = run_json(db, capsys, "processing", command)
+        assert code == 0, command
+        row = payload[0] if isinstance(payload, list) else payload
+        assert key in row, command
+    code, payload = run_json(db, capsys, "processing", "next-step", "1")
+    assert code == 0 and payload["step"] == "cleaning"
+    code, payload = run_json(db, capsys, "processing", "failures")
+    assert code == 0 and payload["failed_total"] == 0
+
+
+def test_replan_failed_batch(store: Store, seeded_ids: dict[str, int]) -> None:
+    batch_id = _plan(store, seeded_ids, equipment="dryer-1")
+    with pytest.raises(RuleRefusedError):
+        processing.replan_failed(store, batch_id, code="PRC-2", planned_date="2026-06-10")
+    processing.fail_batch(store, batch_id, reason="dryer fault")
+    replacement = processing.replan_failed(store, batch_id, code="PRC-2", planned_date="2026-06-10")
+    assert replacement.status == "planned" and replacement.step == "drying"
+    assert replacement.equipment == "dryer-1" and "PRC-1" in replacement.notes
+    assert processing.get_batch(store, batch_id).status == "failed"

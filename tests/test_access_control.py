@@ -200,14 +200,14 @@ def test_only_admin_toggles_strict_mode(store: Store) -> None:
 
 
 def open_pest_case(store: Store, seeded_ids: dict[str, int], **overrides: object) -> int:
-    fields: dict[str, object] = dict(
+    defaults = dict(
         code="QC-1",
         accession_id=seeded_ids["accession"],
         reason="pest",
         inspector="Ivy",
         opened_date="2026-05-01",
     )
-    return open_case(store, **{**fields, **overrides}).id  # type: ignore[arg-type]
+    return open_case(store, **{**defaults, **overrides}).id  # type: ignore[arg-type]
 
 
 def seeded_request(store: Store, seeded_ids: dict[str, int]) -> int:

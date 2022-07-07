@@ -2,7 +2,7 @@ import pathlib
 
 import pytest
 
-from conftest import make_lot, make_viability_test, run_json
+from conftest import make_lot, make_viability_test, maker, run_json
 from sementa.dormancy import (
     get_dormancy_treatment,
     link_treatment_test,
@@ -43,31 +43,26 @@ def lot_id(seeded_ids: dict[str, int]) -> int:
     return seeded_ids["lot"]
 
 
-def make_health_test(store: Store, lot_id: int, **overrides: object) -> int:
-    """A standard blotter test; overrides carry the interesting part."""
-    fields: dict[str, object] = dict(
-        lot_id=lot_id,
-        test_date="2026-05-01",
-        organism="Fusarium oxysporum",
-        method="blotter",
-        seeds_tested=400,
-        infected_seeds=0,
-        analyst="lab",
-    )
-    return record_health_test(store, **{**fields, **overrides}).id  # type: ignore[arg-type]
-
-
-def make_treatment(store: Store, lot_id: int, **overrides: object) -> int:
-    """A standard stratification; overrides carry the interesting part."""
-    fields: dict[str, object] = dict(
-        lot_id=lot_id,
-        treatment_date="2026-03-10",
-        method="stratification",
-        duration_days=30,
-        temperature_c=4.0,
-        applied_by="curator",
-    )
-    return record_dormancy_treatment(store, **{**fields, **overrides}).id  # type: ignore[arg-type]
+# Standard blotter test / stratification; overrides carry the interesting part.
+make_health_test = maker(
+    record_health_test,
+    "lot_id",
+    test_date="2026-05-01",
+    organism="Fusarium oxysporum",
+    method="blotter",
+    seeds_tested=400,
+    infected_seeds=0,
+    analyst="lab",
+)
+make_treatment = maker(
+    record_dormancy_treatment,
+    "lot_id",
+    treatment_date="2026-03-10",
+    method="stratification",
+    duration_days=30,
+    temperature_c=4.0,
+    applied_by="curator",
+)
 
 
 def test_record_health_test_derives_result_and_interval(store: Store, lot_id: int) -> None:

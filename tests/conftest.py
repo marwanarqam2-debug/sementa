@@ -26,6 +26,31 @@ def merged(defaults: dict[str, object], overrides: dict[str, object]) -> dict[st
     return {**defaults, **overrides}
 
 
+def maker(
+    func: object,
+    *id_fields: str,
+    as_record: bool = False,
+    positional: int = 0,
+    **defaults: object,
+) -> object:
+    """A make_* helper: defaults plus positional id fields, overrides win.
+
+    ``make_lot = maker(create_lot, "accession_id", "chamber_id", code="LOT-1")``
+    then ``make_lot(store, accession_id, chamber_id, quantity_seeds=10)``.
+    """
+
+    def make(store: Store, *ids: object, **overrides: object) -> int:
+        fields = {
+            **defaults,
+            **dict(zip(id_fields[positional:], ids[positional:], strict=False)),
+            **overrides,
+        }
+        result = func(store, *ids[:positional], **fields)  # type: ignore[operator,arg-type]
+        return result if as_record else result.id
+
+    return make
+
+
 @pytest.fixture()
 def store(tmp_path: pathlib.Path) -> Store:
     instance = Store(tmp_path / "collection.db", actor="curator")
@@ -33,48 +58,44 @@ def store(tmp_path: pathlib.Path) -> Store:
     instance.close()
 
 
-def make_taxon(store: Store, **overrides: str) -> int:
-    fields = dict(
-        genus="Triticum", species="aestivum", family="Poaceae", storage_behaviour="orthodox"
-    )
-    return create_taxon(store, **merged(fields, overrides)).id
-
-
-def make_donor(store: Store, **overrides: str) -> int:
-    fields = dict(
-        code="DNR-1", name="Institute", donor_type="institution", agreement_status="signed"
-    )
-    return create_donor(store, **merged(fields, overrides)).id
-
-
-def make_chamber(store: Store, **overrides: object) -> int:
-    fields: dict[str, object] = dict(
-        code="BASE-1",
-        name="Base vault",
-        chamber_type="base",
-        temperature_c=-18.0,
-        relative_humidity=15.0,
-        capacity_lots=100,
-    )
-    return create_chamber(store, **merged(fields, overrides)).id  # type: ignore[arg-type]
-
-
-def make_accession(store: Store, taxon_id: int, donor_id: int, **overrides: object) -> int:
-    fields: dict[str, object] = dict(
-        number="ACC-0001", taxon_id=taxon_id, donor_id=donor_id, acquisition_date="2022-01-15"
-    )
-    return create_accession(store, **merged(fields, overrides)).id  # type: ignore[arg-type]
-
-
-def make_lot(store: Store, accession_id: int, chamber_id: int | None, **overrides: object) -> int:
-    fields: dict[str, object] = dict(
-        code="LOT-1",
-        accession_id=accession_id,
-        chamber_id=chamber_id,
-        harvest_year=2025,
-        quantity_seeds=5000,
-    )
-    return create_lot(store, **merged(fields, overrides)).id  # type: ignore[arg-type]
+make_taxon = maker(
+    create_taxon,
+    genus="Triticum",
+    species="aestivum",
+    family="Poaceae",
+    storage_behaviour="orthodox",
+)
+make_donor = maker(
+    create_donor,
+    code="DNR-1",
+    name="Institute",
+    donor_type="institution",
+    agreement_status="signed",
+)
+make_chamber = maker(
+    create_chamber,
+    code="BASE-1",
+    name="Base vault",
+    chamber_type="base",
+    temperature_c=-18.0,
+    relative_humidity=15.0,
+    capacity_lots=100,
+)
+make_accession = maker(
+    create_accession,
+    "taxon_id",
+    "donor_id",
+    number="ACC-0001",
+    acquisition_date="2022-01-15",
+)
+make_lot = maker(
+    create_lot,
+    "accession_id",
+    "chamber_id",
+    code="LOT-1",
+    harvest_year=2025,
+    quantity_seeds=5000,
+)
 
 
 @pytest.fixture()
@@ -90,12 +111,15 @@ def seeded_ids(store: Store) -> dict[str, int]:
     )
 
 
-def make_viability_test(store: Store, lot_id: int, **overrides: object) -> int:
-    """A standard monitoring test; overrides carry the interesting part."""
-    fields: dict[str, object] = dict(
-        lot_id=lot_id, test_date="2026-05-01", seeds_tested=200, normal_seedlings=184, analyst="lab"
-    )
-    return record_test(store, **merged(fields, overrides)).id  # type: ignore[arg-type]
+# A standard monitoring test; overrides carry the interesting part.
+make_viability_test = maker(
+    record_test,
+    "lot_id",
+    test_date="2026-05-01",
+    seeds_tested=200,
+    normal_seedlings=184,
+    analyst="lab",
+)
 
 
 def run(db: str, *args: str) -> int:
@@ -114,17 +138,16 @@ def run_json(db: str, capsys: pytest.CaptureFixture[str], *args: str) -> tuple[i
     return code, json.loads(out) if out.strip() else None
 
 
-def make_mission(store: Store, **overrides: str) -> int:
-    fields = dict(
-        code="MSN-2026-01",
-        title="Highland cereals survey",
-        lead_collector="A. Collector",
-        start_date="2026-03-01",
-        end_date="2026-03-21",
-        country="ET",
-        permit_reference="PERMIT-9",
-    )
-    return create_mission(store, **merged(fields, overrides)).id
+make_mission = maker(
+    create_mission,
+    code="MSN-2026-01",
+    title="Highland cereals survey",
+    lead_collector="A. Collector",
+    start_date="2026-03-01",
+    end_date="2026-03-21",
+    country="ET",
+    permit_reference="PERMIT-9",
+)
 
 
 def make_request(
@@ -185,3 +208,21 @@ def frozen_clock(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(validation, "resolve_today", resolve)
     monkeypatch.setattr(data_quality, "resolve_today", resolve)
     monkeypatch.setattr(reports, "resolve_today", resolve)
+
+
+def seed_cli_accession(db: str) -> None:
+    """Taxon 1 + donor 1 + accession 1 through the CLI itself."""
+    run_ok_line(
+        db,
+        "taxon add --genus Triticum --species aestivum --family Poaceae"
+        " --storage-behaviour orthodox",
+    )
+    run_ok_line(
+        db,
+        "donor add --code DNR-1 --name Institute --type institution" " --agreement-status signed",
+    )
+    run_ok_line(
+        db,
+        "accession add --number ACC-0001 --taxon-id 1 --donor-id 1"
+        " --acquisition-date 2022-01-15",
+    )

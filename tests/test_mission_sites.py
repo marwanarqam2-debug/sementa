@@ -3,7 +3,7 @@ import pathlib
 
 import pytest
 
-from conftest import make_mission, make_taxon, merged, run, run_line
+from conftest import make_mission, make_taxon, maker, run, run_line
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.mission_planning import (
     itinerary_conflicts,
@@ -26,16 +26,17 @@ from sementa.store import Store
 DURING = datetime.date(2026, 3, 10)
 
 
-def make_site(store: Store, mission_id: int, **overrides: object) -> int:
-    fields: dict[str, object] = dict(
-        code="S1",
-        name="North ridge",
-        planned_date="2026-03-05",
-        latitude=9.03,
-        longitude=38.74,
-        habitat="montane grassland",
-    )
-    return add_site(store, mission_id, **merged(fields, overrides)).id  # type: ignore[arg-type]
+make_site = maker(
+    add_site,
+    "mission_id",
+    positional=1,
+    code="S1",
+    name="North ridge",
+    planned_date="2026-03-05",
+    latitude=9.03,
+    longitude=38.74,
+    habitat="montane grassland",
+)
 
 
 def make_roster(store: Store, mission_id: int) -> None:

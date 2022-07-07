@@ -2,9 +2,8 @@
 
 import pytest
 
-from conftest import make_accession, merged
+from conftest import make_accession, maker, merged
 from sementa.characterization import (
-    Observation,
     accession_characterization,
     core_trait_gaps,
     define_trait,
@@ -22,7 +21,7 @@ from sementa.store import Store
 
 
 def define(store: Store, code: str, **overrides: object) -> int:
-    fields: dict[str, object] = dict(
+    defaults = dict(
         code=code,
         name=code.title(),
         trait_type="quantitative",
@@ -30,17 +29,17 @@ def define(store: Store, code: str, **overrides: object) -> int:
         minimum_value=0.0,
         maximum_value=9.0,
     )
-    return define_trait(store, **merged(fields, overrides)).id  # type: ignore[arg-type]
+    return define_trait(store, **merged(defaults, overrides)).id  # type: ignore[arg-type]
 
 
-def observe(store: Store, accession_id: int, trait_id: int, **overrides: object) -> Observation:
-    fields: dict[str, object] = dict(
-        accession_id=accession_id,
-        trait_id=trait_id,
-        observed_date="2026-05-20",
-        observer="field-team",
-    )
-    return record_observation(store, **merged(fields, overrides))  # type: ignore[arg-type]
+observe = maker(
+    record_observation,
+    "accession_id",
+    "trait_id",
+    as_record=True,
+    observed_date="2026-05-20",
+    observer="field-team",
+)
 
 
 @pytest.fixture()
