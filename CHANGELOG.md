@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.18.0] - 2023-12-22
+
+### Added
+
+- Seed processing batches (migration 15): cleaning, drying, sorting, treatment, and packaging with step-aware completion rules, queue with lateness, step yields, base-storage moisture-risk list, accession timeline and next-step recommendation, operator throughput, durations, family/moisture-trend/failure/equipment/matrix analytics, failed-batch replan, and a dashboard
+
+### Changed
+
+- Store count/grouped-count helpers and shared dashboard attention/severity helpers replace hand-rolled dashboard plumbing; transfer export column mappings are data; entities are frozen dataclasses by construction via Record.__init_subclass__; create_record opens its own transaction; test factories share a maker() helper
+
 ## [0.17.0] - 2023-12-22
 
 ### Added
