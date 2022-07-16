@@ -7,7 +7,10 @@ who owns it, and what is slipping?" in one place. ``generate_tasks``
 materialises those due lists as tasks with a dedupe key per
 (kind, entity, due date), so regenerating is idempotent and a
 completed task is not resurrected for the same due date. Manual
-tasks sit in the same queue with the same lifecycle.
+tasks sit in the same queue with the same lifecycle. Overdue
+processing batches join generation as manual-kind tasks deduped by
+batch code, since the task-kind vocabulary predates processing and
+the batch itself remains the record of the work.
 """
 
 import dataclasses
@@ -19,6 +22,7 @@ from sementa import (
     health_reports,
     inventory_variance,
     permits,
+    processing,
     reports,
     safety,
     validation,
@@ -130,6 +134,12 @@ class _Candidate:
     entity_id: int
     due_date: datetime.date
     priority: str = ""
+    dedupe_suffix: str = ""
+
+    @property
+    def dedupe_key(self) -> str:
+        base = f"{self.kind}:{self.entity_id}:{self.due_date.isoformat()}"
+        return f"{base}:{self.dedupe_suffix}" if self.dedupe_suffix else base
 
 
 def _candidates(store: Store, today: datetime.date, horizon_days: int) -> list[_Candidate]:
@@ -212,7 +222,21 @@ def _candidates(store: Store, today: datetime.date, horizon_days: int) -> list[_
                 "",
             )
         )
-    return [_Candidate(*row) for row in rows]
+    candidates = [_Candidate(*row) for row in rows]
+    for row in processing.processing_queue(store, today=today):
+        if row["overdue"]:
+            candidates.append(
+                _Candidate(
+                    "manual",
+                    f"Process batch {row['code']} ({row['step']})"
+                    f" for {row['accession_number']}",
+                    "accession",
+                    int(str(row["accession_id"])),
+                    datetime.date.fromisoformat(str(row["planned_date"])),
+                    dedupe_suffix=f"processing:{row['code']}",
+                )
+            )
+    return candidates
 
 
 def generate_tasks(
@@ -227,7 +251,7 @@ def generate_tasks(
     created: list[WorkTask] = []
     skipped = 0
     for candidate in _candidates(store, as_of, horizon):
-        dedupe = f"{candidate.kind}:{candidate.entity_id}:{candidate.due_date.isoformat()}"
+        dedupe = candidate.dedupe_key
         existing = store.fetch_one("SELECT id FROM work_tasks WHERE dedupe_key = ?", (dedupe,))
         if existing is not None:
             skipped += 1

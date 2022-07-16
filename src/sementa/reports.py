@@ -56,11 +56,13 @@ def collection_summary(store: Store, *, today: datetime.date | None = None) -> d
 
 
 def chamber_utilisation(store: Store) -> list[dict[str, object]]:
-    rows = store.fetch_all(
+    return store.query_dicts(
         """
         SELECT chamber.code AS code, chamber.chamber_type AS chamber_type,
-               chamber.capacity_lots AS capacity,
-               COUNT(lot.id) AS used
+               COUNT(lot.id) AS used_lots,
+               chamber.capacity_lots AS capacity_lots,
+               ROUND(100.0 * COUNT(lot.id) / chamber.capacity_lots, 1)
+                   AS utilisation_percent
         FROM chambers AS chamber
         LEFT JOIN seed_lots AS lot
           ON lot.chamber_id = chamber.id
@@ -69,27 +71,14 @@ def chamber_utilisation(store: Store) -> list[dict[str, object]]:
         ORDER BY chamber.code, chamber.id
         """
     )
-    report: list[dict[str, object]] = []
-    for row in rows:
-        capacity = int(row["capacity"])
-        used = int(row["used"])
-        report.append(
-            {
-                "code": str(row["code"]),
-                "chamber_type": str(row["chamber_type"]),
-                "used_lots": used,
-                "capacity_lots": capacity,
-                "utilisation_percent": round(100.0 * used / capacity, 1),
-            }
-        )
-    return report
 
 
 def accessions_without_live_lots(store: Store) -> list[dict[str, object]]:
     """Active accessions with no live seed: conserved on paper only."""
-    rows = store.fetch_all(
+    return store.query_dicts(
         """
-        SELECT acc.number AS number, taxon.genus AS genus, taxon.species AS species
+        SELECT acc.number AS number,
+               taxon.genus || ' ' || taxon.species AS taxon
         FROM accessions AS acc
         JOIN taxa AS taxon ON taxon.id = acc.taxon_id
         WHERE acc.status = 'active'
@@ -102,9 +91,6 @@ def accessions_without_live_lots(store: Store) -> list[dict[str, object]]:
         ORDER BY acc.number, acc.id
         """
     )
-    return [
-        {"number": str(row["number"]), "taxon": f"{row['genus']} {row['species']}"} for row in rows
-    ]
 
 
 def audit_trail(
@@ -116,25 +102,14 @@ def audit_trail(
     offset: int = 0,
 ) -> list[dict[str, object]]:
     limit, offset = require_pagination(limit, offset)
-    rows = store.fetch_all(
-        "SELECT * FROM audit_log"
+    return store.query_dicts(
+        "SELECT id, actor, action, entity, entity_id, detail, created_at"
+        " FROM audit_log"
         " WHERE (? IS NULL OR entity = ?)"
         " AND (? IS NULL OR actor = ?)"
         " ORDER BY id DESC LIMIT ? OFFSET ?",
         (entity, entity, actor, actor, limit, offset),
     )
-    return [
-        {
-            "id": int(row["id"]),
-            "actor": str(row["actor"]),
-            "action": str(row["action"]),
-            "entity": str(row["entity"]),
-            "entity_id": int(row["entity_id"]),
-            "detail": str(row["detail"]),
-            "created_at": str(row["created_at"]),
-        }
-        for row in rows
-    ]
 
 
 def regeneration_candidates(

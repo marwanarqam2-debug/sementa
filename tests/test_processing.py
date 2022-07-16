@@ -246,3 +246,78 @@ def test_replan_failed_batch(store: Store, seeded_ids: dict[str, int]) -> None:
     assert replacement.status == "planned" and replacement.step == "drying"
     assert replacement.equipment == "dryer-1" and "PRC-1" in replacement.notes
     assert processing.get_batch(store, batch_id).status == "failed"
+
+
+def test_search_and_overdue_by_operator(store: Store, seeded_ids: dict[str, int]) -> None:
+    _plan(store, seeded_ids, equipment="dryer-1", operator="tech", planned_date="2026-05-01")
+    _plan(
+        store,
+        seeded_ids,
+        code="PRC-2",
+        step="cleaning",
+        moisture_before=None,
+        purity_before=80.0,
+        equipment="cleaner-2",
+        operator="tech",
+        planned_date="2026-05-10",
+    )
+    assert [row["code"] for row in processing.search_batches(store, text="dryer")] == ["PRC-1"]
+    assert len(processing.search_batches(store, text="ACC-0001")) == 2
+    assert processing.search_batches(store, text="no-such-thing") == []
+    overdue = processing.overdue_by_operator(store)
+    assert overdue[0]["operator"] == "tech" and overdue[0]["overdue_batches"] == 2
+    assert overdue[0]["max_days_waiting"] == 31
+
+
+def test_processing_edge_cases(store: Store, seeded_ids: dict[str, int]) -> None:
+    with pytest.raises(ValidationError):
+        _plan(store, seeded_ids, moisture_before=140.0)
+    with pytest.raises(ValidationError):
+        _plan(store, seeded_ids, planned_date="20/05/2026")
+    batch_id = _plan(store, seeded_ids, step="packaging", moisture_before=None)
+    processing.start_batch(store, batch_id, started_date="2026-05-21")
+    with pytest.raises(ValidationError):
+        processing.complete_batch(store, batch_id, completed_date="2026-05-20")
+    done = processing.complete_batch(store, batch_id, output_seeds=5000)
+    assert done.yield_percent == 100.0 and done.moisture_change is None
+    assert processing.list_batches(store, step="packaging")[0].code == "PRC-1"
+    assert processing.list_batches(store, operator="nobody") == []
+    timeline = processing.accession_timeline(store, seeded_ids["accession"])
+    assert timeline["latest_moisture"] is None
+    assert processing.next_step(store, seeded_ids["accession"])["step"] == "cleaning"
+
+
+@pytest.mark.parametrize(
+    ("step", "measurements", "expected_yield"),
+    [
+        ("sorting", {"output_seeds": 4500, "purity_after": 99.0}, 90.0),
+        ("treatment", {"output_seeds": 4950}, 99.0),
+        ("packaging", {"output_seeds": 5000}, 100.0),
+    ],
+)
+def test_step_completion_matrix(
+    store: Store,
+    seeded_ids: dict[str, int],
+    step: str,
+    measurements: dict[str, object],
+    expected_yield: float,
+) -> None:
+    batch_id = _plan(store, seeded_ids, step=step, moisture_before=None, purity_before=85.0)
+    processing.start_batch(store, batch_id)
+    done = processing.complete_batch(store, batch_id, **measurements)  # type: ignore[arg-type]
+    assert done.status == "completed"
+    assert done.yield_percent == expected_yield
+    assert done.completed_date is not None
+
+
+def test_processing_scores(store: Store, seeded_ids: dict[str, int]) -> None:
+    scores = processing.processing_scores(store)
+    assert scores[0]["completeness_percent"] == 0.0
+    assert scores[0]["storage_ready"] is False
+    batch_id = _plan(store, seeded_ids)
+    processing.start_batch(store, batch_id)
+    processing.complete_batch(store, batch_id, output_seeds=4900, moisture_after=6.5)
+    scores = processing.processing_scores(store)
+    assert scores[0]["steps_completed"] == 1
+    assert scores[0]["completeness_percent"] == 20.0
+    assert scores[0]["drying_at_target"] == 1

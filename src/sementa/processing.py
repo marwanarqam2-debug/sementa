@@ -6,6 +6,22 @@ the step achieved, so yield loss and drying quality are measured
 rather than assumed. Completion rules are step-aware: drying must
 report final moisture, cleaning and sorting must report output and
 purity, and no step may output more seed than it took in.
+
+The step order cleaning, drying, sorting, treatment, packaging is
+the recommended intake sequence, not a hard gate: historical
+accessions arrive with partial records, so the timeline reports
+steps missing and next_step recommends rather than refuses. The
+one hard storage rule is advisory too -- base-stored lots without a
+completed drying at or under the moisture target surface as
+moisture risks, because refusing to record existing lots would
+hide exactly the longevity problem the report exists to show.
+
+Analytics aggregate completed batches only. Yield is output over
+input seed; moisture change and purity gain are signed differences
+so a step that made things worse is visible in the averages, and
+completion refuses the clearest cases outright. Failed batches
+keep their reason and can be replanned as a traced replacement;
+the failure record is never edited into a success.
 """
 
 import datetime
@@ -266,7 +282,8 @@ def processing_queue(
     rows = store.query_dicts(
         "SELECT batch.id AS batch_id, batch.code AS code, batch.step AS step,"
         " batch.status AS status, batch.planned_date AS planned_date,"
-        " acc.number AS accession_number, batch.input_seeds AS input_seeds,"
+        " acc.number AS accession_number, acc.id AS accession_id,"
+        " batch.input_seeds AS input_seeds,"
         " batch.operator AS operator"
         " FROM processing_batches AS batch"
         " JOIN accessions AS acc ON acc.id = batch.accession_id"
@@ -551,3 +568,72 @@ def replan_failed(store: Store, batch_id: int, *, code: str, planned_date: str) 
         operator=failed.operator,
         notes=f"replans failed batch {failed.code}: {failed.failure_reason}",
     )
+
+
+def search_batches(
+    store: Store, *, text: str, limit: int = 100, offset: int = 0
+) -> list[dict[str, object]]:
+    """Free-text batch search over code, equipment, operator, notes."""
+    needle = validation.require_text("text", text, max_length=120)
+    limit, offset = validation.require_pagination(limit, offset)
+    pattern = f"%{needle}%"
+    return store.query_dicts(
+        "SELECT batch.id AS batch_id, batch.code AS code, batch.step AS step,"
+        " batch.status AS status, acc.number AS accession_number,"
+        " batch.equipment AS equipment, batch.operator AS operator,"
+        " batch.planned_date AS planned_date"
+        " FROM processing_batches AS batch"
+        " JOIN accessions AS acc ON acc.id = batch.accession_id"
+        " WHERE batch.code LIKE ? OR batch.equipment LIKE ?"
+        " OR batch.operator LIKE ? OR batch.notes LIKE ?"
+        " OR acc.number LIKE ?"
+        " ORDER BY batch.planned_date DESC, batch.code LIMIT ? OFFSET ?",
+        (pattern, pattern, pattern, pattern, pattern, limit, offset),
+    )
+
+
+def overdue_by_operator(
+    store: Store, *, today: datetime.date | None = None
+) -> list[dict[str, object]]:
+    """Overdue planned/in-progress batches grouped by operator."""
+    as_of = validation.resolve_today(today)
+    return store.query_dicts(
+        "SELECT operator, COUNT(*) AS overdue_batches,"
+        " MIN(planned_date) AS oldest_planned_date,"
+        " CAST(julianday(?) - julianday(MIN(planned_date)) AS INTEGER)"
+        "   AS max_days_waiting"
+        " FROM processing_batches"
+        " WHERE status IN ('planned','in_progress') AND planned_date < ?"
+        " GROUP BY operator ORDER BY overdue_batches DESC, operator",
+        (as_of.isoformat(), as_of.isoformat()),
+    )
+
+
+def processing_scores(store: Store, *, limit: int = 100) -> list[dict[str, object]]:
+    """Per-accession processing completeness, least complete first.
+
+    Score is completed steps over the five-step sequence, with the
+    drying-target outcome called out separately because a complete
+    sequence that never dried to target is not storage-ready.
+    """
+    window = validation.require_int("limit", limit, minimum=1, maximum=10000)
+    rows = store.query_dicts(
+        "SELECT acc.number AS accession_number,"
+        " COUNT(DISTINCT batch.step) AS steps_completed,"
+        " MAX(CASE WHEN batch.step = 'drying'"
+        "      AND batch.moisture_after <= ? THEN 1 ELSE 0 END) AS drying_at_target,"
+        " MAX(batch.completed_date) AS last_completed_date"
+        " FROM accessions AS acc"
+        " LEFT JOIN processing_batches AS batch"
+        "   ON batch.accession_id = acc.id AND batch.status = 'completed'"
+        " WHERE acc.status != 'deaccessioned'"
+        " GROUP BY acc.id"
+        " ORDER BY steps_completed, acc.number LIMIT ?",
+        (declarations.DRYING_TARGET_MOISTURE, window),
+    )
+    total_steps = len(declarations.PROCESSING_STEPS)
+    for row in rows:
+        completed = int(str(row["steps_completed"]))
+        row["completeness_percent"] = round(100.0 * completed / total_steps, 1)
+        row["storage_ready"] = bool(row["drying_at_target"]) and completed >= 2
+    return rows

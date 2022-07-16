@@ -1,7 +1,13 @@
 """CLI handlers for seed processing batches: spec, dispatch, format.
 
 Queue and dashboard exit 1 while batches are overdue or base-stored
-lots lack a target-meeting drying record.
+lots lack a target-meeting drying record, so a weekly operations
+check can gate on processing slipping without parsing payloads.
+The analytics commands (yields, families, moisture-trend,
+throughput, durations, equipment, matrix, failures) are read-only
+reports over completed batches; timeline and next-step answer the
+per-accession intake question. Search is free text over code,
+equipment, operator, notes, and accession number.
 """
 
 import argparse
@@ -91,6 +97,9 @@ _HANDLERS: dict[str, cli.Handler] = {
     "equipment": cli.answer(processing.equipment_utilization),
     "matrix": cli.answer(processing.step_matrix),
     "replan": cli.record(processing.replan_failed, "code planned_date", by="batch_id"),
+    "search": cli.answer(processing.search_batches, "text limit offset"),
+    "overdue-by-operator": cli.answer(processing.overdue_by_operator),
+    "scores": cli.answer(processing.processing_scores, "limit"),
 }
 
 GROUP = cli.Group("processing", "seed processing batches", _COMMANDS, _HANDLERS)
