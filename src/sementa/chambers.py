@@ -67,6 +67,14 @@ get_chamber = make_getter("chambers", "chamber", Chamber)
 get_chamber_by_code = make_code_getter("chambers", "chamber", Chamber)
 
 
+def require_live_chamber(store: Store, chamber_id: int, refusal: str) -> Chamber:
+    """The chamber, unless decommissioned -- then refuse with ``refusal``."""
+    chamber = get_chamber(store, chamber_id)
+    if chamber.status == "decommissioned":
+        raise RuleRefusedError(f"chamber {chamber.code} is decommissioned {refusal}")
+    return chamber
+
+
 list_chambers = make_lister(
     "chambers", Chamber, "code, id", {"status": declarations.CHAMBER_STATUSES}
 )

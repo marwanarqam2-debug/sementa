@@ -12,8 +12,8 @@ to the exact seed generation that produced it.
 import datetime
 
 from sementa import declarations, validation
-from sementa.accessions import get_accession
-from sementa.errors import ConflictError, RuleRefusedError, ValidationError
+from sementa.accessions import get_accession, require_live_accession
+from sementa.errors import ConflictError, ValidationError
 from sementa.records import TimestampedRecord
 from sementa.store import Store, make_code_getter, make_getter, make_lister
 
@@ -162,11 +162,7 @@ def record_observation(
         "text_value": "",
     }
     with store.transaction():
-        accession = get_accession(store, accession_id)
-        if accession.status == "deaccessioned":
-            raise RuleRefusedError(
-                f"accession {accession.number} is deaccessioned and cannot be scored"
-            )
+        accession = require_live_accession(store, accession_id, "and cannot be scored")
         trait = get_trait(store, trait_id)
         if trait.trait_type == "quantitative":
             if clean_text:

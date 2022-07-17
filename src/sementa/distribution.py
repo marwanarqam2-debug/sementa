@@ -17,7 +17,7 @@ from sementa import declarations, validation
 from sementa.distribution_rules import check_approvable, move_seed
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.lots import get_lot, require_live_lot
-from sementa.parties import get_recipient
+from sementa.parties import get_recipient, require_active_recipient
 from sementa.permits import valid_permit_for
 from sementa.phyto import valid_certificate_for
 from sementa.records import Record, TimestampedRecord, record_from_row
@@ -86,9 +86,7 @@ def create_request(
         "shipped_date": None,
     }
     with store.transaction():
-        recipient = get_recipient(store, recipient_id)
-        if recipient.status != "active":
-            raise RuleRefusedError(f"recipient {recipient.code} is {recipient.status}")
+        require_active_recipient(store, recipient_id)
         request_id = store.create_coded_record(
             "distribution_requests",
             code,

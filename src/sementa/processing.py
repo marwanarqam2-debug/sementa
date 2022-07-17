@@ -22,13 +22,21 @@ so a step that made things worse is visible in the averages, and
 completion refuses the clearest cases outright. Failed batches
 keep their reason and can be replanned as a traced replacement;
 the failure record is never edited into a success.
+
+Equipment and operator are recorded as names for now; the
+equipment registry and calibration work will replace the free-text
+equipment field with a reference, and operator throughput already
+shows whose batches complete and whose slip. Until then the
+utilization report groups by the recorded name exactly as written,
+so inconsistent spellings stay visible instead of being silently
+merged into a canonical item nobody verified.
 """
 
 import datetime
 import typing
 
 from sementa import declarations, validation
-from sementa.accessions import get_accession
+from sementa.accessions import get_accession, require_live_accession
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import get_lot
 from sementa.records import TimestampedRecord
@@ -98,9 +106,7 @@ def plan_batch(
     notes: str = "",
 ) -> ProcessingBatch:
     """Plan a processing batch against an accession (and optional lot)."""
-    accession = get_accession(store, accession_id)
-    if accession.status == "deaccessioned":
-        raise RuleRefusedError(f"accession {accession.number} is deaccessioned")
+    accession = require_live_accession(store, accession_id, "and cannot be processed")
     if lot_id is not None:
         lot = get_lot(store, lot_id)
         if lot.accession_id != accession_id:
@@ -258,11 +264,7 @@ def complete_batch(
 
 
 def fail_batch(
-    store: Store,
-    batch_id: int,
-    *,
-    reason: str,
-    today: datetime.date | None = None,
+    store: Store, batch_id: int, *, reason: str, today: datetime.date | None = None
 ) -> ProcessingBatch:
     """Fail a planned or in-progress batch with a recorded reason."""
     batch = get_batch(store, batch_id)

@@ -13,7 +13,7 @@ from a sensor is not evidence of good conditions.
 import datetime
 
 from sementa import declarations, validation
-from sementa.chambers import get_chamber
+from sementa.chambers import get_chamber, require_live_chamber
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
 from sementa.store import Store, make_child_lister, make_getter
@@ -72,9 +72,7 @@ def record_reading(
         "relative_humidity", relative_humidity, minimum=0.0, maximum=100.0
     )
     with store.transaction():
-        chamber = get_chamber(store, chamber_id)
-        if chamber.status == "decommissioned":
-            raise RuleRefusedError(f"chamber {chamber.code} is decommissioned; no readings")
+        chamber = require_live_chamber(store, chamber_id, "; no readings")
         duplicate = store.fetch_one(
             "SELECT id FROM chamber_readings WHERE chamber_id = ? AND recorded_date = ?",
             (chamber_id, recorded.isoformat()),

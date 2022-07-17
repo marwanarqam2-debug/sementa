@@ -102,6 +102,19 @@ def create_accession(
 get_accession = make_getter("accessions", "accession", Accession)
 
 
+def require_live_accession(store: Store, accession_id: int, refusal: str) -> Accession:
+    """The accession, unless deaccessioned -- then refuse with ``refusal``.
+
+    New lots, observations, quarantine cases, and processing batches
+    all refuse deaccessioned material with their own wording; the
+    check itself lives here once.
+    """
+    accession = get_accession(store, accession_id)
+    if accession.status == "deaccessioned":
+        raise RuleRefusedError(f"accession {accession.number} is deaccessioned {refusal}")
+    return accession
+
+
 def get_accession_by_number(store: Store, number: str) -> Accession:
     row = store.fetch_one(
         "SELECT * FROM accessions WHERE number = ?", (validation.require_code("number", number),)

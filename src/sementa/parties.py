@@ -13,7 +13,7 @@ import functools
 import typing
 
 from sementa import declarations
-from sementa.errors import ConflictError
+from sementa.errors import ConflictError, RuleRefusedError
 from sementa.records import RecordT, TimestampedRecord, record_from_row
 from sementa.store import Store, make_lister
 from sementa.validation import field_values, require_choice, require_code
@@ -207,6 +207,14 @@ get_recipient = functools.partial(get_party, spec=RECIPIENT_SPEC, record_type=Re
 get_recipient_by_code = functools.partial(
     get_party_by_code, spec=RECIPIENT_SPEC, record_type=Recipient
 )
+
+
+def require_active_recipient(store: Store, recipient_id: int) -> Recipient:
+    """The recipient, unless suspended -- distribution refuses those."""
+    recipient = get_recipient(store, recipient_id)
+    if recipient.status != "active":
+        raise RuleRefusedError(f"recipient {recipient.code} is {recipient.status}")
+    return recipient
 
 
 list_recipients = make_lister(

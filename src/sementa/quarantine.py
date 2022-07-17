@@ -12,7 +12,7 @@ international shipment in the distribution rules.
 import datetime
 
 from sementa import declarations, validation
-from sementa.accessions import get_accession
+from sementa.accessions import get_accession, require_live_accession
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import discard_lot, get_lot
 from sementa.records import Record, TimestampedRecord
@@ -88,9 +88,7 @@ def open_case(
         "closed_date": None,
     }
     with store.transaction():
-        accession = get_accession(store, accession_id)
-        if accession.status == "deaccessioned":
-            raise RuleRefusedError(f"accession {accession.number} is deaccessioned")
+        accession = require_live_accession(store, accession_id, "and cannot be quarantined")
         if lot_id is not None:
             lot = get_lot(store, lot_id)
             if lot.accession_id != accession_id:

@@ -1,4 +1,11 @@
-"""Seed processing: step-aware completion, queue, moisture risks, CLI."""
+"""Seed processing: step-aware completion, queue, moisture risks, CLI.
+
+Covers the drying moisture rule, cleaning purity rule, output cap,
+queue lateness, base-storage moisture risks, timeline and next-step
+recommendation, analytics reports, failed-batch replan, search,
+processing scores, and the live-entity refusal helpers.
+CLI tests seed through the real command surface, not fixtures.
+"""
 
 import pathlib
 
@@ -321,3 +328,33 @@ def test_processing_scores(store: Store, seeded_ids: dict[str, int]) -> None:
     assert scores[0]["steps_completed"] == 1
     assert scores[0]["completeness_percent"] == 20.0
     assert scores[0]["drying_at_target"] == 1
+
+
+def test_live_entity_helpers(store: Store, seeded_ids: dict[str, int]) -> None:
+    from sementa.accessions import require_live_accession
+    from sementa.chambers import require_live_chamber, set_chamber_status
+    from sementa.parties import create_recipient, require_active_recipient, set_recipient_status
+
+    assert require_live_accession(store, seeded_ids["accession"], "refused").number == "ACC-0001"
+    assert require_live_chamber(store, seeded_ids["chamber"], "refused").code == "BASE-1"
+    recipient = create_recipient(
+        store, code="RCP-7", name="Uni", recipient_type="institution", country="KE"
+    )
+    assert require_active_recipient(store, recipient.id).code == "RCP-7"
+    set_recipient_status(store, recipient.id, "suspended")
+    with pytest.raises(RuleRefusedError, match="suspended"):
+        require_active_recipient(store, recipient.id)
+    from sementa.chambers import create_chamber
+
+    empty = create_chamber(
+        store,
+        code="OLD-1",
+        name="Old vault",
+        chamber_type="active",
+        temperature_c=4.0,
+        relative_humidity=30.0,
+        capacity_lots=10,
+    )
+    set_chamber_status(store, empty.id, "decommissioned")
+    with pytest.raises(RuleRefusedError, match="decommissioned"):
+        require_live_chamber(store, empty.id, "and cannot be audited")
