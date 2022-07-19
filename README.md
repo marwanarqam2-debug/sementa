@@ -115,6 +115,10 @@ sementa --db collection.db --actor CUR-1 operator summary
   agreement/permit renewals, overdue counts -- generated idempotently
   with lateness-derived priority, plus manual tasks, workload, and
   weekly capacity planning.
+- Processing: cleaning/drying/sorting/treatment/packaging batches
+  with step-aware completion (drying must reduce moisture, cleaning
+  must not lose purity, output never exceeds input), yield and
+  moisture-risk reporting for base storage.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

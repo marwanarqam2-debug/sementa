@@ -142,3 +142,22 @@ def test_task_history_and_capacity_plan(store: Store) -> None:
     assert plan["beyond_horizon"] == 1 and plan["overloaded_weeks"] == 1
     with pytest.raises(ValidationError):
         scheduling.capacity_plan(store, weeks=0)
+
+
+def test_generate_includes_overdue_processing(store: Store, seeded_ids: dict[str, int]) -> None:
+    from sementa import processing
+
+    processing.plan_batch(
+        store,
+        code="PRC-1",
+        accession_id=seeded_ids["accession"],
+        step="drying",
+        planned_date="2026-05-01",
+        input_seeds=5000,
+        moisture_before=14.0,
+    )
+    result = scheduling.generate_tasks(store)
+    titles = [task["title"] for task in result["created"]]
+    assert any("Process batch PRC-1 (drying)" in title for title in titles)
+    again = scheduling.generate_tasks(store)
+    assert again["created_count"] == 0

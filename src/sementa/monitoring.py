@@ -10,11 +10,10 @@ reading inside the monitoring interval -- are reported too: silence
 from a sensor is not evidence of good conditions.
 """
 
-import dataclasses
 import datetime
 
 from sementa import declarations, validation
-from sementa.chambers import get_chamber
+from sementa.chambers import get_chamber, require_live_chamber
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
 from sementa.store import Store, make_child_lister, make_getter
@@ -24,7 +23,6 @@ TEMPERATURE_BANDS = (2.0, 5.0)
 HUMIDITY_BANDS = (5.0, 10.0)
 
 
-@dataclasses.dataclass(frozen=True)
 class ChamberReading(TimestampedRecord):
     chamber_id: int
     recorded_date: datetime.date
@@ -35,7 +33,6 @@ class ChamberReading(TimestampedRecord):
     severity: str
 
 
-@dataclasses.dataclass(frozen=True)
 class AlertAcknowledgement(TimestampedRecord):
     reading_id: int
     acknowledged_date: datetime.date
@@ -75,9 +72,7 @@ def record_reading(
         "relative_humidity", relative_humidity, minimum=0.0, maximum=100.0
     )
     with store.transaction():
-        chamber = get_chamber(store, chamber_id)
-        if chamber.status == "decommissioned":
-            raise RuleRefusedError(f"chamber {chamber.code} is decommissioned; no readings")
+        chamber = require_live_chamber(store, chamber_id, "; no readings")
         duplicate = store.fetch_one(
             "SELECT id FROM chamber_readings WHERE chamber_id = ? AND recorded_date = ?",
             (chamber_id, recorded.isoformat()),

@@ -221,3 +221,17 @@ TASK_ENTITY_KINDS = (
     "inventory_audit",
     "none",
 )
+
+# Seed processing: cleaning, drying, sorting, treatment, and
+# packaging batches between harvest/intake and storage. Drying has a
+# moisture target because base storage assumes dry seed; cleaning
+# and sorting are judged by purity gain against yield loss.
+PROCESSING_STEPS = ("cleaning", "drying", "sorting", "treatment", "packaging")
+PROCESSING_STATUSES = ("planned", "in_progress", "completed", "failed")
+PROCESSING_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "planned": ("in_progress", "failed"),
+    "in_progress": ("completed", "failed"),
+    "completed": (),
+    "failed": (),
+}
+DRYING_TARGET_MOISTURE = 8.0

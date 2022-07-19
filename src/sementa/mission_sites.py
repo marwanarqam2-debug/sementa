@@ -21,7 +21,6 @@ import cycle; the collecting-permit lookup it shares with mission
 activation lives in missions.valid_collecting_permit.
 """
 
-import dataclasses
 import datetime
 
 from sementa import declarations, validation
@@ -32,7 +31,6 @@ from sementa.store import Store, make_child_lister, make_getter
 from sementa.taxa import get_taxon
 
 
-@dataclasses.dataclass(frozen=True)
 class MissionSite(TimestampedRecord):
     mission_id: int
     code: str
@@ -49,7 +47,6 @@ class MissionSite(TimestampedRecord):
     notes: str
 
 
-@dataclasses.dataclass(frozen=True)
 class MissionParticipant(TimestampedRecord):
     mission_id: int
     name: str

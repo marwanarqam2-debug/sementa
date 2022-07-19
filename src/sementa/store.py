@@ -11,8 +11,6 @@ enforced here (see access_control.py), but the actor is still
 attribution, not authentication (see SECURITY.md).
 """
 
-from __future__ import annotations
-
 import contextlib
 import datetime
 import os
@@ -77,6 +75,7 @@ KNOWN_TABLES: frozenset[str] = frozenset(
         "audit_counts",
         "partner_agreements",
         "work_tasks",
+        "processing_batches",
     }
 )
 
@@ -164,7 +163,7 @@ class Store:
     def close(self) -> None:
         self.connection.close()
 
-    def __enter__(self) -> Store:
+    def __enter__(self) -> "Store":
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -320,6 +319,34 @@ class Store:
         """
         return [dict(row) for row in self.fetch_all(sql, parameters)]
 
+    def count(self, table: str, where: str = "", parameters: Sequence[Any] = ()) -> int:
+        """Row count for a known table, optionally filtered.
+
+        The table is allowlisted and every value stays a bound
+        parameter; ``where`` is a fixed clause written by the caller,
+        never user input.
+        """
+        if table not in KNOWN_TABLES:
+            raise StoreError(f"unknown table: {table}")
+        clause = f" WHERE {where}" if where else ""
+        row = self.fetch_one(f"SELECT COUNT(*) AS n FROM {table}{clause}", parameters)
+        return int(row["n"]) if row is not None else 0
+
+    def grouped_counts(
+        self, table: str, column: str, where: str = "", parameters: Sequence[Any] = ()
+    ) -> dict[str, int]:
+        """Counts grouped by one column: the dashboard breakdown shape."""
+        if table not in KNOWN_TABLES:
+            raise StoreError(f"unknown table: {table}")
+        if not re.fullmatch(r"[a-z_]+", column):
+            raise StoreError(f"grouping column is not allowed: {column}")
+        clause = f" WHERE {where}" if where else ""
+        rows = self.fetch_all(
+            f"SELECT {column} AS key, COUNT(*) AS n FROM {table}{clause} GROUP BY {column}",
+            parameters,
+        )
+        return {str(row["key"]): int(row["n"]) for row in rows}
+
     def require_row(self, entity: str, table: str, row_id: int) -> sqlite3.Row:
         """Fetch by primary key or raise a typed not-found answer.
 
@@ -354,10 +381,15 @@ class Store:
     def create_record(
         self, table: str, values: dict[str, Any], action: str, entity: str, detail: str
     ) -> int:
-        """Insert plus its audit entry; call inside a transaction."""
-        row_id = self.insert(table, values)
-        self.audit(action, entity, row_id, detail)
-        return row_id
+        """Insert plus its audit entry, atomically.
+
+        Opens its own transaction; nested inside a caller's
+        transaction it joins that one instead of committing early.
+        """
+        with self.transaction():
+            row_id = self.insert(table, values)
+            self.audit(action, entity, row_id, detail)
+            return row_id
 
     def create_coded_record(
         self,

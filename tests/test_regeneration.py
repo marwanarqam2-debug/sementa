@@ -38,14 +38,10 @@ def plan(store: Store, ids: dict[str, int], code: str = "REG-1") -> int:
 def plan_for(
     store: Store, accession_id: int, lot_id: int, code: str, **overrides: object
 ) -> object:
-    fields: dict[str, object] = {
-        "code": code,
-        "accession_id": accession_id,
-        "source_lot_id": lot_id,
-        "reason": "low_stock",
-        "site": "Field",
-    }
-    return plan_cycle(store, **merged(fields, overrides))  # type: ignore[arg-type]
+    defaults = dict(
+        code=code, accession_id=accession_id, source_lot_id=lot_id, reason="low_stock", site="Field"
+    )
+    return plan_cycle(store, **merged(defaults, overrides))  # type: ignore[arg-type]
 
 
 def test_full_grow_out_cycle(store: Store, seeded_ids: dict[str, int]) -> None:

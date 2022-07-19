@@ -14,7 +14,7 @@ from sementa import declarations
 from sementa.accessions import get_accession
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import get_lot, require_live_lot, status_after_quantity
-from sementa.parties import get_donor, get_recipient
+from sementa.parties import get_donor, require_active_recipient
 from sementa.seed_health import distribution_blockers
 from sementa.store import Store
 from sementa.viability import latest_test
@@ -27,9 +27,7 @@ def check_approvable(
     store: Store, request: DistributionRequest, items: list[DistributionItem], waiver_reason: str
 ) -> None:
     """Every approval rule, re-read inside the write transaction."""
-    recipient = get_recipient(store, request.recipient_id)
-    if recipient.status != "active":
-        raise RuleRefusedError(f"recipient {recipient.code} is {recipient.status}")
+    require_active_recipient(store, request.recipient_id)
     if not items:
         raise RuleRefusedError(f"request {request.code} has no items to approve")
     for item in items:

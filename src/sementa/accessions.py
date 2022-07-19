@@ -7,7 +7,6 @@ a pair, and deaccessioning is a recorded decision with a reason --
 never a delete, because the number must never be reused.
 """
 
-import dataclasses
 import datetime
 
 from sementa import declarations, validation
@@ -16,7 +15,6 @@ from sementa.records import TimestampedRecord, record_from_row
 from sementa.store import Store, make_getter, make_lister
 
 
-@dataclasses.dataclass(frozen=True)
 class Accession(TimestampedRecord):
     number: str
     taxon_id: int
@@ -104,6 +102,19 @@ def create_accession(
 get_accession = make_getter("accessions", "accession", Accession)
 
 
+def require_live_accession(store: Store, accession_id: int, refusal: str) -> Accession:
+    """The accession, unless deaccessioned -- then refuse with ``refusal``.
+
+    New lots, observations, quarantine cases, and processing batches
+    all refuse deaccessioned material with their own wording; the
+    check itself lives here once.
+    """
+    accession = get_accession(store, accession_id)
+    if accession.status == "deaccessioned":
+        raise RuleRefusedError(f"accession {accession.number} is deaccessioned {refusal}")
+    return accession
+
+
 def get_accession_by_number(store: Store, number: str) -> Accession:
     row = store.fetch_one(
         "SELECT * FROM accessions WHERE number = ?", (validation.require_code("number", number),)
@@ -168,7 +179,4 @@ def count_accessions(store: Store, *, status: str | None = None) -> int:
         if status is not None
         else None
     )
-    row = store.fetch_one(
-        "SELECT COUNT(*) AS n FROM accessions WHERE (? IS NULL OR status = ?)", (wanted, wanted)
-    )
-    return int(row["n"]) if row is not None else 0
+    return store.count("accessions", "(? IS NULL OR status = ?)", (wanted, wanted))

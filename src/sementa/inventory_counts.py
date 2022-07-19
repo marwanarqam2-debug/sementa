@@ -128,12 +128,9 @@ def complete_audit(
             raise ValidationError(
                 f"completed_date {completed} predates audit start {audit.started_date}"
             )
-        row = store.fetch_one(
-            "SELECT COUNT(*) AS n FROM audit_counts"
-            " WHERE audit_id = ? AND counted_seeds IS NULL",
-            (audit_id,),
+        uncounted = store.count(
+            "audit_counts", "audit_id = ? AND counted_seeds IS NULL", (audit_id,)
         )
-        uncounted = int(row["n"]) if row is not None else 0
         if uncounted and not waiver:
             raise RuleRefusedError(
                 f"audit {audit.code} has {uncounted} uncounted lot(s);"

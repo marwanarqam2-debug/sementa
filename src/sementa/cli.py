@@ -23,6 +23,7 @@ from sementa import (
     cli_monitoring,
     cli_operations,
     cli_permits,
+    cli_processing,
     cli_quality,
     cli_quarantine,
     cli_regeneration,
@@ -69,6 +70,7 @@ GROUPS = (
     cli_quality.GROUP,
     cli_agreements.GROUP,
     cli_scheduling.GROUP,
+    cli_processing.GROUP,
 )
 
 HANDLERS: dict[str, Handler] = {

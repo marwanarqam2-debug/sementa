@@ -4,12 +4,8 @@ import datetime
 
 import pytest
 
-from conftest import TODAY, make_invoice, make_request, make_viability_test, merged
-from sementa.distribution import (
-    get_request,
-    set_payment,
-    transition_request,
-)
+from conftest import TODAY, make_invoice, make_request, make_viability_test, maker
+from sementa.distribution import get_request, set_payment, transition_request
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.invoices import (
     get_invoice,
@@ -33,17 +29,16 @@ from sementa.permits import (
 )
 from sementa.store import Store
 
-
-def permit(store: Store, code: str = "PERMIT-1", **overrides: object) -> int:
-    fields: dict[str, object] = {
-        "code": code,
-        "permit_type": "research",
-        "issuing_authority": "Authority",
-        "country": "ET",
-        "issued_date": "2026-01-01",
-        "expiry_date": "2026-12-31",
-    }
-    return create_permit(store, **merged(fields, overrides)).id  # type: ignore[arg-type]
+permit = maker(
+    create_permit,
+    "code",
+    code="PERMIT-1",
+    permit_type="research",
+    issuing_authority="Authority",
+    country="ET",
+    issued_date="2026-01-01",
+    expiry_date="2026-12-31",
+)
 
 
 def approved_request(store: Store, seeded_ids: dict[str, int]) -> int:

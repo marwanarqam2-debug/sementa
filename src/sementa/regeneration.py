@@ -10,7 +10,6 @@ is recorded, because a tiny grow-out bottlenecks the accession's
 genetic diversity even when the seed count looks healthy.
 """
 
-import dataclasses
 import datetime
 
 from sementa import declarations, validation
@@ -22,7 +21,6 @@ from sementa.store import Store, make_child_lister, make_getter, make_lister
 from sementa.taxa import get_taxon
 
 
-@dataclasses.dataclass(frozen=True)
 class RegenerationCycle(TimestampedRecord):
     code: str
     accession_id: int
@@ -59,7 +57,6 @@ class RegenerationCycle(TimestampedRecord):
         return data
 
 
-@dataclasses.dataclass(frozen=True)
 class GrowOutPlot(Record):
     cycle_id: int
     plot_code: str
@@ -159,11 +156,12 @@ list_cycles = make_lister(
 
 
 def _set_status(store: Store, cycle: RegenerationCycle, target: str, detail: str = "") -> None:
-    store.execute("UPDATE regeneration_cycles SET status = ? WHERE id = ?", (target, cycle.id))
-    store.audit(
+    store.status_update(
+        "regeneration_cycles",
+        target,
+        cycle.id,
         "regeneration.transition",
         "regeneration_cycle",
-        cycle.id,
         f"{cycle.status} -> {target}" + (f": {detail}" if detail else ""),
     )
 

@@ -7,8 +7,6 @@ type so a data-entry slip cannot record a base chamber at room
 temperature and quietly poison every longevity estimate downstream.
 """
 
-import dataclasses
-
 from sementa import declarations, validation
 from sementa.errors import RuleRefusedError
 from sementa.records import TimestampedRecord
@@ -25,7 +23,6 @@ CONDITION_ENVELOPES: dict[str, tuple[float, float, float]] = {
 }
 
 
-@dataclasses.dataclass(frozen=True)
 class Chamber(TimestampedRecord):
     code: str
     name: str
@@ -60,10 +57,7 @@ def create_chamber(
         "chamber_type": kind,
         "status": "operational",
     }
-    with store.transaction():
-        chamber_id = store.create_coded_record(
-            "chambers", code, values, "chamber", "chamber.create"
-        )
+    chamber_id = store.create_coded_record("chambers", code, values, "chamber", "chamber.create")
     return get_chamber(store, chamber_id)
 
 
@@ -71,6 +65,14 @@ get_chamber = make_getter("chambers", "chamber", Chamber)
 
 
 get_chamber_by_code = make_code_getter("chambers", "chamber", Chamber)
+
+
+def require_live_chamber(store: Store, chamber_id: int, refusal: str) -> Chamber:
+    """The chamber, unless decommissioned -- then refuse with ``refusal``."""
+    chamber = get_chamber(store, chamber_id)
+    if chamber.status == "decommissioned":
+        raise RuleRefusedError(f"chamber {chamber.code} is decommissioned {refusal}")
+    return chamber
 
 
 list_chambers = make_lister(
@@ -81,12 +83,9 @@ list_chambers = make_lister(
 def chamber_occupancy(store: Store, chamber_id: int) -> tuple[int, int]:
     """(lots stored, capacity) counted in SQL, never by loading rows."""
     chamber = get_chamber(store, chamber_id)
-    row = store.fetch_one(
-        "SELECT COUNT(*) AS n FROM seed_lots"
-        " WHERE chamber_id = ? AND status IN ('available', 'reserved')",
-        (chamber_id,),
+    used = store.count(
+        "seed_lots", "chamber_id = ? AND status IN ('available', 'reserved')", (chamber_id,)
     )
-    used = int(row["n"]) if row is not None else 0
     return used, chamber.capacity_lots
 
 

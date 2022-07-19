@@ -7,11 +7,10 @@ accession accepts no new lots, and quantity changes are recorded
 adjustments with reasons -- never silent edits.
 """
 
-import dataclasses
 import datetime
 
 from sementa import declarations, validation
-from sementa.accessions import get_accession
+from sementa.accessions import get_accession, require_live_accession
 from sementa.chambers import chamber_occupancy, get_chamber
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
@@ -19,7 +18,6 @@ from sementa.store import Store, make_code_getter, make_getter, make_lister
 from sementa.taxa import get_taxon
 
 
-@dataclasses.dataclass(frozen=True)
 class SeedLot(TimestampedRecord):
     code: str
     accession_id: int
@@ -57,11 +55,7 @@ def status_after_quantity(lot: SeedLot, new_quantity: int) -> str:
 
 def _check_placement(store: Store, accession_id: int, chamber_id: int | None) -> None:
     """Placement rules re-read inside the caller's write transaction."""
-    accession = get_accession(store, accession_id)
-    if accession.status == "deaccessioned":
-        raise RuleRefusedError(
-            f"accession {accession.number} is deaccessioned and accepts no new lots"
-        )
+    accession = require_live_accession(store, accession_id, "and accepts no new lots")
     if chamber_id is None:
         return
     chamber = get_chamber(store, chamber_id)

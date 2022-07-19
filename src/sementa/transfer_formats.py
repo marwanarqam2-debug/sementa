@@ -16,7 +16,7 @@ import csv
 import io
 import json
 import typing
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 
 from sementa.store import Store
 from sementa.transfer_manifest import FORMAT_VERSION, ExportBundle, bundle_for
@@ -27,22 +27,6 @@ from sementa.transfer_manifest import FORMAT_VERSION, ExportBundle, bundle_for
 # identifiers other systems would trust. ACQDATE is YYYYMMDD and
 # SAMPSTAT is the MCPD sample-status code (see _SAMPSTAT); both
 # conversions are one-way, which is why MCPD is export-only.
-MCPD_COLUMNS = (
-    "ACCENUMB",
-    "GENUS",
-    "SPECIES",
-    "SPAUTHOR",
-    "CROPNAME",
-    "ACQDATE",
-    "ORIGCTY",
-    "DECLATITUDE",
-    "DECLONGITUDE",
-    "COLLNUMB",
-    "COLLMISSID",
-    "SAMPSTAT",
-    "DONORCODE",
-    "DONORNAME",
-)
 _SAMPSTAT = {
     "wild": 100,
     "weedy": 200,
@@ -56,24 +40,6 @@ _SAMPSTAT = {
 # Darwin Core-ish occurrence view: one row per accession. eventDate
 # is the acquisition date (the collecting date is not recorded) and
 # occurrenceRemarks says so, rather than letting consumers assume.
-DWC_COLUMNS = (
-    "occurrenceID",
-    "catalogNumber",
-    "basisOfRecord",
-    "occurrenceStatus",
-    "scientificName",
-    "genus",
-    "specificEpithet",
-    "scientificNameAuthorship",
-    "family",
-    "vernacularName",
-    "countryCode",
-    "decimalLatitude",
-    "decimalLongitude",
-    "eventDate",
-    "recordNumber",
-    "occurrenceRemarks",
-)
 LOT_COLUMNS = tuple(
     "code accession_number chamber_code parent_lot_code harvest_year "
     "quantity_seeds thousand_seed_weight_g moisture_percent container_type status ".split()
@@ -106,6 +72,29 @@ def _csv_text(columns: tuple[str, ...], rows: Iterable[Mapping[str, object]]) ->
     return buffer.getvalue()
 
 
+# A column mapping is data: each output column names its source
+# field, or a callable computing it from the source row. The column
+# tuple is derived from the mapping keys, so header and mapping
+# cannot drift apart.
+ColumnMap = dict[str, "str | Callable[[Mapping[str, object]], object]"]
+
+
+def _mapped(rows: list[dict[str, object]], mapping: ColumnMap) -> list[dict[str, object]]:
+    return [
+        {
+            column: source(row) if callable(source) else row[source]
+            for column, source in mapping.items()
+        }
+        for row in rows
+    ]
+
+
+def _csv_bundle(
+    store: Store, name: str, columns: tuple[str, ...], mapped: list[dict[str, object]]
+) -> ExportBundle:
+    return bundle_for(store, name, _csv_text(columns, mapped), len(mapped), columns=columns)
+
+
 def _accession_rows(store: Store) -> list[dict[str, object]]:
     """Accessions joined to taxon/donor/mission, one home for exports."""
     rows = store.fetch_all(
@@ -133,64 +122,57 @@ def _accession_rows(store: Store) -> list[dict[str, object]]:
     return [dict(row) for row in rows]
 
 
+_MCPD_MAP: ColumnMap = {
+    "ACCENUMB": "number",
+    "GENUS": "genus",
+    "SPECIES": "species",
+    "SPAUTHOR": "authority",
+    "CROPNAME": "common_name",
+    "ACQDATE": lambda row: str(row["acquisition_date"]).replace("-", ""),
+    "ORIGCTY": "origin_country",
+    "DECLATITUDE": "latitude",
+    "DECLONGITUDE": "longitude",
+    "COLLNUMB": "collecting_number",
+    "COLLMISSID": "mission_code",
+    "SAMPSTAT": lambda row: _SAMPSTAT.get(str(row["biological_status"]), ""),
+    "DONORCODE": "donor_code",
+    "DONORNAME": "donor_name",
+}
+MCPD_COLUMNS = tuple(_MCPD_MAP)
+
+_DWC_MAP: ColumnMap = {
+    "occurrenceID": lambda row: f"sementa:accession:{row['number']}",
+    "catalogNumber": "number",
+    "basisOfRecord": lambda row: "LivingSpecimen",
+    "occurrenceStatus": lambda row: "absent" if row["status"] == "deaccessioned" else "present",
+    "scientificName": lambda row: f"{row['genus']} {row['species']}",
+    "genus": "genus",
+    "specificEpithet": "species",
+    "scientificNameAuthorship": "authority",
+    "family": "family",
+    "vernacularName": "common_name",
+    "countryCode": "origin_country",
+    "decimalLatitude": "latitude",
+    "decimalLongitude": "longitude",
+    "eventDate": "acquisition_date",
+    "recordNumber": "collecting_number",
+    "occurrenceRemarks": lambda row: (
+        f"eventDate is acquisition date; source={row['acquisition_source']};"
+        f" status={row['status']}"
+    ),
+}
+DWC_COLUMNS = tuple(_DWC_MAP)
+
+
 def export_accessions_mcpd(store: Store) -> ExportBundle:
-    rows = _accession_rows(store)
-    mapped = [
-        {
-            "ACCENUMB": row["number"],
-            "GENUS": row["genus"],
-            "SPECIES": row["species"],
-            "SPAUTHOR": row["authority"],
-            "CROPNAME": row["common_name"],
-            "ACQDATE": str(row["acquisition_date"]).replace("-", ""),
-            "ORIGCTY": row["origin_country"],
-            "DECLATITUDE": row["latitude"],
-            "DECLONGITUDE": row["longitude"],
-            "COLLNUMB": row["collecting_number"],
-            "COLLMISSID": row["mission_code"],
-            "SAMPSTAT": _SAMPSTAT.get(str(row["biological_status"]), ""),
-            "DONORCODE": row["donor_code"],
-            "DONORNAME": row["donor_name"],
-        }
-        for row in rows
-    ]
-    return bundle_for(
-        store,
-        "accessions-mcpd-csv",
-        _csv_text(MCPD_COLUMNS, mapped),
-        len(rows),
-        columns=MCPD_COLUMNS,
+    return _csv_bundle(
+        store, "accessions-mcpd-csv", MCPD_COLUMNS, _mapped(_accession_rows(store), _MCPD_MAP)
     )
 
 
 def export_occurrences_dwc(store: Store) -> ExportBundle:
-    rows = _accession_rows(store)
-    mapped = [
-        {
-            "occurrenceID": f"sementa:accession:{row['number']}",
-            "catalogNumber": row["number"],
-            "basisOfRecord": "LivingSpecimen",
-            "occurrenceStatus": "absent" if row["status"] == "deaccessioned" else "present",
-            "scientificName": f"{row['genus']} {row['species']}",
-            "genus": row["genus"],
-            "specificEpithet": row["species"],
-            "scientificNameAuthorship": row["authority"],
-            "family": row["family"],
-            "vernacularName": row["common_name"],
-            "countryCode": row["origin_country"],
-            "decimalLatitude": row["latitude"],
-            "decimalLongitude": row["longitude"],
-            "eventDate": row["acquisition_date"],
-            "recordNumber": row["collecting_number"],
-            "occurrenceRemarks": (
-                f"eventDate is acquisition date; source={row['acquisition_source']};"
-                f" status={row['status']}"
-            ),
-        }
-        for row in rows
-    ]
-    return bundle_for(
-        store, "occurrences-dwc-csv", _csv_text(DWC_COLUMNS, mapped), len(rows), columns=DWC_COLUMNS
+    return _csv_bundle(
+        store, "occurrences-dwc-csv", DWC_COLUMNS, _mapped(_accession_rows(store), _DWC_MAP)
     )
 
 
@@ -211,10 +193,7 @@ def export_lots_csv(store: Store) -> ExportBundle:
         ORDER BY lot.code, lot.id
         """
     )
-    mapped = [dict(row) for row in rows]
-    return bundle_for(
-        store, "lots-csv", _csv_text(LOT_COLUMNS, mapped), len(mapped), columns=LOT_COLUMNS
-    )
+    return _csv_bundle(store, "lots-csv", LOT_COLUMNS, [dict(row) for row in rows])
 
 
 def export_viability_csv(store: Store) -> ExportBundle:
@@ -244,13 +223,7 @@ def export_viability_csv(store: Store) -> ExportBundle:
         entry["germination_percent"] = round(100.0 * normal / tested, 2)
         entry["viable_percent"] = round(100.0 * (normal + dormant) / tested, 2)
         mapped.append(entry)
-    return bundle_for(
-        store,
-        "viability-csv",
-        _csv_text(VIABILITY_COLUMNS, mapped),
-        len(mapped),
-        columns=VIABILITY_COLUMNS,
-    )
+    return _csv_bundle(store, "viability-csv", VIABILITY_COLUMNS, mapped)
 
 
 def export_accessions_json(store: Store) -> ExportBundle:

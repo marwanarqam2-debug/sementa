@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import make_chamber, make_lot, merged, run_json, run_json_line
+from conftest import make_chamber, make_lot, maker, run_json, run_json_line
 from sementa import access_control, reports
 from sementa.chambers import set_chamber_status
 from sementa.errors import (
@@ -32,14 +32,7 @@ from sementa.inventory_variance import (
 from sementa.lots import adjust_lot_quantity, discard_lot, get_lot
 from sementa.store import Store
 
-
-def plan(store: Store, code: str = "AUD-1", **overrides: object) -> int:
-    fields: dict[str, object] = {
-        "code": code,
-        "planned_date": "2026-05-20",
-        "auditor": "curator",
-    }
-    return plan_audit(store, **merged(fields, overrides)).id  # type: ignore[arg-type]
+plan = maker(plan_audit, "code", code="AUD-1", planned_date="2026-05-20", auditor="curator")
 
 
 def started(store: Store, code: str = "AUD-1", **overrides: object) -> int:
@@ -48,14 +41,15 @@ def started(store: Store, code: str = "AUD-1", **overrides: object) -> int:
     return audit_id
 
 
-def count(store: Store, audit_id: int, lot_id: int, counted: int, **overrides: object) -> int:
-    fields: dict[str, object] = {
-        "lot_id": lot_id,
-        "counted_seeds": counted,
-        "counted_by": "technician",
-        "counted_date": "2026-05-22",
-    }
-    return record_count(store, audit_id, **merged(fields, overrides)).id  # type: ignore[arg-type]
+count = maker(
+    record_count,
+    "audit_id",
+    "lot_id",
+    "counted_seeds",
+    positional=1,
+    counted_by="technician",
+    counted_date="2026-05-22",
+)
 
 
 def resolve(store: Store, audit_id: int, lot_id: int, resolution: str, note: str) -> object:

@@ -25,7 +25,6 @@ from sementa.viability import ViabilityTest, get_test
 _TEMPERATURE_REQUIRED = ("stratification", "heat")
 
 
-@dataclasses.dataclass(frozen=True)
 class DormancyTreatment(TimestampedRecord):
     lot_id: int
     treatment_date: datetime.date

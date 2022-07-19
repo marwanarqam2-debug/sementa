@@ -9,17 +9,15 @@ the regeneration grow-out they were scored in, tying phenotype back
 to the exact seed generation that produced it.
 """
 
-import dataclasses
 import datetime
 
 from sementa import declarations, validation
-from sementa.accessions import get_accession
-from sementa.errors import ConflictError, RuleRefusedError, ValidationError
+from sementa.accessions import get_accession, require_live_accession
+from sementa.errors import ConflictError, ValidationError
 from sementa.records import TimestampedRecord
 from sementa.store import Store, make_code_getter, make_getter, make_lister
 
 
-@dataclasses.dataclass(frozen=True)
 class TraitDefinition(TimestampedRecord):
     code: str
     name: str
@@ -37,7 +35,6 @@ class TraitDefinition(TimestampedRecord):
         return data
 
 
-@dataclasses.dataclass(frozen=True)
 class Observation(TimestampedRecord):
     accession_id: int
     trait_id: int
@@ -85,11 +82,16 @@ def define_trait(
         if clean_unit or minimum is not None or maximum is not None:
             raise ValidationError("a qualitative trait has a scale, not a unit or range")
     values = {
-        "name": validation.require_text("name", name, max_length=160),
-        "trait_type": kind,
-        "unit": clean_unit,
-        "minimum_value": minimum,
-        "maximum_value": maximum,
+        **validation.field_values(
+            "name:text160 trait_type@TRAIT_TYPES unit:opt40"
+            " minimum_value:opt-num-1000000000..1000000000"
+            " maximum_value:opt-num-1000000000..1000000000",
+            name=name,
+            trait_type=kind,
+            unit=clean_unit,
+            minimum_value=minimum,
+            maximum_value=maximum,
+        ),
         "is_core": 1 if is_core else 0,
     }
     with store.transaction():
@@ -145,24 +147,22 @@ def record_observation(
     observed = validation.parse_past_date("observed_date", observed_date, today)
     clean_text = validation.optional_text("text_value", text_value, max_length=80)
     values: dict[str, object] = {
-        "accession_id": validation.require_int("accession_id", accession_id, minimum=1),
-        "trait_id": validation.require_int("trait_id", trait_id, minimum=1),
+        **validation.field_values(
+            "accession_id:int1 trait_id:int1 sample_size:int1..100000"
+            " observer:text120 method:opt160",
+            accession_id=accession_id,
+            trait_id=trait_id,
+            sample_size=sample_size,
+            observer=observer,
+            method=method,
+        ),
         "cycle_id": cycle_id,
         "observed_date": observed.isoformat(),
         "numeric_value": None,
         "text_value": "",
-        "sample_size": validation.require_int(
-            "sample_size", sample_size, minimum=1, maximum=100000
-        ),
-        "observer": validation.require_text("observer", observer, max_length=120),
-        "method": validation.optional_text("method", method, max_length=160),
     }
     with store.transaction():
-        accession = get_accession(store, accession_id)
-        if accession.status == "deaccessioned":
-            raise RuleRefusedError(
-                f"accession {accession.number} is deaccessioned and cannot be scored"
-            )
+        accession = require_live_accession(store, accession_id, "and cannot be scored")
         trait = get_trait(store, trait_id)
         if trait.trait_type == "quantitative":
             if clean_text:
@@ -193,9 +193,9 @@ def record_observation(
                     f"cycle {cycle['code']} grew accession {cycle['accession_id']},"
                     f" not {accession_id}"
                 )
-        duplicate = store.fetch_one(
-            "SELECT id FROM characterization_observations"
-            " WHERE accession_id = ? AND trait_id = ? AND observed_date = ? AND observer = ?"
+        duplicate = store.count(
+            "characterization_observations",
+            "accession_id = ? AND trait_id = ? AND observed_date = ? AND observer = ?"
             " AND numeric_value IS ? AND text_value = ?",
             (
                 accession_id,
@@ -206,7 +206,7 @@ def record_observation(
                 values["text_value"],
             ),
         )
-        if duplicate is not None:
+        if duplicate:
             raise ConflictError(
                 f"identical observation already recorded for accession {accession.number}"
                 f" trait {trait.code} on {observed} by {values['observer']}"

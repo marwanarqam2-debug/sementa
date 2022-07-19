@@ -4,32 +4,24 @@ import pathlib
 
 import pytest
 
-from conftest import TODAY, make_donor, run, run_json, run_ok, run_ok_line
+from conftest import TODAY, make_donor, maker, run, run_json, run_ok, run_ok_line
 from sementa import agreements, safety
 from sementa.errors import NotFoundError, RuleRefusedError, ValidationError
 from sementa.parties import create_recipient
 from sementa.store import Store
 
-
-def make_agreement(store: Store, donor_id: int, **overrides: object) -> int:
-    fields: dict[str, object] = {
-        "code": "AGR-1",
-        "party_kind": "donor",
-        "party_id": donor_id,
-        "kind": "material_transfer",
-    }
-    fields.update(overrides)
-    return agreements.create_agreement(store, **fields).id  # type: ignore[arg-type]
+make_agreement = maker(
+    agreements.create_agreement,
+    "party_id",
+    code="AGR-1",
+    party_kind="donor",
+    kind="material_transfer",
+)
 
 
 def signed_agreement(store: Store, donor_id: int, **overrides: object) -> int:
-    fields: dict[str, object] = {
-        "status": "signed",
-        "signed_date": "2026-01-01",
-        "expiry_date": "2027-01-01",
-    }
-    fields.update(overrides)
-    return make_agreement(store, donor_id, **fields)
+    fields = dict(status="signed", signed_date="2026-01-01", expiry_date="2027-01-01")
+    return make_agreement(store, donor_id, **{**fields, **overrides})
 
 
 def test_create_draft_sign_and_party_views(store: Store) -> None:

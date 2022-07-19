@@ -7,7 +7,10 @@ who owns it, and what is slipping?" in one place. ``generate_tasks``
 materialises those due lists as tasks with a dedupe key per
 (kind, entity, due date), so regenerating is idempotent and a
 completed task is not resurrected for the same due date. Manual
-tasks sit in the same queue with the same lifecycle.
+tasks sit in the same queue with the same lifecycle. Overdue
+processing batches join generation as manual-kind tasks deduped by
+batch code, since the task-kind vocabulary predates processing and
+the batch itself remains the record of the work.
 """
 
 import dataclasses
@@ -19,6 +22,7 @@ from sementa import (
     health_reports,
     inventory_variance,
     permits,
+    processing,
     reports,
     safety,
     validation,
@@ -29,7 +33,6 @@ from sementa.records import TimestampedRecord
 from sementa.store import Store, make_getter, make_lister
 
 
-@dataclasses.dataclass(frozen=True)
 class WorkTask(TimestampedRecord):
     code: str
     kind: str
@@ -102,10 +105,9 @@ def create_task(
         "dedupe_key": None,
         "completed_date": None,
     }
-    with store.transaction():
-        task_id = store.create_coded_record(
-            "work_tasks", code or _next_code(store), values, "work task", "task.create", "work_task"
-        )
+    task_id = store.create_coded_record(
+        "work_tasks", code or _next_code(store), values, "work task", "task.create", "work_task"
+    )
     return get_task(store, task_id)
 
 
@@ -132,6 +134,12 @@ class _Candidate:
     entity_id: int
     due_date: datetime.date
     priority: str = ""
+    dedupe_suffix: str = ""
+
+    @property
+    def dedupe_key(self) -> str:
+        base = f"{self.kind}:{self.entity_id}:{self.due_date.isoformat()}"
+        return f"{base}:{self.dedupe_suffix}" if self.dedupe_suffix else base
 
 
 def _candidates(store: Store, today: datetime.date, horizon_days: int) -> list[_Candidate]:
@@ -214,7 +222,21 @@ def _candidates(store: Store, today: datetime.date, horizon_days: int) -> list[_
                 "",
             )
         )
-    return [_Candidate(*row) for row in rows]
+    candidates = [_Candidate(*row) for row in rows]
+    for row in processing.processing_queue(store, today=today):
+        if row["overdue"]:
+            candidates.append(
+                _Candidate(
+                    "manual",
+                    f"Process batch {row['code']} ({row['step']})"
+                    f" for {row['accession_number']}",
+                    "accession",
+                    int(str(row["accession_id"])),
+                    datetime.date.fromisoformat(str(row["planned_date"])),
+                    dedupe_suffix=f"processing:{row['code']}",
+                )
+            )
+    return candidates
 
 
 def generate_tasks(
@@ -228,31 +250,30 @@ def generate_tasks(
     as_of = validation.resolve_today(today)
     created: list[WorkTask] = []
     skipped = 0
-    with store.transaction():
-        for candidate in _candidates(store, as_of, horizon):
-            dedupe = f"{candidate.kind}:{candidate.entity_id}:{candidate.due_date.isoformat()}"
-            existing = store.fetch_one("SELECT id FROM work_tasks WHERE dedupe_key = ?", (dedupe,))
-            if existing is not None:
-                skipped += 1
-                continue
-            values = {
-                "kind": candidate.kind,
-                "title": candidate.title,
-                "entity_kind": candidate.entity_kind,
-                "entity_id": candidate.entity_id,
-                "due_date": candidate.due_date.isoformat(),
-                "priority": candidate.priority or priority_for(candidate.due_date, as_of),
-                "status": "open",
-                "assignee": "",
-                "source": "generated",
-                "dedupe_key": dedupe,
-                "notes": "",
-                "completed_date": None,
-            }
-            task_id = store.create_coded_record(
-                "work_tasks", _next_code(store), values, "work task", "task.generate", "work_task"
-            )
-            created.append(get_task(store, task_id))
+    for candidate in _candidates(store, as_of, horizon):
+        dedupe = candidate.dedupe_key
+        existing = store.fetch_one("SELECT id FROM work_tasks WHERE dedupe_key = ?", (dedupe,))
+        if existing is not None:
+            skipped += 1
+            continue
+        values = {
+            "kind": candidate.kind,
+            "title": candidate.title,
+            "entity_kind": candidate.entity_kind,
+            "entity_id": candidate.entity_id,
+            "due_date": candidate.due_date.isoformat(),
+            "priority": candidate.priority or priority_for(candidate.due_date, as_of),
+            "status": "open",
+            "assignee": "",
+            "source": "generated",
+            "dedupe_key": dedupe,
+            "notes": "",
+            "completed_date": None,
+        }
+        task_id = store.create_coded_record(
+            "work_tasks", _next_code(store), values, "work task", "task.generate", "work_task"
+        )
+        created.append(get_task(store, task_id))
     return {
         "created": [task.as_dict() for task in created],
         "created_count": len(created),
@@ -377,15 +398,6 @@ def workload(store: Store, *, today: datetime.date | None = None) -> dict[str, o
     """Open work by assignee, kind, priority, and due month."""
     as_of = validation.resolve_today(today)
 
-    def grouped(column: str) -> dict[str, int]:
-        return {
-            str(row["bucket"]): int(str(row["n"]))
-            for row in store.query_dicts(
-                f"SELECT {column} AS bucket, COUNT(*) AS n FROM work_tasks"  # noqa: S608
-                " WHERE status IN ('open','in_progress') GROUP BY bucket"
-            )
-        }
-
     months = {
         str(row["bucket"]): int(str(row["n"]))
         for row in store.query_dicts(
@@ -394,13 +406,15 @@ def workload(store: Store, *, today: datetime.date | None = None) -> dict[str, o
         )
     }
     overdue = overdue_tasks(store, today=as_of)
-    by_assignee, by_kind = grouped("assignee"), grouped("kind")
+    open_where = "status IN ('open','in_progress')"
+    by_assignee = store.grouped_counts("work_tasks", "assignee", open_where)
+    by_kind = store.grouped_counts("work_tasks", "kind", open_where)
     return {
         "as_of": as_of.isoformat(),
         "open_total": sum(by_kind.values()),
         "by_assignee": by_assignee,
         "by_kind": by_kind,
-        "by_priority": grouped("priority"),
+        "by_priority": store.grouped_counts("work_tasks", "priority", open_where),
         "due_by_month": months,
         "overdue_count": len(overdue),
         "unassigned": by_assignee.get("", 0),
@@ -410,11 +424,10 @@ def workload(store: Store, *, today: datetime.date | None = None) -> dict[str, o
 def schedule_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[str, object]:
     load = workload(store, today=today)
     overdue = overdue_tasks(store, today=today)
-    attention: list[str] = []
-    if overdue:
-        attention.append(f"{len(overdue)} task(s) overdue")
-    if load["unassigned"]:
-        attention.append(f"{load['unassigned']} open task(s) unassigned")
+    attention = validation.attention_lines(
+        (len(overdue), "{n} task(s) overdue"),
+        (int(str(load["unassigned"])), "{n} open task(s) unassigned"),
+    )
     return {
         "workload": load,
         "overdue": overdue,

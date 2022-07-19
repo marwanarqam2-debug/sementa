@@ -13,7 +13,7 @@ import functools
 import typing
 
 from sementa import declarations
-from sementa.errors import ConflictError
+from sementa.errors import ConflictError, RuleRefusedError
 from sementa.records import RecordT, TimestampedRecord, record_from_row
 from sementa.store import Store, make_lister
 from sementa.validation import field_values, require_choice, require_code
@@ -53,10 +53,9 @@ def create_party(
         spec.type_field: require_choice(spec.type_field, party_type, spec.type_choices),
         spec.status_field: require_choice(spec.status_field, status_value, spec.status_choices),
     }
-    with store.transaction():
-        party_id = store.create_coded_record(
-            spec.table, code, values, spec.entity, f"{spec.entity}.create"
-        )
+    party_id = store.create_coded_record(
+        spec.table, code, values, spec.entity, f"{spec.entity}.create"
+    )
     return get_party(store, party_id, spec=spec, record_type=record_type)
 
 
@@ -113,7 +112,6 @@ DONOR_SPEC = PartySpec(
 )
 
 
-@dataclasses.dataclass(frozen=True)
 class Donor(TimestampedRecord):
     code: str
     name: str
@@ -172,7 +170,6 @@ RECIPIENT_SPEC = PartySpec(
 )
 
 
-@dataclasses.dataclass(frozen=True)
 class Recipient(TimestampedRecord):
     code: str
     name: str
@@ -210,6 +207,14 @@ get_recipient = functools.partial(get_party, spec=RECIPIENT_SPEC, record_type=Re
 get_recipient_by_code = functools.partial(
     get_party_by_code, spec=RECIPIENT_SPEC, record_type=Recipient
 )
+
+
+def require_active_recipient(store: Store, recipient_id: int) -> Recipient:
+    """The recipient, unless suspended -- distribution refuses those."""
+    recipient = get_recipient(store, recipient_id)
+    if recipient.status != "active":
+        raise RuleRefusedError(f"recipient {recipient.code} is {recipient.status}")
+    return recipient
 
 
 list_recipients = make_lister(

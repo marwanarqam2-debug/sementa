@@ -132,3 +132,15 @@ def test_owner_only_file_helpers(tmp_path: pathlib.Path) -> None:
     assert stat.S_IMODE(fresh.stat().st_mode) == 0o600
     with pytest.raises(FileExistsError):
         create_owner_only_file(fresh)
+
+
+def test_count_and_grouped_counts(store: Store, seeded_ids: dict[str, int]) -> None:
+    assert store.count("seed_lots") == 1
+    assert store.count("seed_lots", "status = ?", ("available",)) == 1
+    assert store.count("seed_lots", "status = ?", ("discarded",)) == 0
+    assert store.grouped_counts("seed_lots", "status") == {"available": 1}
+    assert store.grouped_counts("accessions", "status", "status = 'active'") == {"active": 1}
+    with pytest.raises(StoreError):
+        store.count("seed_lots; DROP TABLE seed_lots")
+    with pytest.raises(StoreError):
+        store.grouped_counts("seed_lots", "status; DROP TABLE seed_lots")

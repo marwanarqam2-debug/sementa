@@ -334,3 +334,33 @@ workload` breaks open work down by assignee, kind, priority, and due
 month, and `schedule capacity --weeks N --weekly-capacity N`
 buckets open tasks by due week (overdue work lands in the first
 week) and flags weeks over capacity.
+
+## Seed processing
+
+Intake seed becomes storable seed through recorded batches.
+`processing plan --code CODE --accession-id ID --step STEP
+--planned-date DATE --input-seeds N` plans a cleaning, drying,
+sorting, treatment, or packaging batch (optional `--lot-id`,
+`--moisture-before`, `--purity-before`, `--equipment`, `--operator`,
+`--notes`). `processing start ID` begins it and `processing
+complete ID` finishes it with measurements: `--output-seeds`,
+`--moisture-after`, `--purity-after`, `--completed-date`. Completion
+is step-aware -- drying must report final moisture and actually
+reduce it, cleaning and sorting must report output and purity
+without purity loss, and output never exceeds input. `processing
+fail ID --reason ...` records a failure, and `processing replan ID
+--code NEW --planned-date DATE` plans a traced replacement.
+`processing queue` lists planned and in-progress batches with
+lateness (exit 1 while any overdue), `processing
+moisture-risks` lists base-stored lots whose accession has no
+completed drying at or under the 8% moisture target (exit 1 while
+any), and `processing dashboard` combines both. Analytics:
+`processing yields` (yield and quality change by step), `processing
+timeline ACCESSION_ID` and `processing next-step ACCESSION_ID`,
+`processing throughput` (per operator), `processing durations`,
+`processing families`, `processing moisture-trend --months N`,
+`processing failures`, `processing equipment`, `processing
+matrix`, and `processing history ID` for one batch's audit trail.
+`processing list` filters by `--status`, `--step`, `--accession-id`,
+and `--operator`; `processing show ID` shows yield, moisture
+change, purity gain, and drying-target outcome.
