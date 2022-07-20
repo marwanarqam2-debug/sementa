@@ -364,3 +364,30 @@ matrix`, and `processing history ID` for one batch's audit trail.
 `processing list` filters by `--status`, `--step`, `--accession-id`,
 and `--operator`; `processing show ID` shows yield, moisture
 change, purity gain, and drying-target outcome.
+
+## Equipment and calibration
+
+Measurements are only as trustworthy as the instruments behind them.
+`equipment register --code CODE --name NAME --kind KIND` registers a
+dryer, cleaner, sorter, balance, germinator, chamber sensor, freezer,
+or other item (optional `--location`, `--chamber-id`,
+`--acquired-date`, `--calibration-interval-days`, `--notes`).
+`equipment calibrate ID --calibrated-date DATE` records a calibration
+(optional `--result pass|adjusted|fail`, `--performed-by`,
+`--certificate-reference`, `--notes`) and derives the next due date
+from the item's interval; a failed calibration moves active
+equipment to maintenance immediately. `equipment status ID --status
+STATUS --reason ...` changes status -- retiring requires a reason,
+and retired equipment named on a new processing batch is refused.
+`equipment due --within-days N` lists items due or overdue (exit 1
+while any is overdue or never calibrated), `equipment dashboard`
+summarises registry health (exit 1 while attention is needed), and
+calibration-due items materialise in `schedule generate`.
+`equipment list` filters by `--status`, `--kind`, and
+`--chamber-id`; `equipment show ID`, `equipment calibrations ID`,
+`equipment calibration-status ID`, and `equipment history ID` show
+one item. `equipment processing-match` reconciles equipment names
+recorded on processing batches against the registry,
+`equipment sensors` reports chamber sensor coverage, and
+`equipment forecast --months N` buckets calibration workload by due
+month.

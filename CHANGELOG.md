@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.19.0] - 2023-12-22
+
+### Added
+
+- Equipment registry and calibration tracking (migration 16): items with kind, chamber link, status lifecycle, and calibration interval; calibration records derive next due date, failed calibration forces maintenance, retired equipment is refused on new processing batches, calibration-due work materialises in the schedule, plus due list, dashboard, history, processing-name matching, chamber sensor coverage, calibration forecast, outcomes, maintenance/certificate/location reports, and replacement candidates
+
+### Changed
+
+- @transactional decorator wraps 72 domain operations whole-function, deleting hand-opened transaction blocks; magic trailing commas dropped so signatures and calls pack instead of exploding; agreements and viability values move to field-spec validation
+
 ## [0.18.0] - 2023-12-22
 
 ### Added
