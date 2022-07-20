@@ -185,8 +185,7 @@ def test_attention_and_severity_helpers() -> None:
     assert attention_lines((0, "{n} silent"), (3, "{n} loud")) == ["3 loud"]
     assert attention_lines() == []
     ranked = severity_attention(
-        {"minor": 2, "major": 1, "quiet": 0},
-        {"minor": "low", "major": "high", "quiet": "medium"},
+        {"minor": 2, "major": 1, "quiet": 0}, {"minor": "low", "major": "high", "quiet": "medium"}
     )
     assert [row["check"] for row in ranked] == ["major", "minor"]
     assert ranked[0] == {"check": "major", "severity": "high", "count": 1}

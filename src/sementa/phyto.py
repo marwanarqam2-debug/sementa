@@ -13,7 +13,7 @@ import datetime
 from sementa import validation
 from sementa.errors import RuleRefusedError
 from sementa.records import TimestampedRecord
-from sementa.store import Store, make_getter, make_lister
+from sementa.store import Store, make_getter, make_lister, transactional
 
 
 class PhytoCertificate(TimestampedRecord):
@@ -28,6 +28,7 @@ class PhytoCertificate(TimestampedRecord):
         return self.status == "issued" and self.issued_date <= day <= self.expiry_date
 
 
+@transactional
 def issue_certificate(
     store: Store,
     *,
@@ -51,16 +52,15 @@ def issue_certificate(
         "expiry_date": expiry.isoformat(),
         "status": "issued",
     }
-    with store.transaction():
-        request = store.require_row("distribution request", "distribution_requests", request_id)
-        if request["status"] in ("shipped", "received", "rejected", "cancelled"):
-            raise RuleRefusedError(
-                f"request {request['code']} is {request['status']};"
-                " certificates are issued before shipment"
-            )
-        certificate_id = store.create_coded_record(
-            "phyto_certificates", code, values, "phyto certificate", "phyto.issue"
+    request = store.require_row("distribution request", "distribution_requests", request_id)
+    if request["status"] in ("shipped", "received", "rejected", "cancelled"):
+        raise RuleRefusedError(
+            f"request {request['code']} is {request['status']};"
+            " certificates are issued before shipment"
         )
+    certificate_id = store.create_coded_record(
+        "phyto_certificates", code, values, "phyto certificate", "phyto.issue"
+    )
     return get_certificate(store, certificate_id)
 
 
@@ -72,22 +72,17 @@ list_certificates = make_lister(
 )
 
 
+@transactional
 def revoke_certificate(store: Store, certificate_id: int, *, reason: str) -> PhytoCertificate:
     note = validation.require_reason(reason)
-    with store.transaction():
-        certificate = get_certificate(store, certificate_id)
-        if certificate.status != "issued":
-            raise RuleRefusedError(
-                f"certificate {certificate.code} is {certificate.status} and cannot be revoked"
-            )
-        store.status_update(
-            "phyto_certificates",
-            "revoked",
-            certificate_id,
-            "phyto.revoke",
-            "phyto_certificate",
-            note,
+    certificate = get_certificate(store, certificate_id)
+    if certificate.status != "issued":
+        raise RuleRefusedError(
+            f"certificate {certificate.code} is {certificate.status} and cannot be revoked"
         )
+    store.status_update(
+        "phyto_certificates", "revoked", certificate_id, "phyto.revoke", "phyto_certificate", note
+    )
     return get_certificate(store, certificate_id)
 
 

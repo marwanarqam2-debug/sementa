@@ -119,6 +119,9 @@ sementa --db collection.db --actor CUR-1 operator summary
   with step-aware completion (drying must reduce moisture, cleaning
   must not lose purity, output never exceeds input), yield and
   moisture-risk reporting for base storage.
+- Equipment: registry with calibration intervals; failed
+  calibration forces maintenance, retired equipment is refused on
+  processing batches, and calibration-due work joins the schedule.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

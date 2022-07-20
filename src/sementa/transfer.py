@@ -15,7 +15,7 @@ import sqlite3
 
 from sementa.accessions import create_accession
 from sementa.errors import SementaError, StoreError, ValidationError
-from sementa.store import Store, create_owner_only_file
+from sementa.store import Store, create_owner_only_file, transactional
 from sementa.taxa import find_taxon
 
 ACCESSION_COLUMNS = (
@@ -94,6 +94,7 @@ def _parse_optional_float(field: str, value: str) -> float | None:
         raise ValidationError(f"{field} must be a number: {text!r}") from None
 
 
+@transactional
 def import_accessions_csv(store: Store, text: str, *, donor_id: int | None = None) -> ImportResult:
     """Import accession rows; taxa must already exist (no silent creation)."""
     reader = csv.DictReader(io.StringIO(text))
@@ -111,33 +112,32 @@ def import_accessions_csv(store: Store, text: str, *, donor_id: int | None = Non
         raise ValidationError(f"missing import columns: {', '.join(missing)}")
     imported = 0
     errors: list[str] = []
-    with store.transaction():
-        for line_number, row in enumerate(reader, start=2):
-            store.execute("SAVEPOINT import_row")
-            try:
-                taxon = find_taxon(store, row["genus"] or "", row["species"] or "")
-                if taxon is None:
-                    raise ValidationError(f"unknown taxon: {row['genus']} {row['species']}")
-                create_accession(
-                    store,
-                    number=row["number"] or "",
-                    taxon_id=taxon.id,
-                    donor_id=donor_id,
-                    acquisition_source=(row.get("acquisition_source") or "exchange"),
-                    acquisition_date=row["acquisition_date"] or "",
-                    origin_country=row.get("origin_country") or "",
-                    biological_status=(row.get("biological_status") or "unknown"),
-                    collecting_number=row.get("collecting_number") or "",
-                    latitude=_parse_optional_float("latitude", row.get("latitude") or ""),
-                    longitude=_parse_optional_float("longitude", row.get("longitude") or ""),
-                )
-            except SementaError as exc:
-                store.execute("ROLLBACK TO import_row")
-                store.execute("RELEASE import_row")
-                errors.append(f"line {line_number}: {exc.message}")
-            else:
-                store.execute("RELEASE import_row")
-                imported += 1
+    for line_number, row in enumerate(reader, start=2):
+        store.execute("SAVEPOINT import_row")
+        try:
+            taxon = find_taxon(store, row["genus"] or "", row["species"] or "")
+            if taxon is None:
+                raise ValidationError(f"unknown taxon: {row['genus']} {row['species']}")
+            create_accession(
+                store,
+                number=row["number"] or "",
+                taxon_id=taxon.id,
+                donor_id=donor_id,
+                acquisition_source=(row.get("acquisition_source") or "exchange"),
+                acquisition_date=row["acquisition_date"] or "",
+                origin_country=row.get("origin_country") or "",
+                biological_status=(row.get("biological_status") or "unknown"),
+                collecting_number=row.get("collecting_number") or "",
+                latitude=_parse_optional_float("latitude", row.get("latitude") or ""),
+                longitude=_parse_optional_float("longitude", row.get("longitude") or ""),
+            )
+        except SementaError as exc:
+            store.execute("ROLLBACK TO import_row")
+            store.execute("RELEASE import_row")
+            errors.append(f"line {line_number}: {exc.message}")
+        else:
+            store.execute("RELEASE import_row")
+            imported += 1
     return ImportResult(imported=imported, failed=len(errors), errors=tuple(errors))
 
 

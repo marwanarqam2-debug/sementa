@@ -9,12 +9,13 @@ viability_analysis; this module owns the recorded result itself.
 
 import datetime
 import math
+import typing
 
 from sementa import declarations, validation
 from sementa.errors import ValidationError
 from sementa.lots import get_lot, require_sample_lot
 from sementa.records import TimestampedRecord, record_from_row
-from sementa.store import Store, make_getter, make_lister
+from sementa.store import Store, make_getter, make_lister, transactional
 
 
 class ViabilityTest(TimestampedRecord):
@@ -94,15 +95,13 @@ def sample_record_values(
     """
     return {
         **validation.field_values(
-            "lot_id:int1 analyst:text120 notes:opt",
-            lot_id=lot_id,
-            analyst=analyst,
-            notes=notes,
+            "lot_id:int1 analyst:text120 notes:opt", lot_id=lot_id, analyst=analyst, notes=notes
         ),
         "test_date": test_date.isoformat(),
     }
 
 
+@transactional
 def record_test(
     store: Store,
     *,
@@ -122,35 +121,39 @@ def record_test(
 ) -> ViabilityTest:
     tested_on = validation.parse_past_date("test_date", test_date, today)
     tested = validation.require_int("seeds_tested", seeds_tested, minimum=1)
-    counts = {
-        "normal_seedlings": validation.require_int("normal_seedlings", normal_seedlings, minimum=0),
-        "abnormal_seedlings": validation.require_int(
-            "abnormal_seedlings", abnormal_seedlings, minimum=0
+    counts = typing.cast(
+        dict[str, int],
+        validation.field_values(
+            "normal_seedlings:int0 abnormal_seedlings:int0 dormant_seeds:int0 dead_seeds:int0",
+            normal_seedlings=normal_seedlings,
+            abnormal_seedlings=abnormal_seedlings,
+            dormant_seeds=dormant_seeds,
+            dead_seeds=dead_seeds,
         ),
-        "dormant_seeds": validation.require_int("dormant_seeds", dormant_seeds, minimum=0),
-        "dead_seeds": validation.require_int("dead_seeds", dead_seeds, minimum=0),
-    }
+    )
     if sum(counts.values()) > tested:
         raise ValidationError(
             f"outcome counts sum to {sum(counts.values())}, more than" f" seeds_tested {tested}"
         )
     values = {
         **sample_record_values(lot_id, tested_on, analyst, notes),
-        "method": validation.require_choice("method", method, declarations.TEST_METHODS),
-        "purpose": validation.require_choice("purpose", purpose, declarations.TEST_PURPOSES),
-        "replicates": validation.require_int("replicates", replicates, minimum=1, maximum=16),
+        **validation.field_values(
+            "method@TEST_METHODS purpose@TEST_PURPOSES replicates:int1..16",
+            method=method,
+            purpose=purpose,
+            replicates=replicates,
+        ),
         "seeds_tested": tested,
         **counts,
     }
-    with store.transaction():
-        lot = require_sample_lot(store, lot_id, tested)
-        test_id = store.insert("viability_tests", values)
-        store.audit(
-            "viability.record",
-            "viability_test",
-            test_id,
-            f"lot={lot.code} germination={100.0 * counts['normal_seedlings'] / tested:.1f}%",
-        )
+    lot = require_sample_lot(store, lot_id, tested)
+    test_id = store.insert("viability_tests", values)
+    store.audit(
+        "viability.record",
+        "viability_test",
+        test_id,
+        f"lot={lot.code} germination={100.0 * counts['normal_seedlings'] / tested:.1f}%",
+    )
     return get_test(store, test_id)
 
 

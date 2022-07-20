@@ -15,7 +15,7 @@ import typing
 from sementa import declarations
 from sementa.errors import ConflictError, RuleRefusedError
 from sementa.records import RecordT, TimestampedRecord, record_from_row
-from sementa.store import Store, make_lister
+from sementa.store import Store, make_lister, transactional
 from sementa.validation import field_values, require_choice, require_code
 
 
@@ -72,31 +72,26 @@ def get_party_by_code(
     return record_from_row(record_type, row)
 
 
+@transactional
 def set_party_status(
-    store: Store,
-    party_id: int,
-    status_value: str,
-    *,
-    spec: PartySpec,
-    record_type: type[RecordT],
+    store: Store, party_id: int, status_value: str, *, spec: PartySpec, record_type: type[RecordT]
 ) -> RecordT:
     """Record a status change; the old value stays in the audit detail."""
     target = require_choice(spec.status_field, status_value, spec.status_choices)
-    with store.transaction():
-        party = get_party(store, party_id, spec=spec, record_type=record_type)
-        current = typing.cast(str, getattr(party, spec.status_field))
-        code = typing.cast(str, dataclasses.asdict(typing.cast(typing.Any, party))["code"])
-        if current == target:
-            raise ConflictError(f"{spec.entity} {code} {spec.status_label}is already {target}")
-        store.status_update(
-            spec.table,
-            target,
-            party_id,
-            spec.status_action,
-            spec.entity,
-            f"{current} -> {target}",
-            field=spec.status_field,
-        )
+    party = get_party(store, party_id, spec=spec, record_type=record_type)
+    current = typing.cast(str, getattr(party, spec.status_field))
+    code = typing.cast(str, dataclasses.asdict(typing.cast(typing.Any, party))["code"])
+    if current == target:
+        raise ConflictError(f"{spec.entity} {code} {spec.status_label}is already {target}")
+    store.status_update(
+        spec.table,
+        target,
+        party_id,
+        spec.status_action,
+        spec.entity,
+        f"{current} -> {target}",
+        field=spec.status_field,
+    )
     return get_party(store, party_id, spec=spec, record_type=record_type)
 
 

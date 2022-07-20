@@ -15,7 +15,7 @@ from sementa import declarations, validation
 from sementa.accessions import get_accession, require_live_accession
 from sementa.errors import ConflictError, ValidationError
 from sementa.records import TimestampedRecord
-from sementa.store import Store, make_code_getter, make_getter, make_lister
+from sementa.store import Store, make_code_getter, make_getter, make_lister, transactional
 
 
 class TraitDefinition(TimestampedRecord):
@@ -47,6 +47,7 @@ class Observation(TimestampedRecord):
     method: str
 
 
+@transactional
 def define_trait(
     store: Store,
     *,
@@ -94,14 +95,13 @@ def define_trait(
         ),
         "is_core": 1 if is_core else 0,
     }
-    with store.transaction():
-        trait_id = store.create_coded_record(
-            "trait_definitions", code, values, "trait", "trait.define", "trait_definition"
+    trait_id = store.create_coded_record(
+        "trait_definitions", code, values, "trait", "trait.define", "trait_definition"
+    )
+    for position, state in enumerate(scale):
+        store.insert(
+            "trait_scale_values", {"trait_id": trait_id, "value": state, "sort_order": position}
         )
-        for position, state in enumerate(scale):
-            store.insert(
-                "trait_scale_values", {"trait_id": trait_id, "value": state, "sort_order": position}
-            )
     return get_trait(store, trait_id)
 
 
@@ -130,6 +130,7 @@ list_traits = make_lister(
 )
 
 
+@transactional
 def record_observation(
     store: Store,
     *,
@@ -161,63 +162,62 @@ def record_observation(
         "numeric_value": None,
         "text_value": "",
     }
-    with store.transaction():
-        accession = require_live_accession(store, accession_id, "and cannot be scored")
-        trait = get_trait(store, trait_id)
-        if trait.trait_type == "quantitative":
-            if clean_text:
-                raise ValidationError(f"trait {trait.code} is quantitative; give numeric_value")
-            number = validation.optional_number(
-                "numeric_value",
-                numeric_value,
-                minimum=float(trait.minimum_value or 0.0),
-                maximum=float(trait.maximum_value or 0.0),
-            )
-            if number is None:
-                raise ValidationError(f"trait {trait.code} needs a numeric_value in {trait.unit}")
-            values["numeric_value"] = number
-        else:
-            if numeric_value is not None:
-                raise ValidationError(f"trait {trait.code} is qualitative; give text_value")
-            scale = trait_scale(store, trait_id)
-            if clean_text not in scale:
-                raise ValidationError(
-                    f"text_value must be one of {', '.join(scale)} for trait {trait.code}:"
-                    f" {clean_text!r}"
-                )
-            values["text_value"] = clean_text
-        if cycle_id is not None:
-            cycle = store.require_row("regeneration cycle", "regeneration_cycles", cycle_id)
-            if int(cycle["accession_id"]) != accession_id:
-                raise ValidationError(
-                    f"cycle {cycle['code']} grew accession {cycle['accession_id']},"
-                    f" not {accession_id}"
-                )
-        duplicate = store.count(
-            "characterization_observations",
-            "accession_id = ? AND trait_id = ? AND observed_date = ? AND observer = ?"
-            " AND numeric_value IS ? AND text_value = ?",
-            (
-                accession_id,
-                trait_id,
-                observed.isoformat(),
-                values["observer"],
-                values["numeric_value"],
-                values["text_value"],
-            ),
+    accession = require_live_accession(store, accession_id, "and cannot be scored")
+    trait = get_trait(store, trait_id)
+    if trait.trait_type == "quantitative":
+        if clean_text:
+            raise ValidationError(f"trait {trait.code} is quantitative; give numeric_value")
+        number = validation.optional_number(
+            "numeric_value",
+            numeric_value,
+            minimum=float(trait.minimum_value or 0.0),
+            maximum=float(trait.maximum_value or 0.0),
         )
-        if duplicate:
-            raise ConflictError(
-                f"identical observation already recorded for accession {accession.number}"
-                f" trait {trait.code} on {observed} by {values['observer']}"
+        if number is None:
+            raise ValidationError(f"trait {trait.code} needs a numeric_value in {trait.unit}")
+        values["numeric_value"] = number
+    else:
+        if numeric_value is not None:
+            raise ValidationError(f"trait {trait.code} is qualitative; give text_value")
+        scale = trait_scale(store, trait_id)
+        if clean_text not in scale:
+            raise ValidationError(
+                f"text_value must be one of {', '.join(scale)} for trait {trait.code}:"
+                f" {clean_text!r}"
             )
-        observation_id = store.create_record(
-            "characterization_observations",
-            values,
-            "characterization.observe",
-            "accession",
-            f"trait={trait.code} date={observed}",
+        values["text_value"] = clean_text
+    if cycle_id is not None:
+        cycle = store.require_row("regeneration cycle", "regeneration_cycles", cycle_id)
+        if int(cycle["accession_id"]) != accession_id:
+            raise ValidationError(
+                f"cycle {cycle['code']} grew accession {cycle['accession_id']},"
+                f" not {accession_id}"
+            )
+    duplicate = store.count(
+        "characterization_observations",
+        "accession_id = ? AND trait_id = ? AND observed_date = ? AND observer = ?"
+        " AND numeric_value IS ? AND text_value = ?",
+        (
+            accession_id,
+            trait_id,
+            observed.isoformat(),
+            values["observer"],
+            values["numeric_value"],
+            values["text_value"],
+        ),
+    )
+    if duplicate:
+        raise ConflictError(
+            f"identical observation already recorded for accession {accession.number}"
+            f" trait {trait.code} on {observed} by {values['observer']}"
         )
+    observation_id = store.create_record(
+        "characterization_observations",
+        values,
+        "characterization.observe",
+        "accession",
+        f"trait={trait.code} date={observed}",
+    )
     return store.record("characterization_observations", "observation", Observation, observation_id)
 
 

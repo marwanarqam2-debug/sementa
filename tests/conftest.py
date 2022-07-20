@@ -82,19 +82,10 @@ make_chamber = maker(
     capacity_lots=100,
 )
 make_accession = maker(
-    create_accession,
-    "taxon_id",
-    "donor_id",
-    number="ACC-0001",
-    acquisition_date="2022-01-15",
+    create_accession, "taxon_id", "donor_id", number="ACC-0001", acquisition_date="2022-01-15"
 )
 make_lot = maker(
-    create_lot,
-    "accession_id",
-    "chamber_id",
-    code="LOT-1",
-    harvest_year=2025,
-    quantity_seeds=5000,
+    create_lot, "accession_id", "chamber_id", code="LOT-1", harvest_year=2025, quantity_seeds=5000
 )
 
 

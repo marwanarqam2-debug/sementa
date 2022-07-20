@@ -23,7 +23,7 @@ import datetime
 from sementa import chambers, declarations, validation
 from sementa.errors import ConflictError
 from sementa.records import TimestampedRecord
-from sementa.store import Store, make_code_getter, make_getter, make_lister, utc_now
+from sementa.store import Store, make_code_getter, make_getter, make_lister, transactional, utc_now
 
 
 class InventoryAudit(TimestampedRecord):
@@ -85,6 +85,7 @@ def _require_countable_chamber(store: Store, chamber_id: int | None) -> None:
     chambers.require_live_chamber(store, chamber_id, "and cannot be audited")
 
 
+@transactional
 def plan_audit(
     store: Store,
     *,
@@ -113,11 +114,10 @@ def plan_audit(
         "completed_date": None,
         "waiver_reason": "",
     }
-    with store.transaction():
-        _require_countable_chamber(store, chamber_id)
-        audit_id = store.create_coded_record(
-            "inventory_audits", code, values, "inventory audit", "inventory.plan", "inventory_audit"
-        )
+    _require_countable_chamber(store, chamber_id)
+    audit_id = store.create_coded_record(
+        "inventory_audits", code, values, "inventory audit", "inventory.plan", "inventory_audit"
+    )
     return get_audit(store, audit_id)
 
 
@@ -163,6 +163,7 @@ def _refuse_overlapping_count(store: Store, audit: InventoryAudit) -> None:
         )
 
 
+@transactional
 def start_audit(
     store: Store, audit_id: int, *, started_date: str, today: datetime.date | None = None
 ) -> InventoryAudit:
@@ -174,53 +175,51 @@ def start_audit(
     and complete: confirming a chamber is empty is a real count.
     """
     started = validation.parse_past_date("started_date", started_date, today)
-    with store.transaction():
-        audit = get_audit(store, audit_id)
-        require_audit_transition(audit, "counting")
-        _require_countable_chamber(store, audit.chamber_id)
-        _refuse_overlapping_count(store, audit)
-        cursor = store.execute(
-            "INSERT INTO audit_counts (audit_id, lot_id, expected_seeds, counted_seeds,"
-            " counted_by, counted_date, resolution, resolution_note, created_at)"
-            " SELECT ?, id, quantity_seeds, NULL, '', NULL, 'unresolved', '', ?"
-            " FROM seed_lots WHERE status IN (?, ?) AND (? IS NULL OR chamber_id = ?)",
-            (
-                audit_id,
-                utc_now(),
-                declarations.LIVE_LOT_STATUSES[0],
-                declarations.LIVE_LOT_STATUSES[1],
-                audit.chamber_id,
-                audit.chamber_id,
-            ),
-        )
-        store.execute(
-            "UPDATE inventory_audits SET status = 'counting', started_date = ? WHERE id = ?",
-            (started.isoformat(), audit_id),
-        )
-        store.audit(
-            "inventory.start",
-            "inventory_audit",
+    audit = get_audit(store, audit_id)
+    require_audit_transition(audit, "counting")
+    _require_countable_chamber(store, audit.chamber_id)
+    _refuse_overlapping_count(store, audit)
+    cursor = store.execute(
+        "INSERT INTO audit_counts (audit_id, lot_id, expected_seeds, counted_seeds,"
+        " counted_by, counted_date, resolution, resolution_note, created_at)"
+        " SELECT ?, id, quantity_seeds, NULL, '', NULL, 'unresolved', '', ?"
+        " FROM seed_lots WHERE status IN (?, ?) AND (? IS NULL OR chamber_id = ?)",
+        (
             audit_id,
-            f"{audit.status} -> counting: {cursor.rowcount} lots snapshotted"
-            f" scope={audit.scope}",
-        )
+            utc_now(),
+            declarations.LIVE_LOT_STATUSES[0],
+            declarations.LIVE_LOT_STATUSES[1],
+            audit.chamber_id,
+            audit.chamber_id,
+        ),
+    )
+    store.execute(
+        "UPDATE inventory_audits SET status = 'counting', started_date = ? WHERE id = ?",
+        (started.isoformat(), audit_id),
+    )
+    store.audit(
+        "inventory.start",
+        "inventory_audit",
+        audit_id,
+        f"{audit.status} -> counting: {cursor.rowcount} lots snapshotted" f" scope={audit.scope}",
+    )
     return get_audit(store, audit_id)
 
 
+@transactional
 def cancel_audit(store: Store, audit_id: int, *, reason: str) -> InventoryAudit:
     """Cancel a planned or counting audit; its snapshot stays as evidence."""
     note = validation.require_reason(reason)
-    with store.transaction():
-        audit = get_audit(store, audit_id)
-        require_audit_transition(audit, "cancelled")
-        store.status_update(
-            "inventory_audits",
-            "cancelled",
-            audit_id,
-            "inventory.cancel",
-            "inventory_audit",
-            f"{audit.status} -> cancelled: {note}",
-        )
+    audit = get_audit(store, audit_id)
+    require_audit_transition(audit, "cancelled")
+    store.status_update(
+        "inventory_audits",
+        "cancelled",
+        audit_id,
+        "inventory.cancel",
+        "inventory_audit",
+        f"{audit.status} -> cancelled: {note}",
+    )
     return get_audit(store, audit_id)
 
 

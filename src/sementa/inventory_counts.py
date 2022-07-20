@@ -18,17 +18,12 @@ from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.inventory import AuditCount, InventoryAudit, get_audit, require_audit_transition
 from sementa.lots import get_lot
 from sementa.records import record_from_row
-from sementa.store import Store, make_child_lister, make_getter
+from sementa.store import Store, make_child_lister, make_getter, transactional
 
 get_audit_count = make_getter("audit_counts", "audit count", AuditCount)
 
 counts_for_audit = make_child_lister(
-    "audit_counts",
-    AuditCount,
-    "inventory_audits",
-    "inventory audit",
-    "audit_id",
-    "lot_id, id",
+    "audit_counts", AuditCount, "inventory_audits", "inventory audit", "audit_id", "lot_id, id"
 )
 
 
@@ -48,6 +43,7 @@ def count_for_lot(store: Store, audit: InventoryAudit, lot_id: int) -> AuditCoun
     return record_from_row(AuditCount, row)
 
 
+@transactional
 def record_count(
     store: Store,
     audit_id: int,
@@ -71,38 +67,36 @@ def record_count(
     counted = validation.require_int("counted_seeds", counted_seeds, minimum=0)
     counter = validation.require_text("counted_by", counted_by, max_length=120)
     counted_on = validation.parse_past_date("counted_date", counted_date, today)
-    with store.transaction():
-        audit = get_audit(store, audit_id)
-        if audit.status != "counting":
-            raise RuleRefusedError(
-                f"audit {audit.code} is {audit.status} and is not accepting counts"
-            )
-        if audit.started_date is not None and counted_on < audit.started_date:
-            raise ValidationError(
-                f"counted_date {counted_on} predates audit start {audit.started_date}"
-            )
-        existing = count_for_lot(store, audit, lot_id)
-        if existing.resolution in ("accepted", "adjusted"):
-            raise ConflictError(
-                f"lot {get_lot(store, lot_id).code} variance in audit {audit.code}"
-                f" is already {existing.resolution} and cannot be recounted"
-            )
-        store.execute(
-            "UPDATE audit_counts SET counted_seeds = ?, counted_by = ?, counted_date = ?,"
-            " resolution = 'unresolved', resolution_note = '' WHERE id = ?",
-            (counted, counter, counted_on.isoformat(), existing.id),
+    audit = get_audit(store, audit_id)
+    if audit.status != "counting":
+        raise RuleRefusedError(f"audit {audit.code} is {audit.status} and is not accepting counts")
+    if audit.started_date is not None and counted_on < audit.started_date:
+        raise ValidationError(
+            f"counted_date {counted_on} predates audit start {audit.started_date}"
         )
-        recount = " recount" if existing.counted_seeds is not None else ""
-        store.audit(
-            "inventory.count",
-            "inventory_audit",
-            audit_id,
-            f"lot {get_lot(store, lot_id).code} expected {existing.expected_seeds}"
-            f" counted {counted} by {counter}{recount}",
+    existing = count_for_lot(store, audit, lot_id)
+    if existing.resolution in ("accepted", "adjusted"):
+        raise ConflictError(
+            f"lot {get_lot(store, lot_id).code} variance in audit {audit.code}"
+            f" is already {existing.resolution} and cannot be recounted"
         )
+    store.execute(
+        "UPDATE audit_counts SET counted_seeds = ?, counted_by = ?, counted_date = ?,"
+        " resolution = 'unresolved', resolution_note = '' WHERE id = ?",
+        (counted, counter, counted_on.isoformat(), existing.id),
+    )
+    recount = " recount" if existing.counted_seeds is not None else ""
+    store.audit(
+        "inventory.count",
+        "inventory_audit",
+        audit_id,
+        f"lot {get_lot(store, lot_id).code} expected {existing.expected_seeds}"
+        f" counted {counted} by {counter}{recount}",
+    )
     return get_audit_count(store, existing.id)
 
 
+@transactional
 def complete_audit(
     store: Store,
     audit_id: int,
@@ -121,32 +115,29 @@ def complete_audit(
     """
     completed = validation.parse_past_date("completed_date", completed_date, today)
     waiver = validation.optional_text("waiver_reason", waiver_reason, max_length=300)
-    with store.transaction():
-        audit = get_audit(store, audit_id)
-        require_audit_transition(audit, "completed")
-        if audit.started_date is not None and completed < audit.started_date:
-            raise ValidationError(
-                f"completed_date {completed} predates audit start {audit.started_date}"
-            )
-        uncounted = store.count(
-            "audit_counts", "audit_id = ? AND counted_seeds IS NULL", (audit_id,)
+    audit = get_audit(store, audit_id)
+    require_audit_transition(audit, "completed")
+    if audit.started_date is not None and completed < audit.started_date:
+        raise ValidationError(
+            f"completed_date {completed} predates audit start {audit.started_date}"
         )
-        if uncounted and not waiver:
-            raise RuleRefusedError(
-                f"audit {audit.code} has {uncounted} uncounted lot(s);"
-                " count them or record a waiver reason"
-            )
-        if waiver and not uncounted:
-            raise ValidationError(
-                f"audit {audit.code} has no uncounted lots; a waiver reason does not apply"
-            )
-        store.execute(
-            "UPDATE inventory_audits SET status = 'completed', completed_date = ?,"
-            " waiver_reason = ? WHERE id = ?",
-            (completed.isoformat(), waiver, audit_id),
+    uncounted = store.count("audit_counts", "audit_id = ? AND counted_seeds IS NULL", (audit_id,))
+    if uncounted and not waiver:
+        raise RuleRefusedError(
+            f"audit {audit.code} has {uncounted} uncounted lot(s);"
+            " count them or record a waiver reason"
         )
-        detail = f"{audit.status} -> completed"
-        if uncounted:
-            detail += f": {uncounted} uncounted waived: {waiver}"
-        store.audit("inventory.complete", "inventory_audit", audit_id, detail)
+    if waiver and not uncounted:
+        raise ValidationError(
+            f"audit {audit.code} has no uncounted lots; a waiver reason does not apply"
+        )
+    store.execute(
+        "UPDATE inventory_audits SET status = 'completed', completed_date = ?,"
+        " waiver_reason = ? WHERE id = ?",
+        (completed.isoformat(), waiver, audit_id),
+    )
+    detail = f"{audit.status} -> completed"
+    if uncounted:
+        detail += f": {uncounted} uncounted waived: {waiver}"
+    store.audit("inventory.complete", "inventory_audit", audit_id, detail)
     return get_audit(store, audit_id)

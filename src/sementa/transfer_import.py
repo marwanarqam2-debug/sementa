@@ -52,7 +52,11 @@ class ImportReport(transfer.PartialImport):
 
 @contextlib.contextmanager
 def _dry_run_scope(store: Store, dry_run: bool) -> Iterator[None]:
-    """Run writes, then roll them back if this is only a rehearsal."""
+    """Run writes, then roll them back if this is only a rehearsal.
+
+    Not @transactional: the decorator would wrap the generator
+    function and exit the transaction before the body runs.
+    """
     with store.transaction():
         store.execute("SAVEPOINT import_dry_run")
         try:

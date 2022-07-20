@@ -161,3 +161,14 @@ def test_generate_includes_overdue_processing(store: Store, seeded_ids: dict[str
     assert any("Process batch PRC-1 (drying)" in title for title in titles)
     again = scheduling.generate_tasks(store)
     assert again["created_count"] == 0
+
+
+def test_generate_includes_calibration_due(store: Store) -> None:
+    from sementa import equipment
+
+    equipment.register_equipment(store, code="BAL-1", name="Balance", kind="balance")
+    result = scheduling.generate_tasks(store)
+    titles = [task["title"] for task in result["created"]]
+    assert any("Calibrate equipment BAL-1 (balance)" in title for title in titles)
+    again = scheduling.generate_tasks(store)
+    assert again["created_count"] == 0

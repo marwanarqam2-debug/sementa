@@ -235,3 +235,20 @@ PROCESSING_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "failed": (),
 }
 DRYING_TARGET_MOISTURE = 8.0
+
+# Equipment registry and calibration. Processing batches record
+# equipment by name; the registry gives that name a status and a
+# calibration clock, so a dryer running past its calibration due
+# date is visible before its moisture readings are trusted.
+EQUIPMENT_KINDS = (
+    "dryer",
+    "cleaner",
+    "sorter",
+    "balance",
+    "germinator",
+    "chamber_sensor",
+    "freezer",
+    "other",
+)
+EQUIPMENT_STATUSES = ("active", "maintenance", "retired")
+CALIBRATION_RESULTS = ("pass", "adjusted", "fail")

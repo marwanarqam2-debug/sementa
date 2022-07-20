@@ -12,7 +12,7 @@ import datetime
 from sementa import declarations, validation
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord, record_from_row
-from sementa.store import Store, make_getter, make_lister
+from sementa.store import Store, make_getter, make_lister, transactional
 
 
 class Accession(TimestampedRecord):
@@ -31,6 +31,7 @@ class Accession(TimestampedRecord):
     deaccession_reason: str
 
 
+@transactional
 def create_accession(
     store: Store,
     *,
@@ -76,26 +77,19 @@ def create_accession(
         "status": "active",
         "deaccession_reason": "",
     }
-    with store.transaction():
-        # Reference checks re-read inside the write lock so a concurrent
-        # delete cannot slip between check and insert.
-        store.require_row("taxon", "taxa", checked_taxon_id)
-        if donor_id is not None:
-            store.require_row("donor", "donors", donor_id)
-        if mission_id is not None:
-            store.require_row("mission", "missions", mission_id)
-        duplicate = store.fetch_one(
-            "SELECT id FROM accessions WHERE number = ?", (values["number"],)
-        )
-        if duplicate is not None:
-            raise ConflictError(f"accession number already exists: {values['number']}")
-        accession_id = store.create_record(
-            "accessions",
-            values,
-            "accession.create",
-            "accession",
-            f"number={values['number']}",
-        )
+    # Reference checks re-read inside the write lock so a concurrent
+    # delete cannot slip between check and insert.
+    store.require_row("taxon", "taxa", checked_taxon_id)
+    if donor_id is not None:
+        store.require_row("donor", "donors", donor_id)
+    if mission_id is not None:
+        store.require_row("mission", "missions", mission_id)
+    duplicate = store.fetch_one("SELECT id FROM accessions WHERE number = ?", (values["number"],))
+    if duplicate is not None:
+        raise ConflictError(f"accession number already exists: {values['number']}")
+    accession_id = store.create_record(
+        "accessions", values, "accession.create", "accession", f"number={values['number']}"
+    )
     return get_accession(store, accession_id)
 
 
@@ -132,44 +126,44 @@ list_accessions = make_lister(
 )
 
 
+@transactional
 def set_accession_status(
     store: Store, accession_id: int, status: str, reason: str = ""
 ) -> Accession:
     """Quarantine/release/deaccession with the reason kept on the record."""
     target = validation.require_choice("status", status, declarations.ACCESSION_STATUSES)
-    with store.transaction():
-        if target == "deaccessioned":
-            store.require_privileged("deaccession an accession")
-        accession = get_accession(store, accession_id)
-        if accession.status == "deaccessioned":
+    if target == "deaccessioned":
+        store.require_privileged("deaccession an accession")
+    accession = get_accession(store, accession_id)
+    if accession.status == "deaccessioned":
+        raise RuleRefusedError(
+            f"accession {accession.number} is deaccessioned and cannot change status"
+        )
+    validation.require_status_change("accession", accession.number, accession.status, target)
+    if accession.status == "quarantine" and target == "active":
+        open_cases = store.fetch_one(
+            "SELECT COUNT(*) AS n FROM quarantine_cases WHERE accession_id = ?"
+            " AND status IN ('open','inspection','treatment')",
+            (accession_id,),
+        )
+        if open_cases is not None and int(open_cases["n"]):
             raise RuleRefusedError(
-                f"accession {accession.number} is deaccessioned and cannot change status"
+                f"accession {accession.number} has {open_cases['n']} open quarantine"
+                " case(s); clear the case, not just the status"
             )
-        validation.require_status_change("accession", accession.number, accession.status, target)
-        if accession.status == "quarantine" and target == "active":
-            open_cases = store.fetch_one(
-                "SELECT COUNT(*) AS n FROM quarantine_cases WHERE accession_id = ?"
-                " AND status IN ('open','inspection','treatment')",
-                (accession_id,),
-            )
-            if open_cases is not None and int(open_cases["n"]):
-                raise RuleRefusedError(
-                    f"accession {accession.number} has {open_cases['n']} open quarantine"
-                    " case(s); clear the case, not just the status"
-                )
-        stored_reason = accession.deaccession_reason
-        if target == "deaccessioned":
-            stored_reason = validation.require_reason(reason)
-        store.execute(
-            "UPDATE accessions SET status = ?, deaccession_reason = ? WHERE id = ?",
-            (target, stored_reason, accession_id),
-        )
-        store.audit(
-            "accession.status",
-            "accession",
-            accession_id,
-            f"{accession.status} -> {target}" + (f": {stored_reason}" if stored_reason else ""),
-        )
+    stored_reason = accession.deaccession_reason
+    if target == "deaccessioned":
+        stored_reason = validation.require_reason(reason)
+    store.execute(
+        "UPDATE accessions SET status = ?, deaccession_reason = ? WHERE id = ?",
+        (target, stored_reason, accession_id),
+    )
+    store.audit(
+        "accession.status",
+        "accession",
+        accession_id,
+        f"{accession.status} -> {target}" + (f": {stored_reason}" if stored_reason else ""),
+    )
     return get_accession(store, accession_id)
 
 

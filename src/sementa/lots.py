@@ -14,7 +14,7 @@ from sementa.accessions import get_accession, require_live_accession
 from sementa.chambers import chamber_occupancy, get_chamber
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
-from sementa.store import Store, make_code_getter, make_getter, make_lister
+from sementa.store import Store, make_code_getter, make_getter, make_lister, transactional
 from sementa.taxa import get_taxon
 
 
@@ -71,6 +71,7 @@ def _check_placement(store: Store, accession_id: int, chamber_id: int | None) ->
         )
 
 
+@transactional
 def create_lot(
     store: Store,
     *,
@@ -103,11 +104,10 @@ def create_lot(
         "harvest_year": year,
         "status": "available" if int(quantity_seeds) > 0 else "depleted",
     }
-    with store.transaction():
-        _check_placement(store, accession_id, chamber_id)
-        lot_id = store.create_coded_record(
-            "seed_lots", code, values, "seed lot", "lot.create", "seed_lot"
-        )
+    _check_placement(store, accession_id, chamber_id)
+    lot_id = store.create_coded_record(
+        "seed_lots", code, values, "seed lot", "lot.create", "seed_lot"
+    )
     return get_lot(store, lot_id)
 
 
@@ -155,98 +155,96 @@ list_lots = make_lister(
 )
 
 
+@transactional
 def split_lot(
     store: Store, lot_id: int, *, new_code: str, quantity_seeds: int, chamber_id: int | None = None
 ) -> SeedLot:
     """Split off a child lot; the parent keeps the remainder, atomically."""
     quantity = validation.require_int("quantity_seeds", quantity_seeds, minimum=1)
     code = validation.require_code("new_code", new_code)
-    with store.transaction():
-        parent = get_lot(store, lot_id)
-        require_live_lot(parent, suffix=" and cannot be split")
-        if quantity >= parent.quantity_seeds:
-            raise ValidationError(
-                f"split quantity {quantity} must leave seed in parent lot"
-                f" {parent.code} ({parent.quantity_seeds} seeds)"
-            )
-        target_chamber = chamber_id if chamber_id is not None else parent.chamber_id
-        _check_placement(store, parent.accession_id, target_chamber)
-        store.ensure_unique_code("seed_lots", code, "seed lot")
-        child_id = store.insert(
-            "seed_lots",
-            {
-                "code": code,
-                "accession_id": parent.accession_id,
-                "chamber_id": target_chamber,
-                "parent_lot_id": parent.id,
-                "harvest_year": parent.harvest_year,
-                "quantity_seeds": quantity,
-                "thousand_seed_weight_g": parent.thousand_seed_weight_g,
-                "moisture_percent": parent.moisture_percent,
-                "container_type": parent.container_type,
-                "status": "available",
-            },
+    parent = get_lot(store, lot_id)
+    require_live_lot(parent, suffix=" and cannot be split")
+    if quantity >= parent.quantity_seeds:
+        raise ValidationError(
+            f"split quantity {quantity} must leave seed in parent lot"
+            f" {parent.code} ({parent.quantity_seeds} seeds)"
         )
-        store.execute(
-            "UPDATE seed_lots SET quantity_seeds = quantity_seeds - ? WHERE id = ?",
-            (quantity, parent.id),
-        )
-        store.audit("lot.split", "seed_lot", parent.id, f"{quantity} seeds -> {code}")
-        store.audit("lot.create", "seed_lot", child_id, f"split from {parent.code}")
+    target_chamber = chamber_id if chamber_id is not None else parent.chamber_id
+    _check_placement(store, parent.accession_id, target_chamber)
+    store.ensure_unique_code("seed_lots", code, "seed lot")
+    child_id = store.insert(
+        "seed_lots",
+        {
+            "code": code,
+            "accession_id": parent.accession_id,
+            "chamber_id": target_chamber,
+            "parent_lot_id": parent.id,
+            "harvest_year": parent.harvest_year,
+            "quantity_seeds": quantity,
+            "thousand_seed_weight_g": parent.thousand_seed_weight_g,
+            "moisture_percent": parent.moisture_percent,
+            "container_type": parent.container_type,
+            "status": "available",
+        },
+    )
+    store.execute(
+        "UPDATE seed_lots SET quantity_seeds = quantity_seeds - ? WHERE id = ?",
+        (quantity, parent.id),
+    )
+    store.audit("lot.split", "seed_lot", parent.id, f"{quantity} seeds -> {code}")
+    store.audit("lot.create", "seed_lot", child_id, f"split from {parent.code}")
     return get_lot(store, child_id)
 
 
+@transactional
 def adjust_lot_quantity(store: Store, lot_id: int, *, delta: int, reason: str) -> SeedLot:
     """Recorded quantity correction; the reason is mandatory and audited."""
     change = validation.require_int("delta", delta, minimum=-(10**9), maximum=10**9)
     if change == 0:
         raise ValidationError("delta must not be zero")
     note = validation.require_reason(reason)
-    with store.transaction():
-        lot = get_lot(store, lot_id)
-        if lot.status == "discarded":
-            raise RuleRefusedError(f"lot {lot.code} is discarded; quantity is frozen")
-        new_quantity = lot.quantity_seeds + change
-        if new_quantity < 0:
-            raise ValidationError(
-                f"adjustment {change} would take lot {lot.code} below zero"
-                f" ({lot.quantity_seeds} seeds)"
-            )
-        new_status = status_after_quantity(lot, new_quantity)
-        store.execute(
-            "UPDATE seed_lots SET quantity_seeds = ?, status = ? WHERE id = ?",
-            (new_quantity, new_status, lot_id),
+    lot = get_lot(store, lot_id)
+    if lot.status == "discarded":
+        raise RuleRefusedError(f"lot {lot.code} is discarded; quantity is frozen")
+    new_quantity = lot.quantity_seeds + change
+    if new_quantity < 0:
+        raise ValidationError(
+            f"adjustment {change} would take lot {lot.code} below zero"
+            f" ({lot.quantity_seeds} seeds)"
         )
-        store.audit(
-            "lot.adjust", "seed_lot", lot_id, f"{lot.quantity_seeds} -> {new_quantity}: {note}"
-        )
+    new_status = status_after_quantity(lot, new_quantity)
+    store.execute(
+        "UPDATE seed_lots SET quantity_seeds = ?, status = ? WHERE id = ?",
+        (new_quantity, new_status, lot_id),
+    )
+    store.audit("lot.adjust", "seed_lot", lot_id, f"{lot.quantity_seeds} -> {new_quantity}: {note}")
     return get_lot(store, lot_id)
 
 
+@transactional
 def move_lot(store: Store, lot_id: int, chamber_id: int | None) -> SeedLot:
-    with store.transaction():
-        lot = get_lot(store, lot_id)
-        if lot.status in ("discarded", "depleted"):
-            raise RuleRefusedError(f"lot {lot.code} is {lot.status} and cannot move")
-        if lot.chamber_id == chamber_id:
-            raise ConflictError(f"lot {lot.code} is already in that chamber")
-        _check_placement(store, lot.accession_id, chamber_id)
-        store.execute("UPDATE seed_lots SET chamber_id = ? WHERE id = ?", (chamber_id, lot_id))
-        store.audit("lot.move", "seed_lot", lot_id, f"chamber {lot.chamber_id} -> {chamber_id}")
+    lot = get_lot(store, lot_id)
+    if lot.status in ("discarded", "depleted"):
+        raise RuleRefusedError(f"lot {lot.code} is {lot.status} and cannot move")
+    if lot.chamber_id == chamber_id:
+        raise ConflictError(f"lot {lot.code} is already in that chamber")
+    _check_placement(store, lot.accession_id, chamber_id)
+    store.execute("UPDATE seed_lots SET chamber_id = ? WHERE id = ?", (chamber_id, lot_id))
+    store.audit("lot.move", "seed_lot", lot_id, f"chamber {lot.chamber_id} -> {chamber_id}")
     return get_lot(store, lot_id)
 
 
+@transactional
 def discard_lot(store: Store, lot_id: int, *, reason: str) -> SeedLot:
     note = validation.require_reason(reason)
-    with store.transaction():
-        store.require_privileged("discard a lot")
-        lot = get_lot(store, lot_id)
-        if lot.status == "discarded":
-            raise ConflictError(f"lot {lot.code} is already discarded")
-        store.execute(
-            "UPDATE seed_lots SET status = 'discarded', chamber_id = NULL WHERE id = ?", (lot_id,)
-        )
-        store.audit("lot.discard", "seed_lot", lot_id, note)
+    store.require_privileged("discard a lot")
+    lot = get_lot(store, lot_id)
+    if lot.status == "discarded":
+        raise ConflictError(f"lot {lot.code} is already discarded")
+    store.execute(
+        "UPDATE seed_lots SET status = 'discarded', chamber_id = NULL WHERE id = ?", (lot_id,)
+    )
+    store.audit("lot.discard", "seed_lot", lot_id, note)
     return get_lot(store, lot_id)
 
 

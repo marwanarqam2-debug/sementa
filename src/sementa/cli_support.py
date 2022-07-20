@@ -51,11 +51,7 @@ class Arg:
 
 
 def req(
-    name: str,
-    kind: str = "str",
-    *,
-    choices: tuple[str, ...] | None = None,
-    dest: str | None = None,
+    name: str, kind: str = "str", *, choices: tuple[str, ...] | None = None, dest: str | None = None
 ) -> Arg:
     """A required option: the command is unusable without it."""
     return Arg(name, kind, required=True, choices=choices, dest=dest)
@@ -278,11 +274,7 @@ def _add_argument(parser: argparse.ArgumentParser, arg: Arg) -> None:
 
 
 def add_group(
-    subparsers: Subparsers,
-    name: str,
-    help_text: str,
-    dest: str,
-    commands: tuple[Command, ...],
+    subparsers: Subparsers, name: str, help_text: str, dest: str, commands: tuple[Command, ...]
 ) -> None:
     """Register one command group from its declarative spec."""
     group = subparsers.add_parser(name, help=help_text)
@@ -294,8 +286,7 @@ def add_group(
 
 
 def add_commands(
-    subparsers: Subparsers,
-    commands: tuple[Command | tuple[str, str] | tuple[str, str, str], ...],
+    subparsers: Subparsers, commands: tuple[Command | tuple[str, str] | tuple[str, str, str], ...]
 ) -> None:
     """Register top-level commands (no enclosing group) from a spec."""
     for row in commands:

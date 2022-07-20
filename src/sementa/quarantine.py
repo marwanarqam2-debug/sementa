@@ -16,7 +16,7 @@ from sementa.accessions import get_accession, require_live_accession
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import discard_lot, get_lot
 from sementa.records import Record, TimestampedRecord
-from sementa.store import Store, make_child_lister, make_getter, make_lister
+from sementa.store import Store, make_child_lister, make_getter, make_lister, transactional
 
 OPEN_STATUSES = ("open", "inspection", "treatment")
 
@@ -58,6 +58,7 @@ class Treatment(Record):
     withholding_days: int
 
 
+@transactional
 def open_case(
     store: Store,
     *,
@@ -87,29 +88,21 @@ def open_case(
         "opened_date": opened.isoformat(),
         "closed_date": None,
     }
-    with store.transaction():
-        accession = require_live_accession(store, accession_id, "and cannot be quarantined")
-        if lot_id is not None:
-            lot = get_lot(store, lot_id)
-            if lot.accession_id != accession_id:
-                raise ValidationError(
-                    f"lot {lot.code} belongs to accession {lot.accession_id}, not {accession_id}"
-                )
-        case_id = store.create_coded_record(
-            "quarantine_cases",
-            code,
-            values,
-            "quarantine case",
-            "quarantine.open",
-            "quarantine_case",
+    accession = require_live_accession(store, accession_id, "and cannot be quarantined")
+    if lot_id is not None:
+        lot = get_lot(store, lot_id)
+        if lot.accession_id != accession_id:
+            raise ValidationError(
+                f"lot {lot.code} belongs to accession {lot.accession_id}, not {accession_id}"
+            )
+    case_id = store.create_coded_record(
+        "quarantine_cases", code, values, "quarantine case", "quarantine.open", "quarantine_case"
+    )
+    if accession.status == "active":
+        store.execute("UPDATE accessions SET status = 'quarantine' WHERE id = ?", (accession_id,))
+        store.audit(
+            "accession.status", "accession", accession_id, f"active -> quarantine: case {code}"
         )
-        if accession.status == "active":
-            store.execute(
-                "UPDATE accessions SET status = 'quarantine' WHERE id = ?", (accession_id,)
-            )
-            store.audit(
-                "accession.status", "accession", accession_id, f"active -> quarantine: case {code}"
-            )
     return get_case(store, case_id)
 
 
@@ -139,6 +132,7 @@ def _require_open_case(store: Store, case_id: int) -> QuarantineCase:
     return case
 
 
+@transactional
 def record_inspection(
     store: Store,
     case_id: int,
@@ -162,21 +156,19 @@ def record_inspection(
         "case_id": case_id,
         "inspection_date": inspected.isoformat(),
     }
-    with store.transaction():
-        case = _require_open_case(store, case_id)
-        if inspected < case.opened_date:
-            raise ValidationError(
-                f"inspection_date {inspected} predates case opening {case.opened_date}"
-            )
-        inspection_id = store.insert("quarantine_inspections", values)
-        if case.status == "open":
-            store.update_field("quarantine_cases", "status", "inspection", case_id)
-        store.audit(
-            "quarantine.inspect", "quarantine_case", case_id, f"{method} inspection: {result}"
+    case = _require_open_case(store, case_id)
+    if inspected < case.opened_date:
+        raise ValidationError(
+            f"inspection_date {inspected} predates case opening {case.opened_date}"
         )
+    inspection_id = store.insert("quarantine_inspections", values)
+    if case.status == "open":
+        store.update_field("quarantine_cases", "status", "inspection", case_id)
+    store.audit("quarantine.inspect", "quarantine_case", case_id, f"{method} inspection: {result}")
     return store.record("quarantine_inspections", "inspection", Inspection, inspection_id)
 
 
+@transactional
 def record_treatment(
     store: Store,
     case_id: int,
@@ -201,17 +193,14 @@ def record_treatment(
         "case_id": case_id,
         "treatment_date": treated.isoformat(),
     }
-    with store.transaction():
-        case = _require_open_case(store, case_id)
-        if treated < case.opened_date:
-            raise ValidationError(
-                f"treatment_date {treated} predates case opening {case.opened_date}"
-            )
-        treatment_id = store.insert("quarantine_treatments", values)
-        store.update_field("quarantine_cases", "status", "treatment", case_id)
-        store.audit(
-            "quarantine.treat", "quarantine_case", case_id, f"{treatment_type}: {values['details']}"
-        )
+    case = _require_open_case(store, case_id)
+    if treated < case.opened_date:
+        raise ValidationError(f"treatment_date {treated} predates case opening {case.opened_date}")
+    treatment_id = store.insert("quarantine_treatments", values)
+    store.update_field("quarantine_cases", "status", "treatment", case_id)
+    store.audit(
+        "quarantine.treat", "quarantine_case", case_id, f"{treatment_type}: {values['details']}"
+    )
     return store.record("quarantine_treatments", "treatment", Treatment, treatment_id)
 
 
@@ -243,100 +232,98 @@ def case_summary(store: Store, case_id: int) -> dict[str, object]:
     return summary
 
 
+@transactional
 def clear_case(
     store: Store, case_id: int, *, cleared_date: str, today: datetime.date | None = None
 ) -> QuarantineCase:
     """Clear only on a negative inspection after the last treatment."""
     cleared = validation.parse_past_date("cleared_date", cleared_date, today)
-    with store.transaction():
-        case = _require_open_case(store, case_id)
-        store.require_privileged("clear a quarantine case")
-        store.require_segregated("clear", case_id, "quarantine.open")
-        last_treatment = store.fetch_one(
-            "SELECT MAX(treatment_date) AS latest, MAX(withholding_days) AS withholding"
-            " FROM quarantine_treatments WHERE case_id = ?",
-            (case_id,),
+    case = _require_open_case(store, case_id)
+    store.require_privileged("clear a quarantine case")
+    store.require_segregated("clear", case_id, "quarantine.open")
+    last_treatment = store.fetch_one(
+        "SELECT MAX(treatment_date) AS latest, MAX(withholding_days) AS withholding"
+        " FROM quarantine_treatments WHERE case_id = ?",
+        (case_id,),
+    )
+    since = case.opened_date.isoformat()
+    if last_treatment is not None and last_treatment["latest"]:
+        since = str(last_treatment["latest"])
+        ready = datetime.date.fromisoformat(since) + datetime.timedelta(
+            days=int(last_treatment["withholding"] or 0)
         )
-        since = case.opened_date.isoformat()
-        if last_treatment is not None and last_treatment["latest"]:
-            since = str(last_treatment["latest"])
-            ready = datetime.date.fromisoformat(since) + datetime.timedelta(
-                days=int(last_treatment["withholding"] or 0)
-            )
-            if cleared < ready:
-                raise RuleRefusedError(
-                    f"case {case.code} is within its withholding period until {ready}"
-                )
-        negative = store.fetch_one(
-            "SELECT id FROM quarantine_inspections WHERE case_id = ? AND result = 'negative'"
-            " AND inspection_date >= ? ORDER BY inspection_date DESC, id DESC LIMIT 1",
-            (case_id, since),
-        )
-        if negative is None:
+        if cleared < ready:
             raise RuleRefusedError(
-                f"case {case.code} has no negative inspection since {since};"
-                " treatment alone does not clear quarantine"
+                f"case {case.code} is within its withholding period until {ready}"
             )
-        positive_after = store.fetch_one(
-            "SELECT id FROM quarantine_inspections WHERE case_id = ? AND result = 'positive'"
-            " AND id > ?",
-            (case_id, int(negative["id"])),
+    negative = store.fetch_one(
+        "SELECT id FROM quarantine_inspections WHERE case_id = ? AND result = 'negative'"
+        " AND inspection_date >= ? ORDER BY inspection_date DESC, id DESC LIMIT 1",
+        (case_id, since),
+    )
+    if negative is None:
+        raise RuleRefusedError(
+            f"case {case.code} has no negative inspection since {since};"
+            " treatment alone does not clear quarantine"
         )
-        if positive_after is not None:
-            raise RuleRefusedError(
-                f"case {case.code} tested positive after its negative inspection"
-            )
+    positive_after = store.fetch_one(
+        "SELECT id FROM quarantine_inspections WHERE case_id = ? AND result = 'positive'"
+        " AND id > ?",
+        (case_id, int(negative["id"])),
+    )
+    if positive_after is not None:
+        raise RuleRefusedError(f"case {case.code} tested positive after its negative inspection")
+    store.execute(
+        "UPDATE quarantine_cases SET status = 'cleared', closed_date = ? WHERE id = ?",
+        (cleared.isoformat(), case_id),
+    )
+    store.audit("quarantine.clear", "quarantine_case", case_id, f"cleared {cleared}")
+    if open_case_count(store, case.accession_id) == 0:
         store.execute(
-            "UPDATE quarantine_cases SET status = 'cleared', closed_date = ? WHERE id = ?",
-            (cleared.isoformat(), case_id),
+            "UPDATE accessions SET status = 'active' WHERE id = ? AND status = 'quarantine'",
+            (case.accession_id,),
         )
-        store.audit("quarantine.clear", "quarantine_case", case_id, f"cleared {cleared}")
-        if open_case_count(store, case.accession_id) == 0:
-            store.execute(
-                "UPDATE accessions SET status = 'active' WHERE id = ? AND status = 'quarantine'",
-                (case.accession_id,),
-            )
-            store.audit(
-                "accession.status",
-                "accession",
-                case.accession_id,
-                f"quarantine -> active: case {case.code} cleared",
-            )
+        store.audit(
+            "accession.status",
+            "accession",
+            case.accession_id,
+            f"quarantine -> active: case {case.code} cleared",
+        )
     return get_case(store, case_id)
 
 
+@transactional
 def condemn_case(
     store: Store, case_id: int, *, reason: str, closed_date: str, today: datetime.date | None = None
 ) -> QuarantineCase:
     """Condemn the material: lot discarded, accession deaccessioned if lotless."""
     note = validation.require_reason(reason)
     closed = validation.parse_past_date("closed_date", closed_date, today)
-    with store.transaction():
-        case = _require_open_case(store, case_id)
-        store.require_privileged("condemn a quarantine case")
-        store.execute(
-            "UPDATE quarantine_cases SET status = 'condemned', closed_date = ? WHERE id = ?",
-            (closed.isoformat(), case_id),
-        )
-        store.audit("quarantine.condemn", "quarantine_case", case_id, note)
-        if case.lot_id is not None:
-            lot = get_lot(store, case.lot_id)
-            if lot.status != "discarded":
-                discard_lot(store, case.lot_id, reason=f"condemned in case {case.code}: {note}")
-        if open_case_count(store, case.accession_id) == 0:
-            accession = get_accession(store, case.accession_id)
-            if accession.status == "quarantine":
-                store.execute(
-                    "UPDATE accessions SET status = 'deaccessioned',"
-                    " deaccession_reason = ? WHERE id = ?",
-                    (f"condemned in quarantine case {case.code}: {note}", case.accession_id),
-                )
-                store.audit(
-                    "accession.status",
-                    "accession",
-                    case.accession_id,
-                    f"quarantine -> deaccessioned: case {case.code} condemned",
-                )
+    case = _require_open_case(store, case_id)
+    store.require_privileged("condemn a quarantine case")
+    store.execute(
+        "UPDATE quarantine_cases SET status = 'condemned', closed_date = ? WHERE id = ?",
+        (closed.isoformat(), case_id),
+    )
+    store.audit("quarantine.condemn", "quarantine_case", case_id, note)
+    if case.lot_id is not None:
+        lot = get_lot(store, case.lot_id)
+        if lot.status != "discarded":
+            discard_lot(store, case.lot_id, reason=f"condemned in case {case.code}: {note}")
+    if open_case_count(store, case.accession_id) == 0:
+        accession = get_accession(store, case.accession_id)
+        if accession.status == "quarantine":
+            store.execute(
+                "UPDATE accessions SET status = 'deaccessioned',"
+                " deaccession_reason = ? WHERE id = ?",
+                (f"condemned in quarantine case {case.code}: {note}", case.accession_id),
+            )
+            store.audit(
+                "accession.status",
+                "accession",
+                case.accession_id,
+                f"quarantine -> deaccessioned: case {case.code} condemned",
+            )
     return get_case(store, case_id)
 
 

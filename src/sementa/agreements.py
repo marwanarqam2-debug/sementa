@@ -17,7 +17,7 @@ import datetime
 from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord, records_from_rows
-from sementa.store import Store, make_getter, make_lister
+from sementa.store import Store, make_getter, make_lister, transactional
 
 # Party kind -> (table, entity label, foreign-key column). The schema
 # CHECKs mirror this: exactly the named column is set.
@@ -83,6 +83,7 @@ def _dates(
     return signed, expiry
 
 
+@transactional
 def create_agreement(
     store: Store,
     *,
@@ -101,33 +102,35 @@ def create_agreement(
     target = validation.require_choice("status", status, ("draft", "signed"))
     signed, expiry = _dates(target, signed_date, expiry_date, today)
     values: dict[str, object] = {
-        "kind": validation.require_choice("kind", kind, declarations.AGREEMENT_KINDS),
-        "reference": validation.optional_text("reference", reference, max_length=160),
+        **validation.field_values(
+            "kind@AGREEMENT_KINDS reference:opt160 terms_summary:opt1000",
+            kind=kind,
+            reference=reference,
+            terms_summary=terms_summary,
+        ),
         "status": target,
         "signed_date": signed.isoformat() if signed else None,
         "expiry_date": expiry.isoformat() if expiry else None,
         "closed_date": None,
         "supersedes_id": supersedes_id,
-        "terms_summary": validation.optional_text("terms_summary", terms_summary, max_length=1000),
         "termination_reason": "",
         "donor_id": None,
         "recipient_id": None,
         "partner_site_id": None,
     }
-    with store.transaction():
-        party, _entity, column = _party(store, party_kind, party_id)
-        if supersedes_id is not None:
-            previous = get_agreement(store, supersedes_id)
-            if (previous.party_kind, previous.party_id) != (party, party_id):
-                raise ValidationError(
-                    f"agreement {previous.code} is with a different party and"
-                    " cannot be superseded by this one"
-                )
-        values["party_kind"] = party
-        values[column] = party_id
-        agreement_id = store.create_coded_record(
-            "partner_agreements", code, values, "partner agreement", "agreement.create"
-        )
+    party, _entity, column = _party(store, party_kind, party_id)
+    if supersedes_id is not None:
+        previous = get_agreement(store, supersedes_id)
+        if (previous.party_kind, previous.party_id) != (party, party_id):
+            raise ValidationError(
+                f"agreement {previous.code} is with a different party and"
+                " cannot be superseded by this one"
+            )
+    values["party_kind"] = party
+    values[column] = party_id
+    agreement_id = store.create_coded_record(
+        "partner_agreements", code, values, "partner agreement", "agreement.create"
+    )
     return get_agreement(store, agreement_id)
 
 
@@ -312,12 +315,7 @@ def live_agreements(
 
 
 def check_live_agreement(
-    store: Store,
-    party_kind: str,
-    party_id: int,
-    *,
-    kind: str,
-    today: datetime.date | None = None,
+    store: Store, party_kind: str, party_id: int, *, kind: str, today: datetime.date | None = None
 ) -> None:
     """Refuse when tracked instruments exist but none is live.
 
@@ -340,10 +338,7 @@ def check_live_agreement(
 
 
 def expiring_agreements(
-    store: Store,
-    *,
-    within_days: int = 90,
-    today: datetime.date | None = None,
+    store: Store, *, within_days: int = 90, today: datetime.date | None = None
 ) -> list[dict[str, object]]:
     """Signed agreements expiring inside the window, soonest first."""
     window = validation.require_int("within_days", within_days, minimum=0, maximum=3650)
@@ -383,10 +378,7 @@ def agreement_coverage(store: Store, *, today: datetime.date | None = None) -> d
 
 
 def agreement_dashboard(
-    store: Store,
-    *,
-    within_days: int = 90,
-    today: datetime.date | None = None,
+    store: Store, *, within_days: int = 90, today: datetime.date | None = None
 ) -> dict[str, object]:
     """Counts by status/kind plus expiry and coverage attention."""
     by_status = store.grouped_counts("partner_agreements", "status")

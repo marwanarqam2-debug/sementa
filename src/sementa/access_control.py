@@ -28,7 +28,7 @@ supplies the actor.
 from sementa import declarations, validation
 from sementa.errors import ConflictError, PermissionDeniedError, RuleRefusedError
 from sementa.records import TimestampedRecord
-from sementa.store import Store, make_code_getter, make_getter, make_lister, utc_now
+from sementa.store import Store, make_code_getter, make_getter, make_lister, transactional, utc_now
 
 CHECK_ACTIONS = declarations.OPERATOR_CHECK_ACTIONS
 
@@ -63,20 +63,20 @@ def _require_operator_admin(store: Store) -> None:
     )
 
 
+@transactional
 def create_operator(store: Store, *, code: str, name: str, role: str) -> Operator:
     values = {
         **validation.field_values("name:text160 role@OPERATOR_ROLES", name=name, role=role),
         "status": "active",
     }
-    with store.transaction():
-        _require_operator_admin(store)
-        if _operator_count(store) == 0 and values["role"] != "admin":
-            # A registry whose first member cannot administer it is
-            # a lockout with extra steps; refuse it at the door.
-            raise RuleRefusedError("the first operator must be an admin")
-        operator_id = store.create_coded_record(
-            "operators", code, values, "operator", "operator.create"
-        )
+    _require_operator_admin(store)
+    if _operator_count(store) == 0 and values["role"] != "admin":
+        # A registry whose first member cannot administer it is
+        # a lockout with extra steps; refuse it at the door.
+        raise RuleRefusedError("the first operator must be an admin")
+    operator_id = store.create_coded_record(
+        "operators", code, values, "operator", "operator.create"
+    )
     return get_operator(store, operator_id)
 
 
@@ -94,6 +94,7 @@ list_operators = make_lister(
 )
 
 
+@transactional
 def set_operator_status(
     store: Store, operator_id: int, status: str, *, reason: str = ""
 ) -> Operator:
@@ -104,22 +105,21 @@ def set_operator_status(
         if target == "suspended"
         else validation.optional_text("reason", reason, max_length=300)
     )
-    with store.transaction():
-        _require_operator_admin(store)
-        operator = get_operator(store, operator_id)
-        if operator.status == target:
-            raise ConflictError(f"operator {operator.code} is already {target}")
-        if target == "suspended" and operator.code == store.actor:
-            # Also the last-admin guard: the suspender is an active
-            # admin distinct from the target, so at least one active
-            # admin (the suspender) always remains.
-            raise RuleRefusedError("an admin cannot suspend themselves")
-        detail = f"{operator.status} -> {target}"
-        if note:
-            detail = f"{detail}: {note}"
-        store.audited_update(
-            "operators", "status", target, operator_id, "operator.status", "operator", detail
-        )
+    _require_operator_admin(store)
+    operator = get_operator(store, operator_id)
+    if operator.status == target:
+        raise ConflictError(f"operator {operator.code} is already {target}")
+    if target == "suspended" and operator.code == store.actor:
+        # Also the last-admin guard: the suspender is an active
+        # admin distinct from the target, so at least one active
+        # admin (the suspender) always remains.
+        raise RuleRefusedError("an admin cannot suspend themselves")
+    detail = f"{operator.status} -> {target}"
+    if note:
+        detail = f"{detail}: {note}"
+    store.audited_update(
+        "operators", "status", target, operator_id, "operator.status", "operator", detail
+    )
     return get_operator(store, operator_id)
 
 
@@ -134,6 +134,7 @@ def access_policy(store: Store) -> dict[str, object]:
     }
 
 
+@transactional
 def set_strict_actor(store: Store, enabled: bool) -> dict[str, object]:
     """Turn strict-actor mode on or off; active admins only.
 
@@ -144,24 +145,22 @@ def set_strict_actor(store: Store, enabled: bool) -> dict[str, object]:
     it; ``Store(strict_actor=True)`` can only add strictness for one
     process, never remove the stored policy.
     """
-    with store.transaction():
-        _require_operator_admin(store)
-        if _operator_count(store) == 0:
-            raise RuleRefusedError("enrol an admin operator before enabling strict mode")
-        current = bool(access_policy(store)["strict_actor"])
-        if current == enabled:
-            raise ConflictError(f"strict-actor mode is already {'on' if enabled else 'off'}")
-        store.execute(
-            "UPDATE access_policy SET strict_actor = ?, updated_by = ?,"
-            " updated_at = ? WHERE id = 1",
-            (1 if enabled else 0, store.actor, utc_now()),
-        )
-        store.audit(
-            "access.strict_enable" if enabled else "access.strict_disable",
-            "access_policy",
-            1,
-            f"strict_actor {'off -> on' if enabled else 'on -> off'}",
-        )
+    _require_operator_admin(store)
+    if _operator_count(store) == 0:
+        raise RuleRefusedError("enrol an admin operator before enabling strict mode")
+    current = bool(access_policy(store)["strict_actor"])
+    if current == enabled:
+        raise ConflictError(f"strict-actor mode is already {'on' if enabled else 'off'}")
+    store.execute(
+        "UPDATE access_policy SET strict_actor = ?, updated_by = ?," " updated_at = ? WHERE id = 1",
+        (1 if enabled else 0, store.actor, utc_now()),
+    )
+    store.audit(
+        "access.strict_enable" if enabled else "access.strict_disable",
+        "access_policy",
+        1,
+        f"strict_actor {'off -> on' if enabled else 'on -> off'}",
+    )
     return access_policy(store)
 
 

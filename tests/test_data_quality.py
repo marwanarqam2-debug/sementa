@@ -169,14 +169,8 @@ def test_taxon_same_binomial_different_authority_and_family(store: Store) -> Non
     candidates = duplicate_taxon_candidates(store)
     assert len(candidates) == 1
     assert candidates[0]["severity"] == "high"
-    assert candidates[0]["reasons"] == [
-        "same_binomial_different_authority",
-        "different_family",
-    ]
-    assert {candidates[0]["left_family"], candidates[0]["right_family"]} == {
-        "Poaceae",
-        "Gramineae",
-    }
+    assert candidates[0]["reasons"] == ["same_binomial_different_authority", "different_family"]
+    assert {candidates[0]["left_family"], candidates[0]["right_family"]} == {"Poaceae", "Gramineae"}
 
 
 def test_taxon_near_spellings(store: Store) -> None:

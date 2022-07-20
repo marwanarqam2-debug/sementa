@@ -177,11 +177,7 @@ def require_status_change(label: str, code: str, current: str, target: str) -> N
 
 
 def require_transition(
-    label: str,
-    code: str,
-    current: str,
-    target: str,
-    transitions: dict[str, tuple[str, ...]],
+    label: str, code: str, current: str, target: str, transitions: dict[str, tuple[str, ...]]
 ) -> None:
     """Refuse a state-machine jump the vocabulary does not allow.
 

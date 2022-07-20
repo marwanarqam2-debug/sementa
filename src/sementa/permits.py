@@ -16,7 +16,7 @@ from sementa.accessions import get_accession
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.missions import get_mission
 from sementa.records import TimestampedRecord, record_from_row
-from sementa.store import Store, make_getter, make_lister
+from sementa.store import Store, make_getter, make_lister, transactional
 
 
 class Permit(TimestampedRecord):
@@ -39,6 +39,7 @@ class Permit(TimestampedRecord):
 _LINK_FOR_TYPE = {"collecting": "mission_id", "import": "accession_id", "export": "request_id"}
 
 
+@transactional
 def create_permit(
     store: Store,
     *,
@@ -78,14 +79,13 @@ def create_permit(
         "expiry_date": expiry.isoformat(),
         "status": "active",
     }
-    with store.transaction():
-        if mission_id is not None:
-            get_mission(store, mission_id)
-        if accession_id is not None:
-            get_accession(store, accession_id)
-        if request_id is not None:
-            store.require_row("distribution request", "distribution_requests", request_id)
-        permit_id = store.create_coded_record("permits", code, values, "permit", "permit.create")
+    if mission_id is not None:
+        get_mission(store, mission_id)
+    if accession_id is not None:
+        get_accession(store, accession_id)
+    if request_id is not None:
+        store.require_row("distribution request", "distribution_requests", request_id)
+    permit_id = store.create_coded_record("permits", code, values, "permit", "permit.create")
     return get_permit(store, permit_id)
 
 
@@ -100,24 +100,24 @@ list_permits = make_lister(
 )
 
 
+@transactional
 def set_permit_status(store: Store, permit_id: int, status: str, *, reason: str = "") -> Permit:
     target = validation.require_choice("status", status, declarations.PERMIT_STATUSES)
     note = validation.optional_text("reason", reason, max_length=300)
     if target in ("suspended", "revoked") and not note:
         raise ValidationError(f"a {target} permit needs the recorded reason")
-    with store.transaction():
-        permit = get_permit(store, permit_id)
-        validation.require_status_change("permit", permit.code, permit.status, target)
-        if permit.status == "revoked":
-            raise RuleRefusedError(f"permit {permit.code} is revoked and cannot be reinstated")
-        store.status_update(
-            "permits",
-            target,
-            permit_id,
-            "permit.status",
-            "permit",
-            f"{permit.status} -> {target} {note}".strip(),
-        )
+    permit = get_permit(store, permit_id)
+    validation.require_status_change("permit", permit.code, permit.status, target)
+    if permit.status == "revoked":
+        raise RuleRefusedError(f"permit {permit.code} is revoked and cannot be reinstated")
+    store.status_update(
+        "permits",
+        target,
+        permit_id,
+        "permit.status",
+        "permit",
+        f"{permit.status} -> {target} {note}".strip(),
+    )
     return get_permit(store, permit_id)
 
 

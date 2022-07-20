@@ -11,12 +11,7 @@ import datetime
 
 from sementa import validation
 from sementa.mission_sites import list_participants, list_sites, same_person
-from sementa.missions import (
-    Mission,
-    get_mission,
-    mission_accession_count,
-    valid_collecting_permit,
-)
+from sementa.missions import Mission, get_mission, mission_accession_count, valid_collecting_permit
 from sementa.records import records_from_rows
 from sementa.store import Store
 
@@ -114,11 +109,7 @@ def mission_readiness(
                 f" before the mission ends {mission.end_date.isoformat()}",
             )
         else:
-            check(
-                "permit",
-                "ok",
-                f"collecting permit {permit[0]} valid to {permit[1].isoformat()}",
-            )
+            check("permit", "ok", f"collecting permit {permit[0]} valid to {permit[1].isoformat()}")
 
     live_sites = [site for site in sites if site.status != "skipped"]
     if not sites:

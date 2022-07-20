@@ -28,7 +28,7 @@ from sementa import declarations, validation
 from sementa.errors import ValidationError
 from sementa.lots import get_lot, require_sample_lot
 from sementa.records import TimestampedRecord, record_from_row
-from sementa.store import Store, make_getter, make_lister
+from sementa.store import Store, make_getter, make_lister, transactional
 from sementa.viability import sample_record_values, wilson_interval
 
 
@@ -89,6 +89,7 @@ def derive_result(infected_seeds: int, asserted: str | None) -> str:
     return derived
 
 
+@transactional
 def record_health_test(
     store: Store,
     *,
@@ -122,17 +123,16 @@ def record_health_test(
         "infected_seeds": infected,
         "result": derive_result(infected, asserted),
     }
-    with store.transaction():
-        lot = require_sample_lot(store, lot_id, tested)
-        test_id = store.insert("health_tests", values)
-        store.audit(
-            "health.record",
-            "health_test",
-            test_id,
-            f"lot={lot.code} organism={values['organism']} method={method}"
-            f" result={values['result']}"
-            f" infection={100.0 * infected / tested:.1f}%",
-        )
+    lot = require_sample_lot(store, lot_id, tested)
+    test_id = store.insert("health_tests", values)
+    store.audit(
+        "health.record",
+        "health_test",
+        test_id,
+        f"lot={lot.code} organism={values['organism']} method={method}"
+        f" result={values['result']}"
+        f" infection={100.0 * infected / tested:.1f}%",
+    )
     return get_health_test(store, test_id)
 
 
@@ -160,8 +160,7 @@ def latest_tests_by_organism(store: Store, lot_id: int) -> list[HealthTest]:
     """
     get_lot(store, lot_id)
     rows = store.fetch_all(
-        "SELECT * FROM health_tests WHERE lot_id = ?" " ORDER BY test_date DESC, id DESC",
-        (lot_id,),
+        "SELECT * FROM health_tests WHERE lot_id = ?" " ORDER BY test_date DESC, id DESC", (lot_id,)
     )
     latest: dict[str, HealthTest] = {}
     for row in rows:

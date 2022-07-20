@@ -16,7 +16,7 @@ from sementa import declarations, validation
 from sementa.chambers import get_chamber, require_live_chamber
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
-from sementa.store import Store, make_child_lister, make_getter
+from sementa.store import Store, make_child_lister, make_getter, transactional
 
 # Deviation bands from setpoint: (warning, critical) per measure.
 TEMPERATURE_BANDS = (2.0, 5.0)
@@ -53,6 +53,7 @@ def classify(
     return "ok"
 
 
+@transactional
 def record_reading(
     store: Store,
     *,
@@ -71,34 +72,33 @@ def record_reading(
     humidity = validation.require_number(
         "relative_humidity", relative_humidity, minimum=0.0, maximum=100.0
     )
-    with store.transaction():
-        chamber = require_live_chamber(store, chamber_id, "; no readings")
-        duplicate = store.fetch_one(
-            "SELECT id FROM chamber_readings WHERE chamber_id = ? AND recorded_date = ?",
-            (chamber_id, recorded.isoformat()),
-        )
-        if duplicate is not None:
-            raise ConflictError(f"chamber {chamber.code} already has a reading on {recorded}")
-        severity = classify(chamber.temperature_c, chamber.relative_humidity, temperature, humidity)
-        reading_id = store.insert(
-            "chamber_readings",
-            {
-                "chamber_id": chamber_id,
-                "recorded_date": recorded.isoformat(),
-                "temperature_c": temperature,
-                "relative_humidity": humidity,
-                **validation.field_values(
-                    "recorded_by:text120 notes:opt", recorded_by=recorded_by, notes=notes
-                ),
-                "severity": severity,
-            },
-        )
-        store.audit(
-            "monitoring.reading",
-            "chamber_reading",
-            reading_id,
-            f"{chamber.code} {temperature}C {humidity}%RH {severity}",
-        )
+    chamber = require_live_chamber(store, chamber_id, "; no readings")
+    duplicate = store.fetch_one(
+        "SELECT id FROM chamber_readings WHERE chamber_id = ? AND recorded_date = ?",
+        (chamber_id, recorded.isoformat()),
+    )
+    if duplicate is not None:
+        raise ConflictError(f"chamber {chamber.code} already has a reading on {recorded}")
+    severity = classify(chamber.temperature_c, chamber.relative_humidity, temperature, humidity)
+    reading_id = store.insert(
+        "chamber_readings",
+        {
+            "chamber_id": chamber_id,
+            "recorded_date": recorded.isoformat(),
+            "temperature_c": temperature,
+            "relative_humidity": humidity,
+            **validation.field_values(
+                "recorded_by:text120 notes:opt", recorded_by=recorded_by, notes=notes
+            ),
+            "severity": severity,
+        },
+    )
+    store.audit(
+        "monitoring.reading",
+        "chamber_reading",
+        reading_id,
+        f"{chamber.code} {temperature}C {humidity}%RH {severity}",
+    )
     return get_reading(store, reading_id)
 
 
@@ -134,6 +134,7 @@ def unacknowledged_alerts(store: Store, *, severity: str | None = None) -> list[
     )
 
 
+@transactional
 def acknowledge_alert(
     store: Store,
     reading_id: int,
@@ -144,33 +145,30 @@ def acknowledge_alert(
     today: datetime.date | None = None,
 ) -> AlertAcknowledgement:
     acknowledged = validation.parse_past_date("acknowledged_date", acknowledged_date, today)
-    with store.transaction():
-        reading = get_reading(store, reading_id)
-        if reading.severity == "ok":
-            raise RuleRefusedError(f"reading {reading_id} is within setpoint bands; no alert")
-        if acknowledged < reading.recorded_date:
-            raise ValidationError(
-                f"acknowledged_date {acknowledged} predates reading {reading.recorded_date}"
-            )
-        existing = store.fetch_one(
-            "SELECT id FROM alert_acknowledgements WHERE reading_id = ?", (reading_id,)
+    reading = get_reading(store, reading_id)
+    if reading.severity == "ok":
+        raise RuleRefusedError(f"reading {reading_id} is within setpoint bands; no alert")
+    if acknowledged < reading.recorded_date:
+        raise ValidationError(
+            f"acknowledged_date {acknowledged} predates reading {reading.recorded_date}"
         )
-        if existing is not None:
-            raise ConflictError(f"reading {reading_id} is already acknowledged")
-        ack_id = store.insert(
-            "alert_acknowledgements",
-            {
-                "reading_id": reading_id,
-                "acknowledged_date": acknowledged.isoformat(),
-                "acknowledged_by": validation.require_text(
-                    "acknowledged_by", acknowledged_by, max_length=120
-                ),
-                "action_taken": validation.require_text(
-                    "action_taken", action_taken, max_length=500
-                ),
-            },
-        )
-        store.audit("monitoring.acknowledge", "chamber_reading", reading_id, action_taken.strip())
+    existing = store.fetch_one(
+        "SELECT id FROM alert_acknowledgements WHERE reading_id = ?", (reading_id,)
+    )
+    if existing is not None:
+        raise ConflictError(f"reading {reading_id} is already acknowledged")
+    ack_id = store.insert(
+        "alert_acknowledgements",
+        {
+            "reading_id": reading_id,
+            "acknowledged_date": acknowledged.isoformat(),
+            "acknowledged_by": validation.require_text(
+                "acknowledged_by", acknowledged_by, max_length=120
+            ),
+            "action_taken": validation.require_text("action_taken", action_taken, max_length=500),
+        },
+    )
+    store.audit("monitoring.acknowledge", "chamber_reading", reading_id, action_taken.strip())
     return store.record(
         "alert_acknowledgements", "alert acknowledgement", AlertAcknowledgement, ack_id
     )

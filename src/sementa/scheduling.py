@@ -19,6 +19,7 @@ import datetime
 from sementa import (
     agreements,
     declarations,
+    equipment,
     health_reports,
     inventory_variance,
     permits,
@@ -30,7 +31,7 @@ from sementa import (
 )
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
-from sementa.store import Store, make_getter, make_lister
+from sementa.store import Store, make_getter, make_lister, transactional
 
 
 class WorkTask(TimestampedRecord):
@@ -131,7 +132,7 @@ class _Candidate:
     kind: str
     title: str
     entity_kind: str
-    entity_id: int
+    entity_id: int | None
     due_date: datetime.date
     priority: str = ""
     dedupe_suffix: str = ""
@@ -223,6 +224,18 @@ def _candidates(store: Store, today: datetime.date, horizon_days: int) -> list[_
             )
         )
     candidates = [_Candidate(*row) for row in rows]
+    for row in equipment.calibration_due(store, within_days=horizon_days, today=today):
+        due = row["next_due_date"]
+        candidates.append(
+            _Candidate(
+                "manual",
+                f"Calibrate equipment {row['code']} ({row['kind']})",
+                "none",
+                None,
+                datetime.date.fromisoformat(str(due)) if due else today,
+                dedupe_suffix=f"calibration:{row['code']}",
+            )
+        )
     for row in processing.processing_queue(store, today=today):
         if row["overdue"]:
             candidates.append(
@@ -240,10 +253,7 @@ def _candidates(store: Store, today: datetime.date, horizon_days: int) -> list[_
 
 
 def generate_tasks(
-    store: Store,
-    *,
-    horizon_days: int = 90,
-    today: datetime.date | None = None,
+    store: Store, *, horizon_days: int = 90, today: datetime.date | None = None
 ) -> dict[str, object]:
     """Materialise due work as tasks; idempotent per dedupe key."""
     horizon = validation.require_int("horizon_days", horizon_days, minimum=0, maximum=3650)
@@ -333,11 +343,7 @@ def complete_task(
 
 def cancel_task(store: Store, task_id: int, *, reason: str) -> WorkTask:
     return _transition(
-        store,
-        task_id,
-        "cancelled",
-        action="task.cancel",
-        detail=validation.require_reason(reason),
+        store, task_id, "cancelled", action="task.cancel", detail=validation.require_reason(reason)
     )
 
 
@@ -345,41 +351,41 @@ def reopen_task(store: Store, task_id: int) -> WorkTask:
     return _transition(store, task_id, "open", action="task.reopen")
 
 
+@transactional
 def assign_task(store: Store, task_id: int, *, assignee: str) -> WorkTask:
     who = validation.require_text("assignee", assignee, max_length=120)
-    with store.transaction():
-        task = get_task(store, task_id)
-        if task.status in ("done", "cancelled"):
-            raise RuleRefusedError(f"task {task.code} is {task.status} and cannot be assigned")
-        operator = store.fetch_one("SELECT status FROM operators WHERE code = ?", (who,))
-        if operator is not None and operator["status"] != "active":
-            raise RuleRefusedError(f"operator {who} is suspended and cannot take tasks")
-        store.audited_update(
-            "work_tasks", "assignee", who, task_id, "task.assign", "work_task", f"assignee={who}"
-        )
+    task = get_task(store, task_id)
+    if task.status in ("done", "cancelled"):
+        raise RuleRefusedError(f"task {task.code} is {task.status} and cannot be assigned")
+    operator = store.fetch_one("SELECT status FROM operators WHERE code = ?", (who,))
+    if operator is not None and operator["status"] != "active":
+        raise RuleRefusedError(f"operator {who} is suspended and cannot take tasks")
+    store.audited_update(
+        "work_tasks", "assignee", who, task_id, "task.assign", "work_task", f"assignee={who}"
+    )
     return get_task(store, task_id)
 
 
+@transactional
 def snooze_task(
     store: Store, task_id: int, *, due_date: str | datetime.date, reason: str
 ) -> WorkTask:
     """Push the due date out, with the reason kept on the task."""
     new_due = validation.parse_date("due_date", due_date)
     note = validation.require_reason(reason)
-    with store.transaction():
-        task = get_task(store, task_id)
-        if task.status in ("done", "cancelled"):
-            raise RuleRefusedError(f"task {task.code} is {task.status} and cannot snooze")
-        if new_due <= task.due_date:
-            raise ValidationError(
-                f"snooze due_date {new_due} must fall after current due_date {task.due_date}"
-            )
-        notes = f"{task.notes}\nsnoozed to {new_due}: {note}".strip()
-        store.execute(
-            "UPDATE work_tasks SET due_date = ?, notes = ? WHERE id = ?",
-            (new_due.isoformat(), notes, task_id),
+    task = get_task(store, task_id)
+    if task.status in ("done", "cancelled"):
+        raise RuleRefusedError(f"task {task.code} is {task.status} and cannot snooze")
+    if new_due <= task.due_date:
+        raise ValidationError(
+            f"snooze due_date {new_due} must fall after current due_date {task.due_date}"
         )
-        store.audit("task.snooze", "work_task", task_id, f"{task.due_date} -> {new_due}: {note}")
+    notes = f"{task.notes}\nsnoozed to {new_due}: {note}".strip()
+    store.execute(
+        "UPDATE work_tasks SET due_date = ?, notes = ? WHERE id = ?",
+        (new_due.isoformat(), notes, task_id),
+    )
+    store.audit("task.snooze", "work_task", task_id, f"{task.due_date} -> {new_due}: {note}")
     return get_task(store, task_id)
 
 
@@ -428,12 +434,7 @@ def schedule_dashboard(store: Store, *, today: datetime.date | None = None) -> d
         (len(overdue), "{n} task(s) overdue"),
         (int(str(load["unassigned"])), "{n} open task(s) unassigned"),
     )
-    return {
-        "workload": load,
-        "overdue": overdue,
-        "attention": attention,
-        "healthy": not attention,
-    }
+    return {"workload": load, "overdue": overdue, "attention": attention, "healthy": not attention}
 
 
 def task_history(store: Store, task_id: int) -> list[dict[str, object]]:
@@ -447,11 +448,7 @@ def task_history(store: Store, task_id: int) -> list[dict[str, object]]:
 
 
 def capacity_plan(
-    store: Store,
-    *,
-    weeks: int = 8,
-    weekly_capacity: int = 20,
-    today: datetime.date | None = None,
+    store: Store, *, weeks: int = 8, weekly_capacity: int = 20, today: datetime.date | None = None
 ) -> dict[str, object]:
     """Open tasks bucketed by due week against a weekly capacity.
 
