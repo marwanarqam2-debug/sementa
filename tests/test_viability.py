@@ -7,11 +7,7 @@ from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import adjust_lot_quantity, discard_lot
 from sementa.store import Store
 from sementa.viability import latest_test, list_tests, record_test, wilson_interval
-from sementa.viability_stats import (
-    lots_due_for_retest,
-    retest_due_date,
-    retest_interval_years,
-)
+from sementa.viability_stats import lots_due_for_retest, retest_due_date, retest_interval_years
 
 
 @pytest.fixture()

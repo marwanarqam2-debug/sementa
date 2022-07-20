@@ -68,8 +68,7 @@ def effectiveness_summary(store: Store) -> list[dict[str, object]]:
         method = str(row["method"])
         verdict = treatment_effectiveness(store, int(row["id"])).verdict
         tally = tallies.setdefault(
-            method,
-            {"improved": 0, "declined": 0, "unchanged": 0, "insufficient_data": 0},
+            method, {"improved": 0, "declined": 0, "unchanged": 0, "insufficient_data": 0}
         )
         tally[verdict] += 1
     return [

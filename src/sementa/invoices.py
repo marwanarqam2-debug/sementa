@@ -14,7 +14,7 @@ from sementa import declarations, validation
 from sementa.distribution import get_request, list_items
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
-from sementa.store import Store, make_child_lister, make_getter, make_lister
+from sementa.store import Store, make_child_lister, make_getter, make_lister, transactional
 
 LIVE_INVOICE_STATUSES = ("draft", "issued", "partially_paid", "paid")
 
@@ -37,6 +37,7 @@ class InvoicePayment(TimestampedRecord):
     reference: str
 
 
+@transactional
 def issue_invoice(
     store: Store,
     *,
@@ -50,32 +51,30 @@ def issue_invoice(
     issued = validation.parse_past_date("issued_date", issued_date, today)
     due = validation.parse_date("due_date", due_date)
     validation.require_date_order("issued_date", issued, "due_date", due)
-    with store.transaction():
-        request = get_request(store, request_id)
-        if request.status in ("draft", "rejected", "cancelled"):
-            raise RuleRefusedError(
-                f"request {request.code} is {request.status}; nothing to invoice yet"
-            )
-        if request.payment_status == "waived":
-            raise RuleRefusedError(f"request {request.code} payment was waived; no invoice")
-        live = store.fetch_one(
-            "SELECT code FROM invoices WHERE request_id = ? AND status != 'void'",
-            (request_id,),
+    request = get_request(store, request_id)
+    if request.status in ("draft", "rejected", "cancelled"):
+        raise RuleRefusedError(
+            f"request {request.code} is {request.status}; nothing to invoice yet"
         )
-        if live is not None:
-            raise ConflictError(f"request {request.code} already has live invoice {live['code']}")
-        amount = request.total_cents(len(list_items(store, request_id)))
-        if amount <= 0:
-            raise RuleRefusedError(f"request {request.code} total is zero; waive, do not invoice")
-        values = {
-            "request_id": request_id,
-            "issued_date": issued.isoformat(),
-            "due_date": due.isoformat(),
-            "amount_cents": amount,
-            "status": "issued",
-            "notes": validation.optional_text("notes", notes, max_length=500),
-        }
-        invoice_id = store.create_coded_record("invoices", code, values, "invoice", "invoice.issue")
+    if request.payment_status == "waived":
+        raise RuleRefusedError(f"request {request.code} payment was waived; no invoice")
+    live = store.fetch_one(
+        "SELECT code FROM invoices WHERE request_id = ? AND status != 'void'", (request_id,)
+    )
+    if live is not None:
+        raise ConflictError(f"request {request.code} already has live invoice {live['code']}")
+    amount = request.total_cents(len(list_items(store, request_id)))
+    if amount <= 0:
+        raise RuleRefusedError(f"request {request.code} total is zero; waive, do not invoice")
+    values = {
+        "request_id": request_id,
+        "issued_date": issued.isoformat(),
+        "due_date": due.isoformat(),
+        "amount_cents": amount,
+        "status": "issued",
+        "notes": validation.optional_text("notes", notes, max_length=500),
+    }
+    invoice_id = store.create_coded_record("invoices", code, values, "invoice", "invoice.issue")
     return get_invoice(store, invoice_id)
 
 
@@ -91,12 +90,7 @@ list_invoices = make_lister(
 
 
 payments_for = make_child_lister(
-    "invoice_payments",
-    InvoicePayment,
-    "invoices",
-    "invoice",
-    "invoice_id",
-    "paid_date, id",
+    "invoice_payments", InvoicePayment, "invoices", "invoice", "invoice_id", "paid_date, id"
 )
 
 
@@ -109,6 +103,7 @@ def paid_cents(store: Store, invoice_id: int) -> int:
     return int(row["paid"]) if row is not None else 0
 
 
+@transactional
 def record_payment(
     store: Store,
     invoice_id: int,
@@ -124,56 +119,55 @@ def record_payment(
     if cents <= 0:
         raise ValidationError("payment amount must be positive")
     channel = validation.require_choice("method", method, declarations.PAYMENT_METHODS)
-    with store.transaction():
-        invoice = get_invoice(store, invoice_id)
-        if invoice.status not in ("issued", "partially_paid"):
-            raise RuleRefusedError(f"invoice {invoice.code} is {invoice.status}; no payment due")
-        if paid_on < invoice.issued_date:
-            raise ValidationError(f"paid_date {paid_on} predates issue {invoice.issued_date}")
-        already = paid_cents(store, invoice_id)
-        if already + cents > invoice.amount_cents:
-            raise ValidationError(
-                f"payment {validation.format_money(cents)} exceeds balance"
-                f" {validation.format_money(invoice.amount_cents - already)}"
-                f" on invoice {invoice.code}"
-            )
-        store.insert(
-            "invoice_payments",
-            {
-                "invoice_id": invoice_id,
-                "paid_date": paid_on.isoformat(),
-                "amount_cents": cents,
-                "method": channel,
-                "reference": validation.optional_text("reference", reference, max_length=120),
-            },
+    invoice = get_invoice(store, invoice_id)
+    if invoice.status not in ("issued", "partially_paid"):
+        raise RuleRefusedError(f"invoice {invoice.code} is {invoice.status}; no payment due")
+    if paid_on < invoice.issued_date:
+        raise ValidationError(f"paid_date {paid_on} predates issue {invoice.issued_date}")
+    already = paid_cents(store, invoice_id)
+    if already + cents > invoice.amount_cents:
+        raise ValidationError(
+            f"payment {validation.format_money(cents)} exceeds balance"
+            f" {validation.format_money(invoice.amount_cents - already)}"
+            f" on invoice {invoice.code}"
         )
-        settled = already + cents == invoice.amount_cents
-        new_status = "paid" if settled else "partially_paid"
-        store.update_field("invoices", "status", new_status, invoice_id)
-        if settled:
-            store.execute(
-                "UPDATE distribution_requests SET payment_status = 'paid' WHERE id = ?",
-                (invoice.request_id,),
-            )
-        store.audit(
-            "invoice.payment",
-            "invoice",
-            invoice_id,
-            f"{validation.format_money(cents)} via {channel} -> {new_status}",
+    store.insert(
+        "invoice_payments",
+        {
+            "invoice_id": invoice_id,
+            "paid_date": paid_on.isoformat(),
+            "amount_cents": cents,
+            "method": channel,
+            "reference": validation.optional_text("reference", reference, max_length=120),
+        },
+    )
+    settled = already + cents == invoice.amount_cents
+    new_status = "paid" if settled else "partially_paid"
+    store.update_field("invoices", "status", new_status, invoice_id)
+    if settled:
+        store.execute(
+            "UPDATE distribution_requests SET payment_status = 'paid' WHERE id = ?",
+            (invoice.request_id,),
         )
+    store.audit(
+        "invoice.payment",
+        "invoice",
+        invoice_id,
+        f"{validation.format_money(cents)} via {channel} -> {new_status}",
+    )
     return get_invoice(store, invoice_id)
 
 
+@transactional
 def void_invoice(store: Store, invoice_id: int, *, reason: str) -> Invoice:
     note = validation.require_reason(reason)
-    with store.transaction():
-        store.require_privileged("void an invoice")
-        invoice = get_invoice(store, invoice_id)
-        if invoice.status == "void":
-            raise ConflictError(f"invoice {invoice.code} is already void")
-        if paid_cents(store, invoice_id) > 0:
-            raise RuleRefusedError(f"invoice {invoice.code} has payments; refund before voiding")
-        store.status_update("invoices", "void", invoice_id, "invoice.void", "invoice", note)
+    store.require_privileged("void an invoice")
+    invoice = get_invoice(store, invoice_id)
+    if invoice.status == "void":
+        raise ConflictError(f"invoice {invoice.code} is already void")
+    if paid_cents(store, invoice_id) > 0:
+        raise RuleRefusedError(f"invoice {invoice.code} has payments; refund before voiding")
+    store.status_update("invoices", "void", invoice_id, "invoice.void", "invoice", note)
     return get_invoice(store, invoice_id)
 
 

@@ -14,7 +14,7 @@ from sementa import accessions, agreements, declarations, validation
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.lots import create_lot, get_lot, require_live_lot, status_after_quantity
 from sementa.records import TimestampedRecord, records_from_rows
-from sementa.store import Store, make_getter, make_lister
+from sementa.store import Store, make_getter, make_lister, transactional
 
 LIVE_DEPOSIT_STATUSES = ("shipped", "stored", "verified")
 
@@ -74,25 +74,26 @@ list_sites = make_lister(
 )
 
 
+@transactional
 def set_site_agreement(store: Store, site_id: int, agreement_status: str) -> PartnerSite:
     target = validation.require_choice(
         "agreement_status", agreement_status, declarations.AGREEMENT_STATUSES
     )
-    with store.transaction():
-        site = get_site(store, site_id)
-        validation.require_status_change("site agreement", site.code, site.agreement_status, target)
-        store.status_update(
-            "partner_sites",
-            target,
-            site_id,
-            "safety.site_agreement",
-            "partner_site",
-            f"{site.agreement_status} -> {target}",
-            field="agreement_status",
-        )
+    site = get_site(store, site_id)
+    validation.require_status_change("site agreement", site.code, site.agreement_status, target)
+    store.status_update(
+        "partner_sites",
+        target,
+        site_id,
+        "safety.site_agreement",
+        "partner_site",
+        f"{site.agreement_status} -> {target}",
+        field="agreement_status",
+    )
     return get_site(store, site_id)
 
 
+@transactional
 def plan_deposit(
     store: Store,
     *,
@@ -118,44 +119,43 @@ def plan_deposit(
         "stored_date": None,
         "last_verified_date": None,
     }
-    with store.transaction():
-        accession = accessions.get_accession(store, accession_id)
-        if accession.status != "active":
-            raise RuleRefusedError(
-                f"accession {accession.number} is {accession.status};"
-                " resolve that before safety duplication"
-            )
-        lot = get_lot(store, lot_id)
-        if lot.accession_id != accession_id:
-            raise ValidationError(
-                f"lot {lot.code} belongs to accession {lot.accession_id}, not {accession_id}"
-            )
-        if quantity > lot.quantity_seeds:
-            raise ValidationError(
-                f"quantity {quantity} exceeds lot {lot.code}" f" stock {lot.quantity_seeds}"
-            )
-        site = get_site(store, site_id)
-        if site.agreement_status != "signed":
-            raise RuleRefusedError(
-                f"site {site.code} agreement is {site.agreement_status};"
-                " deposits need a signed agreement"
-            )
-        # Once safety-duplication instruments are tracked for the
-        # site, one of them must actually be live; the registry
-        # status alone no longer authorises a deposit.
-        agreements.check_live_agreement(store, "partner_site", site_id, kind="safety_duplication")
-        duplicate = store.fetch_one(
-            "SELECT id FROM safety_deposits WHERE accession_id = ? AND site_id = ?"
-            " AND status IN ('planned','shipped','stored','verified')",
-            (accession_id, site_id),
+    accession = accessions.get_accession(store, accession_id)
+    if accession.status != "active":
+        raise RuleRefusedError(
+            f"accession {accession.number} is {accession.status};"
+            " resolve that before safety duplication"
         )
-        if duplicate is not None:
-            raise ConflictError(
-                f"accession {accession.number} already has a live deposit at {site.code}"
-            )
-        deposit_id = store.create_coded_record(
-            "safety_deposits", code, values, "safety deposit", "safety.deposit_plan"
+    lot = get_lot(store, lot_id)
+    if lot.accession_id != accession_id:
+        raise ValidationError(
+            f"lot {lot.code} belongs to accession {lot.accession_id}, not {accession_id}"
         )
+    if quantity > lot.quantity_seeds:
+        raise ValidationError(
+            f"quantity {quantity} exceeds lot {lot.code}" f" stock {lot.quantity_seeds}"
+        )
+    site = get_site(store, site_id)
+    if site.agreement_status != "signed":
+        raise RuleRefusedError(
+            f"site {site.code} agreement is {site.agreement_status};"
+            " deposits need a signed agreement"
+        )
+    # Once safety-duplication instruments are tracked for the
+    # site, one of them must actually be live; the registry
+    # status alone no longer authorises a deposit.
+    agreements.check_live_agreement(store, "partner_site", site_id, kind="safety_duplication")
+    duplicate = store.fetch_one(
+        "SELECT id FROM safety_deposits WHERE accession_id = ? AND site_id = ?"
+        " AND status IN ('planned','shipped','stored','verified')",
+        (accession_id, site_id),
+    )
+    if duplicate is not None:
+        raise ConflictError(
+            f"accession {accession.number} already has a live deposit at {site.code}"
+        )
+    deposit_id = store.create_coded_record(
+        "safety_deposits", code, values, "safety deposit", "safety.deposit_plan"
+    )
     return get_deposit(store, deposit_id)
 
 
@@ -183,71 +183,66 @@ def _transition(store: Store, deposit: SafetyDeposit, target: str, detail: str =
     )
 
 
+@transactional
 def ship_deposit(
     store: Store, deposit_id: int, *, shipped_date: str, today: datetime.date | None = None
 ) -> SafetyDeposit:
     """Deduct the seed from the source lot as it leaves the building."""
     shipped = validation.parse_past_date("shipped_date", shipped_date, today)
-    with store.transaction():
-        deposit = get_deposit(store, deposit_id)
-        lot = get_lot(store, deposit.lot_id)
-        require_live_lot(lot, label="source lot")
-        if deposit.quantity_seeds > lot.quantity_seeds:
-            raise ValidationError(
-                f"deposit needs {deposit.quantity_seeds} seeds, lot {lot.code}"
-                f" now holds {lot.quantity_seeds}"
-            )
-        remaining = lot.quantity_seeds - deposit.quantity_seeds
-        store.execute(
-            "UPDATE seed_lots SET quantity_seeds = ?, status = ? WHERE id = ?",
-            (remaining, status_after_quantity(lot, remaining), lot.id),
+    deposit = get_deposit(store, deposit_id)
+    lot = get_lot(store, deposit.lot_id)
+    require_live_lot(lot, label="source lot")
+    if deposit.quantity_seeds > lot.quantity_seeds:
+        raise ValidationError(
+            f"deposit needs {deposit.quantity_seeds} seeds, lot {lot.code}"
+            f" now holds {lot.quantity_seeds}"
         )
-        store.update_field("safety_deposits", "shipped_date", shipped.isoformat(), deposit_id)
-        _transition(store, deposit, "shipped", f"{deposit.quantity_seeds} seeds")
+    remaining = lot.quantity_seeds - deposit.quantity_seeds
+    store.execute(
+        "UPDATE seed_lots SET quantity_seeds = ?, status = ? WHERE id = ?",
+        (remaining, status_after_quantity(lot, remaining), lot.id),
+    )
+    store.update_field("safety_deposits", "shipped_date", shipped.isoformat(), deposit_id)
+    _transition(store, deposit, "shipped", f"{deposit.quantity_seeds} seeds")
     return get_deposit(store, deposit_id)
 
 
+@transactional
 def confirm_stored(
     store: Store, deposit_id: int, *, stored_date: str, today: datetime.date | None = None
 ) -> SafetyDeposit:
     stored = validation.parse_past_date("stored_date", stored_date, today)
-    with store.transaction():
-        deposit = get_deposit(store, deposit_id)
-        if deposit.shipped_date and stored < deposit.shipped_date:
-            raise ValidationError(f"stored_date {stored} predates shipment {deposit.shipped_date}")
-        store.update_field("safety_deposits", "stored_date", stored.isoformat(), deposit_id)
-        store.update_field("safety_deposits", "last_verified_date", stored.isoformat(), deposit_id)
-        _transition(store, deposit, "stored")
+    deposit = get_deposit(store, deposit_id)
+    if deposit.shipped_date and stored < deposit.shipped_date:
+        raise ValidationError(f"stored_date {stored} predates shipment {deposit.shipped_date}")
+    store.update_field("safety_deposits", "stored_date", stored.isoformat(), deposit_id)
+    store.update_field("safety_deposits", "last_verified_date", stored.isoformat(), deposit_id)
+    _transition(store, deposit, "stored")
     return get_deposit(store, deposit_id)
 
 
+@transactional
 def verify_deposit(
     store: Store, deposit_id: int, *, verified_date: str, today: datetime.date | None = None
 ) -> SafetyDeposit:
     """Partner confirms the deposit is present and viable-looking."""
     verified = validation.parse_past_date("verified_date", verified_date, today)
-    with store.transaction():
-        deposit = get_deposit(store, deposit_id)
-        if deposit.stored_date and verified < deposit.stored_date:
-            raise ValidationError(
-                f"verified_date {verified} predates storage {deposit.stored_date}"
-            )
-        store.update_field(
-            "safety_deposits", "last_verified_date", verified.isoformat(), deposit_id
+    deposit = get_deposit(store, deposit_id)
+    if deposit.stored_date and verified < deposit.stored_date:
+        raise ValidationError(f"verified_date {verified} predates storage {deposit.stored_date}")
+    store.update_field("safety_deposits", "last_verified_date", verified.isoformat(), deposit_id)
+    if deposit.status == "stored":
+        _transition(store, deposit, "verified")
+    elif deposit.status == "verified":
+        store.audit(
+            "safety.deposit_verify", "safety_deposit", deposit_id, f"re-verified {verified}"
         )
-        if deposit.status == "stored":
-            _transition(store, deposit, "verified")
-        elif deposit.status == "verified":
-            store.audit(
-                "safety.deposit_verify", "safety_deposit", deposit_id, f"re-verified {verified}"
-            )
-        else:
-            raise RuleRefusedError(
-                f"deposit {deposit.code} is {deposit.status} and cannot be verified"
-            )
+    else:
+        raise RuleRefusedError(f"deposit {deposit.code} is {deposit.status} and cannot be verified")
     return get_deposit(store, deposit_id)
 
 
+@transactional
 def return_deposit(
     store: Store,
     deposit_id: int,
@@ -258,39 +253,36 @@ def return_deposit(
 ) -> SafetyDeposit:
     """Returned seed re-enters as a fresh lot, parented to the source."""
     effective = validation.resolve_today(today)
-    with store.transaction():
-        deposit = get_deposit(store, deposit_id)
-        if deposit.status not in LIVE_DEPOSIT_STATUSES:
-            raise RuleRefusedError(
-                f"deposit {deposit.code} is {deposit.status} and cannot be returned"
-            )
-        lot = create_lot(
-            store,
-            code=new_lot_code,
-            accession_id=deposit.accession_id,
-            harvest_year=effective.year,
-            quantity_seeds=deposit.quantity_seeds,
-            chamber_id=chamber_id,
-            today=effective,
-        )
-        store.update_field("seed_lots", "parent_lot_id", deposit.lot_id, lot.id)
-        _transition(store, deposit, "returned", f"into lot {lot.code}")
+    deposit = get_deposit(store, deposit_id)
+    if deposit.status not in LIVE_DEPOSIT_STATUSES:
+        raise RuleRefusedError(f"deposit {deposit.code} is {deposit.status} and cannot be returned")
+    lot = create_lot(
+        store,
+        code=new_lot_code,
+        accession_id=deposit.accession_id,
+        harvest_year=effective.year,
+        quantity_seeds=deposit.quantity_seeds,
+        chamber_id=chamber_id,
+        today=effective,
+    )
+    store.update_field("seed_lots", "parent_lot_id", deposit.lot_id, lot.id)
+    _transition(store, deposit, "returned", f"into lot {lot.code}")
     return get_deposit(store, deposit_id)
 
 
+@transactional
 def mark_lost(store: Store, deposit_id: int, *, reason: str) -> SafetyDeposit:
     note = validation.require_reason(reason)
-    with store.transaction():
-        deposit = get_deposit(store, deposit_id)
-        _transition(store, deposit, "lost", note)
+    deposit = get_deposit(store, deposit_id)
+    _transition(store, deposit, "lost", note)
     return get_deposit(store, deposit_id)
 
 
+@transactional
 def cancel_deposit(store: Store, deposit_id: int, *, reason: str) -> SafetyDeposit:
     note = validation.require_reason(reason)
-    with store.transaction():
-        deposit = get_deposit(store, deposit_id)
-        _transition(store, deposit, "cancelled", note)
+    deposit = get_deposit(store, deposit_id)
+    _transition(store, deposit, "cancelled", note)
     return get_deposit(store, deposit_id)
 
 

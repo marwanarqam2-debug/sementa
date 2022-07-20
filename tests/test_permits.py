@@ -129,11 +129,7 @@ def test_invoice_partial_then_full_payment(store: Store, seeded_ids: dict[str, i
 def test_invoice_void_overdue_and_receivables(store: Store, seeded_ids: dict[str, int]) -> None:
     request_id = approved_request(store, seeded_ids)
     invoice = issue_invoice(
-        store,
-        code="INV-1",
-        request_id=request_id,
-        issued_date="2026-05-01",
-        due_date="2026-05-15",
+        store, code="INV-1", request_id=request_id, issued_date="2026-05-01", due_date="2026-05-15"
     )
     overdue = overdue_invoices(store)
     assert overdue[0]["days_overdue"] == 17 and overdue[0]["balance_cents"] == 4250

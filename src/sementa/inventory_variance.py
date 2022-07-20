@@ -26,7 +26,7 @@ from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.inventory import AuditCount, get_audit
 from sementa.inventory_counts import count_for_lot, get_audit_count
 from sementa.lots import adjust_lot_quantity, get_lot
-from sementa.store import Store
+from sementa.store import Store, transactional
 
 
 def _percent(part: int, whole: int) -> float | None:
@@ -145,6 +145,7 @@ def variance_report(store: Store, audit_id: int) -> dict[str, object]:
     }
 
 
+@transactional
 def resolve_variance(
     store: Store, audit_id: int, *, lot_id: int, resolution: str, note: str
 ) -> AuditCount:
@@ -166,58 +167,52 @@ def resolve_variance(
     if decision == "unresolved":
         raise ValidationError("resolution must be accepted, adjusted or recount")
     reason = validation.require_text("resolution_note", note, max_length=240)
-    with store.transaction():
-        if decision in ("accepted", "adjusted"):
-            # Accepting a discrepancy or rewriting the lot quantity
-            # to match the count is a curator decision; asking for a
-            # recount stays with the counting team.
-            store.require_privileged(f"{decision} an inventory variance")
-        audit = get_audit(store, audit_id)
-        if audit.status not in ("counting", "completed"):
-            raise RuleRefusedError(
-                f"audit {audit.code} is {audit.status}; its variances cannot be resolved"
-            )
-        if decision == "recount" and audit.status != "counting":
-            raise RuleRefusedError(f"audit {audit.code} is completed; a recount needs a new audit")
-        count = count_for_lot(store, audit, lot_id)
-        lot = get_lot(store, lot_id)
-        if count.resolution in ("accepted", "adjusted"):
-            raise ConflictError(
-                f"lot {lot.code} variance in audit {audit.code}" f" is already {count.resolution}"
-            )
-        if decision == count.resolution:
-            raise ConflictError(
-                f"lot {lot.code} in audit {audit.code}" " is already awaiting recount"
-            )
-        if count.counted_seeds is None:
-            raise RuleRefusedError(
-                f"lot {lot.code} was not counted in audit"
-                f" {audit.code}; there is no variance to resolve"
-            )
-        variance = count.counted_seeds - count.expected_seeds
-        if variance == 0:
-            raise RuleRefusedError(
-                f"lot {lot.code} counted exactly in audit"
-                f" {audit.code}; there is no variance to resolve"
-            )
-        detail = f"lot {lot.code} variance {variance:+d} {decision}: {reason}"
-        if decision == "adjusted":
-            delta = count.counted_seeds - lot.quantity_seeds
-            if delta:
-                prefixed = f"inventory audit {audit.code}: {reason}"
-                adjust_lot_quantity(
-                    store,
-                    lot_id,
-                    delta=delta,
-                    reason=prefixed if len(prefixed) <= 300 else reason,
-                )
-            else:
-                detail += " (lot already at counted quantity)"
-        store.execute(
-            "UPDATE audit_counts SET resolution = ?, resolution_note = ? WHERE id = ?",
-            (decision, reason, count.id),
+    if decision in ("accepted", "adjusted"):
+        # Accepting a discrepancy or rewriting the lot quantity
+        # to match the count is a curator decision; asking for a
+        # recount stays with the counting team.
+        store.require_privileged(f"{decision} an inventory variance")
+    audit = get_audit(store, audit_id)
+    if audit.status not in ("counting", "completed"):
+        raise RuleRefusedError(
+            f"audit {audit.code} is {audit.status}; its variances cannot be resolved"
         )
-        store.audit("inventory.resolve", "inventory_audit", audit_id, detail)
+    if decision == "recount" and audit.status != "counting":
+        raise RuleRefusedError(f"audit {audit.code} is completed; a recount needs a new audit")
+    count = count_for_lot(store, audit, lot_id)
+    lot = get_lot(store, lot_id)
+    if count.resolution in ("accepted", "adjusted"):
+        raise ConflictError(
+            f"lot {lot.code} variance in audit {audit.code}" f" is already {count.resolution}"
+        )
+    if decision == count.resolution:
+        raise ConflictError(f"lot {lot.code} in audit {audit.code}" " is already awaiting recount")
+    if count.counted_seeds is None:
+        raise RuleRefusedError(
+            f"lot {lot.code} was not counted in audit"
+            f" {audit.code}; there is no variance to resolve"
+        )
+    variance = count.counted_seeds - count.expected_seeds
+    if variance == 0:
+        raise RuleRefusedError(
+            f"lot {lot.code} counted exactly in audit"
+            f" {audit.code}; there is no variance to resolve"
+        )
+    detail = f"lot {lot.code} variance {variance:+d} {decision}: {reason}"
+    if decision == "adjusted":
+        delta = count.counted_seeds - lot.quantity_seeds
+        if delta:
+            prefixed = f"inventory audit {audit.code}: {reason}"
+            adjust_lot_quantity(
+                store, lot_id, delta=delta, reason=prefixed if len(prefixed) <= 300 else reason
+            )
+        else:
+            detail += " (lot already at counted quantity)"
+    store.execute(
+        "UPDATE audit_counts SET resolution = ?, resolution_note = ? WHERE id = ?",
+        (decision, reason, count.id),
+    )
+    store.audit("inventory.resolve", "inventory_audit", audit_id, detail)
     return get_audit_count(store, count.id)
 
 

@@ -10,7 +10,7 @@ temperature and quietly poison every longevity estimate downstream.
 from sementa import declarations, validation
 from sementa.errors import RuleRefusedError
 from sementa.records import TimestampedRecord
-from sementa.store import Store, make_code_getter, make_getter, make_lister
+from sementa.store import Store, make_code_getter, make_getter, make_lister, transactional
 
 # Plausible condition envelopes per chamber type: (min_temp, max_temp,
 # max_relative_humidity). Deliberately generous; they catch unit and
@@ -89,24 +89,18 @@ def chamber_occupancy(store: Store, chamber_id: int) -> tuple[int, int]:
     return used, chamber.capacity_lots
 
 
+@transactional
 def set_chamber_status(store: Store, chamber_id: int, status: str) -> Chamber:
     target = validation.require_choice("status", status, declarations.CHAMBER_STATUSES)
-    with store.transaction():
-        chamber = get_chamber(store, chamber_id)
-        validation.require_status_change("chamber", chamber.code, chamber.status, target)
-        if target == "decommissioned":
-            used, _capacity = chamber_occupancy(store, chamber_id)
-            if used:
-                raise RuleRefusedError(
-                    f"chamber {chamber.code} still holds {used} lots and cannot"
-                    " be decommissioned"
-                )
-        store.status_update(
-            "chambers",
-            target,
-            chamber_id,
-            "chamber.status",
-            "chamber",
-            f"{chamber.status} -> {target}",
-        )
+    chamber = get_chamber(store, chamber_id)
+    validation.require_status_change("chamber", chamber.code, chamber.status, target)
+    if target == "decommissioned":
+        used, _capacity = chamber_occupancy(store, chamber_id)
+        if used:
+            raise RuleRefusedError(
+                f"chamber {chamber.code} still holds {used} lots and cannot" " be decommissioned"
+            )
+    store.status_update(
+        "chambers", target, chamber_id, "chamber.status", "chamber", f"{chamber.status} -> {target}"
+    )
     return get_chamber(store, chamber_id)

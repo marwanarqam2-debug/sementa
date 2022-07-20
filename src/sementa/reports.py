@@ -226,8 +226,7 @@ def compliance_dashboard(store: Store, *, today: datetime.date | None = None) ->
         (effective.isoformat(), horizon),
     )
     count(
-        "permits_suspended_or_revoked",
-        "SELECT COUNT(*) AS n FROM permits WHERE status != 'active'",
+        "permits_suspended_or_revoked", "SELECT COUNT(*) AS n FROM permits WHERE status != 'active'"
     )
     count(
         "missions_active_without_permit",

@@ -13,12 +13,13 @@ attribution, not authentication (see SECURITY.md).
 
 import contextlib
 import datetime
+import functools
 import os
 import pathlib
 import re
 import sqlite3
 from collections.abc import Callable, Iterator, Sequence
-from typing import Any, NoReturn
+from typing import Any, NoReturn, ParamSpec, TypeVar, cast
 
 from sementa import declarations, schema
 from sementa.errors import ConflictError, NotFoundError, PermissionDeniedError, StoreError
@@ -534,8 +535,7 @@ class Store:
             fields = {"status": target, **(extra or {})}
             assignments = ", ".join(f"{field} = ?" for field in fields)
             self.execute(
-                f"UPDATE {table} SET {assignments} WHERE id = ?",
-                [*fields.values(), record.id],
+                f"UPDATE {table} SET {assignments} WHERE id = ?", [*fields.values(), record.id]
             )
             self.audit(action, entity, record.id, detail or f"{record.status} -> {target}")
 
@@ -677,3 +677,24 @@ def make_child_lister(
         )
 
     return list_children
+
+
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
+
+
+def transactional(func: Callable[_P, _R]) -> Callable[_P, _R]:
+    """Run a domain operation inside the store transaction.
+
+    The first argument is the store. Validation inside the boundary
+    is safe: a refusal rolls back, and nested operations join the
+    outer transaction instead of committing early.
+    """
+
+    @functools.wraps(func)
+    def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
+        store = cast(Store, args[0])
+        with store.transaction():
+            return func(*args, **kwargs)
+
+    return wrapper

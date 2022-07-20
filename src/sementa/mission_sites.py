@@ -27,7 +27,7 @@ from sementa import declarations, validation
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.missions import Mission, get_mission
 from sementa.records import TimestampedRecord
-from sementa.store import Store, make_child_lister, make_getter
+from sementa.store import Store, make_child_lister, make_getter, transactional
 from sementa.taxa import get_taxon
 
 
@@ -83,6 +83,7 @@ def _require_planned_site(site: MissionSite) -> None:
         raise RuleRefusedError(f"site {site.code} is already {site.status}")
 
 
+@transactional
 def add_site(
     store: Store,
     mission_id: int,
@@ -124,23 +125,21 @@ def add_site(
         "collections_made": 0,
         "skip_reason": "",
     }
-    with store.transaction():
-        mission = get_mission(store, mission_id)
-        _require_not_terminal(mission, "sites")
-        if planned is not None:
-            _require_within_window(mission, "planned_date", planned)
-        if target_taxon_id is not None:
-            get_taxon(store, target_taxon_id)
-        duplicate = store.fetch_one(
-            "SELECT id FROM mission_sites WHERE mission_id = ? AND code = ?",
-            (mission_id, clean_code),
-        )
-        if duplicate is not None:
-            raise ConflictError(f"site {clean_code} already exists on mission {mission.code}")
-        site_id = store.insert("mission_sites", values)
-        store.audit(
-            "mission.site_add", "mission", mission.id, f"site={clean_code} name={values['name']}"
-        )
+    mission = get_mission(store, mission_id)
+    _require_not_terminal(mission, "sites")
+    if planned is not None:
+        _require_within_window(mission, "planned_date", planned)
+    if target_taxon_id is not None:
+        get_taxon(store, target_taxon_id)
+    duplicate = store.fetch_one(
+        "SELECT id FROM mission_sites WHERE mission_id = ? AND code = ?", (mission_id, clean_code)
+    )
+    if duplicate is not None:
+        raise ConflictError(f"site {clean_code} already exists on mission {mission.code}")
+    site_id = store.insert("mission_sites", values)
+    store.audit(
+        "mission.site_add", "mission", mission.id, f"site={clean_code} name={values['name']}"
+    )
     return get_site(store, site_id)
 
 
@@ -159,6 +158,7 @@ list_sites = make_child_lister(
 )
 
 
+@transactional
 def visit_site(
     store: Store,
     site_id: int,
@@ -180,30 +180,30 @@ def visit_site(
     visited = validation.parse_past_date("visited_date", visited_date, today)
     collections = validation.require_int("collections_made", collections_made, minimum=0)
     field_notes = validation.optional_text("notes", notes, max_length=500)
-    with store.transaction():
-        site, mission = _site_and_mission(store, site_id)
-        _require_planned_site(site)
-        if mission.status not in ("active", "completed"):
-            raise RuleRefusedError(
-                f"mission {mission.code} is {mission.status}; sites are visited"
-                " only while it is active or after it completes"
-            )
-        _require_within_window(mission, "visited_date", visited)
-        merged_notes = "; ".join(part for part in (site.notes, field_notes) if part)
-        store.execute(
-            "UPDATE mission_sites SET status = 'visited', visited_date = ?,"
-            " collections_made = ?, notes = ? WHERE id = ?",
-            (visited.isoformat(), collections, merged_notes, site_id),
+    site, mission = _site_and_mission(store, site_id)
+    _require_planned_site(site)
+    if mission.status not in ("active", "completed"):
+        raise RuleRefusedError(
+            f"mission {mission.code} is {mission.status}; sites are visited"
+            " only while it is active or after it completes"
         )
-        store.audit(
-            "mission.site_visit",
-            "mission",
-            mission.id,
-            f"site={site.code} visited={visited} collections={collections}",
-        )
+    _require_within_window(mission, "visited_date", visited)
+    merged_notes = "; ".join(part for part in (site.notes, field_notes) if part)
+    store.execute(
+        "UPDATE mission_sites SET status = 'visited', visited_date = ?,"
+        " collections_made = ?, notes = ? WHERE id = ?",
+        (visited.isoformat(), collections, merged_notes, site_id),
+    )
+    store.audit(
+        "mission.site_visit",
+        "mission",
+        mission.id,
+        f"site={site.code} visited={visited} collections={collections}",
+    )
     return get_site(store, site_id)
 
 
+@transactional
 def skip_site(store: Store, site_id: int, *, reason: str) -> MissionSite:
     """Drop a planned site, with the reason on the record.
 
@@ -212,18 +212,18 @@ def skip_site(store: Store, site_id: int, *, reason: str) -> MissionSite:
     decision, and the schema refuses a skipped site without one.
     """
     clean_reason = validation.require_reason(reason)
-    with store.transaction():
-        site, mission = _site_and_mission(store, site_id)
-        _require_planned_site(site)
-        _require_not_terminal(mission, "sites")
-        store.execute(
-            "UPDATE mission_sites SET status = 'skipped', skip_reason = ? WHERE id = ?",
-            (clean_reason, site_id),
-        )
-        store.audit("mission.site_skip", "mission", mission.id, f"site={site.code} {clean_reason}")
+    site, mission = _site_and_mission(store, site_id)
+    _require_planned_site(site)
+    _require_not_terminal(mission, "sites")
+    store.execute(
+        "UPDATE mission_sites SET status = 'skipped', skip_reason = ? WHERE id = ?",
+        (clean_reason, site_id),
+    )
+    store.audit("mission.site_skip", "mission", mission.id, f"site={site.code} {clean_reason}")
     return get_site(store, site_id)
 
 
+@transactional
 def add_participant(
     store: Store,
     mission_id: int,
@@ -252,21 +252,20 @@ def add_participant(
         "name": clean_name,
         "role": clean_role,
     }
-    with store.transaction():
-        mission = get_mission(store, mission_id)
-        _require_not_terminal(mission, "participants")
-        roster = list_participants(store, mission_id)
-        if any(same_person(person.name, clean_name) for person in roster):
-            raise ConflictError(f"{clean_name} is already on mission {mission.code}")
-        if clean_role == "lead" and any(person.role == "lead" for person in roster):
-            raise ConflictError(f"mission {mission.code} already has a lead participant")
-        participant_id = store.insert("mission_participants", values)
-        store.audit(
-            "mission.participant_add",
-            "mission",
-            mission.id,
-            f"participant={clean_name} role={clean_role}",
-        )
+    mission = get_mission(store, mission_id)
+    _require_not_terminal(mission, "participants")
+    roster = list_participants(store, mission_id)
+    if any(same_person(person.name, clean_name) for person in roster):
+        raise ConflictError(f"{clean_name} is already on mission {mission.code}")
+    if clean_role == "lead" and any(person.role == "lead" for person in roster):
+        raise ConflictError(f"mission {mission.code} already has a lead participant")
+    participant_id = store.insert("mission_participants", values)
+    store.audit(
+        "mission.participant_add",
+        "mission",
+        mission.id,
+        f"participant={clean_name} role={clean_role}",
+    )
     return get_participant(store, participant_id)
 
 
@@ -274,15 +273,11 @@ get_participant = make_getter("mission_participants", "mission participant", Mis
 
 
 list_participants = make_child_lister(
-    "mission_participants",
-    MissionParticipant,
-    "missions",
-    "mission",
-    "mission_id",
-    "name, id",
+    "mission_participants", MissionParticipant, "missions", "mission", "mission_id", "name, id"
 )
 
 
+@transactional
 def remove_participant(store: Store, participant_id: int) -> None:
     """Take a person off a still-planned mission's roster.
 
@@ -290,18 +285,17 @@ def remove_participant(store: Store, participant_id: int) -> None:
     is part of the collecting record -- so removal is refused and
     the audit trail keeps the addition either way.
     """
-    with store.transaction():
-        participant = get_participant(store, participant_id)
-        mission = get_mission(store, participant.mission_id)
-        if mission.status != "planned":
-            raise RuleRefusedError(
-                f"mission {mission.code} is {mission.status};"
-                " participants change only while it is planned"
-            )
-        store.execute("DELETE FROM mission_participants WHERE id = ?", (participant_id,))
-        store.audit(
-            "mission.participant_remove",
-            "mission",
-            mission.id,
-            f"participant={participant.name} role={participant.role}",
+    participant = get_participant(store, participant_id)
+    mission = get_mission(store, participant.mission_id)
+    if mission.status != "planned":
+        raise RuleRefusedError(
+            f"mission {mission.code} is {mission.status};"
+            " participants change only while it is planned"
         )
+    store.execute("DELETE FROM mission_participants WHERE id = ?", (participant_id,))
+    store.audit(
+        "mission.participant_remove",
+        "mission",
+        mission.id,
+        f"participant={participant.name} role={participant.role}",
+    )

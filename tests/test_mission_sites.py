@@ -5,11 +5,7 @@ import pytest
 
 from conftest import make_mission, make_taxon, maker, run, run_line
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
-from sementa.mission_planning import (
-    itinerary_conflicts,
-    mission_readiness,
-    site_yield_summary,
-)
+from sementa.mission_planning import itinerary_conflicts, mission_readiness, site_yield_summary
 from sementa.mission_sites import (
     add_participant,
     add_site,

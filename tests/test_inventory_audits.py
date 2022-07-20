@@ -154,10 +154,7 @@ def test_complete_requires_counts_or_waiver(store: Store, seeded_ids: dict[str, 
     with pytest.raises(ValidationError, match="predates audit start"):
         complete_audit(store, audit_id, completed_date="2026-05-20", waiver_reason="sealed")
     done = complete_audit(
-        store,
-        audit_id,
-        completed_date="2026-05-23",
-        waiver_reason="second vault sealed for repair",
+        store, audit_id, completed_date="2026-05-23", waiver_reason="second vault sealed for repair"
     )
     assert done.status == "completed" and "sealed" in done.waiver_reason
     with pytest.raises(RuleRefusedError, match="cannot move from completed to cancelled"):
@@ -441,11 +438,7 @@ def test_variance_decisions_privileged_and_on_compliance_dashboard(
                 note="shrinkage explained",
             )
     resolve_variance(
-        store,
-        audit_id,
-        lot_id=seeded_ids["lot"],
-        resolution="accepted",
-        note="shrinkage explained",
+        store, audit_id, lot_id=seeded_ids["lot"], resolution="accepted", note="shrinkage explained"
     )
     dashboard = reports.compliance_dashboard(store)
     checks = dashboard["checks"]
@@ -460,11 +453,7 @@ def test_lot_count_history_tracks_repeat_disagreement(
     count(store, first, seeded_ids["lot"], 4900)
     complete_audit(store, first, completed_date="2026-05-23")
     resolve_variance(
-        store,
-        first,
-        lot_id=seeded_ids["lot"],
-        resolution="adjusted",
-        note="shelf count confirmed",
+        store, first, lot_id=seeded_ids["lot"], resolution="adjusted", note="shelf count confirmed"
     )
     second = started(store, "AUD-H2")
     count(store, second, seeded_ids["lot"], 4850)

@@ -17,7 +17,7 @@ from sementa.accessions import get_accession
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.lots import create_lot, get_lot, require_live_lot, status_after_quantity
 from sementa.records import Record, TimestampedRecord
-from sementa.store import Store, make_child_lister, make_getter, make_lister
+from sementa.store import Store, make_child_lister, make_getter, make_lister, transactional
 from sementa.taxa import get_taxon
 
 
@@ -69,6 +69,7 @@ def minimum_population(mating_system: str) -> int:
     return declarations.MINIMUM_REGENERATION_POPULATION[mating_system]
 
 
+@transactional
 def plan_cycle(
     store: Store,
     *,
@@ -115,32 +116,30 @@ def plan_cycle(
         "harvested_lot_id": None,
         "waiver_reason": "",
     }
-    with store.transaction():
-        accession = get_accession(store, accession_id)
-        if accession.status != "active":
-            raise RuleRefusedError(
-                f"accession {accession.number} is {accession.status} and cannot regenerate"
-            )
-        lot = get_lot(store, source_lot_id)
-        if lot.accession_id != accession_id:
-            raise ValidationError(
-                f"source lot {lot.code} belongs to accession {lot.accession_id}, "
-                f"not {accession_id}"
-            )
-        taxon = get_taxon(store, accession.taxon_id)
-        if taxon.mating_system in ("outcrossing", "mixed") and method == "none":
-            raise RuleRefusedError(
-                f"{taxon.binomial} is {taxon.mating_system}; a grow-out without "
-                "isolation would cross-pollinate and change the accession"
-            )
-        cycle_id = store.create_coded_record(
-            "regeneration_cycles",
-            code,
-            values,
-            "regeneration cycle",
-            "regeneration.plan",
-            "regeneration_cycle",
+    accession = get_accession(store, accession_id)
+    if accession.status != "active":
+        raise RuleRefusedError(
+            f"accession {accession.number} is {accession.status} and cannot regenerate"
         )
+    lot = get_lot(store, source_lot_id)
+    if lot.accession_id != accession_id:
+        raise ValidationError(
+            f"source lot {lot.code} belongs to accession {lot.accession_id}, " f"not {accession_id}"
+        )
+    taxon = get_taxon(store, accession.taxon_id)
+    if taxon.mating_system in ("outcrossing", "mixed") and method == "none":
+        raise RuleRefusedError(
+            f"{taxon.binomial} is {taxon.mating_system}; a grow-out without "
+            "isolation would cross-pollinate and change the accession"
+        )
+    cycle_id = store.create_coded_record(
+        "regeneration_cycles",
+        code,
+        values,
+        "regeneration cycle",
+        "regeneration.plan",
+        "regeneration_cycle",
+    )
     return get_cycle(store, cycle_id)
 
 
@@ -166,6 +165,7 @@ def _set_status(store: Store, cycle: RegenerationCycle, target: str, detail: str
     )
 
 
+@transactional
 def sow_cycle(
     store: Store,
     cycle_id: int,
@@ -177,87 +177,84 @@ def sow_cycle(
     """Deduct the sown seed from the source lot, atomically."""
     sown = validation.parse_past_date("sowing_date", sowing_date, today)
     quantity = validation.require_int("seeds_sown", seeds_sown, minimum=1)
-    with store.transaction():
-        cycle = get_cycle(store, cycle_id)
-        if cycle.status != "planned":
-            raise RuleRefusedError(f"cycle {cycle.code} is {cycle.status} and cannot be sown")
-        if cycle.expected_harvest_date and cycle.expected_harvest_date <= sown:
-            raise ValidationError("expected_harvest_date must fall after sowing_date")
-        lot = get_lot(store, cycle.source_lot_id)
-        require_live_lot(lot, label="source lot")
-        if quantity > lot.quantity_seeds:
-            raise ValidationError(
-                f"seeds_sown {quantity} exceeds source lot {lot.code} stock {lot.quantity_seeds}"
-            )
-        remaining = lot.quantity_seeds - quantity
-        store.execute(
-            "UPDATE seed_lots SET quantity_seeds = ?, status = ? WHERE id = ?",
-            (remaining, status_after_quantity(lot, remaining), lot.id),
+    cycle = get_cycle(store, cycle_id)
+    if cycle.status != "planned":
+        raise RuleRefusedError(f"cycle {cycle.code} is {cycle.status} and cannot be sown")
+    if cycle.expected_harvest_date and cycle.expected_harvest_date <= sown:
+        raise ValidationError("expected_harvest_date must fall after sowing_date")
+    lot = get_lot(store, cycle.source_lot_id)
+    require_live_lot(lot, label="source lot")
+    if quantity > lot.quantity_seeds:
+        raise ValidationError(
+            f"seeds_sown {quantity} exceeds source lot {lot.code} stock {lot.quantity_seeds}"
         )
-        store.execute(
-            "UPDATE regeneration_cycles SET seeds_sown = ?, sowing_date = ? WHERE id = ?",
-            (quantity, sown.isoformat(), cycle_id),
-        )
-        _set_status(store, cycle, "sown", f"{quantity} seeds from lot {lot.code}")
+    remaining = lot.quantity_seeds - quantity
+    store.execute(
+        "UPDATE seed_lots SET quantity_seeds = ?, status = ? WHERE id = ?",
+        (remaining, status_after_quantity(lot, remaining), lot.id),
+    )
+    store.execute(
+        "UPDATE regeneration_cycles SET seeds_sown = ?, sowing_date = ? WHERE id = ?",
+        (quantity, sown.isoformat(), cycle_id),
+    )
+    _set_status(store, cycle, "sown", f"{quantity} seeds from lot {lot.code}")
     return get_cycle(store, cycle_id)
 
 
+@transactional
 def record_establishment(
     store: Store, cycle_id: int, *, plants_established: int
 ) -> RegenerationCycle:
     """Count established plants; more plants than seed sown is a data error."""
     plants = validation.require_int("plants_established", plants_established, minimum=0)
-    with store.transaction():
-        cycle = get_cycle(store, cycle_id)
-        if cycle.status not in ("sown", "growing"):
-            raise RuleRefusedError(
-                f"cycle {cycle.code} is {cycle.status}; establishment is recorded after sowing"
-            )
-        if plants > cycle.seeds_sown:
-            raise ValidationError(
-                f"plants_established {plants} exceeds seeds_sown {cycle.seeds_sown}"
-            )
-        store.execute(
-            "UPDATE regeneration_cycles SET plants_established = ? WHERE id = ?", (plants, cycle_id)
+    cycle = get_cycle(store, cycle_id)
+    if cycle.status not in ("sown", "growing"):
+        raise RuleRefusedError(
+            f"cycle {cycle.code} is {cycle.status}; establishment is recorded after sowing"
         )
-        if cycle.status == "sown":
-            _set_status(store, cycle, "growing", f"{plants} plants established")
-        else:
-            store.audit(
-                "regeneration.establishment",
-                "regeneration_cycle",
-                cycle_id,
-                f"plants_established={plants}",
-            )
+    if plants > cycle.seeds_sown:
+        raise ValidationError(f"plants_established {plants} exceeds seeds_sown {cycle.seeds_sown}")
+    store.execute(
+        "UPDATE regeneration_cycles SET plants_established = ? WHERE id = ?", (plants, cycle_id)
+    )
+    if cycle.status == "sown":
+        _set_status(store, cycle, "growing", f"{plants} plants established")
+    else:
+        store.audit(
+            "regeneration.establishment",
+            "regeneration_cycle",
+            cycle_id,
+            f"plants_established={plants}",
+        )
     return get_cycle(store, cycle_id)
 
 
+@transactional
 def add_plot(
     store: Store, cycle_id: int, *, plot_code: str, row_count: int, plants: int
 ) -> GrowOutPlot:
     code = validation.require_code("plot_code", plot_code)
     rows = validation.require_int("row_count", row_count, minimum=1)
     plot_plants = validation.require_int("plants", plants, minimum=0)
-    with store.transaction():
-        cycle = get_cycle(store, cycle_id)
-        if cycle.status not in ("planned", "sown", "growing"):
-            raise RuleRefusedError(f"cycle {cycle.code} is {cycle.status}; plots are frozen")
-        duplicate = store.fetch_one(
-            "SELECT id FROM grow_out_plots WHERE cycle_id = ? AND plot_code = ?", (cycle_id, code)
-        )
-        if duplicate is not None:
-            raise ConflictError(f"plot {code} already exists on cycle {cycle.code}")
-        if cycle.seeds_sown:
-            total = plot_plant_total(store, cycle_id) + plot_plants
-            if total > cycle.seeds_sown:
-                raise ValidationError(
-                    f"plot plants would total {total}, more than seeds_sown {cycle.seeds_sown}"
-                )
-        plot_id = store.insert(
-            "grow_out_plots",
-            {"cycle_id": cycle_id, "plot_code": code, "row_count": rows, "plants": plot_plants},
-        )
-        store.audit("regeneration.plot", "regeneration_cycle", cycle_id, f"plot={code}")
+    cycle = get_cycle(store, cycle_id)
+    if cycle.status not in ("planned", "sown", "growing"):
+        raise RuleRefusedError(f"cycle {cycle.code} is {cycle.status}; plots are frozen")
+    duplicate = store.fetch_one(
+        "SELECT id FROM grow_out_plots WHERE cycle_id = ? AND plot_code = ?", (cycle_id, code)
+    )
+    if duplicate is not None:
+        raise ConflictError(f"plot {code} already exists on cycle {cycle.code}")
+    if cycle.seeds_sown:
+        total = plot_plant_total(store, cycle_id) + plot_plants
+        if total > cycle.seeds_sown:
+            raise ValidationError(
+                f"plot plants would total {total}, more than seeds_sown {cycle.seeds_sown}"
+            )
+    plot_id = store.insert(
+        "grow_out_plots",
+        {"cycle_id": cycle_id, "plot_code": code, "row_count": rows, "plants": plot_plants},
+    )
+    store.audit("regeneration.plot", "regeneration_cycle", cycle_id, f"plot={code}")
     return store.record("grow_out_plots", "grow-out plot", GrowOutPlot, plot_id)
 
 
@@ -279,6 +276,7 @@ def plot_plant_total(store: Store, cycle_id: int) -> int:
     return int(row["total"]) if row is not None else 0
 
 
+@transactional
 def harvest_cycle(
     store: Store,
     cycle_id: int,
@@ -293,50 +291,49 @@ def harvest_cycle(
     quantity = validation.require_int("harvested_seeds", harvested_seeds, minimum=1)
     waiver = validation.optional_text("waiver_reason", waiver_reason, max_length=300)
     effective_today = validation.resolve_today(today)
-    with store.transaction():
-        cycle = get_cycle(store, cycle_id)
-        if cycle.status != "growing":
-            raise RuleRefusedError(f"cycle {cycle.code} is {cycle.status} and cannot harvest")
-        accession = get_accession(store, cycle.accession_id)
-        taxon = get_taxon(store, accession.taxon_id)
-        minimum = minimum_population(taxon.mating_system)
-        established = cycle.plants_established or 0
-        if established < minimum and not waiver:
-            raise RuleRefusedError(
-                f"only {established} plants established; {taxon.mating_system} material "
-                f"needs at least {minimum} to avoid a bottleneck, or a waiver reason"
-            )
-        lot = create_lot(
-            store,
-            code=new_lot_code,
-            accession_id=cycle.accession_id,
-            harvest_year=effective_today.year,
-            quantity_seeds=quantity,
-            chamber_id=chamber_id,
-            today=effective_today,
+    cycle = get_cycle(store, cycle_id)
+    if cycle.status != "growing":
+        raise RuleRefusedError(f"cycle {cycle.code} is {cycle.status} and cannot harvest")
+    accession = get_accession(store, cycle.accession_id)
+    taxon = get_taxon(store, accession.taxon_id)
+    minimum = minimum_population(taxon.mating_system)
+    established = cycle.plants_established or 0
+    if established < minimum and not waiver:
+        raise RuleRefusedError(
+            f"only {established} plants established; {taxon.mating_system} material "
+            f"needs at least {minimum} to avoid a bottleneck, or a waiver reason"
         )
-        store.execute(
-            "UPDATE seed_lots SET parent_lot_id = ? WHERE id = ?", (cycle.source_lot_id, lot.id)
-        )
-        store.execute(
-            "UPDATE regeneration_cycles SET harvested_seeds = ?, harvested_lot_id = ?,"
-            " waiver_reason = ? WHERE id = ?",
-            (quantity, lot.id, waiver, cycle_id),
-        )
-        _set_status(store, cycle, "harvested", f"{quantity} seeds into lot {lot.code}")
+    lot = create_lot(
+        store,
+        code=new_lot_code,
+        accession_id=cycle.accession_id,
+        harvest_year=effective_today.year,
+        quantity_seeds=quantity,
+        chamber_id=chamber_id,
+        today=effective_today,
+    )
+    store.execute(
+        "UPDATE seed_lots SET parent_lot_id = ? WHERE id = ?", (cycle.source_lot_id, lot.id)
+    )
+    store.execute(
+        "UPDATE regeneration_cycles SET harvested_seeds = ?, harvested_lot_id = ?,"
+        " waiver_reason = ? WHERE id = ?",
+        (quantity, lot.id, waiver, cycle_id),
+    )
+    _set_status(store, cycle, "harvested", f"{quantity} seeds into lot {lot.code}")
     return get_cycle(store, cycle_id)
 
 
+@transactional
 def close_cycle(store: Store, cycle_id: int, target: str, *, reason: str) -> RegenerationCycle:
     """Cancel a plan or fail a sown/growing cycle, with the reason kept."""
     wanted = validation.require_choice("status", target, ("cancelled", "failed"))
     note = validation.require_reason(reason)
-    with store.transaction():
-        cycle = get_cycle(store, cycle_id)
-        validation.require_transition(
-            "cycle", cycle.code, cycle.status, wanted, declarations.REGENERATION_TRANSITIONS
-        )
-        _set_status(store, cycle, wanted, note)
+    cycle = get_cycle(store, cycle_id)
+    validation.require_transition(
+        "cycle", cycle.code, cycle.status, wanted, declarations.REGENERATION_TRANSITIONS
+    )
+    _set_status(store, cycle, wanted, note)
     return get_cycle(store, cycle_id)
 
 

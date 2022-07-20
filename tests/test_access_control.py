@@ -363,17 +363,7 @@ def test_operator_cli_and_strict_gate(
     code, payload, _ = run_cli(db, capsys, "VIEW-1", "operator", "list")
     assert code == 0 and isinstance(payload, list) and len(payload) == 2
     code, _, err = run_cli(
-        db,
-        capsys,
-        "VIEW-1",
-        "operator",
-        "add",
-        "--code",
-        "X-1",
-        "--name",
-        "X",
-        "--role",
-        "viewer",
+        db, capsys, "VIEW-1", "operator", "add", "--code", "X-1", "--name", "X", "--role", "viewer"
     )
     assert code == 1 and "permission_denied" in err
 
@@ -404,8 +394,7 @@ def test_migration_seeds_policy_and_checks(store: Store) -> None:
     assert {"operators", "access_policy"} <= tables
     with pytest.raises(ConflictError, match="integrity conflict"), store.transaction():
         store.insert(
-            "operators",
-            {"code": "BAD-1", "name": "Bad", "role": "superuser", "status": "active"},
+            "operators", {"code": "BAD-1", "name": "Bad", "role": "superuser", "status": "active"}
         )
 
 

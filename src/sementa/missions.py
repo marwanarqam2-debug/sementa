@@ -11,7 +11,7 @@ import datetime
 from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
-from sementa.store import Store, make_code_getter, make_getter, make_lister
+from sementa.store import Store, make_code_getter, make_getter, make_lister, transactional
 
 
 class Mission(TimestampedRecord):
@@ -99,6 +99,7 @@ def valid_collecting_permit(
     return str(row["code"]), datetime.date.fromisoformat(str(row["expiry_date"]))
 
 
+@transactional
 def transition_mission(
     store: Store, mission_id: int, new_status: str, *, today: datetime.date | None = None
 ) -> Mission:
@@ -109,27 +110,26 @@ def transition_mission(
     """
     target = validation.require_choice("status", new_status, declarations.MISSION_STATUSES)
     effective_today = validation.resolve_today(today)
-    with store.transaction():
-        mission = get_mission(store, mission_id)
-        validation.require_transition(
-            "mission", mission.code, mission.status, target, declarations.MISSION_TRANSITIONS
+    mission = get_mission(store, mission_id)
+    validation.require_transition(
+        "mission", mission.code, mission.status, target, declarations.MISSION_TRANSITIONS
+    )
+    if target == "completed" and effective_today < mission.start_date:
+        raise RuleRefusedError(
+            f"mission {mission.code} cannot complete before its start date"
+            f" {mission.start_date.isoformat()}"
         )
-        if target == "completed" and effective_today < mission.start_date:
-            raise RuleRefusedError(
-                f"mission {mission.code} cannot complete before its start date"
-                f" {mission.start_date.isoformat()}"
-            )
-        if (
-            target == "active"
-            and not mission.permit_reference
-            and valid_collecting_permit(store, mission_id, effective_today) is None
-        ):
-            raise RuleRefusedError(
-                f"mission {mission.code} has no permit reference or valid"
-                " collecting permit and cannot start"
-            )
-        store.execute("UPDATE missions SET status = ? WHERE id = ?", (target, mission_id))
-        store.audit("mission.transition", "mission", mission_id, f"{mission.status} -> {target}")
+    if (
+        target == "active"
+        and not mission.permit_reference
+        and valid_collecting_permit(store, mission_id, effective_today) is None
+    ):
+        raise RuleRefusedError(
+            f"mission {mission.code} has no permit reference or valid"
+            " collecting permit and cannot start"
+        )
+    store.execute("UPDATE missions SET status = ? WHERE id = ?", (target, mission_id))
+    store.audit("mission.transition", "mission", mission_id, f"{mission.status} -> {target}")
     return get_mission(store, mission_id)
 
 

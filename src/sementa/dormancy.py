@@ -16,7 +16,7 @@ from sementa import declarations, validation
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.lots import get_lot
 from sementa.records import TimestampedRecord, record_from_row
-from sementa.store import Store, make_getter, make_lister
+from sementa.store import Store, make_getter, make_lister, transactional
 from sementa.viability import ViabilityTest, get_test
 
 # Methods whose meaning depends on the temperature applied: a
@@ -60,6 +60,7 @@ def _check_linked_test(
     return test
 
 
+@transactional
 def record_dormancy_treatment(
     store: Store,
     *,
@@ -100,19 +101,18 @@ def record_dormancy_treatment(
         "duration_days": duration,
         "temperature_c": temperature,
     }
-    with store.transaction():
-        lot = get_lot(store, lot_id)
-        if lot.status == "discarded":
-            raise RuleRefusedError(f"lot {lot.code} is discarded and cannot be treated")
-        if viability_test_id is not None:
-            _check_linked_test(store, lot_id, treated_on, viability_test_id)
-        treatment_id = store.insert("dormancy_treatments", values)
-        store.audit(
-            "health.dormancy",
-            "dormancy_treatment",
-            treatment_id,
-            f"lot={lot.code} method={checked_method} duration_days={duration}",
-        )
+    lot = get_lot(store, lot_id)
+    if lot.status == "discarded":
+        raise RuleRefusedError(f"lot {lot.code} is discarded and cannot be treated")
+    if viability_test_id is not None:
+        _check_linked_test(store, lot_id, treated_on, viability_test_id)
+    treatment_id = store.insert("dormancy_treatments", values)
+    store.audit(
+        "health.dormancy",
+        "dormancy_treatment",
+        treatment_id,
+        f"lot={lot.code} method={checked_method} duration_days={duration}",
+    )
     return get_dormancy_treatment(store, treatment_id)
 
 
@@ -127,6 +127,7 @@ list_dormancy_treatments = make_lister(
 )
 
 
+@transactional
 def link_treatment_test(
     store: Store, treatment_id: int, viability_test_id: int
 ) -> DormancyTreatment:
@@ -136,25 +137,24 @@ def link_treatment_test(
     different test is a conflict, not a silent edit. Linking the
     test already linked is a no-op answer, not an error.
     """
-    with store.transaction():
-        treatment = get_dormancy_treatment(store, treatment_id)
-        if treatment.viability_test_id == viability_test_id:
-            return treatment
-        if treatment.viability_test_id is not None:
-            raise ConflictError(
-                f"dormancy treatment {treatment_id} is already linked to"
-                f" viability test {treatment.viability_test_id}"
-            )
-        _check_linked_test(store, treatment.lot_id, treatment.treatment_date, viability_test_id)
-        store.audited_update(
-            "dormancy_treatments",
-            "viability_test_id",
-            viability_test_id,
-            treatment_id,
-            "health.dormancy_link",
-            "dormancy_treatment",
-            f"viability_test={viability_test_id}",
+    treatment = get_dormancy_treatment(store, treatment_id)
+    if treatment.viability_test_id == viability_test_id:
+        return treatment
+    if treatment.viability_test_id is not None:
+        raise ConflictError(
+            f"dormancy treatment {treatment_id} is already linked to"
+            f" viability test {treatment.viability_test_id}"
         )
+    _check_linked_test(store, treatment.lot_id, treatment.treatment_date, viability_test_id)
+    store.audited_update(
+        "dormancy_treatments",
+        "viability_test_id",
+        viability_test_id,
+        treatment_id,
+        "health.dormancy_link",
+        "dormancy_treatment",
+        f"viability_test={viability_test_id}",
+    )
     return get_dormancy_treatment(store, treatment_id)
 
 

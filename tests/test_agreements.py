@@ -80,11 +80,7 @@ def test_terminate_renew_and_expire_overdue(store: Store) -> None:
     assert expired[0].status == "expired" and expired[0].closed_date == TODAY
     assert agreements.expire_overdue(store) == []
     renewed = agreements.renew_agreement(
-        store,
-        agreement_id,
-        code="AGR-2",
-        signed_date="2026-06-01",
-        expiry_date="2029-06-01",
+        store, agreement_id, code="AGR-2", signed_date="2026-06-01", expiry_date="2029-06-01"
     )
     assert renewed.supersedes_id == agreement_id and agreements.is_live(renewed, TODAY)
     terminated = agreements.terminate_agreement(store, renewed.id, reason="partner withdrew")

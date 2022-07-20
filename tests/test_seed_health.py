@@ -11,12 +11,7 @@ from sementa.dormancy import (
     treatment_effectiveness,
 )
 from sementa.dormancy_reports import effectiveness_summary, method_summary
-from sementa.errors import (
-    ConflictError,
-    NotFoundError,
-    RuleRefusedError,
-    ValidationError,
-)
+from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.health_reports import (
     coverage_summary,
     inconclusive_lots,

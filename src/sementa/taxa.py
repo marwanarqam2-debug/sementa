@@ -9,7 +9,7 @@ viability scheduling consult this record rather than re-asking.
 from sementa import declarations, validation
 from sementa.errors import ConflictError
 from sementa.records import TimestampedRecord, record_from_row, records_from_rows
-from sementa.store import Store, make_getter
+from sementa.store import Store, make_getter, transactional
 
 
 class Taxon(TimestampedRecord):
@@ -33,6 +33,7 @@ class Taxon(TimestampedRecord):
         return data
 
 
+@transactional
 def create_taxon(
     store: Store,
     *,
@@ -58,19 +59,18 @@ def create_taxon(
         mating_system=mating_system,
         storage_behaviour=storage_behaviour,
     )
-    with store.transaction():
-        duplicate = store.fetch_one(
-            "SELECT id FROM taxa WHERE genus = ? AND species = ? AND authority = ?",
-            (values["genus"], values["species"], values["authority"]),
+    duplicate = store.fetch_one(
+        "SELECT id FROM taxa WHERE genus = ? AND species = ? AND authority = ?",
+        (values["genus"], values["species"], values["authority"]),
+    )
+    if duplicate is not None:
+        raise ConflictError(
+            f"taxon already exists: {values['genus']} {values['species']}"
+            f" (id {duplicate['id']})"
         )
-        if duplicate is not None:
-            raise ConflictError(
-                f"taxon already exists: {values['genus']} {values['species']}"
-                f" (id {duplicate['id']})"
-            )
-        taxon_id = store.create_record(
-            "taxa", values, "taxon.create", "taxon", f"{values['genus']} {values['species']}"
-        )
+    taxon_id = store.create_record(
+        "taxa", values, "taxon.create", "taxon", f"{values['genus']} {values['species']}"
+    )
     return get_taxon(store, taxon_id)
 
 
