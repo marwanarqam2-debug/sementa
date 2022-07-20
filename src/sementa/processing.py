@@ -37,6 +37,7 @@ import typing
 
 from sementa import declarations, validation
 from sementa.accessions import get_accession, require_live_accession
+from sementa.equipment import require_usable_equipment
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import get_lot
 from sementa.records import TimestampedRecord
@@ -107,6 +108,7 @@ def plan_batch(
 ) -> ProcessingBatch:
     """Plan a processing batch against an accession (and optional lot)."""
     accession = require_live_accession(store, accession_id, "and cannot be processed")
+    require_usable_equipment(store, equipment)
     if lot_id is not None:
         lot = get_lot(store, lot_id)
         if lot.accession_id != accession_id:

@@ -873,6 +873,44 @@ MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_processing_accession ON processing_batches(accession_id, step)",
         ),
     ),
+    (
+        16,
+        "equipment registry and calibrations",
+        (
+            """
+            CREATE TABLE equipment (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                kind TEXT NOT NULL CHECK (kind IN
+                    ('dryer','cleaner','sorter','balance','germinator',
+                     'chamber_sensor','freezer','other')),
+                location TEXT NOT NULL DEFAULT '',
+                chamber_id INTEGER REFERENCES chambers(id),
+                status TEXT NOT NULL DEFAULT 'active'
+                    CHECK (status IN ('active','maintenance','retired')),
+                acquired_date TEXT,
+                calibration_interval_days INTEGER NOT NULL DEFAULT 365
+                    CHECK (calibration_interval_days >= 1),
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE calibrations (
+                id INTEGER PRIMARY KEY,
+                equipment_id INTEGER NOT NULL REFERENCES equipment(id),
+                calibrated_date TEXT NOT NULL, next_due_date TEXT NOT NULL,
+                result TEXT NOT NULL CHECK (result IN ('pass','adjusted','fail')),
+                performed_by TEXT NOT NULL DEFAULT '',
+                certificate_reference TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK (next_due_date > calibrated_date)
+            )
+            """,
+            "CREATE INDEX idx_calibrations_equipment"
+            " ON calibrations(equipment_id, calibrated_date)",
+            "CREATE INDEX idx_equipment_status ON equipment(status, kind)",
+        ),
+    ),
 )
 
 
