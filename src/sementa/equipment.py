@@ -15,7 +15,7 @@ from sementa import declarations, validation
 from sementa.chambers import get_chamber
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord, record_from_row
-from sementa.store import Store, make_code_getter, make_getter, make_lister
+from sementa.store import Store, make_code_getter, make_getter, make_lister, transactional
 
 
 class Equipment(TimestampedRecord):
@@ -90,27 +90,28 @@ list_equipment = make_lister(
 )
 
 
+@transactional
 def set_equipment_status(
     store: Store, equipment_id: int, status: str, *, reason: str = ""
 ) -> Equipment:
     """Move equipment between active, maintenance, and retired."""
     target = validation.require_choice("status", status, declarations.EQUIPMENT_STATUSES)
-    with store.transaction():
-        equipment = get_equipment(store, equipment_id)
-        validation.require_status_change("equipment", equipment.code, equipment.status, target)
-        if target == "retired" and not reason.strip():
-            raise ValidationError("retiring equipment requires a reason")
-        store.status_update(
-            "equipment",
-            target,
-            equipment_id,
-            "equipment.status",
-            "equipment",
-            f"{equipment.status} -> {target}" + (f": {reason}" if reason else ""),
-        )
+    equipment = get_equipment(store, equipment_id)
+    validation.require_status_change("equipment", equipment.code, equipment.status, target)
+    if target == "retired" and not reason.strip():
+        raise ValidationError("retiring equipment requires a reason")
+    store.status_update(
+        "equipment",
+        target,
+        equipment_id,
+        "equipment.status",
+        "equipment",
+        f"{equipment.status} -> {target}" + (f": {reason}" if reason else ""),
+    )
     return get_equipment(store, equipment_id)
 
 
+@transactional
 def record_calibration(
     store: Store,
     equipment_id: int,
@@ -136,38 +137,37 @@ def record_calibration(
         certificate_reference=certificate_reference,
         notes=notes,
     )
-    with store.transaction():
-        equipment = get_equipment(store, equipment_id)
-        if equipment.status == "retired":
-            raise RuleRefusedError(f"equipment {equipment.code} is retired")
-        latest = latest_calibration(store, equipment_id)
-        if latest is not None and calibrated < latest.calibrated_date:
-            raise ValidationError(
-                f"calibrated_date {calibrated} predates latest calibration"
-                f" {latest.calibrated_date} for {equipment.code}"
-            )
-        next_due = calibrated + datetime.timedelta(days=equipment.calibration_interval_days)
-        calibration_id = store.create_record(
-            "calibrations",
-            {
-                **values,
-                "equipment_id": equipment_id,
-                "calibrated_date": calibrated.isoformat(),
-                "next_due_date": next_due.isoformat(),
-            },
-            "equipment.calibrate",
-            "equipment",
-            f"result={result} next_due={next_due.isoformat()}",
+    equipment = get_equipment(store, equipment_id)
+    if equipment.status == "retired":
+        raise RuleRefusedError(f"equipment {equipment.code} is retired")
+    latest = latest_calibration(store, equipment_id)
+    if latest is not None and calibrated < latest.calibrated_date:
+        raise ValidationError(
+            f"calibrated_date {calibrated} predates latest calibration"
+            f" {latest.calibrated_date} for {equipment.code}"
         )
-        if result == "fail" and equipment.status == "active":
-            store.status_update(
-                "equipment",
-                "maintenance",
-                equipment_id,
-                "equipment.status",
-                "equipment",
-                "active -> maintenance: calibration failed",
-            )
+    next_due = calibrated + datetime.timedelta(days=equipment.calibration_interval_days)
+    calibration_id = store.create_record(
+        "calibrations",
+        {
+            **values,
+            "equipment_id": equipment_id,
+            "calibrated_date": calibrated.isoformat(),
+            "next_due_date": next_due.isoformat(),
+        },
+        "equipment.calibrate",
+        "equipment",
+        f"result={result} next_due={next_due.isoformat()}",
+    )
+    if result == "fail" and equipment.status == "active":
+        store.status_update(
+            "equipment",
+            "maintenance",
+            equipment_id,
+            "equipment.status",
+            "equipment",
+            "active -> maintenance: calibration failed",
+        )
     return store.record("calibrations", "calibration", Calibration, calibration_id)
 
 
@@ -321,3 +321,160 @@ def require_usable_equipment(store: Store, recorded_name: str) -> Equipment | No
             f"equipment {equipment.code} is retired and cannot be used for new batches"
         )
     return equipment
+
+
+def chamber_sensor_coverage(
+    store: Store, *, today: datetime.date | None = None
+) -> list[dict[str, object]]:
+    """Each chamber's registered sensors and their calibration state.
+
+    A chamber whose only sensor is overdue or in maintenance is
+    effectively unmonitored even if readings keep arriving, because
+    the numbers cannot be trusted at face value.
+    """
+    as_of = validation.resolve_today(today)
+    rows = store.query_dicts(
+        "SELECT ch.code AS chamber_code, ch.chamber_type AS chamber_type,"
+        " COUNT(eq.id) AS sensors,"
+        " SUM(CASE WHEN eq.status = 'active' THEN 1 ELSE 0 END) AS active_sensors,"
+        " MIN(cal.next_due_date) AS earliest_due"
+        " FROM chambers AS ch"
+        " LEFT JOIN equipment AS eq"
+        "   ON eq.chamber_id = ch.id AND eq.kind = 'chamber_sensor'"
+        "   AND eq.status != 'retired'"
+        " LEFT JOIN calibrations AS cal ON cal.equipment_id = eq.id"
+        " WHERE ch.status != 'decommissioned'"
+        " GROUP BY ch.id ORDER BY ch.code"
+    )
+    for row in rows:
+        due = row["earliest_due"]
+        row["sensor_state"] = (
+            "no_sensor"
+            if not row["sensors"]
+            else "overdue"
+            if due and datetime.date.fromisoformat(str(due)) < as_of
+            else "never_calibrated"
+            if due is None
+            else "current"
+        )
+    return rows
+
+
+def calibration_forecast(
+    store: Store, *, months: int = 12, today: datetime.date | None = None
+) -> list[dict[str, object]]:
+    """Calibration workload by due month, for planning metrology visits."""
+    window = validation.require_int("months", months, minimum=1, maximum=60)
+    as_of = validation.resolve_today(today)
+    rows = store.query_dicts(
+        "SELECT strftime('%Y-%m', MAX(cal.next_due_date)) AS due_month,"
+        " eq.kind AS kind, COUNT(*) AS items"
+        " FROM equipment AS eq"
+        " JOIN calibrations AS cal ON cal.equipment_id = eq.id"
+        " WHERE eq.status != 'retired'"
+        " GROUP BY eq.id"
+        " HAVING due_month IS NOT NULL"
+        " ORDER BY due_month, eq.kind"
+    )
+    horizon = as_of + datetime.timedelta(days=30 * window)
+    forecast: dict[tuple[str, str], int] = {}
+    for row in rows:
+        month = str(row["due_month"])
+        if month <= horizon.strftime("%Y-%m"):
+            key = (month, str(row["kind"]))
+            forecast[key] = forecast.get(key, 0) + int(str(row["items"]))
+    return [
+        {"due_month": month, "kind": kind, "items": items}
+        for (month, kind), items in sorted(forecast.items())
+    ]
+
+
+def maintenance_items(store: Store) -> list[dict[str, object]]:
+    """Equipment currently in maintenance with its last calibration."""
+    return store.query_dicts(
+        "SELECT eq.code AS code, eq.name AS name, eq.kind AS kind,"
+        " eq.location AS location, MAX(cal.calibrated_date) AS last_calibrated,"
+        " MAX(cal.result) AS last_result"
+        " FROM equipment AS eq"
+        " LEFT JOIN calibrations AS cal ON cal.equipment_id = eq.id"
+        " WHERE eq.status = 'maintenance'"
+        " GROUP BY eq.id ORDER BY eq.code"
+    )
+
+
+def calibration_certificates(store: Store) -> list[dict[str, object]]:
+    """Calibration certificate register, newest first.
+
+    Auditors ask for the certificate behind a measurement; this is
+    the index from equipment and date to the reference on file.
+    """
+    return store.query_dicts(
+        "SELECT eq.code AS equipment_code, cal.calibrated_date AS calibrated_date,"
+        " cal.next_due_date AS next_due_date, cal.result AS result,"
+        " cal.performed_by AS performed_by,"
+        " cal.certificate_reference AS certificate_reference"
+        " FROM calibrations AS cal"
+        " JOIN equipment AS eq ON eq.id = cal.equipment_id"
+        " WHERE cal.certificate_reference != ''"
+        " ORDER BY cal.calibrated_date DESC, eq.code"
+    )
+
+
+def equipment_by_location(store: Store) -> list[dict[str, object]]:
+    """Registered equipment counted by location and status."""
+    return store.query_dicts(
+        "SELECT location, status, COUNT(*) AS items FROM equipment"
+        " GROUP BY location, status ORDER BY location, status"
+    )
+
+
+def calibration_outcomes(store: Store) -> list[dict[str, object]]:
+    """Pass/adjusted/fail counts per equipment kind.
+
+    A kind that keeps needing adjustment is telling the bank its
+    interval is too long or the instruments are ageing out.
+    """
+    return store.query_dicts(
+        "SELECT eq.kind AS kind, cal.result AS result, COUNT(*) AS calibrations,"
+        " COUNT(DISTINCT eq.id) AS items"
+        " FROM calibrations AS cal JOIN equipment AS eq ON eq.id = cal.equipment_id"
+        " GROUP BY eq.kind, cal.result ORDER BY eq.kind, cal.result"
+    )
+
+
+def replacement_candidates(
+    store: Store, *, today: datetime.date | None = None
+) -> list[dict[str, object]]:
+    """Ageing or repeatedly failing equipment worth budgeting to replace."""
+    as_of = validation.resolve_today(today)
+    rows = store.query_dicts(
+        "SELECT eq.code AS code, eq.name AS name, eq.kind AS kind,"
+        " eq.acquired_date AS acquired_date, eq.status AS status,"
+        " SUM(CASE WHEN cal.result = 'fail' THEN 1 ELSE 0 END) AS failures,"
+        " SUM(CASE WHEN cal.result = 'adjusted' THEN 1 ELSE 0 END) AS adjustments,"
+        " COUNT(cal.id) AS calibrations"
+        " FROM equipment AS eq"
+        " LEFT JOIN calibrations AS cal ON cal.equipment_id = eq.id"
+        " WHERE eq.status != 'retired'"
+        " GROUP BY eq.id ORDER BY eq.code"
+    )
+    candidates = []
+    for row in rows:
+        acquired = row["acquired_date"]
+        age_years = (
+            round((as_of - datetime.date.fromisoformat(str(acquired))).days / 365.25, 1)
+            if acquired
+            else None
+        )
+        failures = int(str(row["failures"] or 0))
+        adjustments = int(str(row["adjustments"] or 0))
+        reasons = []
+        if age_years is not None and age_years >= 10:
+            reasons.append(f"{age_years} years old")
+        if failures >= 2:
+            reasons.append(f"{failures} failed calibrations")
+        if adjustments >= 3:
+            reasons.append(f"{adjustments} adjustments")
+        if reasons:
+            candidates.append({**row, "age_years": age_years, "reasons": "; ".join(reasons)})
+    return candidates

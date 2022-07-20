@@ -36,6 +36,8 @@ _COMMANDS = (
     ("dashboard", "equipment health (exit 1 if attention)"),
     ("history", "audit trail and calibrations for one item", "equipment_id:int"),
     ("processing-match", "processing equipment names vs registry"),
+    ("sensors", "chamber sensor coverage and calibration state"),
+    ("forecast", "calibration workload by due month", "--months=12:int"),
 )
 
 
@@ -68,6 +70,8 @@ _HANDLERS: dict[str, cli.Handler] = {
     "dashboard": _dashboard,
     "history": cli.answer(equipment.equipment_history, by="equipment_id"),
     "processing-match": cli.answer(equipment.processing_equipment_match),
+    "sensors": cli.answer(equipment.chamber_sensor_coverage),
+    "forecast": cli.answer(equipment.calibration_forecast, "months"),
 }
 
 GROUP = cli.Group("equipment", "equipment registry and calibration", _COMMANDS, _HANDLERS)

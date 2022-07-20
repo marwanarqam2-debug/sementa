@@ -133,3 +133,61 @@ def test_equipment_cli_round_trip(
     assert code == 0 and payload[0]["code"] == "DRY-1"
     code, payload = run_json(db, capsys, "equipment", "history", "1")
     assert code == 0 and len(payload[0]["calibrations"]) == 1
+
+
+def test_sensor_coverage_and_forecast(store: Store, seeded_ids: dict[str, int]) -> None:
+    coverage = equipment.chamber_sensor_coverage(store)
+    assert coverage[0]["chamber_code"] == "BASE-1"
+    assert coverage[0]["sensor_state"] == "no_sensor"
+    sensor_id = _register(
+        store,
+        code="SEN-1",
+        name="Base sensor",
+        kind="chamber_sensor",
+        chamber_id=seeded_ids["chamber"],
+    )
+    coverage = equipment.chamber_sensor_coverage(store)
+    assert coverage[0]["sensor_state"] == "never_calibrated"
+    equipment.record_calibration(store, sensor_id, calibrated_date="2026-01-01")
+    coverage = equipment.chamber_sensor_coverage(store)
+    assert coverage[0]["sensor_state"] == "current"
+    assert coverage[0]["active_sensors"] == 1
+    forecast = equipment.calibration_forecast(store, months=12)
+    assert forecast[0]["kind"] == "chamber_sensor" and forecast[0]["items"] == 1
+
+
+def test_maintenance_certificates_and_locations(store: Store) -> None:
+    equipment_id = _register(store, location="processing room")
+    equipment.record_calibration(
+        store,
+        equipment_id,
+        calibrated_date="2026-05-01",
+        result="fail",
+        certificate_reference="CERT-2026-114",
+    )
+    maintenance = equipment.maintenance_items(store)
+    assert maintenance[0]["code"] == "DRY-1" and maintenance[0]["last_result"] == "fail"
+    certificates = equipment.calibration_certificates(store)
+    assert certificates[0]["certificate_reference"] == "CERT-2026-114"
+    assert certificates[0]["equipment_code"] == "DRY-1"
+    locations = equipment.equipment_by_location(store)
+    assert locations == [{"location": "processing room", "status": "maintenance", "items": 1}]
+
+
+def test_outcomes_and_replacement_candidates(store: Store) -> None:
+    equipment_id = _register(store, acquired_date="2014-03-01")
+    for index, result in enumerate(("fail", "fail", "adjusted")):
+        if index:
+            equipment.set_equipment_status(store, equipment_id, "active", reason="retry")
+        equipment.record_calibration(
+            store, equipment_id, calibrated_date=f"2026-0{index + 1}-01", result=result
+        )
+    outcomes = {
+        (row["kind"], row["result"]): row["calibrations"]
+        for row in equipment.calibration_outcomes(store)
+    }
+    assert outcomes == {("dryer", "adjusted"): 1, ("dryer", "fail"): 2}
+    candidates = equipment.replacement_candidates(store)
+    assert candidates[0]["code"] == "DRY-1"
+    assert "years old" in candidates[0]["reasons"]
+    assert "2 failed calibrations" in candidates[0]["reasons"]
