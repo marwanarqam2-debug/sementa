@@ -111,3 +111,16 @@ def record_from_row(record_type: type[RecordT], row: sqlite3.Row) -> RecordT:
 
 def records_from_rows(record_type: type[RecordT], rows: list[sqlite3.Row]) -> list[RecordT]:
     return [record_from_row(record_type, row) for row in rows]
+
+
+class BinomialName:
+    """Genus/species/authority rendering shared by taxa and synonyms."""
+
+    genus: str
+    species: str
+    authority: str
+
+    @property
+    def binomial(self) -> str:
+        name = f"{self.genus} {self.species}"
+        return f"{name} {self.authority}" if self.authority else name

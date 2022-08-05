@@ -169,7 +169,14 @@ def _find_taxon_id(store: Store, genus: str, species: str, authority: str) -> in
         "SELECT id FROM taxa WHERE genus = ? AND species = ? AND authority = ?",
         (genus, species, authority),
     )
-    return int(row["id"]) if row is not None else None
+    if row is not None:
+        return int(row["id"])
+    # Donor paperwork under a synonym name lands on the accepted taxon.
+    synonym = store.fetch_one(
+        "SELECT taxon_id FROM taxon_synonyms" " WHERE genus = ? AND species = ? AND authority = ?",
+        (genus, species, authority),
+    )
+    return int(synonym["taxon_id"]) if synonym is not None else None
 
 
 def _import_taxon(store: Store, row: Mapping[str, object]) -> tuple[int, bool]:

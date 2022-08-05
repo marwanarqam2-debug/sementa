@@ -29,6 +29,9 @@ _COMMANDS = (
     ("families", "collection shape by family"),
     ("duplicates", "possible duplicate or unrecorded-synonym signals"),
     ("dashboard", "synonymy health (exit 1 if attention)"),
+    ("history", "every name a taxon has carried", "taxon_id:int"),
+    ("search", "search accepted and synonym names", "text"),
+    ("genera", "genera ranked by accessions held"),
 )
 
 
@@ -54,6 +57,9 @@ _HANDLERS: dict[str, cli.Handler] = {
     "families": cli.answer(taxonomy.family_classification),
     "duplicates": cli.answer(taxonomy.synonym_duplicates),
     "dashboard": _dashboard,
+    "history": cli.answer(taxonomy.name_history, by="taxon_id"),
+    "search": cli.answer(taxonomy.search_names, "text"),
+    "genera": cli.answer(taxonomy.genera_summary),
 }
 
 GROUP = cli.Group("taxonomy", "synonymy and accepted names", _COMMANDS, _HANDLERS)

@@ -9,12 +9,12 @@ see one biological entity instead of two registry rows.
 
 from sementa import declarations, validation
 from sementa.errors import ConflictError, RuleRefusedError
-from sementa.records import TimestampedRecord, record_from_row
+from sementa.records import BinomialName, TimestampedRecord, record_from_row
 from sementa.store import Store, make_getter, make_lister, transactional
 from sementa.taxa import Taxon, find_taxon, get_taxon
 
 
-class TaxonSynonym(TimestampedRecord):
+class TaxonSynonym(BinomialName, TimestampedRecord):
     taxon_id: int
     genus: str
     species: str
@@ -23,15 +23,7 @@ class TaxonSynonym(TimestampedRecord):
     source: str
     notes: str
 
-    @property
-    def binomial(self) -> str:
-        name = f"{self.genus} {self.species}"
-        return f"{name} {self.authority}" if self.authority else name
-
-    def as_dict(self) -> dict[str, object]:
-        data = super().as_dict()
-        data["binomial"] = self.binomial
-        return data
+    DERIVED = ("binomial",)
 
 
 @transactional
@@ -287,3 +279,79 @@ def require_resolved_taxon(store: Store, genus: str, species: str) -> Taxon:
     if not isinstance(accepted, dict):
         raise RuleRefusedError(f"name {genus} {species} is neither an accepted taxon nor a synonym")
     return get_taxon(store, int(str(accepted["id"])))
+
+
+def name_history(store: Store, taxon_id: int) -> list[dict[str, object]]:
+    """Every name this taxon has carried, from synonymy and audit."""
+    taxon = get_taxon(store, taxon_id)
+    history: list[dict[str, object]] = [{"name": taxon.binomial, "role": "accepted", "source": ""}]
+    for synonym in list_synonyms(store, taxon_id=taxon_id, limit=500):
+        history.append(
+            {
+                "name": synonym.binomial,
+                "role": f"synonym ({synonym.kind})",
+                "source": synonym.source,
+                "recorded_at": synonym.created_at,
+            }
+        )
+    return history
+
+
+def search_names(store: Store, text: str) -> list[dict[str, object]]:
+    """Search accepted and synonym names together, one result shape."""
+    needle = validation.require_text("search", text, max_length=80)
+    pattern = f"%{needle.replace('%', '').replace('_', '')}%"
+    accepted = store.query_dicts(
+        "SELECT id AS taxon_id, genus, species, authority,"
+        " 'accepted' AS role FROM taxa"
+        " WHERE genus LIKE ? OR species LIKE ? OR common_name LIKE ?"
+        " ORDER BY genus, species",
+        (pattern, pattern, pattern),
+    )
+    synonyms = store.query_dicts(
+        "SELECT taxon_id, genus, species, authority,"
+        " 'synonym (' || kind || ')' AS role FROM taxon_synonyms"
+        " WHERE genus LIKE ? OR species LIKE ? ORDER BY genus, species",
+        (pattern, pattern),
+    )
+    return accepted + synonyms
+
+
+def genera_summary(store: Store) -> list[dict[str, object]]:
+    """Genera ranked by accessions held, with species and synonym counts."""
+    return store.query_dicts(
+        "SELECT t.genus AS genus, t.family AS family,"
+        " COUNT(DISTINCT t.id) AS species, COUNT(DISTINCT s.id) AS synonyms,"
+        " COUNT(DISTINCT a.id) AS accessions"
+        " FROM taxa AS t"
+        " LEFT JOIN taxon_synonyms AS s ON s.taxon_id = t.id"
+        " LEFT JOIN accessions AS a ON a.taxon_id = t.id"
+        " GROUP BY t.genus, t.family"
+        " ORDER BY accessions DESC, t.genus"
+    )
+
+
+def accepted_name_accessions(store: Store) -> list[dict[str, object]]:
+    """Accessions per accepted name, with the names that resolve to it.
+
+    Reporting under accepted names only is what makes collection
+    statistics comparable across reclassifications.
+    """
+    rows = store.query_dicts(
+        "SELECT t.id AS taxon_id, t.genus AS genus, t.species AS species,"
+        " t.authority AS authority, t.family AS family,"
+        " COUNT(DISTINCT a.id) AS accessions,"
+        " GROUP_CONCAT(DISTINCT s.genus || ' ' || s.species) AS synonym_names"
+        " FROM taxa AS t"
+        " LEFT JOIN accessions AS a ON a.taxon_id = t.id"
+        " LEFT JOIN taxon_synonyms AS s ON s.taxon_id = t.id"
+        " GROUP BY t.id ORDER BY accessions DESC, t.genus, t.species"
+    )
+    for row in rows:
+        names = row["synonym_names"]
+        row["synonym_names"] = sorted(str(names).split(",")) if names else []
+        authority = row["authority"]
+        row["accepted_name"] = (
+            f"{row['genus']} {row['species']} {authority}".strip()
+        )
+    return rows

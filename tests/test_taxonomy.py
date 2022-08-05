@@ -113,3 +113,36 @@ def test_taxonomy_cli_round_trip(
     assert code == 0 and len(payload) == 2
     code, payload = run_json(db, capsys, "taxonomy", "coverage")
     assert code == 0 and payload[0]["synonyms"] == 2
+
+
+def test_import_under_synonym_name_lands_on_accepted(
+    store: Store, seeded_ids: dict[str, int]
+) -> None:
+    taxonomy.add_synonym(store, taxon_id=seeded_ids["taxon"], genus="Triticum", species="vulgare")
+    from sementa.transfer_import import _find_taxon_id
+
+    assert _find_taxon_id(store, "Triticum", "vulgare", "") == seeded_ids["taxon"]
+    assert _find_taxon_id(store, "Triticum", "aestivum", "") == seeded_ids["taxon"]
+    assert _find_taxon_id(store, "Zea", "mays", "") is None
+
+
+def test_name_history_search_and_genera(store: Store, seeded_ids: dict[str, int]) -> None:
+    taxonomy.rename_taxon(store, seeded_ids["taxon"], genus="Triticum", species="sativum")
+    history = taxonomy.name_history(store, seeded_ids["taxon"])
+    assert history[0]["role"] == "accepted"
+    assert history[1]["name"] == "Triticum aestivum"
+    found = taxonomy.search_names(store, "aestivum")
+    assert found[0]["role"].startswith("synonym")
+    assert taxonomy.search_names(store, "sativum")[0]["role"] == "accepted"
+    genera = taxonomy.genera_summary(store)
+    assert genera[0]["genus"] == "Triticum" and genera[0]["accessions"] == 1
+
+
+def test_accepted_name_accessions(store: Store, seeded_ids: dict[str, int]) -> None:
+    taxonomy.add_synonym(
+        store, taxon_id=seeded_ids["taxon"], genus="Triticum", species="vulgare"
+    )
+    rows = taxonomy.accepted_name_accessions(store)
+    assert rows[0]["accepted_name"] == "Triticum aestivum"
+    assert rows[0]["synonym_names"] == ["Triticum vulgare"]
+    assert rows[0]["accessions"] == 1

@@ -66,12 +66,13 @@ def record_reading(
     today: datetime.date | None = None,
 ) -> ChamberReading:
     recorded = validation.parse_past_date("recorded_date", recorded_date, today)
-    temperature = validation.require_number(
-        "temperature_c", temperature_c, minimum=-80.0, maximum=60.0
+    readings = validation.field_values(
+        "temperature_c:num-80..60 relative_humidity:num0..100",
+        temperature_c=temperature_c,
+        relative_humidity=relative_humidity,
     )
-    humidity = validation.require_number(
-        "relative_humidity", relative_humidity, minimum=0.0, maximum=100.0
-    )
+    temperature = float(str(readings["temperature_c"]))
+    humidity = float(str(readings["relative_humidity"]))
     chamber = require_live_chamber(store, chamber_id, "; no readings")
     duplicate = store.fetch_one(
         "SELECT id FROM chamber_readings WHERE chamber_id = ? AND recorded_date = ?",
