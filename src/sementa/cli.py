@@ -31,6 +31,7 @@ from sementa import (
     cli_registry,
     cli_safety,
     cli_scheduling,
+    cli_taxonomy,
     cli_transfer,
     cli_viability,
 )
@@ -73,6 +74,7 @@ GROUPS = (
     cli_scheduling.GROUP,
     cli_processing.GROUP,
     cli_equipment.GROUP,
+    cli_taxonomy.GROUP,
 )
 
 HANDLERS: dict[str, Handler] = {

@@ -911,6 +911,27 @@ MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_equipment_status ON equipment(status, kind)",
         ),
     ),
+    (
+        17,
+        "taxon synonyms",
+        (
+            """
+            CREATE TABLE taxon_synonyms (
+                id INTEGER PRIMARY KEY,
+                taxon_id INTEGER NOT NULL REFERENCES taxa(id),
+                genus TEXT NOT NULL, species TEXT NOT NULL,
+                authority TEXT NOT NULL DEFAULT '',
+                kind TEXT NOT NULL DEFAULT 'heterotypic'
+                    CHECK (kind IN ('homotypic','heterotypic','misapplied')),
+                source TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                UNIQUE (genus, species, authority)
+            )
+            """,
+            "CREATE INDEX idx_synonyms_taxon ON taxon_synonyms(taxon_id)",
+            "CREATE INDEX idx_synonyms_name ON taxon_synonyms(genus, species)",
+        ),
+    ),
 )
 
 

@@ -1,0 +1,115 @@
+"""Taxonomy synonymy: resolution, rename lineage, duplicate signals."""
+
+import pathlib
+
+import pytest
+
+from conftest import make_taxon, run, run_json, run_ok_line
+from sementa import taxonomy
+from sementa.errors import ConflictError, RuleRefusedError
+from sementa.store import Store
+
+
+def test_add_and_resolve_synonym(store: Store) -> None:
+    taxon_id = make_taxon(store)
+    synonym = taxonomy.add_synonym(
+        store,
+        taxon_id=taxon_id,
+        genus="Triticum",
+        species="vulgare",
+        authority="Vill.",
+        source="Flora Europaea",
+    )
+    assert synonym.binomial == "Triticum vulgare Vill."
+    resolved = taxonomy.resolve_name(store, "Triticum", "vulgare")
+    assert resolved["via"] == "synonym"
+    assert resolved["accepted"]["id"] == taxon_id
+    accepted = taxonomy.resolve_name(store, "Triticum", "aestivum")
+    assert accepted["via"] == "accepted_name"
+    assert taxonomy.resolve_name(store, "Zea", "mays")["via"] == "unknown"
+    assert taxonomy.require_resolved_taxon(store, "Triticum", "vulgare").id == taxon_id
+    with pytest.raises(RuleRefusedError):
+        taxonomy.require_resolved_taxon(store, "Zea", "mays")
+    with pytest.raises(ConflictError):
+        taxonomy.add_synonym(
+            store,
+            taxon_id=taxon_id,
+            genus="Triticum",
+            species="vulgare",
+            authority="Vill.",
+        )
+    with pytest.raises(ConflictError):
+        taxonomy.add_synonym(store, taxon_id=taxon_id, genus="Triticum", species="aestivum")
+
+
+def test_synonym_cannot_shadow_accepted_taxon(store: Store) -> None:
+    wheat = make_taxon(store)
+    maize = make_taxon(store, genus="Zea", species="mays", family="Poaceae", common_name="maize")
+    with pytest.raises(ConflictError, match="accepted taxon"):
+        taxonomy.add_synonym(store, taxon_id=wheat, genus="Zea", species="mays")
+    assert taxonomy.list_synonyms(store, taxon_id=maize) == []
+
+
+def test_rename_keeps_old_name_resolvable(store: Store, seeded_ids: dict[str, int]) -> None:
+    renamed = taxonomy.rename_taxon(
+        store,
+        seeded_ids["taxon"],
+        genus="Triticum",
+        species="sativum",
+        source="reclassification 2022",
+    )
+    assert renamed.binomial == "Triticum sativum"
+    resolved = taxonomy.resolve_name(store, "Triticum", "aestivum")
+    assert resolved["via"] == "synonym"
+    assert resolved["accepted"]["species"] == "sativum"
+    synonyms = taxonomy.list_synonyms(store, taxon_id=seeded_ids["taxon"])
+    assert synonyms[0].kind == "homotypic"
+    assert synonyms[0].notes == "previous accepted name"
+    coverage = taxonomy.synonym_coverage(store)
+    assert coverage[0]["synonyms"] == 1 and coverage[0]["accessions"] == 1
+    with pytest.raises(ConflictError):
+        taxonomy.rename_taxon(store, seeded_ids["taxon"], genus="Triticum", species="sativum")
+
+
+def test_remove_synonym_and_dashboard(store: Store) -> None:
+    taxon_id = make_taxon(store)
+    synonym = taxonomy.add_synonym(store, taxon_id=taxon_id, genus="Triticum", species="vulgare")
+    dashboard = taxonomy.taxonomy_dashboard(store)
+    assert dashboard["synonyms"] == 1 and dashboard["healthy"] is True
+    assert dashboard["synonym_kinds"] == {"heterotypic": 1}
+    removed = taxonomy.remove_synonym(store, synonym.id, reason="recorded in error")
+    assert removed["removed"] == "Triticum vulgare"
+    assert taxonomy.taxonomy_dashboard(store)["synonyms"] == 0
+    families = taxonomy.family_classification(store)
+    assert families[0]["family"] == "Poaceae" and families[0]["taxa"] == 1
+
+
+def test_duplicate_signals(store: Store) -> None:
+    make_taxon(store)
+    make_taxon(store, authority="L.", common_name="bread wheat")
+    signals = taxonomy.synonym_duplicates(store)
+    assert signals[0]["signal"] == "same binomial, multiple authorities"
+    dashboard = taxonomy.taxonomy_dashboard(store)
+    assert dashboard["healthy"] is False
+    assert dashboard["duplicate_signals"] == 1
+
+
+def test_taxonomy_cli_round_trip(
+    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    db = str(tmp_path / "collection.db")
+    run_ok_line(db, "taxon add --genus Triticum --species aestivum --family Poaceae")
+    run_ok_line(
+        db,
+        "taxonomy add-synonym --taxon-id 1 --genus Triticum"
+        " --species vulgare --source 'Flora Europaea'",
+    )
+    code, payload = run_json(db, capsys, "taxonomy", "resolve", "Triticum", "vulgare")
+    assert code == 0 and payload["via"] == "synonym"
+    assert run(db, "taxonomy", "resolve", "Zea", "mays") == 1
+    assert run(db, "taxonomy", "dashboard") == 0
+    run_ok_line(db, "taxonomy rename 1 --genus Triticum --species sativum")
+    code, payload = run_json(db, capsys, "taxonomy", "synonyms", "--taxon-id", "1")
+    assert code == 0 and len(payload) == 2
+    code, payload = run_json(db, capsys, "taxonomy", "coverage")
+    assert code == 0 and payload[0]["synonyms"] == 2

@@ -78,6 +78,7 @@ KNOWN_TABLES: frozenset[str] = frozenset(
         "work_tasks",
         "processing_batches",
         "equipment",
+        "taxon_synonyms",
         "calibrations",
     }
 )

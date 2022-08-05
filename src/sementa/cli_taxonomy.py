@@ -1,0 +1,59 @@
+"""CLI handlers for taxonomy synonymy: spec, dispatch, format.
+
+Resolve exits 1 for an unknown name and dashboard exits 1 while
+duplicate signals await review, so name hygiene is scriptable.
+"""
+
+import argparse
+
+from sementa import cli_support as cli
+from sementa import taxonomy
+from sementa.store import Store
+
+_COMMANDS = (
+    (
+        "add-synonym",
+        "attach a synonym to its accepted taxon",
+        "--taxon-id!:int --genus! --species! --authority= --kind=heterotypic@SYNONYM_KINDS"
+        " --source= ...notes",
+    ),
+    ("synonyms", "list synonyms", "--taxon-id:int --kind@SYNONYM_KINDS ...page"),
+    ("remove-synonym", "remove a synonym recorded in error", "synonym_id:int ...reason"),
+    ("resolve", "resolve a name to its accepted taxon (exit 1 if unknown)", "genus species"),
+    (
+        "rename",
+        "reclassify a taxon; old name becomes a synonym",
+        "taxon_id:int --genus! --species! --authority= --source=",
+    ),
+    ("coverage", "taxa with synonym and accession counts"),
+    ("families", "collection shape by family"),
+    ("duplicates", "possible duplicate or unrecorded-synonym signals"),
+    ("dashboard", "synonymy health (exit 1 if attention)"),
+)
+
+
+def _resolve(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
+    resolved = taxonomy.resolve_name(store, args.genus, args.species)
+    return cli.flagged(resolved, when=resolved["accepted"] is None)
+
+
+def _dashboard(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
+    dashboard = taxonomy.taxonomy_dashboard(store)
+    return cli.flagged(dashboard, when=not dashboard["healthy"])
+
+
+_HANDLERS: dict[str, cli.Handler] = {
+    "add-synonym": cli.record(
+        taxonomy.add_synonym, "taxon_id genus species authority kind source notes"
+    ),
+    "synonyms": cli.listing(taxonomy.list_synonyms, "taxon_id kind limit offset"),
+    "remove-synonym": cli.answer(taxonomy.remove_synonym, "reason", by="synonym_id"),
+    "resolve": _resolve,
+    "rename": cli.record(taxonomy.rename_taxon, "genus species authority source", by="taxon_id"),
+    "coverage": cli.answer(taxonomy.synonym_coverage),
+    "families": cli.answer(taxonomy.family_classification),
+    "duplicates": cli.answer(taxonomy.synonym_duplicates),
+    "dashboard": _dashboard,
+}
+
+GROUP = cli.Group("taxonomy", "synonymy and accepted names", _COMMANDS, _HANDLERS)
