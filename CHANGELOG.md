@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.20.0] - 2023-12-22
+
+### Added
+
+- Taxonomy synonymy (migration 17): synonyms point old or alternative names at the accepted taxon, accepted-name resolution, rename with old name kept as homotypic synonym, imports under synonym names land on the accepted taxon, plus coverage, family/genus classification, tree, accepted-name accession counts, name history, name search, misapplied names, synonym sources, checklist gaps, genus consistency, and duplicate signals with dashboard
+
+### Changed
+
+- Binomial rendering shared by taxa and synonyms via records.BinomialName; regeneration isolation values move to field-spec validation; monitoring readings validate through the field spec
+
 ## [0.19.0] - 2023-12-22
 
 ### Added

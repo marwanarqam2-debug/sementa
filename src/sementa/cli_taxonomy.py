@@ -32,6 +32,10 @@ _COMMANDS = (
     ("history", "every name a taxon has carried", "taxon_id:int"),
     ("search", "search accepted and synonym names", "text"),
     ("genera", "genera ranked by accessions held"),
+    ("tree", "family to genus to species classification tree"),
+    ("misapplied", "misapplied names needing curator review"),
+    ("sources", "synonymy assertions by source and kind"),
+    ("accepted", "accessions per accepted name with its synonyms"),
 )
 
 
@@ -60,6 +64,10 @@ _HANDLERS: dict[str, cli.Handler] = {
     "history": cli.answer(taxonomy.name_history, by="taxon_id"),
     "search": cli.answer(taxonomy.search_names, "text"),
     "genera": cli.answer(taxonomy.genera_summary),
+    "tree": cli.answer(taxonomy.classification_tree),
+    "misapplied": cli.answer(taxonomy.misapplied_names),
+    "sources": cli.answer(taxonomy.synonym_sources),
+    "accepted": cli.answer(taxonomy.accepted_name_accessions),
 }
 
 GROUP = cli.Group("taxonomy", "synonymy and accepted names", _COMMANDS, _HANDLERS)

@@ -122,6 +122,9 @@ sementa --db collection.db --actor CUR-1 operator summary
 - Equipment: registry with calibration intervals; failed
   calibration forces maintenance, retired equipment is refused on
   processing batches, and calibration-due work joins the schedule.
+- Taxonomy: synonyms resolve to accepted names, renames keep the
+  old name resolvable, and imports under synonym names land on the
+  accepted taxon.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

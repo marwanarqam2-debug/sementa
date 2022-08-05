@@ -391,3 +391,23 @@ recorded on processing batches against the registry,
 `equipment sensors` reports chamber sensor coverage, and
 `equipment forecast --months N` buckets calibration workload by due
 month.
+
+## Taxonomy synonymy
+
+Names accumulate faster than taxonomy settles. `taxonomy add-synonym
+--taxon-id ID --genus GENUS --species SPECIES` attaches a synonym
+(optional `--authority`, `--kind homotypic|heterotypic|misapplied`,
+`--source`, `--notes`) to its accepted taxon; a name that is itself
+an accepted taxon cannot be synonymised. `taxonomy resolve GENUS
+SPECIES` resolves any name to the accepted taxon (exit 1 if
+unknown), and imports under a synonym name land on the accepted
+taxon. `taxonomy rename ID --genus GENUS --species SPECIES`
+reclassifies in place -- accessions follow the material and the old
+name stays resolvable as a homotypic synonym. `taxonomy synonyms`
+filters by `--taxon-id` and `--kind`; `taxonomy remove-synonym ID
+--reason ...` removes one recorded in error. Reports: `taxonomy
+coverage`, `taxonomy families`, `taxonomy genera`, `taxonomy tree`,
+`taxonomy accepted`, `taxonomy history ID`, `taxonomy search TEXT`,
+`taxonomy misapplied`, `taxonomy sources`, and `taxonomy duplicates`
+for possible duplicate signals. `taxonomy dashboard` exits 1 while
+duplicate signals await review.

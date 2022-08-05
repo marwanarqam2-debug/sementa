@@ -27,11 +27,7 @@ def merged(defaults: dict[str, object], overrides: dict[str, object]) -> dict[st
 
 
 def maker(
-    func: object,
-    *id_fields: str,
-    as_record: bool = False,
-    positional: int = 0,
-    **defaults: object,
+    func: object, *id_fields: str, as_record: bool = False, positional: int = 0, **defaults: object
 ) -> object:
     """A make_* helper: defaults plus positional id fields, overrides win.
 

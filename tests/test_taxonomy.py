@@ -147,3 +147,44 @@ def test_classification_tree(store: Store, seeded_ids: dict[str, int]) -> None:
     assert tree[0]["family"] == "Poaceae"
     assert tree[0]["genera"][0]["genus"] == "Triticum"
     assert tree[0]["genera"][0]["species"][0]["accessions"] == 1
+
+
+def test_misapplied_names_and_sources(store: Store, seeded_ids: dict[str, int]) -> None:
+    taxonomy.add_synonym(
+        store,
+        taxon_id=seeded_ids["taxon"],
+        genus="Triticum",
+        species="durum",
+        kind="misapplied",
+        source="donor paperwork 2019",
+    )
+    rows = taxonomy.misapplied_names(store)
+    assert rows[0]["species"] == "durum" and rows[0]["accessions"] == 1
+    sources = taxonomy.synonym_sources(store)
+    assert sources[0]["source"] == "donor paperwork 2019"
+
+
+def test_taxonomy_report_cli(tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
+    db = str(tmp_path / "collection.db")
+    run_ok_line(db, "taxon add --genus Triticum --species aestivum --family Poaceae")
+    for command in ("tree", "misapplied", "sources", "accepted", "genera", "families"):
+        code, payload = run_json(db, capsys, "taxonomy", command)
+        assert code == 0, command
+        assert isinstance(payload, list), command
+
+
+def test_checklist_gaps_and_authorities(store: Store) -> None:
+    make_taxon(store, common_name="")
+    gaps = taxonomy.checklist_gaps(store)
+    assert gaps[0]["species"] == "aestivum"
+    authorities = taxonomy.authority_summary(store)
+    assert authorities[0]["taxa"] == 1 and authorities[0]["genera"] == 1
+
+
+def test_genus_consistency_and_storage_mix(store: Store) -> None:
+    make_taxon(store)
+    make_taxon(store, species="durum", family="Gramineae", common_name="durum")
+    rows = taxonomy.genus_consistency(store)
+    assert rows[0]["genus"] == "Triticum" and rows[0]["families"] == 2
+    mix = taxonomy.storage_behaviour_by_family(store)
+    assert {row["family"] for row in mix} == {"Poaceae", "Gramineae"}

@@ -127,13 +127,7 @@ def resolve_name(store: Store, genus: str, species: str) -> dict[str, object]:
 
 @transactional
 def rename_taxon(
-    store: Store,
-    taxon_id: int,
-    *,
-    genus: str,
-    species: str,
-    authority: str = "",
-    source: str = "",
+    store: Store, taxon_id: int, *, genus: str, species: str, authority: str = "", source: str = ""
 ) -> Taxon:
     """Reclassify a taxon; the old name becomes a homotypic synonym.
 
@@ -380,3 +374,80 @@ def classification_tree(store: Store) -> list[dict[str, object]]:
         }
         for family, genera in sorted(tree.items())
     ]
+
+
+def misapplied_names(store: Store) -> list[dict[str, object]]:
+    """Misapplied names: material filed under the wrong taxon.
+
+    These are the dangerous synonyms -- the name belongs to another
+    taxon but was used for this material -- so curators review them
+    separately from ordinary synonymy.
+    """
+    return store.query_dicts(
+        "SELECT s.genus AS genus, s.species AS species,"
+        " s.authority AS authority, s.source AS source,"
+        " t.genus AS accepted_genus, t.species AS accepted_species,"
+        " COUNT(DISTINCT a.id) AS accessions"
+        " FROM taxon_synonyms AS s"
+        " JOIN taxa AS t ON t.id = s.taxon_id"
+        " LEFT JOIN accessions AS a ON a.taxon_id = t.id"
+        " WHERE s.kind = 'misapplied'"
+        " GROUP BY s.id ORDER BY s.genus, s.species"
+    )
+
+
+def synonym_sources(store: Store) -> list[dict[str, object]]:
+    """Where synonymy assertions came from, by source and kind."""
+    return store.query_dicts(
+        "SELECT source, kind, COUNT(*) AS synonyms FROM taxon_synonyms"
+        " GROUP BY source, kind ORDER BY synonyms DESC, source, kind"
+    )
+
+
+def checklist_gaps(store: Store) -> list[dict[str, object]]:
+    """Taxa with no synonymy recorded and no common name.
+
+    A taxon known by exactly one name and nothing else is where
+    unrecorded synonymy hides; these are the checklist-review queue.
+    """
+    return store.query_dicts(
+        "SELECT t.id AS taxon_id, t.genus AS genus, t.species AS species,"
+        " t.family AS family, COUNT(DISTINCT a.id) AS accessions"
+        " FROM taxa AS t"
+        " LEFT JOIN accessions AS a ON a.taxon_id = t.id"
+        " WHERE t.common_name = ''"
+        " AND NOT EXISTS (SELECT 1 FROM taxon_synonyms AS s WHERE s.taxon_id = t.id)"
+        " GROUP BY t.id ORDER BY accessions DESC, t.genus, t.species"
+    )
+
+
+def authority_summary(store: Store) -> list[dict[str, object]]:
+    """Accepted names grouped by naming authority."""
+    return store.query_dicts(
+        "SELECT authority, COUNT(*) AS taxa,"
+        " COUNT(DISTINCT family) AS families, COUNT(DISTINCT genus) AS genera"
+        " FROM taxa GROUP BY authority ORDER BY taxa DESC, authority"
+    )
+
+
+def genus_consistency(store: Store) -> list[dict[str, object]]:
+    """Genera recorded under more than one family.
+
+    A genus sits in exactly one family; two families for one genus
+    means a registration error or an unrecorded reclassification.
+    """
+    return store.query_dicts(
+        "SELECT genus, COUNT(DISTINCT family) AS families,"
+        " GROUP_CONCAT(DISTINCT family) AS family_names, COUNT(*) AS taxa"
+        " FROM taxa GROUP BY genus HAVING families > 1 ORDER BY genus"
+    )
+
+
+def storage_behaviour_by_family(store: Store) -> list[dict[str, object]]:
+    """Storage behaviour mix per family, for chamber planning."""
+    return store.query_dicts(
+        "SELECT family, storage_behaviour, COUNT(*) AS taxa,"
+        " COUNT(DISTINCT genus) AS genera FROM taxa"
+        " GROUP BY family, storage_behaviour"
+        " ORDER BY family, storage_behaviour"
+    )
