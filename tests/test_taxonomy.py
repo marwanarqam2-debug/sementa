@@ -32,11 +32,7 @@ def test_add_and_resolve_synonym(store: Store) -> None:
         taxonomy.require_resolved_taxon(store, "Zea", "mays")
     with pytest.raises(ConflictError):
         taxonomy.add_synonym(
-            store,
-            taxon_id=taxon_id,
-            genus="Triticum",
-            species="vulgare",
-            authority="Vill.",
+            store, taxon_id=taxon_id, genus="Triticum", species="vulgare", authority="Vill."
         )
     with pytest.raises(ConflictError):
         taxonomy.add_synonym(store, taxon_id=taxon_id, genus="Triticum", species="aestivum")
@@ -139,10 +135,15 @@ def test_name_history_search_and_genera(store: Store, seeded_ids: dict[str, int]
 
 
 def test_accepted_name_accessions(store: Store, seeded_ids: dict[str, int]) -> None:
-    taxonomy.add_synonym(
-        store, taxon_id=seeded_ids["taxon"], genus="Triticum", species="vulgare"
-    )
+    taxonomy.add_synonym(store, taxon_id=seeded_ids["taxon"], genus="Triticum", species="vulgare")
     rows = taxonomy.accepted_name_accessions(store)
     assert rows[0]["accepted_name"] == "Triticum aestivum"
     assert rows[0]["synonym_names"] == ["Triticum vulgare"]
     assert rows[0]["accessions"] == 1
+
+
+def test_classification_tree(store: Store, seeded_ids: dict[str, int]) -> None:
+    tree = taxonomy.classification_tree(store)
+    assert tree[0]["family"] == "Poaceae"
+    assert tree[0]["genera"][0]["genus"] == "Triticum"
+    assert tree[0]["genera"][0]["species"][0]["accessions"] == 1

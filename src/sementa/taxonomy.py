@@ -98,12 +98,7 @@ def remove_synonym(store: Store, synonym_id: int, *, reason: str) -> dict[str, o
     synonym = get_synonym(store, synonym_id)
     note = validation.require_reason(reason)
     store.execute("DELETE FROM taxon_synonyms WHERE id = ?", (synonym_id,))
-    store.audit(
-        "taxonomy.synonym_remove",
-        "taxon",
-        synonym.taxon_id,
-        f"{synonym.binomial}: {note}",
-    )
+    store.audit("taxonomy.synonym_remove", "taxon", synonym.taxon_id, f"{synonym.binomial}: {note}")
     return {"removed": synonym.binomial, "taxon_id": synonym.taxon_id}
 
 
@@ -351,7 +346,37 @@ def accepted_name_accessions(store: Store) -> list[dict[str, object]]:
         names = row["synonym_names"]
         row["synonym_names"] = sorted(str(names).split(",")) if names else []
         authority = row["authority"]
-        row["accepted_name"] = (
-            f"{row['genus']} {row['species']} {authority}".strip()
-        )
+        row["accepted_name"] = f"{row['genus']} {row['species']} {authority}".strip()
     return rows
+
+
+def classification_tree(store: Store) -> list[dict[str, object]]:
+    """Family -> genus -> accepted species tree with accession counts."""
+    rows = store.query_dicts(
+        "SELECT t.family AS family, t.genus AS genus, t.species AS species,"
+        " t.authority AS authority, COUNT(DISTINCT a.id) AS accessions,"
+        " COUNT(DISTINCT s.id) AS synonyms"
+        " FROM taxa AS t"
+        " LEFT JOIN accessions AS a ON a.taxon_id = t.id"
+        " LEFT JOIN taxon_synonyms AS s ON s.taxon_id = t.id"
+        " GROUP BY t.id ORDER BY t.family, t.genus, t.species"
+    )
+    tree: dict[str, dict[str, list[dict[str, object]]]] = {}
+    for row in rows:
+        tree.setdefault(str(row["family"]), {}).setdefault(str(row["genus"]), []).append(
+            {
+                "species": row["species"],
+                "authority": row["authority"],
+                "accessions": row["accessions"],
+                "synonyms": row["synonyms"],
+            }
+        )
+    return [
+        {
+            "family": family,
+            "genera": [
+                {"genus": genus, "species": species} for genus, species in sorted(genera.items())
+            ],
+        }
+        for family, genera in sorted(tree.items())
+    ]
