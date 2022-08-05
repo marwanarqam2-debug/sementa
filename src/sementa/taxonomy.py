@@ -451,3 +451,59 @@ def storage_behaviour_by_family(store: Store) -> list[dict[str, object]]:
         " GROUP BY family, storage_behaviour"
         " ORDER BY family, storage_behaviour"
     )
+
+
+def import_checklist_synonyms(store: Store, rows: list[dict[str, str]]) -> dict[str, object]:
+    """Bulk-attach synonyms from a checklist export.
+
+    Each row names the accepted taxon and one synonym; rows that
+    cannot attach are reported with their reason instead of aborting
+    the whole checklist, matching transfer-import behaviour.
+    """
+    attached: list[str] = []
+    refused: list[dict[str, str]] = []
+    for row in rows:
+        accepted = resolve_name(
+            store, row.get("accepted_genus", ""), row.get("accepted_species", "")
+        )
+        target = accepted["accepted"]
+        if not isinstance(target, dict):
+            refused.append(
+                {
+                    "synonym": f"{row.get('genus', '')} {row.get('species', '')}",
+                    "reason": "accepted name does not resolve",
+                }
+            )
+            continue
+        try:
+            synonym = add_synonym(
+                store,
+                taxon_id=int(str(target["id"])),
+                genus=row.get("genus", ""),
+                species=row.get("species", ""),
+                authority=row.get("authority", ""),
+                kind=row.get("kind", "heterotypic") or "heterotypic",
+                source=row.get("source", ""),
+            )
+        except Exception as exc:  # per-row refusal, checklist continues
+            refused.append(
+                {
+                    "synonym": f"{row.get('genus', '')} {row.get('species', '')}",
+                    "reason": str(exc),
+                }
+            )
+        else:
+            attached.append(synonym.binomial)
+    return {"attached": attached, "refused": refused}
+
+
+def synonymy_export(store: Store) -> list[dict[str, object]]:
+    """Flat accepted/synonym pairs for exchange with other collections."""
+    return store.query_dicts(
+        "SELECT t.genus AS accepted_genus, t.species AS accepted_species,"
+        " t.authority AS accepted_authority, t.family AS family,"
+        " s.genus AS synonym_genus, s.species AS synonym_species,"
+        " s.authority AS synonym_authority, s.kind AS kind, s.source AS source"
+        " FROM taxon_synonyms AS s JOIN taxa AS t ON t.id = s.taxon_id"
+        " ORDER BY t.family, t.genus, t.species, s.genus, s.species"
+    )

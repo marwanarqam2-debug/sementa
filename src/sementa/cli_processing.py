@@ -62,11 +62,6 @@ def _queue(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return cli.flagged(rows, when=any(row["overdue"] for row in rows))
 
 
-def _dashboard(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
-    dashboard = processing.processing_dashboard(store)
-    return cli.flagged(dashboard, when=not dashboard["healthy"])
-
-
 _HANDLERS: dict[str, cli.Handler] = {
     "plan": cli.record(
         processing.plan_batch,
@@ -85,7 +80,7 @@ _HANDLERS: dict[str, cli.Handler] = {
     "queue": _queue,
     "yields": cli.answer(processing.step_yields),
     "moisture-risks": cli.flagged_answer(processing.moisture_risks),
-    "dashboard": _dashboard,
+    "dashboard": cli.dashboard(processing.processing_dashboard),
     "history": cli.answer(processing.batch_history, by="batch_id"),
     "timeline": cli.answer(processing.accession_timeline, by="accession_id"),
     "throughput": cli.answer(processing.operator_throughput),

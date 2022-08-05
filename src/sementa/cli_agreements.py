@@ -58,11 +58,6 @@ def _coverage(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return cli.flagged(coverage, when=bool(coverage["uncovered_total"]))
 
 
-def _dashboard(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
-    dashboard = agreements.agreement_dashboard(store, within_days=args.within_days)
-    return cli.flagged(dashboard, when=not dashboard["healthy"])
-
-
 _HANDLERS: dict[str, cli.Handler] = {
     "add": _add,
     "list": cli.listing(agreements.list_agreements, "status party_kind kind limit offset"),
@@ -78,7 +73,7 @@ _HANDLERS: dict[str, cli.Handler] = {
         [agreement.as_dict() for agreement in agreements.expire_overdue(s)]
     ),
     "coverage": _coverage,
-    "dashboard": _dashboard,
+    "dashboard": cli.dashboard(agreements.agreement_dashboard, "within_days"),
 }
 
 

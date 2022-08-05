@@ -412,6 +412,13 @@ def answer(
     return _row(func, fields, by, pos, lambda payload: (payload, 0))
 
 
+def dashboard(
+    func: typing.Callable[..., dict[str, object]], fields: str = "", *, key: str = "healthy"
+) -> Handler:
+    """Row answering with a dashboard dict, exit 1 while unhealthy."""
+    return _row(func, fields, "", "", lambda payload: flagged(payload, when=not payload[key]))
+
+
 def flagged_answer(
     func: typing.Callable[..., object], fields: str = "", *, by: str = "", pos: str = ""
 ) -> Handler:

@@ -132,3 +132,14 @@ def test_group_binds_spec_rows_and_dispatch(store: Store) -> None:
     group.register(subparsers)
     args = parser.parse_args(["seed-health", "show", "4"])
     assert group.handle(store, args) == ({"id": 4}, 0)
+
+
+def test_dashboard_factory_exit_codes(store: Store) -> None:
+    import argparse
+
+    from sementa import cli_support as cli
+
+    healthy = cli.dashboard(lambda store: {"healthy": True})
+    assert healthy(store, argparse.Namespace()) == ({"healthy": True}, 0)
+    unhealthy = cli.dashboard(lambda store: {"compliant": False}, key="compliant")
+    assert unhealthy(store, argparse.Namespace())[1] == 1

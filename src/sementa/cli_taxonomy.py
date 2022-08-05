@@ -44,11 +44,6 @@ def _resolve(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return cli.flagged(resolved, when=resolved["accepted"] is None)
 
 
-def _dashboard(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
-    dashboard = taxonomy.taxonomy_dashboard(store)
-    return cli.flagged(dashboard, when=not dashboard["healthy"])
-
-
 _HANDLERS: dict[str, cli.Handler] = {
     "add-synonym": cli.record(
         taxonomy.add_synonym, "taxon_id genus species authority kind source notes"
@@ -60,7 +55,7 @@ _HANDLERS: dict[str, cli.Handler] = {
     "coverage": cli.answer(taxonomy.synonym_coverage),
     "families": cli.answer(taxonomy.family_classification),
     "duplicates": cli.answer(taxonomy.synonym_duplicates),
-    "dashboard": _dashboard,
+    "dashboard": cli.dashboard(taxonomy.taxonomy_dashboard),
     "history": cli.answer(taxonomy.name_history, by="taxon_id"),
     "search": cli.answer(taxonomy.search_names, "text"),
     "genera": cli.answer(taxonomy.genera_summary),

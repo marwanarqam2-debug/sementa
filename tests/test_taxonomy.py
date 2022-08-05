@@ -188,3 +188,46 @@ def test_genus_consistency_and_storage_mix(store: Store) -> None:
     assert rows[0]["genus"] == "Triticum" and rows[0]["families"] == 2
     mix = taxonomy.storage_behaviour_by_family(store)
     assert {row["family"] for row in mix} == {"Poaceae", "Gramineae"}
+
+
+def test_import_checklist_synonyms(store: Store, seeded_ids: dict[str, int]) -> None:
+    result = taxonomy.import_checklist_synonyms(
+        store,
+        [
+            {
+                "accepted_genus": "Triticum",
+                "accepted_species": "aestivum",
+                "genus": "Triticum",
+                "species": "vulgare",
+                "source": "checklist 2022",
+            },
+            {
+                "accepted_genus": "Zea",
+                "accepted_species": "mays",
+                "genus": "Zea",
+                "species": "americana",
+            },
+            {
+                "accepted_genus": "Triticum",
+                "accepted_species": "aestivum",
+                "genus": "Triticum",
+                "species": "aestivum",
+            },
+        ],
+    )
+    assert result["attached"] == ["Triticum vulgare"]
+    assert len(result["refused"]) == 2
+
+
+def test_synonymy_export(store: Store, seeded_ids: dict[str, int]) -> None:
+    taxonomy.add_synonym(
+        store,
+        taxon_id=seeded_ids["taxon"],
+        genus="Triticum",
+        species="vulgare",
+        source="checklist",
+    )
+    rows = taxonomy.synonymy_export(store)
+    assert rows[0]["accepted_species"] == "aestivum"
+    assert rows[0]["synonym_species"] == "vulgare"
+    assert rows[0]["family"] == "Poaceae"
