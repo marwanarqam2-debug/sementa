@@ -8,11 +8,11 @@ viability scheduling consult this record rather than re-asking.
 
 from sementa import declarations, validation
 from sementa.errors import ConflictError
-from sementa.records import TimestampedRecord, record_from_row, records_from_rows
+from sementa.records import BinomialName, TimestampedRecord, record_from_row, records_from_rows
 from sementa.store import Store, make_getter, transactional
 
 
-class Taxon(TimestampedRecord):
+class Taxon(BinomialName, TimestampedRecord):
     genus: str
     species: str
     authority: str
@@ -22,15 +22,7 @@ class Taxon(TimestampedRecord):
     mating_system: str
     storage_behaviour: str
 
-    @property
-    def binomial(self) -> str:
-        name = f"{self.genus} {self.species}"
-        return f"{name} {self.authority}" if self.authority else name
-
-    def as_dict(self) -> dict[str, object]:
-        data = super().as_dict()
-        data["binomial"] = self.binomial
-        return data
+    DERIVED = ("binomial",)
 
 
 @transactional

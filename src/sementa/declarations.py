@@ -252,3 +252,8 @@ EQUIPMENT_KINDS = (
 )
 EQUIPMENT_STATUSES = ("active", "maintenance", "retired")
 CALIBRATION_RESULTS = ("pass", "adjusted", "fail")
+
+# A synonym name pointing at the accepted taxon: homotypic (same type
+# specimen), heterotypic (different type, judged same taxon), or a
+# misapplied name used in error for this material.
+SYNONYM_KINDS = ("homotypic", "heterotypic", "misapplied")

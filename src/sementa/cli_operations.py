@@ -4,11 +4,8 @@ Below-floor, without-lots, and compliance reports exit 1 while they
 flag anything; summary and chambers are headline views, exit 0.
 """
 
-import argparse
-
 from sementa import cli_support as cli
 from sementa import lots, reports, viability_stats
-from sementa.store import Store
 
 _LOT = (
     (
@@ -52,16 +49,11 @@ _LOT_HANDLERS: dict[str, cli.Handler] = {
 }
 
 
-def _compliance(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
-    dashboard = reports.compliance_dashboard(store)
-    return cli.flagged(dashboard, when=not dashboard["compliant"])
-
-
 _REPORT_HANDLERS: dict[str, cli.Handler] = {
     "summary": cli.answer(reports.collection_summary),
     "chambers": cli.answer(reports.chamber_utilisation),
     "below-floor": cli.flagged_answer(viability_stats.lots_below_viability_floor),
-    "compliance": _compliance,
+    "compliance": cli.dashboard(reports.compliance_dashboard, key="compliant"),
     "without-lots": cli.flagged_answer(reports.accessions_without_live_lots),
 }
 

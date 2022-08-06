@@ -72,19 +72,12 @@ def _orphans(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return cli.flagged(orphans, when=any(orphans.values()))
 
 
-def _dashboard(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
-    dashboard = data_quality.quality_dashboard(
-        store, older_than_days=args.older_than_days, similarity=args.similarity
-    )
-    return cli.flagged(dashboard, when=not dashboard["healthy"])
-
-
 _HANDLERS: dict[str, cli.Handler] = {
     "duplicates": _duplicates,
     "completeness": _completeness,
     "orphans": _orphans,
     "stale": cli.flagged_answer(data_quality.stale_accessions, "older_than_days limit"),
-    "dashboard": _dashboard,
+    "dashboard": cli.dashboard(data_quality.quality_dashboard, "older_than_days similarity"),
 }
 
 

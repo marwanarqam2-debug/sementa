@@ -223,24 +223,22 @@ def _parse_token(token: str) -> tuple[Arg, ...]:
     if not parts["name"].startswith("--"):
         if parts["required"] or parts["default"] is not None or parts["dest"]:
             raise ValueError(f"positional token takes no !, =, or > marks: {token!r}")
-        return (
-            Arg(
-                parts["name"], kind, choices=_choices(parts["choices"], token), help_text=help_text
-            ),
+        arg = Arg(
+            parts["name"], kind, choices=_choices(parts["choices"], token), help_text=help_text
         )
+        return (arg,)
     if parts["required"] and parts["default"] is not None:
         raise ValueError(f"required option cannot carry a default: {token!r}")
-    return (
-        Arg(
-            parts["name"],
-            kind,
-            required=bool(parts["required"]),
-            default=_default(parts["default"], kind, token),
-            choices=_choices(parts["choices"], token),
-            dest=parts["dest"],
-            help_text=help_text,
-        ),
+    arg = Arg(
+        parts["name"],
+        kind,
+        required=bool(parts["required"]),
+        default=_default(parts["default"], kind, token),
+        choices=_choices(parts["choices"], token),
+        dest=parts["dest"],
+        help_text=help_text,
     )
+    return (arg,)
 
 
 def cmd(name: str, help_text: str, spec: str = "") -> Command:
@@ -412,6 +410,13 @@ def answer(
 ) -> Handler:
     """Row answering with a report payload, exit 0."""
     return _row(func, fields, by, pos, lambda payload: (payload, 0))
+
+
+def dashboard(
+    func: typing.Callable[..., dict[str, object]], fields: str = "", *, key: str = "healthy"
+) -> Handler:
+    """Row answering with a dashboard dict, exit 1 while unhealthy."""
+    return _row(func, fields, "", "", lambda payload: flagged(payload, when=not payload[key]))
 
 
 def flagged_answer(

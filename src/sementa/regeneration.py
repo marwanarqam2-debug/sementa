@@ -82,34 +82,21 @@ def plan_cycle(
     isolation_distance_m: float | None = None,
     expected_harvest_date: str | None = None,
 ) -> RegenerationCycle:
-    method = validation.require_choice(
-        "isolation_method", isolation_method, declarations.ISOLATION_METHODS
-    )
-    distance = validation.optional_number(
-        "isolation_distance_m", isolation_distance_m, minimum=0.0, maximum=100000.0
-    )
-    if method == "distance" and not distance:
-        raise ValidationError("distance isolation needs a positive isolation_distance_m")
-    if method != "distance" and distance:
-        raise ValidationError("isolation_distance_m only applies to distance isolation")
-    expected = (
-        validation.parse_date("expected_harvest_date", expected_harvest_date)
-        if expected_harvest_date
-        else None
-    )
     values = {
         **validation.field_values(
-            "accession_id:int1 source_lot_id:int1 reason@REGENERATION_REASONS site:text160",
+            "accession_id:int1 source_lot_id:int1 reason@REGENERATION_REASONS"
+            " site:text160 isolation_method@ISOLATION_METHODS"
+            " isolation_distance_m:opt-num0..100000 expected_harvest_date:opt-date",
             accession_id=accession_id,
             source_lot_id=source_lot_id,
             reason=reason,
             site=site,
+            isolation_method=isolation_method,
+            isolation_distance_m=isolation_distance_m,
+            expected_harvest_date=expected_harvest_date,
         ),
         "status": "planned",
-        "isolation_method": method,
-        "isolation_distance_m": distance,
         "sowing_date": None,
-        "expected_harvest_date": expected.isoformat() if expected else None,
         "seeds_sown": 0,
         "plants_established": None,
         "harvested_seeds": None,
@@ -126,6 +113,12 @@ def plan_cycle(
         raise ValidationError(
             f"source lot {lot.code} belongs to accession {lot.accession_id}, " f"not {accession_id}"
         )
+    method = str(values["isolation_method"])
+    distance = values["isolation_distance_m"]
+    if method == "distance" and not distance:
+        raise ValidationError("distance isolation needs a positive isolation_distance_m")
+    if method != "distance" and distance:
+        raise ValidationError("isolation_distance_m only applies to distance isolation")
     taxon = get_taxon(store, accession.taxon_id)
     if taxon.mating_system in ("outcrossing", "mixed") and method == "none":
         raise RuleRefusedError(

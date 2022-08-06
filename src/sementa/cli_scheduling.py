@@ -42,11 +42,6 @@ def _generate(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return scheduling.generate_tasks(store, horizon_days=args.horizon_days), 0
 
 
-def _dashboard(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
-    dashboard = scheduling.schedule_dashboard(store)
-    return cli.flagged(dashboard, when=not dashboard["healthy"])
-
-
 _HANDLERS: dict[str, cli.Handler] = {
     "generate": _generate,
     "add": cli.record(scheduling.create_task, "title due_date kind code priority assignee notes"),
@@ -60,7 +55,7 @@ _HANDLERS: dict[str, cli.Handler] = {
     "snooze": cli.record(scheduling.snooze_task, "due_date reason", by="task_id"),
     "overdue": cli.flagged_answer(scheduling.overdue_tasks),
     "workload": cli.answer(scheduling.workload),
-    "dashboard": _dashboard,
+    "dashboard": cli.dashboard(scheduling.schedule_dashboard),
     "history": cli.answer(scheduling.task_history, by="task_id"),
     "capacity": cli.answer(scheduling.capacity_plan, "weeks weekly_capacity"),
 }

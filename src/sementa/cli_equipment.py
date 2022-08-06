@@ -46,11 +46,6 @@ def _due(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return cli.flagged(rows, when=any(row["state"] != "due_soon" for row in rows))
 
 
-def _dashboard(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
-    dashboard = equipment.equipment_dashboard(store)
-    return cli.flagged(dashboard, when=not dashboard["healthy"])
-
-
 _HANDLERS: dict[str, cli.Handler] = {
     "register": cli.record(
         equipment.register_equipment,
@@ -67,7 +62,7 @@ _HANDLERS: dict[str, cli.Handler] = {
     "calibrations": cli.listing(equipment.list_calibrations, "limit offset", by="equipment_id"),
     "calibration-status": cli.answer(equipment.calibration_status, by="equipment_id"),
     "due": _due,
-    "dashboard": _dashboard,
+    "dashboard": cli.dashboard(equipment.equipment_dashboard),
     "history": cli.answer(equipment.equipment_history, by="equipment_id"),
     "processing-match": cli.answer(equipment.processing_equipment_match),
     "sensors": cli.answer(equipment.chamber_sensor_coverage),
