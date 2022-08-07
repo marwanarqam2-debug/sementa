@@ -257,3 +257,23 @@ CALIBRATION_RESULTS = ("pass", "adjusted", "fail")
 # specimen), heterotypic (different type, judged same taxon), or a
 # misapplied name used in error for this material.
 SYNONYM_KINDS = ("homotypic", "heterotypic", "misapplied")
+
+# Risk register vocabularies: hazards a seed bank actually plans
+# against, the scope a risk attaches to, and its lifecycle.
+RISK_CATEGORIES = (
+    "equipment_failure",
+    "power_loss",
+    "fire",
+    "flood",
+    "pest",
+    "disease",
+    "funding",
+    "staffing",
+    "permit_lapse",
+    "genetic_erosion",
+    "data_loss",
+    "supply_chain",
+)
+RISK_SCOPES = ("collection", "chamber", "accession", "partner_site", "equipment")
+RISK_STATUSES = ("open", "mitigating", "monitored", "closed")
+RISK_ACTION_STATUSES = ("open", "done", "dropped")
