@@ -25,6 +25,7 @@ from sementa import (
     permits,
     processing,
     reports,
+    risk,
     safety,
     validation,
     viability_stats,
@@ -234,6 +235,18 @@ def _candidates(store: Store, today: datetime.date, horizon_days: int) -> list[_
                 None,
                 datetime.date.fromisoformat(str(due)) if due else today,
                 dedupe_suffix=f"calibration:{row['code']}",
+            )
+        )
+    for row in risk.overdue_reviews(store, today=today):
+        review = row["review_date"]
+        candidates.append(
+            _Candidate(
+                "manual",
+                f"Review risk {row['code']} ({row['band']}, score {row['score']})",
+                "none",
+                None,
+                datetime.date.fromisoformat(str(review)) if review else today,
+                dedupe_suffix=f"risk-review:{row['code']}",
             )
         )
     for row in processing.processing_queue(store, today=today):

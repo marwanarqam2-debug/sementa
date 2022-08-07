@@ -1,7 +1,6 @@
 """Work queue: generation dedupe, lifecycle, workload, CLI."""
 
 import datetime
-import pathlib
 
 import pytest
 
@@ -95,10 +94,7 @@ def test_overdue_workload_and_dashboard(store: Store, seeded_ids: dict[str, int]
     assert scheduling.list_tasks(store, assignee="tech")[0].title == "Future job"
 
 
-def test_schedule_cli_round_trip(
-    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    db = str(tmp_path / "collection.db")
+def test_schedule_cli_round_trip(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     run_ok_line(db, "schedule add --title 'Order pouches' --due-date 2020-01-01")
     code, payload = run_json(db, capsys, "schedule", "list")
     assert code == 0 and payload[0]["code"] == "TASK-0001"
@@ -172,3 +168,20 @@ def test_generate_includes_calibration_due(store: Store) -> None:
     assert any("Calibrate equipment BAL-1 (balance)" in title for title in titles)
     again = scheduling.generate_tasks(store)
     assert again["created_count"] == 0
+
+
+def test_generate_includes_risk_reviews(store: Store) -> None:
+    from sementa import risk
+
+    risk.register_risk(
+        store,
+        code="RISK-1",
+        title="Freezer failure",
+        category="equipment_failure",
+        likelihood=3,
+        impact=5,
+        review_date="2026-05-01",
+    )
+    result = scheduling.generate_tasks(store)
+    titles = [task["title"] for task in result["created"]]
+    assert any("Review risk RISK-1 (high, score 15)" in title for title in titles)
