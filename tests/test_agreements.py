@@ -1,7 +1,5 @@
 """Partner agreements: lifecycle, expiry, coverage, safety gate."""
 
-import pathlib
-
 import pytest
 
 from conftest import TODAY, make_donor, maker, run, run_json, run_ok, run_ok_line
@@ -159,10 +157,7 @@ def test_safety_deposit_requires_live_tracked_agreement(
     assert planned.code == "DEP-2"
 
 
-def test_agreement_cli_round_trip(
-    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    db = str(tmp_path / "collection.db")
+def test_agreement_cli_round_trip(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     run_ok(db, "donor", "add", "--code", "DNR-1", "--name", "Institute", "--type", "institution")
     run_ok_line(
         db, "agreement" " add --code AGR-1 --party-kind donor --party-id 1 --kind material_transfer"

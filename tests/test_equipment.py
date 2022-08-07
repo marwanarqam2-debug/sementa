@@ -1,7 +1,6 @@
 """Equipment registry: calibration clock, failure, due list, CLI."""
 
 import datetime
-import pathlib
 
 import pytest
 
@@ -111,10 +110,7 @@ def test_retired_equipment_refused_on_processing(store: Store, seeded_ids: dict[
     assert batch.code == "PRC-2"
 
 
-def test_equipment_cli_round_trip(
-    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    db = str(tmp_path / "collection.db")
+def test_equipment_cli_round_trip(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     seed_cli_accession(db)
     run_ok_line(
         db,

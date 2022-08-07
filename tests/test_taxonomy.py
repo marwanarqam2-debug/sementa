@@ -1,13 +1,15 @@
 """Taxonomy synonymy: resolution, rename lineage, duplicate signals."""
 
-import pathlib
-
 import pytest
 
 from conftest import make_taxon, run, run_json, run_ok_line
 from sementa import taxonomy
 from sementa.errors import ConflictError, RuleRefusedError
 from sementa.store import Store
+
+
+def _seed_wheat_cli(db: str) -> None:
+    run_ok_line(db, "taxon add --genus Triticum --species aestivum --family Poaceae")
 
 
 def test_add_and_resolve_synonym(store: Store) -> None:
@@ -90,11 +92,8 @@ def test_duplicate_signals(store: Store) -> None:
     assert dashboard["duplicate_signals"] == 1
 
 
-def test_taxonomy_cli_round_trip(
-    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    db = str(tmp_path / "collection.db")
-    run_ok_line(db, "taxon add --genus Triticum --species aestivum --family Poaceae")
+def test_taxonomy_cli_round_trip(db: str, capsys: pytest.CaptureFixture[str]) -> None:
+    _seed_wheat_cli(db)
     run_ok_line(
         db,
         "taxonomy add-synonym --taxon-id 1 --genus Triticum"
@@ -164,9 +163,8 @@ def test_misapplied_names_and_sources(store: Store, seeded_ids: dict[str, int]) 
     assert sources[0]["source"] == "donor paperwork 2019"
 
 
-def test_taxonomy_report_cli(tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
-    db = str(tmp_path / "collection.db")
-    run_ok_line(db, "taxon add --genus Triticum --species aestivum --family Poaceae")
+def test_taxonomy_report_cli(db: str, capsys: pytest.CaptureFixture[str]) -> None:
+    _seed_wheat_cli(db)
     for command in ("tree", "misapplied", "sources", "accepted", "genera", "families"):
         code, payload = run_json(db, capsys, "taxonomy", command)
         assert code == 0, command
@@ -231,3 +229,13 @@ def test_synonymy_export(store: Store, seeded_ids: dict[str, int]) -> None:
     assert rows[0]["accepted_species"] == "aestivum"
     assert rows[0]["synonym_species"] == "vulgare"
     assert rows[0]["family"] == "Poaceae"
+
+
+def test_taxonomy_export_cli(db: str, capsys: pytest.CaptureFixture[str]) -> None:
+    _seed_wheat_cli(db)
+    run_ok_line(db, "taxonomy add-synonym --taxon-id 1 --genus Triticum --species vulgare")
+    code, payload = run_json(db, capsys, "taxonomy", "export")
+    assert code == 0 and payload[0]["synonym_species"] == "vulgare"
+    assert run(db, "taxonomy", "consistency") == 0
+    code, payload = run_json(db, capsys, "taxonomy", "gaps")
+    assert code == 0 and payload == []
