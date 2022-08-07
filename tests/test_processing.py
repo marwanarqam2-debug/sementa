@@ -7,8 +7,6 @@ processing scores, and the live-entity refusal helpers.
 CLI tests seed through the real command surface, not fixtures.
 """
 
-import pathlib
-
 import pytest
 
 from conftest import run, run_json, run_ok_line, seed_cli_accession
@@ -90,10 +88,7 @@ def test_queue_dashboard_and_moisture_risk(store: Store, seeded_ids: dict[str, i
     assert len(dashboard["attention"]) == 2
 
 
-def test_processing_cli_round_trip(
-    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    db = str(tmp_path / "collection.db")
+def test_processing_cli_round_trip(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     seed_cli_accession(db)
     run_ok_line(
         db,
@@ -141,8 +136,7 @@ def test_timeline_throughput_durations_and_history(
     ]
 
 
-def test_processing_cli_reports(tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
-    db = str(tmp_path / "collection.db")
+def test_processing_cli_reports(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     seed_cli_accession(db)
     run_ok_line(
         db,
@@ -211,10 +205,7 @@ def test_equipment_and_step_matrix(store: Store, seeded_ids: dict[str, int]) -> 
     assert matrix["with_completed_processing"] == 1
 
 
-def test_processing_cli_analytics(
-    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    db = str(tmp_path / "collection.db")
+def test_processing_cli_analytics(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     seed_cli_accession(db)
     run_ok_line(
         db,

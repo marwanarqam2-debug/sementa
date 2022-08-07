@@ -36,6 +36,9 @@ _COMMANDS = (
     ("misapplied", "misapplied names needing curator review"),
     ("sources", "synonymy assertions by source and kind"),
     ("accepted", "accessions per accepted name with its synonyms"),
+    ("export", "flat accepted/synonym pairs for exchange"),
+    ("gaps", "taxa with no synonymy or common name recorded"),
+    ("consistency", "genera recorded under more than one family"),
 )
 
 
@@ -63,6 +66,9 @@ _HANDLERS: dict[str, cli.Handler] = {
     "misapplied": cli.answer(taxonomy.misapplied_names),
     "sources": cli.answer(taxonomy.synonym_sources),
     "accepted": cli.answer(taxonomy.accepted_name_accessions),
+    "export": cli.answer(taxonomy.synonymy_export),
+    "gaps": cli.answer(taxonomy.checklist_gaps),
+    "consistency": cli.flagged_answer(taxonomy.genus_consistency),
 }
 
 GROUP = cli.Group("taxonomy", "synonymy and accepted names", _COMMANDS, _HANDLERS)

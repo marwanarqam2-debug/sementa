@@ -213,3 +213,9 @@ def seed_cli_accession(db: str) -> None:
         "accession add --number ACC-0001 --taxon-id 1 --donor-id 1"
         " --acquisition-date 2022-01-15",
     )
+
+
+@pytest.fixture()
+def db(tmp_path: pathlib.Path) -> str:
+    """Path to a fresh collection database for CLI tests."""
+    return str(tmp_path / "collection.db")
