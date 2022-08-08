@@ -1,5 +1,4 @@
 import datetime
-import pathlib
 
 import pytest
 
@@ -124,10 +123,7 @@ def test_retest_forecast_buckets(store: Store, lot_id: int) -> None:
         retest_forecast(store, months=0)
 
 
-def test_viability_statistics_cli(
-    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    db = str(tmp_path / "collection.db")
+def test_viability_statistics_cli(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["--db", db, "--actor", "curator", "init"]) == 0
     capsys.readouterr()
     sizing = main(["--db", db, "--json", "viability", "sample-size", "--margin-percent", "5"])

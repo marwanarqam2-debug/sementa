@@ -125,6 +125,9 @@ sementa --db collection.db --actor CUR-1 operator summary
 - Taxonomy: synonyms resolve to accepted names, renames keep the
   old name resolvable, and imports under synonym names land on the
   accepted taxon.
+- Risk: register scored by likelihood x impact, scoped to chambers,
+  accessions, sites, or equipment, with mitigation actions blocking
+  closure, overdue reviews in the work queue, and contingency gaps.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

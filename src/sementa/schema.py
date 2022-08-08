@@ -932,6 +932,43 @@ MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_synonyms_name ON taxon_synonyms(genus, species)",
         ),
     ),
+    (
+        18,
+        "risk register and mitigation actions",
+        (
+            """
+            CREATE TABLE risks (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                title TEXT NOT NULL, category TEXT NOT NULL,
+                scope_kind TEXT NOT NULL DEFAULT 'collection',
+                scope_id INTEGER, likelihood INTEGER NOT NULL
+                    CHECK (likelihood BETWEEN 1 AND 5),
+                impact INTEGER NOT NULL CHECK (impact BETWEEN 1 AND 5),
+                status TEXT NOT NULL DEFAULT 'open'
+                    CHECK (status IN ('open','mitigating','monitored','closed')),
+                owner TEXT NOT NULL DEFAULT '', review_date TEXT,
+                mitigation TEXT NOT NULL DEFAULT '',
+                contingency TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK (scope_kind != 'collection' OR scope_id IS NULL)
+            )
+            """,
+            """
+            CREATE TABLE risk_actions (
+                id INTEGER PRIMARY KEY,
+                risk_id INTEGER NOT NULL REFERENCES risks(id),
+                title TEXT NOT NULL, owner TEXT NOT NULL DEFAULT '',
+                due_date TEXT, status TEXT NOT NULL DEFAULT 'open'
+                    CHECK (status IN ('open','done','dropped')),
+                done_date TEXT, notes TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                CHECK (status != 'done' OR done_date IS NOT NULL)
+            )
+            """,
+            "CREATE INDEX idx_risks_status ON risks(status, review_date)",
+            "CREATE INDEX idx_risk_actions_risk ON risk_actions(risk_id, status)",
+        ),
+    ),
 )
 
 

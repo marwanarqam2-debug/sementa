@@ -411,3 +411,26 @@ coverage`, `taxonomy families`, `taxonomy genera`, `taxonomy tree`,
 `taxonomy misapplied`, `taxonomy sources`, and `taxonomy duplicates`
 for possible duplicate signals. `taxonomy dashboard` exits 1 while
 duplicate signals await review.
+
+## Risk and contingency
+
+`risk register --code CODE --title TITLE --category CATEGORY
+--likelihood N --impact N` records a hazard scored likelihood x
+impact (bands low/medium/high/extreme), optionally scoped with
+`--scope-kind chamber|accession|partner_site|equipment --scope-id
+ID` and carrying `--owner`, `--review-date`, `--mitigation`,
+`--contingency`, and `--notes`. `risk add-action ID --title TITLE`
+adds a mitigation action (optional `--owner`, `--due-date`,
+`--notes`); open actions block `risk status ID --status closed
+--reason ...`. `risk rescore ID --likelihood N --impact N --reason
+...` re-scores after review, keeping the old score in audit.
+`risk register-report` ranks open risks by score, `risk reviews`
+lists overdue or unscheduled reviews (exit 1 if any, and they
+materialise in `schedule generate`), `risk overdue-actions` lists
+late mitigation work (exit 1 if any), `risk chambers` shows chamber
+risks with seed at risk, and `risk contingency-gaps` flags
+high/extreme risks with no contingency plan. `risk dashboard` exits
+1 while extreme risks, overdue reviews/actions, or unowned risks
+exist. `risk list` filters by `--status`, `--category`, and
+`--scope-kind`; `risk show ID`, `risk actions ID`, and `risk
+history ID` show one risk.

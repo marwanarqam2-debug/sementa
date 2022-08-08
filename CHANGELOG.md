@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.21.0] - 2023-12-22
+
+### Added
+
+- Risk and contingency planning (migration 18): register scored likelihood x impact with bands, scoped to collection/chamber/accession/partner site/equipment, mitigation actions that block closure, rescoring with audit lineage, overdue reviews materialising in the work queue, overdue actions, chamber seeds-at-risk, contingency gaps, and dashboard
+
+### Changed
+
+- Remaining CLI tests share the conftest db fixture
+
 ## [0.20.0] - 2023-12-22
 
 ### Added
