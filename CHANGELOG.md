@@ -5,6 +5,17 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.22.0] - 2023-12-22
+
+### Added
+
+- Structured operational logging (--log-level/--log-format, SEMENTA_LOG_* env) with allowlisted fields on stderr
+- health probe now verifies integrity, foreign keys, and schema currency (exit 1 when degraded); new status command with collection and storage metrics
+
+### Changed
+
+- Processing analytics split into processing_reports.py at the lifecycle/reporting seam
+
 ## [0.21.0] - 2023-12-22
 
 ### Added
