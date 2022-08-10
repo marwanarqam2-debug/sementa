@@ -85,6 +85,10 @@ def test_cli_quiet_by_default_and_bad_env_is_exit_2(
     monkeypatch.delenv("SEMENTA_LOG_LEVEL", raising=False)
     assert main(["--db", db, "health"]) == 0
     assert capsys.readouterr().err == ""
+    # A failure at the default level adds no log lines either:
+    # stderr remains the single documented error record.
+    assert main(["--db", db, "--json", "taxon", "show", "99"]) == 1
+    assert json.loads(capsys.readouterr().err)["error"] == "not_found"
     monkeypatch.setenv("SEMENTA_LOG_LEVEL", "chatty")
     assert main(["--db", db, "health"]) == 2
     assert "unknown log level" in capsys.readouterr().err

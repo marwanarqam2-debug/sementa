@@ -182,9 +182,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         exit_status = _run(args)
     except SementaError as exc:
+        # Lifecycle records are info: at the default warning level
+        # stderr must stay exactly the documented error shape, so
+        # --json consumers can parse it without filtering log lines.
         observability.log_event(
             logger,
-            logging.WARNING if exc.exit_status == 1 else logging.ERROR,
+            logging.INFO,
             "command_failed",
             command=args.command,
             actor=args.actor,
