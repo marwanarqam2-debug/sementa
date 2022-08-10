@@ -7,7 +7,9 @@ argparse usage errors exit 2, matching the contract.
 """
 
 import argparse
+import logging
 import sys
+import time
 from collections.abc import Callable, Sequence
 
 from sementa import (
@@ -35,6 +37,8 @@ from sementa import (
     cli_taxonomy,
     cli_transfer,
     cli_viability,
+    diagnostics,
+    observability,
 )
 from sementa.cli_support import HandlerResult
 from sementa.errors import SementaError
@@ -107,9 +111,24 @@ def build_parser() -> argparse.ArgumentParser:
         help="require --actor to be an enrolled active operator for this run",
     )
     parser.add_argument("--json", action="store_true", help="emit JSON instead of text")
+    parser.add_argument(
+        "--log-level",
+        choices=sorted(observability.LEVELS),
+        default=None,
+        help="operational log level on stderr (default warning, or SEMENTA_LOG_LEVEL)",
+    )
+    parser.add_argument(
+        "--log-format",
+        choices=observability.FORMATS,
+        default=None,
+        help="operational log format (default text, or SEMENTA_LOG_FORMAT)",
+    )
     subparsers = parser.add_subparsers(dest="command", required=True)
     subparsers.add_parser("init", help="create or migrate the database")
-    subparsers.add_parser("health", help="report database and schema status")
+    subparsers.add_parser(
+        "health", help="probe integrity, foreign keys, and schema (exit 1 if degraded)"
+    )
+    subparsers.add_parser("status", help="health plus collection and storage metrics")
     for group in GROUPS:
         group.register(subparsers)
     cli_transfer.add_transfer_commands(subparsers)
@@ -120,27 +139,62 @@ def _emit(payload: object, *, as_json: bool) -> None:
     print(render_json(payload) if as_json else render_payload(payload))
 
 
+def _run(args: argparse.Namespace) -> int:
+    """Execute one parsed command; logging and errors live in main."""
+    with Store(args.db, actor=args.actor, strict_actor=args.strict_actor) as store:
+        if args.command == "init":
+            payload: object = {
+                "database": str(store.path),
+                "schema_version": store.schema_version,
+                "version": __version__,
+                "status": "ok",
+            }
+            _emit(payload, as_json=args.json)
+            return 0
+        if args.command in ("health", "status"):
+            report = (
+                diagnostics.health_report(store)
+                if args.command == "health"
+                else diagnostics.status_report(store)
+            )
+            _emit(report, as_json=args.json)
+            return 0 if report["status"] == "ok" else 1
+        if not (args.command == "operator" and args.operator_command in ("whoami", "check")):
+            access_control.require_known_actor(store)
+        handler = HANDLERS[args.command]
+        payload, exit_status = handler(store, args)
+        _emit(payload, as_json=args.json)
+        return exit_status
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
-        with Store(args.db, actor=args.actor, strict_actor=args.strict_actor) as store:
-            if args.command in ("init", "health"):
-                payload: object = {
-                    "database": str(store.path),
-                    "schema_version": store.schema_version,
-                    "version": __version__,
-                    "status": "ok",
-                }
-                _emit(payload, as_json=args.json)
-                return 0
-            if not (args.command == "operator" and args.operator_command in ("whoami", "check")):
-                access_control.require_known_actor(store)
-            handler = HANDLERS[args.command]
-            payload, exit_status = handler(store, args)
-            _emit(payload, as_json=args.json)
-            return exit_status
+        logger = observability.configure_logging(args.log_level, args.log_format)
+    except ValueError as exc:  # bad SEMENTA_LOG_* environment value
+        print(f"error [validation]: {exc}", file=sys.stderr)
+        return 2
+    started = time.perf_counter()
+    observability.log_event(
+        logger, logging.INFO, "command_started", command=args.command, actor=args.actor
+    )
+    try:
+        exit_status = _run(args)
     except SementaError as exc:
+        # Lifecycle records are info: at the default warning level
+        # stderr must stay exactly the documented error shape, so
+        # --json consumers can parse it without filtering log lines.
+        observability.log_event(
+            logger,
+            logging.INFO,
+            "command_failed",
+            command=args.command,
+            actor=args.actor,
+            exit_status=exc.exit_status,
+            duration_ms=(time.perf_counter() - started) * 1000,
+            error_code=exc.code.value,
+        )
         if args.json:
             print(render_json(exc.as_dict()), file=sys.stderr)
         else:
@@ -148,6 +202,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         return exc.exit_status
     except BrokenPipeError:  # pragma: no cover - shell pipeline closed early
         return 0
+    observability.log_event(
+        logger,
+        logging.INFO,
+        "command_finished",
+        command=args.command,
+        actor=args.actor,
+        exit_status=exit_status,
+        duration_ms=(time.perf_counter() - started) * 1000,
+    )
+    return exit_status
 
 
 if __name__ == "__main__":

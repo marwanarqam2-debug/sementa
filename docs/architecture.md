@@ -20,6 +20,13 @@
    parse, call, format. Each group declares its parser as a spec
    string and its handler as a dispatch table in `cli_support`
    terms; renderers never derive and handlers never contain rules.
+5. **Observability** (`observability.py`, `diagnostics.py`) —
+   structured stderr logging of the command lifecycle and the
+   health/status probes. Log records carry an allowlist of fields
+   (command, actor, outcome, duration, error code); the formatter
+   drops anything else, so payloads cannot leak into logs by
+   accident. Health reads the database's own integrity, foreign
+   keys, and schema version; it never writes.
 
 ## Invariants
 
@@ -39,5 +46,7 @@
 The database is a single SQLite file (owner-only permissions).
 Data leaves the system only through explicit commands: CSV export,
 backup, and restore. There is no network access, telemetry, or
-background process. Logs are the audit trail inside the database;
-the CLI writes only its answer to stdout and errors to stderr.
+background process. The audit trail inside the database records
+who changed what; operational logs on stderr record what each
+process did, with allowlisted fields only. The CLI writes its
+answer to stdout and everything else to stderr.

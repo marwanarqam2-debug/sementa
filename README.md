@@ -30,8 +30,8 @@ a volume on `/data` for the collection database.
 
 ## Quick start
 
-Global options (`--db`, `--actor`, `--strict-actor`, `--json`) come
-before the command.
+Global options (`--db`, `--actor`, `--strict-actor`, `--json`,
+`--log-level`, `--log-format`) come before the command.
 
 ```bash
 sementa --db collection.db --actor curator init
@@ -130,6 +130,28 @@ sementa --db collection.db --actor CUR-1 operator summary
   closure, overdue reviews in the work queue, and contingency gaps.
 - Audit: every mutation attributed to an actor in the same
   transaction.
+
+## Operations
+
+`health` is the probe for cron and container healthchecks: it runs
+SQLite's integrity check, counts foreign-key violations, and
+compares the applied schema version with the newest migration in
+this build, exiting 1 when any check fails (`status: degraded`).
+`status` adds collection counts, audit volume and recency, operator
+enrolment, and storage footprint. Both are read-only.
+
+Operational logs go to stderr, never stdout, and name only the
+command, actor code, outcome, and duration -- never argument
+values or record contents. They are quiet by default
+(`warning`); opt in per run or by environment:
+
+```bash
+sementa --db collection.db --log-level info --log-format json health
+SEMENTA_LOG_LEVEL=info SEMENTA_LOG_FORMAT=json sementa --db collection.db status
+```
+
+See `.env.example` for the two environment variables Sementa
+honours; it reads no configuration file and needs no secrets.
 
 ## Tests
 

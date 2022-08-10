@@ -13,7 +13,7 @@ equipment, operator, notes, and accession number.
 import argparse
 
 from sementa import cli_support as cli
-from sementa import processing
+from sementa import processing, processing_reports
 from sementa.store import Store
 
 _COMMANDS = (
@@ -78,19 +78,19 @@ _HANDLERS: dict[str, cli.Handler] = {
     ),
     "fail": cli.record(processing.fail_batch, "reason", by="batch_id"),
     "queue": _queue,
-    "yields": cli.answer(processing.step_yields),
-    "moisture-risks": cli.flagged_answer(processing.moisture_risks),
-    "dashboard": cli.dashboard(processing.processing_dashboard),
-    "history": cli.answer(processing.batch_history, by="batch_id"),
-    "timeline": cli.answer(processing.accession_timeline, by="accession_id"),
-    "throughput": cli.answer(processing.operator_throughput),
-    "durations": cli.answer(processing.step_durations),
-    "next-step": cli.answer(processing.next_step, by="accession_id"),
-    "families": cli.answer(processing.family_processing),
-    "moisture-trend": cli.answer(processing.moisture_trend, "months"),
-    "failures": cli.answer(processing.failure_summary),
-    "equipment": cli.answer(processing.equipment_utilization),
-    "matrix": cli.answer(processing.step_matrix),
+    "yields": cli.answer(processing_reports.step_yields),
+    "moisture-risks": cli.flagged_answer(processing_reports.moisture_risks),
+    "dashboard": cli.dashboard(processing_reports.processing_dashboard),
+    "history": cli.answer(processing_reports.batch_history, by="batch_id"),
+    "timeline": cli.answer(processing_reports.accession_timeline, by="accession_id"),
+    "throughput": cli.answer(processing_reports.operator_throughput),
+    "durations": cli.answer(processing_reports.step_durations),
+    "next-step": cli.answer(processing_reports.next_step, by="accession_id"),
+    "families": cli.answer(processing_reports.family_processing),
+    "moisture-trend": cli.answer(processing_reports.moisture_trend, "months"),
+    "failures": cli.answer(processing_reports.failure_summary),
+    "equipment": cli.answer(processing_reports.equipment_utilization),
+    "matrix": cli.answer(processing_reports.step_matrix),
     "replan": cli.record(processing.replan_failed, "code planned_date", by="batch_id"),
     "search": cli.answer(processing.search_batches, "text limit offset"),
     "overdue-by-operator": cli.answer(processing.overdue_by_operator),

@@ -57,10 +57,32 @@ whose latest germination fell under the floor.
 
 ## Routine checks
 
+- `health` — integrity check, foreign-key violations, and schema
+  currency against this build's newest migration. Exit 0 means
+  `status: ok`; any failed check reports `degraded` and exits 1,
+  so cron and the container HEALTHCHECK gate on the exit code.
+  Health never repairs: a degraded database is restored from
+  backup, not rewritten by a probe.
+- `status` — health plus metrics: headline collection counts, a
+  census of every table, audit entries with the last action and
+  actor, operators by status, accessions and lots by status, and
+  database size (pages, file bytes, journal mode, freelist).
 - `report summary` — headline counts, untested lots, due retests.
 - `report chambers` — utilisation per chamber.
 - `report without-lots` — active accessions with no live seed.
 - `audit --entity seed_lot` — who changed what, in order.
+
+Operational logging is separate from the audit trail: one stderr
+record per command (`command_started`, `command_finished`, or
+`command_failed` with the stable error code), carrying the command
+group, actor code, exit status, and duration in milliseconds --
+never argument values, payloads, or record contents. The default
+level is `warning`, so interactive use stays quiet; scheduled jobs
+typically run with `--log-level info --log-format json` (or
+`SEMENTA_LOG_LEVEL`/`SEMENTA_LOG_FORMAT`, see `.env.example`) and
+ship the JSON lines to their log collector. `--log-level off`
+silences even failures. An unknown level or format in the
+environment is a validation error (exit 2), not a silent default.
 
 ## Import, export, backup
 

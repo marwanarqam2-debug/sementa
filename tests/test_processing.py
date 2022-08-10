@@ -10,7 +10,7 @@ CLI tests seed through the real command surface, not fixtures.
 import pytest
 
 from conftest import run, run_json, run_ok_line, seed_cli_accession
-from sementa import processing
+from sementa import processing, processing_reports
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.store import Store
 
@@ -44,7 +44,7 @@ def test_drying_lifecycle_and_target(store: Store, seeded_ids: dict[str, int]) -
     )
     assert done.status == "completed" and done.yield_percent == 98.0
     assert done.moisture_change == -7.5 and done.meets_drying_target is True
-    assert processing.moisture_risks(store) == []
+    assert processing_reports.moisture_risks(store) == []
 
 
 def test_cleaning_requires_output_and_purity_gain(store: Store, seeded_ids: dict[str, int]) -> None:
@@ -58,7 +58,7 @@ def test_cleaning_requires_output_and_purity_gain(store: Store, seeded_ids: dict
         processing.complete_batch(store, batch_id, output_seeds=4200, purity_after=80.0)
     done = processing.complete_batch(store, batch_id, output_seeds=4200, purity_after=97.5)
     assert done.purity_gain == 15.5 and done.meets_drying_target is None
-    yields = processing.step_yields(store)
+    yields = processing_reports.step_yields(store)
     assert yields[0]["step"] == "cleaning" and yields[0]["yield_percent"] == 84.0
 
 
@@ -80,7 +80,7 @@ def test_queue_dashboard_and_moisture_risk(store: Store, seeded_ids: dict[str, i
     _plan(store, seeded_ids, planned_date="2026-05-01")
     queue = processing.processing_queue(store)
     assert queue[0]["overdue"] is True and queue[0]["days_waiting"] == 31
-    dashboard = processing.processing_dashboard(store)
+    dashboard = processing_reports.processing_dashboard(store)
     assert dashboard["healthy"] is False
     assert dashboard["overdue_count"] == 1
     assert len(dashboard["moisture_risks"]) == 1
@@ -118,17 +118,17 @@ def test_timeline_throughput_durations_and_history(
     processing.complete_batch(
         store, batch_id, output_seeds=4900, moisture_after=6.5, completed_date="2026-05-25"
     )
-    timeline = processing.accession_timeline(store, seeded_ids["accession"])
+    timeline = processing_reports.accession_timeline(store, seeded_ids["accession"])
     assert timeline["steps_completed"] == ["drying"]
     assert "cleaning" in timeline["steps_missing"]
     assert timeline["seed_in"] == 5000 and timeline["seed_out"] == 4900
     assert timeline["drying_target_met"] is True and timeline["latest_moisture"] == 6.5
-    throughput = processing.operator_throughput(store)
+    throughput = processing_reports.operator_throughput(store)
     assert throughput[0]["operator"] == "tech" and throughput[0]["yield_percent"] == 98.0
-    durations = processing.step_durations(store)
+    durations = processing_reports.step_durations(store)
     assert durations[0]["avg_days_planned_to_done"] == 5.0
     assert durations[0]["avg_days_in_process"] == 4.0
-    history = processing.batch_history(store, batch_id)
+    history = processing_reports.batch_history(store, batch_id)
     assert [row["action"] for row in history] == [
         "processing.plan",
         "processing.start",
@@ -163,14 +163,14 @@ def test_processing_cli_reports(db: str, capsys: pytest.CaptureFixture[str]) -> 
 
 def test_next_step_recommendation(store: Store, seeded_ids: dict[str, int]) -> None:
     accession_id = seeded_ids["accession"]
-    assert processing.next_step(store, accession_id)["step"] == "cleaning"
+    assert processing_reports.next_step(store, accession_id)["step"] == "cleaning"
     batch_id = _plan(store, seeded_ids, step="cleaning", moisture_before=None, purity_before=80.0)
-    active = processing.next_step(store, accession_id)
+    active = processing_reports.next_step(store, accession_id)
     assert active["recommendation"] == "finish_active_batch"
     assert active["batch_code"] == "PRC-1"
     processing.start_batch(store, batch_id)
     processing.complete_batch(store, batch_id, output_seeds=4200, purity_after=97.0)
-    assert processing.next_step(store, accession_id)["step"] == "drying"
+    assert processing_reports.next_step(store, accession_id)["step"] == "drying"
 
 
 def test_family_moisture_and_failure_reports(store: Store, seeded_ids: dict[str, int]) -> None:
@@ -183,11 +183,11 @@ def test_family_moisture_and_failure_reports(store: Store, seeded_ids: dict[str,
         store, seeded_ids, code="PRC-2", step="cleaning", moisture_before=None, purity_before=80.0
     )
     processing.fail_batch(store, failed_id, reason="screen torn")
-    families = processing.family_processing(store)
+    families = processing_reports.family_processing(store)
     assert families[0]["family"] == "Poaceae" and families[0]["yield_percent"] == 98.0
-    trend = processing.moisture_trend(store)
+    trend = processing_reports.moisture_trend(store)
     assert trend[0]["month"] == "2026-05" and trend[0]["at_target"] == 1
-    failures = processing.failure_summary(store)
+    failures = processing_reports.failure_summary(store)
     assert failures["failed_total"] == 1 and failures["by_step"] == {"cleaning": 1}
     assert failures["failures"][0]["failure_reason"] == "screen torn"
 
@@ -196,9 +196,9 @@ def test_equipment_and_step_matrix(store: Store, seeded_ids: dict[str, int]) -> 
     batch_id = _plan(store, seeded_ids, equipment="dryer-1")
     processing.start_batch(store, batch_id)
     processing.complete_batch(store, batch_id, output_seeds=4900, moisture_after=6.5)
-    equipment = processing.equipment_utilization(store)
+    equipment = processing_reports.equipment_utilization(store)
     assert equipment[0]["equipment"] == "dryer-1" and equipment[0]["completed"] == 1
-    matrix = processing.step_matrix(store)
+    matrix = processing_reports.step_matrix(store)
     assert matrix["accessions_by_step"]["drying"] == 1
     assert matrix["accessions_by_step"]["cleaning"] == 0
     assert matrix["live_accessions"] == 1
@@ -280,9 +280,9 @@ def test_processing_edge_cases(store: Store, seeded_ids: dict[str, int]) -> None
     assert done.yield_percent == 100.0 and done.moisture_change is None
     assert processing.list_batches(store, step="packaging")[0].code == "PRC-1"
     assert processing.list_batches(store, operator="nobody") == []
-    timeline = processing.accession_timeline(store, seeded_ids["accession"])
+    timeline = processing_reports.accession_timeline(store, seeded_ids["accession"])
     assert timeline["latest_moisture"] is None
-    assert processing.next_step(store, seeded_ids["accession"])["step"] == "cleaning"
+    assert processing_reports.next_step(store, seeded_ids["accession"])["step"] == "cleaning"
 
 
 @pytest.mark.parametrize(
