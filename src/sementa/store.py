@@ -82,6 +82,7 @@ KNOWN_TABLES: frozenset[str] = frozenset(
         "risks",
         "risk_actions",
         "calibrations",
+        "shipments",
     }
 )
 

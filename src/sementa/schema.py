@@ -969,6 +969,31 @@ MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_risk_actions_risk ON risk_actions(risk_id, status)",
         ),
     ),
+    (
+        19,
+        "germplasm order shipments",
+        (
+            """
+            CREATE TABLE shipments (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                request_id INTEGER NOT NULL REFERENCES distribution_requests(id),
+                carrier TEXT NOT NULL DEFAULT '',
+                tracking_reference TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'dispatched'
+                    CHECK (status IN
+                        ('dispatched','in_transit','delivered','returned','lost')),
+                dispatched_date TEXT NOT NULL, expected_date TEXT,
+                delivered_date TEXT,
+                packages INTEGER NOT NULL DEFAULT 1 CHECK (packages >= 1),
+                weight_grams REAL CHECK (weight_grams IS NULL OR weight_grams > 0),
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK (status != 'delivered' OR delivered_date IS NOT NULL)
+            )
+            """,
+            "CREATE INDEX idx_shipments_request ON shipments(request_id)",
+            "CREATE INDEX idx_shipments_status ON shipments(status, expected_date)",
+        ),
+    ),
 )
 
 
