@@ -9,11 +9,13 @@ from sementa import data_quality, reports, validation
 from sementa.accessions import create_accession
 from sementa.chambers import create_chamber
 from sementa.cli import main
-from sementa.distribution import add_item, create_request
+from sementa.distribution import add_item, create_request, transition_request
 from sementa.invoices import issue_invoice
 from sementa.lots import create_lot
 from sementa.missions import create_mission
-from sementa.parties import create_donor
+from sementa.parties import create_donor, create_recipient
+from sementa.permits import create_permit
+from sementa.phyto import issue_certificate
 from sementa.store import Store
 from sementa.taxa import create_taxon
 from sementa.viability import record_test
@@ -219,3 +221,41 @@ def seed_cli_accession(db: str) -> None:
 def db(tmp_path: pathlib.Path) -> str:
     """Path to a fresh collection database for CLI tests."""
     return str(tmp_path / "collection.db")
+
+
+@pytest.fixture()
+def stocked(store: Store, seeded_ids: dict[str, int]) -> dict[str, int]:
+    """Seeded collection with a tested lot and an active recipient."""
+    make_viability_test(store, seeded_ids["lot"])
+    recipient = create_recipient(
+        store, code="RCP-1", name="University", recipient_type="institution", country="KE"
+    )
+    return {**seeded_ids, "recipient": recipient.id}
+
+
+def certify_request(store: Store, request_id: int) -> None:
+    """Phytosanitary certificate + export permit for a KE-bound request."""
+    issue_certificate(
+        store,
+        code=f"PHYTO-{request_id}",
+        request_id=request_id,
+        issuing_authority="Plant Health Authority",
+        issued_date="2026-05-25",
+        expiry_date="2026-06-25",
+    )
+    create_permit(
+        store,
+        code=f"EXPORT-{request_id}",
+        permit_type="export",
+        issuing_authority="Ministry of Agriculture",
+        country="KE",
+        issued_date="2026-05-20",
+        expiry_date="2026-12-31",
+        request_id=request_id,
+    )
+
+
+def approve_request(store: Store, request_id: int) -> None:
+    """Submit then approve a distribution request."""
+    transition_request(store, request_id, "submitted")
+    transition_request(store, request_id, "approved")
