@@ -179,3 +179,7 @@ December 2024 or earlier (`exclude-newer = "2024-12-31"` in
 - `SECURITY.md` — actor attribution, permissions, dependency cap
 - `CONTRIBUTING.md` — development gate and commit conventions
 - `CHANGELOG.md` — release history
+
+## Author
+
+Marwan Othman — [github.com/marwanothman99](https://github.com/marwanothman99)

@@ -9,7 +9,8 @@ description = "Operations CLI for seed banks and plant genetic resources collect
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
-authors = [{ name = "Ziad Yasser", email = "Yziad845@gmail.com" }]
+authors = [{ name = "Marwan Othman", email = "marwanarqam2@gmail.com" }]
+maintainers = [{ name = "Marwan Othman", email = "marwanarqam2@gmail.com" }]
 keywords = ["seed-bank", "genebank", "accessions", "viability", "cli", "sqlite"]
 classifiers = [
   "Development Status :: 3 - Alpha",
@@ -22,6 +23,9 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Bio-Informatics"
 ]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/marwanothman99"
 
 [project.scripts]
 sementa = "sementa.cli:main"
