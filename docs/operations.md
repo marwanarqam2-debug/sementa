@@ -117,6 +117,35 @@ untreated `none` control) can link their follow-up viability test;
 the treatment, `methods` shows protocol usage and dose, and
 `effectiveness-summary` tallies verdicts by method.
 
+## Germplasm ordering
+
+`order catalogue` lists what requesters can actually order: active
+accessions whose live lots meet the distribution viability floor
+and carry no seed-health blocker -- the same rules approval will
+enforce, so the catalogue never promises seed that approval would
+refuse. Filter by `--family`, `--genus`, `--origin-country`, or
+`--min-seeds`. `order availability ID` splits one accession's
+stock into proven, untested, and below-floor seed.
+
+`order plan ID --quantity-seeds N` shows how a line would be
+picked without reserving anything: oldest harvest first, active
+storage before base-chamber reserve, splitting across lots when
+needed. `order create --lines 3:200,5:100` opens a draft
+distribution request with every line allocated; a shortfall
+refuses the whole order unless `--allow-partial`, which reports
+the backorder and exits 1. Untested seed allocates only with
+`--allow-untested`, and approval still demands its waiver.
+
+After submission, `order pick-list REQUEST` groups pulls by
+chamber with container and estimated weight. `order dispatch`
+records the parcel (carrier, tracking reference, packages,
+weight, expected date) and moves the request to shipped in the
+same transaction, so MTA, payment, phytosanitary, and permit
+refusals leave no shipment behind. `order track ID delivered`
+confirms receipt; `returned` and `lost` flag on
+`order dashboard`, and `order overdue` lists parcels past their
+expected delivery date (exit 1 when any).
+
 ## Distribution
 
 Register recipients (`recipient add`), open a request in draft
