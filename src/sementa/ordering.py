@@ -204,16 +204,16 @@ def allocation_plan(
 @transactional
 def create_order(
     store: Store,
-    *,
-    code: str,
-    recipient_id: int,
-    purpose: str,
-    requested_date: str,
     lines: list[tuple[int, int]],
-    fee_per_item: str = "0",
+    *,
+    recipient_id: int,
+    requested_date: str,
+    purpose: str,
+    code: str,
     shipping: str = "0",
-    allow_untested: bool = False,
+    fee_per_item: str = "0",
     allow_partial: bool = False,
+    allow_untested: bool = False,
 ) -> dict[str, object]:
     """Open a draft request with every line allocated to real lots.
 
@@ -427,12 +427,11 @@ def order_dashboard(store: Store, *, today: datetime.date | None = None) -> dict
             "{n} shipment(s) returned or lost",
         ),
     )
-    return {
-        "as_of": validation.resolve_today(today).isoformat(),
-        "requests_by_status": store.grouped_counts("distribution_requests", "status"),
-        "shipments_by_status": store.grouped_counts("shipments", "status"),
-        "catalogue_accessions": len(catalogue(store, limit=10000)),
-        "overdue_deliveries": overdue,
-        "attention": attention,
-        "healthy": not attention,
-    }
+    return validation.dashboard(
+        attention,
+        as_of=validation.resolve_today(today).isoformat(),
+        requests_by_status=store.grouped_counts("distribution_requests", "status"),
+        shipments_by_status=store.grouped_counts("shipments", "status"),
+        catalogue_accessions=len(catalogue(store, limit=10000)),
+        overdue_deliveries=overdue,
+    )

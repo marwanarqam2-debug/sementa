@@ -447,7 +447,7 @@ def schedule_dashboard(store: Store, *, today: datetime.date | None = None) -> d
         (len(overdue), "{n} task(s) overdue"),
         (int(str(load["unassigned"])), "{n} open task(s) unassigned"),
     )
-    return {"workload": load, "overdue": overdue, "attention": attention, "healthy": not attention}
+    return validation.dashboard(attention, workload=load, overdue=overdue)
 
 
 def task_history(store: Store, task_id: int) -> list[dict[str, object]]:

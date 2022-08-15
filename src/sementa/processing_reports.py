@@ -62,16 +62,15 @@ def processing_dashboard(store: Store, *, today: datetime.date | None = None) ->
         (len(overdue), "{n} processing batch(es) overdue"),
         (len(risks), "{n} base-stored lot(s) without target drying"),
     )
-    return {
-        "as_of": validation.resolve_today(today).isoformat(),
-        "by_status": by_status,
-        "queue": queue,
-        "overdue_count": len(overdue),
-        "moisture_risks": risks,
-        "step_yields": step_yields(store),
-        "attention": attention,
-        "healthy": not attention,
-    }
+    return validation.dashboard(
+        attention,
+        as_of=validation.resolve_today(today).isoformat(),
+        by_status=by_status,
+        queue=queue,
+        overdue_count=len(overdue),
+        moisture_risks=risks,
+        step_yields=step_yields(store),
+    )
 
 
 def batch_history(store: Store, batch_id: int) -> list[dict[str, object]]:

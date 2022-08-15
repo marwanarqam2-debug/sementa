@@ -389,11 +389,10 @@ def agreement_dashboard(
         (len(expiring), "{n} agreement(s) expiring within " + str(within_days) + " days"),
         (int(str(coverage["uncovered_total"])), "{n} party(ies) without a live agreement"),
     )
-    return {
-        "by_status": by_status,
-        "live_by_kind": by_kind,
-        "expiring": expiring,
-        "coverage": coverage,
-        "attention": attention,
-        "healthy": not attention,
-    }
+    return validation.dashboard(
+        attention,
+        by_status=by_status,
+        live_by_kind=by_kind,
+        expiring=expiring,
+        coverage=coverage,
+    )

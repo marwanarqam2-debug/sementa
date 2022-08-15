@@ -250,15 +250,14 @@ def taxonomy_dashboard(store: Store) -> dict[str, object]:
     attention = validation.attention_lines(
         (len(duplicates), "{n} possible duplicate/synonym signal(s) to review"),
     )
-    return {
-        "taxa": taxa,
-        "synonyms": synonyms,
-        "taxa_with_synonyms": with_synonyms,
-        "synonym_kinds": store.grouped_counts("taxon_synonyms", "kind"),
-        "duplicate_signals": len(duplicates),
-        "attention": attention,
-        "healthy": not attention,
-    }
+    return validation.dashboard(
+        attention,
+        taxa=taxa,
+        synonyms=synonyms,
+        taxa_with_synonyms=with_synonyms,
+        synonym_kinds=store.grouped_counts("taxon_synonyms", "kind"),
+        duplicate_signals=len(duplicates),
+    )
 
 
 def require_resolved_taxon(store: Store, genus: str, species: str) -> Taxon:

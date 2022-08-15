@@ -258,14 +258,13 @@ def equipment_dashboard(store: Store, *, today: datetime.date | None = None) -> 
         (len(overdue), "{n} equipment item(s) past calibration due date"),
         (len(never), "{n} equipment item(s) never calibrated"),
     )
-    return {
-        "as_of": validation.resolve_today(today).isoformat(),
-        "by_status": store.grouped_counts("equipment", "status"),
-        "by_kind": store.grouped_counts("equipment", "kind"),
-        "calibration_due": due,
-        "attention": attention,
-        "healthy": not attention,
-    }
+    return validation.dashboard(
+        attention,
+        as_of=validation.resolve_today(today).isoformat(),
+        by_status=store.grouped_counts("equipment", "status"),
+        by_kind=store.grouped_counts("equipment", "kind"),
+        calibration_due=due,
+    )
 
 
 def equipment_history(store: Store, equipment_id: int) -> list[dict[str, object]]:
