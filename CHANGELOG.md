@@ -5,6 +5,17 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.23.0] - 2023-12-22
+
+### Added
+
+- Germplasm ordering: requester catalogue, availability, allocation plans, order creation with backorders, chamber pick lists, and tracked shipments (migration 19)
+
+### Changed
+
+- Owner identity is now Marwan Othman <marwanarqam2@gmail.com> (github.com/marwanothman99) in package metadata, LICENSE, and README
+- All dashboards build their payload through one validation.dashboard shape
+
 ## [0.22.0] - 2023-12-22
 
 ### Added
