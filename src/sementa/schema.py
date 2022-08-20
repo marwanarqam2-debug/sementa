@@ -994,6 +994,38 @@ MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_shipments_status ON shipments(status, expected_date)",
         ),
     ),
+    (
+        20,
+        "origin site environment profiles",
+        (
+            """
+            CREATE TABLE site_profiles (
+                id INTEGER PRIMARY KEY,
+                accession_id INTEGER REFERENCES accessions(id),
+                mission_site_id INTEGER REFERENCES mission_sites(id),
+                elevation_m REAL CHECK (elevation_m BETWEEN -500 AND 9000),
+                annual_rainfall_mm REAL CHECK (annual_rainfall_mm BETWEEN 0 AND 12000),
+                mean_temp_c REAL CHECK (mean_temp_c BETWEEN -40 AND 50),
+                min_temp_c REAL CHECK (min_temp_c BETWEEN -60 AND 50),
+                max_temp_c REAL CHECK (max_temp_c BETWEEN -40 AND 60),
+                frost_days INTEGER CHECK (frost_days BETWEEN 0 AND 366),
+                soil_ph REAL CHECK (soil_ph BETWEEN 0 AND 14),
+                aridity_index REAL CHECK (aridity_index BETWEEN 0 AND 5),
+                soil_type TEXT NOT NULL DEFAULT 'unknown',
+                land_use TEXT NOT NULL DEFAULT 'unknown',
+                source TEXT NOT NULL DEFAULT 'field_observation',
+                recorded_date TEXT, notes TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                CHECK ((accession_id IS NULL) != (mission_site_id IS NULL)),
+                CHECK (min_temp_c IS NULL OR max_temp_c IS NULL OR min_temp_c <= max_temp_c)
+            )
+            """,
+            "CREATE UNIQUE INDEX idx_profile_accession ON site_profiles(accession_id)"
+            " WHERE accession_id IS NOT NULL",
+            "CREATE UNIQUE INDEX idx_profile_site ON site_profiles(mission_site_id)"
+            " WHERE mission_site_id IS NOT NULL",
+        ),
+    ),
 )
 
 
