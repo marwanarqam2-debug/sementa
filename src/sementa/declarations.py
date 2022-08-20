@@ -77,6 +77,17 @@ REQUEST_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "cancelled": (),
 }
 MTA_STATUSES = ("none", "pending", "signed")
+# A shipment is the physical parcel behind an approved request:
+# dispatched with the carrier, then tracked to delivery, return,
+# or loss. Delivered is terminal and moves the request to received.
+SHIPMENT_STATUSES = ("dispatched", "in_transit", "delivered", "returned", "lost")
+SHIPMENT_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "dispatched": ("in_transit", "delivered", "returned", "lost"),
+    "in_transit": ("delivered", "returned", "lost"),
+    "delivered": (),
+    "returned": (),
+    "lost": (),
+}
 PAYMENT_STATUSES = ("unpaid", "paid", "waived")
 
 

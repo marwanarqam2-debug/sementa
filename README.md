@@ -8,7 +8,7 @@ safety duplication at partner sites, permits, invoicing, storage
 monitoring, inventory audits and cycle counts, data-quality and
 duplicate detection, viability trend
 and retest forecasting, seed-health
-testing and dormancy treatments, and distribution under material transfer agreements, with cross-entity rules, reporting, CSV import/export,
+testing and dormancy treatments, germplasm ordering with a requester catalogue, lot allocation, pick lists and shipment tracking, and distribution under material transfer agreements, with cross-entity rules, reporting, CSV import/export,
 verified backup/restore, MCPD/Darwin Core/JSON transfer formats
 with checksum manifests and dry-run import, and an audit trail for every mutation.
 
@@ -179,3 +179,7 @@ December 2024 or earlier (`exclude-newer = "2024-12-31"` in
 - `SECURITY.md` — actor attribution, permissions, dependency cap
 - `CONTRIBUTING.md` — development gate and commit conventions
 - `CHANGELOG.md` — release history
+
+## Author
+
+Marwan Othman — [github.com/marwanothman99](https://github.com/marwanothman99)

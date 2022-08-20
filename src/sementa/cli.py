@@ -25,6 +25,7 @@ from sementa import (
     cli_missions,
     cli_monitoring,
     cli_operations,
+    cli_ordering,
     cli_permits,
     cli_processing,
     cli_quality,
@@ -81,6 +82,7 @@ GROUPS = (
     cli_equipment.GROUP,
     cli_taxonomy.GROUP,
     cli_risk.GROUP,
+    cli_ordering.GROUP,
 )
 
 HANDLERS: dict[str, Handler] = {

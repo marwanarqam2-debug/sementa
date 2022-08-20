@@ -298,18 +298,17 @@ def risk_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[
         (len(actions), "{n} mitigation action(s) overdue"),
         (len(unowned), "{n} open risk(s) with no owner"),
     )
-    return {
-        "open_risks": len(register),
-        "by_status": store.grouped_counts("risks", "status"),
-        "by_category": store.grouped_counts("risks", "category", "status != 'closed'"),
-        "by_band": {
+    return validation.dashboard(
+        attention,
+        open_risks=len(register),
+        by_status=store.grouped_counts("risks", "status"),
+        by_category=store.grouped_counts("risks", "category", "status != 'closed'"),
+        by_band={
             band: sum(1 for row in register if row["band"] == band)
             for band in ("low", "medium", "high", "extreme")
         },
-        "extreme": extreme,
-        "attention": attention,
-        "healthy": not attention,
-    }
+        extreme=extreme,
+    )
 
 
 def chamber_risks(store: Store) -> list[dict[str, object]]:

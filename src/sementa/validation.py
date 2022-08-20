@@ -394,3 +394,14 @@ def severity_attention(checks: dict[str, int], severity: dict[str, str]) -> list
     ]
     attention.sort(key=lambda item: (SEVERITY_RANK[str(item["severity"])], str(item["check"])))
     return attention
+
+
+def dashboard(attention: list[str], **sections: object) -> dict[str, object]:
+    """Dashboard payload: sections plus attention and derived health.
+
+    Every dashboard ends the same way -- the attention lines and
+    ``healthy`` as their negation, which the CLI dashboard row
+    turns into exit 1. Deriving it here means no dashboard can
+    report healthy while listing attention items.
+    """
+    return {**sections, "attention": attention, "healthy": not attention}
