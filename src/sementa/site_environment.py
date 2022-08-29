@@ -282,12 +282,12 @@ def climate_match(
         }
     if not compared:
         raise ValidationError("candidate metrics share nothing with the origin profile")
-    closeness = [
+    scores = [
         float(str(item["closeness_percent"]))
         for item in compared.values()
         if isinstance(item, dict)
     ]
-    score = round(sum(closeness) / len(closeness), 1)
+    score = round(sum(scores) / len(scores), 1)
     verdict = "close" if score >= 90 else "moderate" if score >= 75 else "poor"
     return {
         "accession_id": accession_id,
