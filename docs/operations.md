@@ -485,3 +485,23 @@ high/extreme risks with no contingency plan. `risk dashboard` exits
 exist. `risk list` filters by `--status`, `--category`, and
 `--scope-kind`; `risk show ID`, `risk actions ID`, and `risk
 history ID` show one risk.
+
+## Origin environment
+
+`environment record --accession-id ID` (or `--mission-site-id ID`)
+attaches one climate/soil profile to an accession's origin or a
+collecting site: elevation, rainfall, mean/min/max temperature,
+frost days, soil pH and type, aridity index, land use, and the
+source of the data (field observation, climate database, soil
+survey, literature, estimate). Metrics are optional but
+range-validated; completeness is reported per profile.
+
+`environment envelope TAXON` spans the recorded values across a
+taxon's profiled accessions with coverage against all its
+accessions. `environment similar ACCESSION` ranks other accessions
+by range-normalised distance over shared metrics (at least two).
+`environment match ACCESSION --annual-rainfall-mm N --mean-temp-c
+N` scores a candidate regeneration site against the origin
+climate. `environment coverage`, `unprofiled`, and `dashboard`
+keep the missing-data denominator visible: unprofiled accessions
+and climate-free profiles flag until recorded.
