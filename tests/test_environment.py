@@ -2,9 +2,10 @@
 
 import pytest
 
-from conftest import make_accession, run, run_json
+from conftest import make_accession, make_mission, run, run_json
 from sementa import site_environment as env
 from sementa.errors import ConflictError, NotFoundError, ValidationError
+from sementa.mission_sites import add_site
 from sementa.store import Store
 
 HIGHLAND = dict(
@@ -112,3 +113,22 @@ def test_environment_cli(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     assert isinstance(payload, dict) and payload["accessions"] == 0
     assert run(db, "environment", "record", "--elevation-m", "100") == 2
     assert run(db, "environment", "coverage") == 0
+
+
+def test_mission_site_profile_and_sparse_similarity(
+    store: Store, seeded_ids: dict[str, int]
+) -> None:
+    mission_id = make_mission(store)
+    site = add_site(store, mission_id, code="SITE-1", name="Highland plot")
+    profile = env.record_profile(
+        store, mission_site_id=site.id, elevation_m=2100.0, source="climate_database"
+    )
+    assert env.profile_for(store, mission_site_id=site.id).id == profile.id
+    assert env.environment_dashboard(store)["site_profiles"] == 1
+    env.record_profile(store, accession_id=seeded_ids["accession"], elevation_m=2000.0)
+    other = make_accession(store, seeded_ids["taxon"], seeded_ids["donor"], number="ACC-0009")
+    env.record_profile(store, accession_id=other, soil_ph=7.0)
+    # One shared metric at most: not enough evidence for similarity.
+    assert env.similar_accessions(store, seeded_ids["accession"]) == []
+    with pytest.raises(ValidationError, match="share nothing"):
+        env.climate_match(store, seeded_ids["accession"], mean_temp_c=20.0)
