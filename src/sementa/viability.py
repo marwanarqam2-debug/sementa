@@ -11,7 +11,7 @@ import datetime
 import math
 import typing
 
-from sementa import declarations, validation
+from sementa import competency, declarations, validation
 from sementa.errors import ValidationError
 from sementa.lots import get_lot, require_sample_lot
 from sementa.records import TimestampedRecord, record_from_row
@@ -120,6 +120,7 @@ def record_test(
     today: datetime.date | None = None,
 ) -> ViabilityTest:
     tested_on = validation.parse_past_date("test_date", test_date, today)
+    competency.require_for_operation(store, "record_viability_test")
     tested = validation.require_int("seeds_tested", seeds_tested, minimum=1)
     counts = typing.cast(
         dict[str, int],

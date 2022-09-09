@@ -19,7 +19,7 @@ the request shipped -> received through the same transitions.
 import datetime
 import typing
 
-from sementa import declarations, validation
+from sementa import competency, declarations, validation
 from sementa.accessions import get_accession
 from sementa.distribution import (
     add_item,
@@ -324,6 +324,7 @@ def record_shipment(
     record back with them -- no parcel exists for seed that did
     not legally leave.
     """
+    competency.require_for_operation(store, "dispatch_shipment")
     request = get_request(store, request_id)
     if request.status != "approved":
         raise RuleRefusedError(

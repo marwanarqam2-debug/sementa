@@ -324,3 +324,15 @@ PROFILE_SOURCES = (
     "literature",
     "estimated",
 )
+
+# Operator competencies: assessed skills tied to operations. Level
+# order matters -- an assessor may sign off others, a trainee may
+# only work supervised, and expired assessments stop counting.
+COMPETENCIES = (
+    "viability_testing", "seed_health_testing", "seed_processing",
+    "quarantine_inspection", "distribution_approval", "shipment_dispatch",
+    "chamber_monitoring", "inventory_audit", "regeneration",
+    "equipment_calibration", "data_import",
+)
+COMPETENCY_LEVELS = ("trainee", "competent", "assessor")
+COMPETENCY_STATUSES = ("active", "suspended", "revoked")

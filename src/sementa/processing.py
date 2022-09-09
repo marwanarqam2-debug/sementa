@@ -32,7 +32,7 @@ merged into a canonical item nobody verified.
 
 import datetime
 
-from sementa import declarations, validation
+from sementa import competency, declarations, validation
 from sementa.accessions import require_live_accession
 from sementa.equipment import require_usable_equipment
 from sementa.errors import RuleRefusedError, ValidationError
@@ -216,6 +216,7 @@ def complete_batch(
     today: datetime.date | None = None,
 ) -> ProcessingBatch:
     """Complete a batch, enforcing the step's measurement rules."""
+    competency.require_for_operation(store, "complete_processing_batch")
     batch = get_batch(store, batch_id)
     measured = validation.field_values(
         "output_seeds:opt-int0 moisture_after:opt-num0..100 purity_after:opt-num0..100",
