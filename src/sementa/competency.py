@@ -17,9 +17,8 @@ dispatch refuse actors without a current competent assessment.
 
 import datetime
 
-from sementa import declarations, validation
+from sementa import declarations, errors, validation
 from sementa.access_control import get_operator, get_operator_by_code
-from sementa.errors import ConflictError, NotFoundError, PermissionDeniedError, RuleRefusedError
 from sementa.records import TimestampedRecord
 from sementa.store import Store, make_getter, make_lister, transactional, utc_now
 
@@ -78,12 +77,14 @@ def set_enforcement(store: Store, enabled: bool) -> dict[str, object]:
     if store.count("operators") and not (
         row is not None and row["role"] == "admin" and row["status"] == "active"
     ):
-        raise PermissionDeniedError(
+        raise errors.PermissionDeniedError(
             f"actor {store.actor!r} may not change competency enforcement;"
             " an active admin is required"
         )
     if enforcement_enabled(store) == enabled:
-        raise ConflictError(f"competency enforcement is already {'on' if enabled else 'off'}")
+        raise errors.ConflictError(
+            f"competency enforcement is already {'on' if enabled else 'off'}"
+        )
     store.execute(
         "UPDATE access_policy SET competency_enforced = ?, updated_by = ?,"
         " updated_at = ? WHERE id = 1",
@@ -122,11 +123,11 @@ def grant_competency(
     assessed = validation.parse_past_date("assessed_date", assessed_date, today)
     expires = validation.optional_date("expires_date", expires_date)
     if expires is not None and expires < assessed:
-        raise RuleRefusedError("expires_date is before assessed_date")
+        raise errors.RuleRefusedError("expires_date is before assessed_date")
     if store.count("operators"):
         store.require_privileged("grant a competency")
     if assessor and assessor == operator.code:
-        raise RuleRefusedError(f"operator {operator.code} cannot assess themselves")
+        raise errors.RuleRefusedError(f"operator {operator.code} cannot assess themselves")
     values = {
         **validation.field_values(
             "competency@COMPETENCIES level@COMPETENCY_LEVELS assessor:opt120"
@@ -187,11 +188,11 @@ def set_competency_status(
     target = validation.require_choice("status", status, declarations.COMPETENCY_STATUSES)
     note = validation.optional_text("reason", reason, max_length=300)
     if target != "active" and not note:
-        raise RuleRefusedError("suspending or revoking a competency needs a reason")
+        raise errors.RuleRefusedError("suspending or revoking a competency needs a reason")
     store.require_privileged("change a competency status")
     record = get_competency(store, competency_id)
     if record.status == target:
-        raise ConflictError(f"competency {record.competency} is already {target}")
+        raise errors.ConflictError(f"competency {record.competency} is already {target}")
     detail = f"{record.status} -> {target}" + (f": {note}" if note else "")
     store.audited_update(
         "operator_competencies",
@@ -221,13 +222,13 @@ def check_operation(
     """Would this operator pass the competency gate for an operation?"""
     competency = OPERATION_COMPETENCIES.get(operation)
     if competency is None:
-        raise RuleRefusedError(
+        raise errors.RuleRefusedError(
             f"unknown operation {operation!r}; known: {', '.join(sorted(OPERATION_COMPETENCIES))}"
         )
     as_of = validation.resolve_today(today)
     try:
         operator = get_operator_by_code(store, operator_code)
-    except NotFoundError:
+    except (errors.NotFoundError, errors.ValidationError):
         return {
             "operator": operator_code,
             "operation": operation,
@@ -266,7 +267,7 @@ def require_for_operation(store: Store, operation: str) -> None:
         return
     verdict = check_operation(store, store.actor, operation)
     if not verdict["allowed"]:
-        raise PermissionDeniedError(
+        raise errors.PermissionDeniedError(
             f"actor {store.actor!r} may not {operation.replace('_', ' ')}: {verdict['reason']}"
         )
 
