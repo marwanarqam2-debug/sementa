@@ -5,6 +5,12 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.24.0] - 2023-12-22
+
+### Added
+
+- Origin-environment profiles for accessions and mission sites (migration 20): taxon climate/soil envelopes, environment similarity, regeneration climate match, and coverage reporting
+
 ## [0.23.0] - 2023-12-22
 
 ### Added

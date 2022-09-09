@@ -288,3 +288,39 @@ RISK_CATEGORIES = (
 RISK_SCOPES = ("collection", "chamber", "accession", "partner_site", "equipment")
 RISK_STATUSES = ("open", "mitigating", "monitored", "closed")
 RISK_ACTION_STATUSES = ("open", "done", "dropped")
+
+# Origin-environment vocabularies for site profiles. Soil and land
+# use are closed so envelope and coverage reports group cleanly;
+# free-text detail belongs in profile notes.
+SOIL_TYPES = (
+    "clay",
+    "silt",
+    "sand",
+    "loam",
+    "clay_loam",
+    "sandy_loam",
+    "peat",
+    "chalk",
+    "volcanic",
+    "saline",
+    "unknown",
+)
+LAND_USES = (
+    "cropland",
+    "grassland",
+    "forest",
+    "shrubland",
+    "wetland",
+    "desert",
+    "urban",
+    "protected",
+    "fallow",
+    "unknown",
+)
+PROFILE_SOURCES = (
+    "field_observation",
+    "climate_database",
+    "soil_survey",
+    "literature",
+    "estimated",
+)
