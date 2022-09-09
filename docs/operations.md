@@ -505,3 +505,25 @@ N` scores a candidate regeneration site against the origin
 climate. `environment coverage`, `unprofiled`, and `dashboard`
 keep the missing-data denominator visible: unprofiled accessions
 and climate-free profiles flag until recorded.
+
+## Operator competency
+
+Roles govern decisions; competency records assessed skill.
+`competency grant --operator-id ID --competency viability_testing
+--level competent --assessed-date DATE --expires-date DATE
+--assessor CODE --evidence TEXT` records an assessment (trainee,
+competent, or assessor); re-assessment updates the one record,
+and self-assessment is refused. `competency operator CODE` shows
+current assessments and which operations they allow;
+`competency check CODE OPERATION` answers one gate question
+(exit 1 when not allowed). Expired, suspended, and revoked
+assessments stop counting everywhere.
+
+`competency coverage` counts current competent-or-above holders
+per competency and flags single points of failure;
+`competency expiring` lists assessments lapsing within 90 days.
+Enforcement is off by default: record competencies first, then an
+admin runs `competency enforce on`, after which recording
+viability and seed-health tests, completing processing batches,
+approving distributions, and dispatching shipments refuse actors
+without a current competent assessment.
