@@ -24,7 +24,7 @@ Dormancy-breaking treatments live in :mod:`sementa.dormancy`.
 
 import datetime
 
-from sementa import declarations, validation
+from sementa import competency, declarations, validation
 from sementa.errors import ValidationError
 from sementa.lots import get_lot, require_sample_lot
 from sementa.records import TimestampedRecord, record_from_row
@@ -105,6 +105,7 @@ def record_health_test(
     today: datetime.date | None = None,
 ) -> HealthTest:
     tested_on = validation.parse_past_date("test_date", test_date, today)
+    competency.require_for_operation(store, "record_seed_health_test")
     tested = validation.require_int("seeds_tested", seeds_tested, minimum=1)
     infected = validation.require_int("infected_seeds", infected_seeds, minimum=0)
     if infected > tested:

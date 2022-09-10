@@ -5,6 +5,12 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.25.0] - 2023-12-22
+
+### Added
+
+- Operator competency (migration 21): assessed skills with levels, expiry, coverage and single-point-of-failure reporting, and opt-in enforcement tied to viability, seed-health, processing, distribution approval, and shipment dispatch
+
 ## [0.24.0] - 2023-12-22
 
 ### Added

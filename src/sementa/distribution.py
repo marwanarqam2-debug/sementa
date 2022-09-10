@@ -13,7 +13,7 @@ integer USD cents; totals are derived, never stored.
 
 import datetime
 
-from sementa import declarations, validation
+from sementa import competency, declarations, validation
 from sementa.distribution_rules import check_approvable, move_seed
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.lots import get_lot, require_live_lot
@@ -203,6 +203,7 @@ def transition_request(
     )
     if target == "approved":
         store.require_privileged("approve a distribution request")
+        competency.require_for_operation(store, "approve_distribution")
         store.require_segregated("approve", request_id, "distribution.create")
     elif target == "rejected" or (target == "cancelled" and request.status == "approved"):
         store.require_privileged(f"move a distribution request to {target}")

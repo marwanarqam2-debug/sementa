@@ -1026,6 +1026,35 @@ MIGRATIONS: tuple[Migration, ...] = (
             " WHERE mission_site_id IS NOT NULL",
         ),
     ),
+    (
+        21,
+        "operator competencies and enforcement policy",
+        (
+            """
+            CREATE TABLE operator_competencies (
+                id INTEGER PRIMARY KEY,
+                operator_id INTEGER NOT NULL REFERENCES operators(id),
+                competency TEXT NOT NULL,
+                level TEXT NOT NULL DEFAULT 'competent'
+                    CHECK (level IN ('trainee','competent','assessor')),
+                status TEXT NOT NULL DEFAULT 'active'
+                    CHECK (status IN ('active','suspended','revoked')),
+                assessed_date TEXT NOT NULL, expires_date TEXT,
+                assessor TEXT NOT NULL DEFAULT '',
+                evidence TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                UNIQUE (operator_id, competency),
+                CHECK (expires_date IS NULL OR expires_date >= assessed_date)
+            )
+            """,
+            "CREATE INDEX idx_competencies_operator"
+            " ON operator_competencies(operator_id, status)",
+            "CREATE INDEX idx_competencies_expiry"
+            " ON operator_competencies(status, expires_date)",
+            "ALTER TABLE access_policy ADD COLUMN competency_enforced"
+            " INTEGER NOT NULL DEFAULT 0 CHECK (competency_enforced IN (0, 1))",
+        ),
+    ),
 )
 
 

@@ -84,6 +84,7 @@ KNOWN_TABLES: frozenset[str] = frozenset(
         "calibrations",
         "shipments",
         "site_profiles",
+        "operator_competencies",
     }
 )
 
