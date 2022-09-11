@@ -17,6 +17,7 @@ from sementa import (
     access_control,
     cli_access,
     cli_agreements,
+    cli_analytics,
     cli_characterization,
     cli_competency,
     cli_distribution,
@@ -87,6 +88,7 @@ GROUPS = (
     cli_ordering.GROUP,
     cli_environment.GROUP,
     cli_competency.GROUP,
+    cli_analytics.GROUP,
 )
 
 HANDLERS: dict[str, Handler] = {
