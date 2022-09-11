@@ -5,6 +5,12 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.26.0] - 2023-12-22
+
+### Added
+
+- Collection analytics: diversity indices (Shannon/Simpson/effective groups), acquisition growth, viability bands, distribution demand, pipeline counts, and a KPI dashboard against stated coverage targets
+
 ## [0.25.0] - 2023-12-22
 
 ### Added
