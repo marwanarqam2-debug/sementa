@@ -527,3 +527,21 @@ admin runs `competency enforce on`, after which recording
 viability and seed-health tests, completing processing batches,
 approving distributions, and dispatching shipments refuse actors
 without a current competent assessment.
+
+## Collection analytics
+
+`analytics diversity --by family` (or genus, origin_country,
+biological_status, acquisition_source) reports richness with
+Shannon and Simpson indices and the effective number of groups,
+so concentration in one family is visible beside raw counts.
+`analytics growth` shows acquisitions per month with the running
+total; `analytics viability` bands live lots by latest
+germination; `analytics demand` ranks taxa, purposes, and
+recipients by what requesters actually took; `analytics pipeline`
+counts work in flight across regeneration, quarantine,
+processing, distribution, shipments, and missions.
+
+`analytics kpi` compares coverage against stated targets --
+safety duplication 80%, viability tested 90%, environment
+profiled 50%, orderable 60%, characterised 40% -- and exits 1
+while any measured KPI misses, with the gap in points.
