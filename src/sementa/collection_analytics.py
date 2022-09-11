@@ -24,19 +24,36 @@ from sementa.store import Store
 # Dimension name -> SQL expression grouping accessions. Closed map:
 # the CLI choice and the query can never disagree.
 _DIVERSITY_SQL: dict[str, str] = {
-    dimension: (
-        f"SELECT {expression} AS group_name, COUNT(*) AS accessions"
+    "family": (
+        "SELECT tax.family AS group_name, COUNT(*) AS accessions"
         " FROM accessions AS acc JOIN taxa AS tax ON tax.id = acc.taxon_id"
         " WHERE acc.status = 'active'"
         " GROUP BY group_name ORDER BY accessions DESC, group_name"
-    )
-    for dimension, expression in {
-        "family": "tax.family",
-        "genus": "tax.genus",
-        "origin_country": "acc.origin_country",
-        "biological_status": "acc.biological_status",
-        "acquisition_source": "acc.acquisition_source",
-    }.items()
+    ),
+    "genus": (
+        "SELECT tax.genus AS group_name, COUNT(*) AS accessions"
+        " FROM accessions AS acc JOIN taxa AS tax ON tax.id = acc.taxon_id"
+        " WHERE acc.status = 'active'"
+        " GROUP BY group_name ORDER BY accessions DESC, group_name"
+    ),
+    "origin_country": (
+        "SELECT acc.origin_country AS group_name, COUNT(*) AS accessions"
+        " FROM accessions AS acc JOIN taxa AS tax ON tax.id = acc.taxon_id"
+        " WHERE acc.status = 'active'"
+        " GROUP BY group_name ORDER BY accessions DESC, group_name"
+    ),
+    "biological_status": (
+        "SELECT acc.biological_status AS group_name, COUNT(*) AS accessions"
+        " FROM accessions AS acc JOIN taxa AS tax ON tax.id = acc.taxon_id"
+        " WHERE acc.status = 'active'"
+        " GROUP BY group_name ORDER BY accessions DESC, group_name"
+    ),
+    "acquisition_source": (
+        "SELECT acc.acquisition_source AS group_name, COUNT(*) AS accessions"
+        " FROM accessions AS acc JOIN taxa AS tax ON tax.id = acc.taxon_id"
+        " WHERE acc.status = 'active'"
+        " GROUP BY group_name ORDER BY accessions DESC, group_name"
+    ),
 }
 DIMENSIONS = tuple(_DIVERSITY_SQL)
 
