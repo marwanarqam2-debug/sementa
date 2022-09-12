@@ -144,3 +144,14 @@ def test_count_and_grouped_counts(store: Store, seeded_ids: dict[str, int]) -> N
         store.count("seed_lots; DROP TABLE seed_lots")
     with pytest.raises(StoreError):
         store.grouped_counts("seed_lots", "status; DROP TABLE seed_lots")
+
+
+def test_lister_pagination_is_keyword_only(store: Store) -> None:
+    from sementa.parties import list_donors
+
+    insert_donor(store)
+    assert [d.code for d in list_donors(store, limit=1)] == ["DNR-1"]
+    # A positional value is always a filter, never pagination:
+    # one filter spec means a second positional is an error.
+    with pytest.raises(TypeError, match="too many filter values"):
+        list_donors(store, "signed", 1)
