@@ -1,0 +1,141 @@
+"""Record factories: listers, getters, and the transaction decorator.
+
+Split from store.py at the persistence/factory seam: Store owns
+the connection and its rules; these builders turn each domain
+module's table spec into its list/get functions so the shape is
+declared once per entity instead of hand-copied per module.
+store.py re-exports them, so existing imports keep working.
+"""
+
+from __future__ import annotations
+
+import functools
+from collections.abc import Callable
+from typing import TYPE_CHECKING, NoReturn, ParamSpec, TypeVar, cast
+
+from sementa.records import RecordT
+from sementa.validation import optional_choice, optional_country
+
+if TYPE_CHECKING:
+    from sementa.store import Store
+
+
+def make_lister(
+    table: str,
+    record_type: type[RecordT],
+    order_by: str,
+    filter_choices: dict[str, tuple[str, ...] | str | None],
+) -> Callable[..., list[RecordT]]:
+    """Build a domain module's list function from its filter spec.
+
+    Every registry listing is the same shape: optional equality
+    filters (choice filters validated against their vocabulary),
+    a fixed ordering, and pagination. Declaring that shape as data
+    per entity replaces a hand-copied wrapper per module; callers
+    pass filters positionally in spec order or by name, and
+    limit/offset by name only, so a positional value can never be
+    mistaken for pagination.
+    """
+    names = list(filter_choices)
+
+    def list_records(
+        store: Store, *values: object, limit: int = 500, offset: int = 0, **named: object
+    ) -> list[RecordT]:
+        positional = list(values)
+        if len(positional) > len(names):
+            raise TypeError(f"too many filter values for {table}: {positional!r}")
+        supplied = dict(zip(names, positional, strict=False))
+        unknown = set(named) - set(names)
+        if unknown:
+            raise TypeError(f"unknown filters for {table}: {sorted(unknown)}")
+        supplied.update(named)
+        filters: dict[str, object | None] = {}
+        for name, choices in filter_choices.items():
+            value = supplied.get(name)
+            if choices == "country":
+                value = (
+                    optional_country(name, value) or None
+                    if value is None or isinstance(value, str)
+                    else _bad_choice(name, value)
+                )
+            elif isinstance(choices, tuple):
+                value = (
+                    optional_choice(name, value if isinstance(value, str) else None, choices)
+                    if value is None or isinstance(value, str)
+                    else _bad_choice(name, value)
+                )
+            filters[name] = value
+        return store.list_records(table, record_type, filters, order_by, limit, offset)
+
+    return list_records
+
+
+def _bad_choice(name: str, value: object) -> NoReturn:
+    raise TypeError(f"filter {name} must be a string or None, got {type(value).__name__}")
+
+
+def make_getter(
+    table: str, entity: str, record_type: type[RecordT]
+) -> Callable[[Store, int], RecordT]:
+    """Build a domain module's by-id getter from its table spec."""
+
+    def get_record(store: Store, record_id: int) -> RecordT:
+        return store.record(table, entity, record_type, record_id)
+
+    return get_record
+
+
+def make_code_getter(
+    table: str, entity: str, record_type: type[RecordT]
+) -> Callable[[Store, str], RecordT]:
+    """Build a domain module's by-code getter from its table spec."""
+
+    def get_record_by_code(store: Store, code: str) -> RecordT:
+        return store.record_by_code(table, entity, record_type, code)
+
+    return get_record_by_code
+
+
+def make_child_lister(
+    table: str,
+    record_type: type[RecordT],
+    parent_table: str,
+    parent_entity: str,
+    parent_field: str,
+    order_by: str,
+) -> Callable[[Store, int], list[RecordT]]:
+    """Build a child-collection listing (items, plots, payments...).
+
+    The parent must exist -- listing children of a missing parent is
+    a not-found answer, not an empty list -- and children come back
+    in their natural order, bounded by the pagination ceiling.
+    """
+
+    def list_children(store: Store, parent_id: int) -> list[RecordT]:
+        store.require_row(parent_entity, parent_table, parent_id)
+        return store.list_records(
+            table, record_type, {parent_field: parent_id}, order_by, limit=10000, offset=0
+        )
+
+    return list_children
+
+
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
+
+
+def transactional(func: Callable[_P, _R]) -> Callable[_P, _R]:
+    """Run a domain operation inside the store transaction.
+
+    The first argument is the store. Validation inside the boundary
+    is safe: a refusal rolls back, and nested operations join the
+    outer transaction instead of committing early.
+    """
+
+    @functools.wraps(func)
+    def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
+        store = cast("Store", args[0])
+        with store.transaction():
+            return func(*args, **kwargs)
+
+    return wrapper
