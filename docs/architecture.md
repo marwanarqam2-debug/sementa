@@ -6,11 +6,17 @@
    every status/type field. The schema mirrors them in CHECK
    constraints and the CLI builds choices from them, so a value
    cannot exist in one layer and be unknown in another.
-2. **Store** (`store.py`, `schema.py`, `records.py`) — SQLite
-   persistence. Append-only, contiguity-checked migrations applied
-   atomically. `transaction()` issues `BEGIN IMMEDIATE`; nested
-   calls join the outer transaction. Values are always bound
-   parameters; identifiers pass a closed allowlist.
+2. **Store** (`store.py`, `store_factories.py`, `store_tables.py`,
+   `store_files.py`, `schema.py` with era modules
+   `schema_foundation.py`/`schema_operations.py`/`schema_recent.py`,
+   `records.py`) — SQLite persistence. Append-only,
+   contiguity-checked migrations applied atomically.
+   `transaction()` issues `BEGIN IMMEDIATE`; nested calls join the
+   outer transaction. Values are always bound parameters;
+   identifiers pass the closed allowlist in `store_tables.py`.
+   List/get factories declare each registry's shape once;
+   pagination is keyword-only so a positional filter can never be
+   mistaken for a limit.
 3. **Domain** (`taxa.py`, `donors.py`, `missions.py`,
    `accessions.py`, `chambers.py`, `lots.py`, `viability.py`,
    `reports.py`, `transfer.py`) — entities as frozen dataclasses,
