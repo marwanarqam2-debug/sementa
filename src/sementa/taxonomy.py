@@ -8,7 +8,7 @@ see one biological entity instead of two registry rows.
 """
 
 from sementa import declarations, validation
-from sementa.errors import ConflictError, RuleRefusedError
+from sementa.errors import ConflictError, RuleRefusedError, SementaError
 from sementa.records import BinomialName, TimestampedRecord, record_from_row
 from sementa.store import Store, make_getter, make_lister, transactional
 from sementa.taxa import Taxon, find_taxon, get_taxon
@@ -484,7 +484,7 @@ def import_checklist_synonyms(store: Store, rows: list[dict[str, str]]) -> dict[
                 kind=row.get("kind", "heterotypic") or "heterotypic",
                 source=row.get("source", ""),
             )
-        except Exception as exc:  # per-row refusal, checklist continues
+        except SementaError as exc:  # per-row refusal, checklist continues
             refused.append(
                 {
                     "synonym": f"{row.get('genus', '')} {row.get('species', '')}",
