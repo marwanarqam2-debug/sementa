@@ -51,7 +51,7 @@ _QUARANTINE_HANDLERS: dict[str, cli.Handler] = {
     "open": cli.record(
         quarantine.open_case, "code accession_id lot_id reason organism inspector opened_date notes"
     ),
-    "list": cli.listing(quarantine.list_cases, by="status", pos="accession_id limit offset"),
+    "list": cli.listing(quarantine.list_cases, "accession_id limit offset", by="status"),
     "show": cli.answer(quarantine.case_summary, by="case_id"),
     "inspect": cli.record(
         quarantine.record_inspection,

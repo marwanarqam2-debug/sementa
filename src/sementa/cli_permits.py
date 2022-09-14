@@ -49,7 +49,7 @@ _PERMIT_HANDLERS: dict[str, cli.Handler] = {
         "code permit_type issuing_authority country issued_date expiry_date mission_id "
         "accession_id request_id conditions",
     ),
-    "list": cli.listing(permits.list_permits, by="permit_type", pos="status limit offset"),
+    "list": cli.listing(permits.list_permits, "status limit offset", by="permit_type"),
     "status": cli.record(permits.set_permit_status, "reason", by="permit_id", pos="status"),
     "expiring": cli.flagged_answer(permits.expiring_permits, "within_days"),
     "forecast": cli.answer(permits.renewal_forecast, "months"),
@@ -57,7 +57,7 @@ _PERMIT_HANDLERS: dict[str, cli.Handler] = {
 }
 _INVOICE_HANDLERS: dict[str, cli.Handler] = {
     "issue": cli.record(invoices.issue_invoice, "code request_id issued_date due_date notes"),
-    "list": cli.listing(invoices.list_invoices, by="status", pos="request_id limit offset"),
+    "list": cli.listing(invoices.list_invoices, "request_id limit offset", by="status"),
     "show": cli.answer(invoices.invoice_summary, by="invoice_id"),
     "pay": cli.record(
         invoices.record_payment, "paid_date amount method reference", by="invoice_id"
