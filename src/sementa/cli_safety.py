@@ -60,12 +60,12 @@ _HANDLERS: dict[str, cli.Handler] = {
     "add-site": cli.record(
         safety.create_site, "code name country contact_email agreement_status storage_conditions"
     ),
-    "sites": cli.listing(safety.list_sites, by="agreement_status", pos="limit offset"),
+    "sites": cli.listing(safety.list_sites, "limit offset", by="agreement_status"),
     "site-agreement": cli.record(safety.set_site_agreement, by="site_id", pos="agreement_status"),
     "plan": cli.record(
         safety.plan_deposit, "code accession_id lot_id site_id quantity_seeds agreement_reference"
     ),
-    "list": cli.listing(safety.list_deposits, by="status", pos="accession_id site_id limit offset"),
+    "list": cli.listing(safety.list_deposits, "accession_id site_id limit offset", by="status"),
     "show": cli.answer(safety.deposit_summary, by="deposit_id"),
     "ship": cli.record(safety.ship_deposit, "shipped_date", by="deposit_id"),
     "store": cli.record(safety.confirm_stored, "stored_date", by="deposit_id"),

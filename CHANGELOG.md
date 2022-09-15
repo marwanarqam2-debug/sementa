@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.27.0] - 2023-12-22
+
+### Changed
+
+- Schema migrations split by era (foundation/operations/recent) with statements byte-identical; store factories, table registry, and file helpers split into their own modules; lister pagination is keyword-only
+
+### Fixed
+
+- Taxonomy checklist import catches domain errors only, not bare Exception
+
 ## [0.26.0] - 2023-12-22
 
 ### Added

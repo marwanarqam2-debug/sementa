@@ -12,128 +12,24 @@ attribution, not authentication (see SECURITY.md).
 """
 
 import contextlib
-import datetime
-import functools
 import os
 import pathlib
 import re
 import sqlite3
-from collections.abc import Callable, Iterator, Sequence
-from typing import Any, NoReturn, ParamSpec, TypeVar, cast
+from collections.abc import Iterator, Sequence
+from typing import Any
 
 from sementa import declarations, schema
 from sementa.errors import ConflictError, NotFoundError, PermissionDeniedError, StoreError
 from sementa.records import RecordT, record_from_row, records_from_rows
+from sementa.store_files import create_owner_only_file, utc_now, write_owner_only_text
+from sementa.store_tables import KNOWN_TABLES, TIMESTAMPED_TABLES
 from sementa.validation import (
-    optional_choice,
-    optional_country,
     require_actor,
     require_code,
     require_pagination,
     require_transition,
 )
-
-# Identifiers cannot be bound parameters, so table names interpolated
-# by the helpers below must come from this closed set; anything else
-# is refused, never interpolated. New tables join the set in the same
-# commit as their migration.
-KNOWN_TABLES: frozenset[str] = frozenset(
-    {
-        "taxa",
-        "donors",
-        "missions",
-        "accessions",
-        "chambers",
-        "seed_lots",
-        "viability_tests",
-        "audit_log",
-        "recipients",
-        "distribution_requests",
-        "distribution_items",
-        "regeneration_cycles",
-        "grow_out_plots",
-        "trait_definitions",
-        "trait_scale_values",
-        "characterization_observations",
-        "quarantine_cases",
-        "quarantine_inspections",
-        "quarantine_treatments",
-        "phyto_certificates",
-        "partner_sites",
-        "safety_deposits",
-        "permits",
-        "invoices",
-        "invoice_payments",
-        "chamber_readings",
-        "alert_acknowledgements",
-        "mission_sites",
-        "mission_participants",
-        "health_tests",
-        "dormancy_treatments",
-        "operators",
-        "access_policy",
-        "inventory_audits",
-        "audit_counts",
-        "partner_agreements",
-        "work_tasks",
-        "processing_batches",
-        "equipment",
-        "taxon_synonyms",
-        "risks",
-        "risk_actions",
-        "calibrations",
-        "shipments",
-        "site_profiles",
-        "operator_competencies",
-    }
-)
-
-# Tables whose rows carry a creation timestamp (see
-# records.TimestampedRecord); insert() stamps it when the caller
-# did not supply one, so the value is generated in exactly one place.
-TIMESTAMPED_TABLES: frozenset[str] = KNOWN_TABLES - {
-    "access_policy",
-    "distribution_items",
-    "grow_out_plots",
-    "trait_scale_values",
-    "quarantine_inspections",
-    "quarantine_treatments",
-}
-
-
-def utc_now() -> str:
-    """Timestamp for audit/created rows; seconds precision, UTC, ISO."""
-    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def create_owner_only_file(path: pathlib.Path) -> None:
-    """Create ``path`` empty with mode 0600, refusing if it exists.
-
-    Creating with the final mode (rather than chmod after writing)
-    leaves no window where collection data sits world-readable.
-    """
-    descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-    os.close(descriptor)
-
-
-def write_owner_only_text(path: pathlib.Path, text: str) -> int:
-    """Write text to ``path`` owner-only from the first byte.
-
-    An existing file is tightened before truncation, so a loose
-    pre-existing export target never holds new data at loose modes.
-    Returns the byte count written.
-    """
-    descriptor = os.open(path, os.O_CREAT | os.O_WRONLY, 0o600)
-    try:
-        os.fchmod(descriptor, 0o600)
-        os.ftruncate(descriptor, 0)
-        data = text.encode("utf-8")
-        view = memoryview(data)
-        while view:  # os.write may accept only part of the buffer
-            view = view[os.write(descriptor, view) :]
-        return len(data)
-    finally:
-        os.close(descriptor)
 
 
 class Store:
@@ -581,126 +477,25 @@ class Store:
         return records_from_rows(record_type, rows)
 
 
-def make_lister(
-    table: str,
-    record_type: type[RecordT],
-    order_by: str,
-    filter_choices: dict[str, tuple[str, ...] | str | None],
-) -> Callable[..., list[RecordT]]:
-    """Build a domain module's list function from its filter spec.
+# Re-exported for the domain modules that import factories from
+# the store; the implementations live in store_factories.py.
+from sementa import store_factories as _factories  # noqa: E402
 
-    Every registry listing is the same shape: optional equality
-    filters (choice filters validated against their vocabulary),
-    a fixed ordering, and pagination. Declaring that shape as data
-    per entity replaces a hand-copied wrapper per module; callers
-    pass filters positionally in spec order or by name, then
-    limit/offset positionally or by name, exactly as the wrappers
-    they replace accepted.
-    """
-    names = list(filter_choices)
+make_child_lister = _factories.make_child_lister
+make_code_getter = _factories.make_code_getter
+make_getter = _factories.make_getter
+make_lister = _factories.make_lister
+transactional = _factories.transactional
 
-    def list_records(
-        store: Store, *values: object, limit: int = 500, offset: int = 0, **named: object
-    ) -> list[RecordT]:
-        positional = list(values)
-        if len(positional) == len(names) + 2:
-            limit, offset = int(str(positional.pop(-2))), int(str(positional.pop(-1)))
-        elif len(positional) == len(names) + 1:
-            limit = int(str(positional.pop(-1)))
-        if len(positional) > len(names):
-            raise TypeError(f"too many filter values for {table}: {positional!r}")
-        supplied = dict(zip(names, positional, strict=False))
-        unknown = set(named) - set(names)
-        if unknown:
-            raise TypeError(f"unknown filters for {table}: {sorted(unknown)}")
-        supplied.update(named)
-        filters: dict[str, object | None] = {}
-        for name, choices in filter_choices.items():
-            value = supplied.get(name)
-            if choices == "country":
-                value = (
-                    optional_country(name, value) or None
-                    if value is None or isinstance(value, str)
-                    else _bad_choice(name, value)
-                )
-            elif isinstance(choices, tuple):
-                value = (
-                    optional_choice(name, value if isinstance(value, str) else None, choices)
-                    if value is None or isinstance(value, str)
-                    else _bad_choice(name, value)
-                )
-            filters[name] = value
-        return store.list_records(table, record_type, filters, order_by, limit, offset)
-
-    return list_records
-
-
-def _bad_choice(name: str, value: object) -> NoReturn:
-    raise TypeError(f"filter {name} must be a string or None, got {type(value).__name__}")
-
-
-def make_getter(
-    table: str, entity: str, record_type: type[RecordT]
-) -> Callable[[Store, int], RecordT]:
-    """Build a domain module's by-id getter from its table spec."""
-
-    def get_record(store: Store, record_id: int) -> RecordT:
-        return store.record(table, entity, record_type, record_id)
-
-    return get_record
-
-
-def make_code_getter(
-    table: str, entity: str, record_type: type[RecordT]
-) -> Callable[[Store, str], RecordT]:
-    """Build a domain module's by-code getter from its table spec."""
-
-    def get_record_by_code(store: Store, code: str) -> RecordT:
-        return store.record_by_code(table, entity, record_type, code)
-
-    return get_record_by_code
-
-
-def make_child_lister(
-    table: str,
-    record_type: type[RecordT],
-    parent_table: str,
-    parent_entity: str,
-    parent_field: str,
-    order_by: str,
-) -> Callable[[Store, int], list[RecordT]]:
-    """Build a child-collection listing (items, plots, payments...).
-
-    The parent must exist -- listing children of a missing parent is
-    a not-found answer, not an empty list -- and children come back
-    in their natural order, bounded by the pagination ceiling.
-    """
-
-    def list_children(store: Store, parent_id: int) -> list[RecordT]:
-        store.require_row(parent_entity, parent_table, parent_id)
-        return store.list_records(
-            table, record_type, {parent_field: parent_id}, order_by, limit=10000, offset=0
-        )
-
-    return list_children
-
-
-_P = ParamSpec("_P")
-_R = TypeVar("_R")
-
-
-def transactional(func: Callable[_P, _R]) -> Callable[_P, _R]:
-    """Run a domain operation inside the store transaction.
-
-    The first argument is the store. Validation inside the boundary
-    is safe: a refusal rolls back, and nested operations join the
-    outer transaction instead of committing early.
-    """
-
-    @functools.wraps(func)
-    def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
-        store = cast(Store, args[0])
-        with store.transaction():
-            return func(*args, **kwargs)
-
-    return wrapper
+__all__ = [
+    "KNOWN_TABLES",
+    "Store",
+    "create_owner_only_file",
+    "make_child_lister",
+    "make_code_getter",
+    "make_getter",
+    "make_lister",
+    "transactional",
+    "utc_now",
+    "write_owner_only_text",
+]

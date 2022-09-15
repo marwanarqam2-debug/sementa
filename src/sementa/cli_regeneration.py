@@ -52,7 +52,7 @@ _HANDLERS: dict[str, cli.Handler] = {
         "code accession_id source_lot_id reason site isolation_method isolation_distance_m "
         "expected_harvest_date",
     ),
-    "list": cli.listing(regeneration.list_cycles, by="status", pos="accession_id limit offset"),
+    "list": cli.listing(regeneration.list_cycles, "accession_id limit offset", by="status"),
     "show": cli.answer(regeneration.cycle_summary, by="cycle_id"),
     "sow": cli.record(regeneration.sow_cycle, "seeds_sown sowing_date", by="cycle_id"),
     "establish": cli.record(regeneration.record_establishment, "plants_established", by="cycle_id"),

@@ -1,0 +1,498 @@
+"""Core collection, distribution, regeneration, and quarantine tables.
+
+Migrations 1-7, split from schema.py by era so no file
+carries the whole history. Append-only: never edit a released
+migration; corrections are new migrations in schema_recent.py
+until it too is split by era.
+"""
+
+from sementa.schema_types import Migration
+
+FOUNDATION_MIGRATIONS: tuple[Migration, ...] = (
+    (
+        1,
+        "core collection tables",
+        (
+            """
+            CREATE TABLE taxa (
+                id INTEGER PRIMARY KEY,
+                genus TEXT NOT NULL,
+                species TEXT NOT NULL,
+                authority TEXT NOT NULL DEFAULT '',
+                family TEXT NOT NULL,
+                common_name TEXT NOT NULL DEFAULT '',
+                life_form TEXT NOT NULL DEFAULT 'unknown'
+                    CHECK (life_form IN ('annual','biennial','perennial','unknown')),
+                mating_system TEXT NOT NULL DEFAULT 'unknown'
+                    CHECK (mating_system IN
+                        ('selfing','outcrossing','mixed','apomictic','unknown')),
+                storage_behaviour TEXT NOT NULL DEFAULT 'unknown'
+                    CHECK (storage_behaviour IN
+                        ('orthodox','recalcitrant','intermediate','unknown')),
+                created_at TEXT NOT NULL,
+                UNIQUE (genus, species, authority)
+            )
+            """,
+            """
+            CREATE TABLE donors (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                donor_type TEXT NOT NULL
+                    CHECK (donor_type IN ('institution','person','expedition','company')),
+                country TEXT NOT NULL DEFAULT '',
+                contact_email TEXT NOT NULL DEFAULT '',
+                agreement_status TEXT NOT NULL DEFAULT 'none'
+                    CHECK (agreement_status IN ('none','pending','signed','expired')),
+                created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE missions (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                title TEXT NOT NULL,
+                lead_collector TEXT NOT NULL,
+                region TEXT NOT NULL DEFAULT '',
+                country TEXT NOT NULL DEFAULT '',
+                start_date TEXT NOT NULL,
+                end_date TEXT NOT NULL,
+                permit_reference TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'planned'
+                    CHECK (status IN ('planned','active','completed','cancelled')),
+                created_at TEXT NOT NULL,
+                CHECK (end_date >= start_date)
+            )
+            """,
+            """
+            CREATE TABLE accessions (
+                id INTEGER PRIMARY KEY,
+                number TEXT NOT NULL UNIQUE,
+                taxon_id INTEGER NOT NULL REFERENCES taxa(id),
+                donor_id INTEGER REFERENCES donors(id),
+                mission_id INTEGER REFERENCES missions(id),
+                acquisition_source TEXT NOT NULL
+                    CHECK (acquisition_source IN
+                        ('collecting','donation','exchange','purchase','regeneration')),
+                acquisition_date TEXT NOT NULL,
+                origin_country TEXT NOT NULL DEFAULT '',
+                biological_status TEXT NOT NULL DEFAULT 'unknown'
+                    CHECK (biological_status IN
+                        ('wild','weedy','landrace','cultivar','breeding_line',
+                         'research_material','unknown')),
+                collecting_number TEXT NOT NULL DEFAULT '',
+                latitude REAL,
+                longitude REAL,
+                status TEXT NOT NULL DEFAULT 'active'
+                    CHECK (status IN ('active','quarantine','deaccessioned')),
+                deaccession_reason TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                CHECK ((latitude IS NULL) = (longitude IS NULL))
+            )
+            """,
+            """
+            CREATE TABLE chambers (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                chamber_type TEXT NOT NULL
+                    CHECK (chamber_type IN ('base','active','temporary','drying')),
+                temperature_c REAL NOT NULL,
+                relative_humidity REAL NOT NULL,
+                capacity_lots INTEGER NOT NULL CHECK (capacity_lots > 0),
+                status TEXT NOT NULL DEFAULT 'operational'
+                    CHECK (status IN ('operational','maintenance','decommissioned')),
+                created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE seed_lots (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                accession_id INTEGER NOT NULL REFERENCES accessions(id),
+                chamber_id INTEGER REFERENCES chambers(id),
+                parent_lot_id INTEGER REFERENCES seed_lots(id),
+                harvest_year INTEGER NOT NULL,
+                quantity_seeds INTEGER NOT NULL CHECK (quantity_seeds >= 0),
+                thousand_seed_weight_g REAL,
+                moisture_percent REAL,
+                container_type TEXT NOT NULL DEFAULT 'foil_pouch'
+                    CHECK (container_type IN
+                        ('foil_pouch','glass_jar','plastic_box','paper_envelope','can')),
+                status TEXT NOT NULL DEFAULT 'available'
+                    CHECK (status IN ('available','reserved','depleted','discarded')),
+                created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE viability_tests (
+                id INTEGER PRIMARY KEY,
+                lot_id INTEGER NOT NULL REFERENCES seed_lots(id),
+                test_date TEXT NOT NULL,
+                method TEXT NOT NULL DEFAULT 'germination'
+                    CHECK (method IN ('germination','tetrazolium','cut_test','xray')),
+                purpose TEXT NOT NULL DEFAULT 'monitoring'
+                    CHECK (purpose IN
+                        ('initial','monitoring','pre_distribution','post_regeneration')),
+                replicates INTEGER NOT NULL CHECK (replicates > 0),
+                seeds_tested INTEGER NOT NULL CHECK (seeds_tested > 0),
+                normal_seedlings INTEGER NOT NULL CHECK (normal_seedlings >= 0),
+                abnormal_seedlings INTEGER NOT NULL DEFAULT 0
+                    CHECK (abnormal_seedlings >= 0),
+                dormant_seeds INTEGER NOT NULL DEFAULT 0 CHECK (dormant_seeds >= 0),
+                dead_seeds INTEGER NOT NULL DEFAULT 0 CHECK (dead_seeds >= 0),
+                analyst TEXT NOT NULL,
+                notes TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                CHECK (normal_seedlings + abnormal_seedlings
+                       + dormant_seeds + dead_seeds <= seeds_tested)
+            )
+            """,
+            """
+            CREATE TABLE audit_log (
+                id INTEGER PRIMARY KEY,
+                actor TEXT NOT NULL,
+                action TEXT NOT NULL,
+                entity TEXT NOT NULL,
+                entity_id INTEGER NOT NULL,
+                detail TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL
+            )
+            """,
+            "CREATE INDEX idx_accessions_taxon ON accessions(taxon_id)",
+            "CREATE INDEX idx_lots_accession ON seed_lots(accession_id)",
+            "CREATE INDEX idx_lots_chamber ON seed_lots(chamber_id)",
+            "CREATE INDEX idx_tests_lot ON viability_tests(lot_id, test_date)",
+            "CREATE INDEX idx_audit_entity ON audit_log(entity, entity_id)",
+        ),
+    ),
+    (
+        2,
+        "distribution tables",
+        (
+            """
+            CREATE TABLE recipients (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                recipient_type TEXT NOT NULL
+                    CHECK (recipient_type IN
+                        ('institution','researcher','breeder',
+                         'farmer_organisation','company')),
+                country TEXT NOT NULL DEFAULT '',
+                contact_email TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'active'
+                    CHECK (status IN ('active','suspended')),
+                created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE distribution_requests (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                recipient_id INTEGER NOT NULL REFERENCES recipients(id),
+                purpose TEXT NOT NULL
+                    CHECK (purpose IN
+                        ('research','breeding','conservation',
+                         'education','commercial')),
+                status TEXT NOT NULL DEFAULT 'draft'
+                    CHECK (status IN
+                        ('draft','submitted','approved','shipped',
+                         'received','rejected','cancelled')),
+                mta_reference TEXT NOT NULL DEFAULT '',
+                mta_status TEXT NOT NULL DEFAULT 'none'
+                    CHECK (mta_status IN ('none','pending','signed')),
+                fee_per_item_cents INTEGER NOT NULL DEFAULT 0
+                    CHECK (fee_per_item_cents >= 0),
+                shipping_cents INTEGER NOT NULL DEFAULT 0
+                    CHECK (shipping_cents >= 0),
+                payment_status TEXT NOT NULL DEFAULT 'unpaid'
+                    CHECK (payment_status IN ('unpaid','paid','waived')),
+                waiver_reason TEXT NOT NULL DEFAULT '',
+                requested_date TEXT NOT NULL,
+                shipped_date TEXT,
+                created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE distribution_items (
+                id INTEGER PRIMARY KEY,
+                request_id INTEGER NOT NULL
+                    REFERENCES distribution_requests(id),
+                lot_id INTEGER NOT NULL REFERENCES seed_lots(id),
+                quantity_seeds INTEGER NOT NULL CHECK (quantity_seeds > 0),
+                UNIQUE (request_id, lot_id)
+            )
+            """,
+            "CREATE INDEX idx_items_request ON distribution_items(request_id)",
+            "CREATE INDEX idx_items_lot ON distribution_items(lot_id)",
+            "CREATE INDEX idx_requests_recipient" " ON distribution_requests(recipient_id)",
+        ),
+    ),
+    (
+        3,
+        "regeneration grow-out tables",
+        (
+            """
+            CREATE TABLE regeneration_cycles (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                accession_id INTEGER NOT NULL REFERENCES accessions(id),
+                source_lot_id INTEGER NOT NULL REFERENCES seed_lots(id),
+                reason TEXT NOT NULL
+                    CHECK (reason IN ('low_viability','low_stock',
+                        'initial_multiplication','safety_duplication',
+                        'characterization')),
+                status TEXT NOT NULL DEFAULT 'planned'
+                    CHECK (status IN ('planned','sown','growing',
+                        'harvested','failed','cancelled')),
+                site TEXT NOT NULL,
+                isolation_method TEXT NOT NULL DEFAULT 'none'
+                    CHECK (isolation_method IN
+                        ('none','distance','cage','bagging','temporal')),
+                isolation_distance_m REAL,
+                sowing_date TEXT,
+                expected_harvest_date TEXT,
+                seeds_sown INTEGER NOT NULL DEFAULT 0 CHECK (seeds_sown >= 0),
+                plants_established INTEGER CHECK (plants_established >= 0),
+                harvested_seeds INTEGER CHECK (harvested_seeds > 0),
+                harvested_lot_id INTEGER REFERENCES seed_lots(id),
+                waiver_reason TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE grow_out_plots (
+                id INTEGER PRIMARY KEY,
+                cycle_id INTEGER NOT NULL REFERENCES regeneration_cycles(id),
+                plot_code TEXT NOT NULL,
+                row_count INTEGER NOT NULL CHECK (row_count > 0),
+                plants INTEGER NOT NULL DEFAULT 0 CHECK (plants >= 0),
+                UNIQUE (cycle_id, plot_code)
+            )
+            """,
+            "CREATE INDEX idx_cycles_accession ON regeneration_cycles(accession_id)",
+            "CREATE INDEX idx_plots_cycle ON grow_out_plots(cycle_id)",
+        ),
+    ),
+    (
+        4,
+        "characterization trait tables",
+        (
+            """
+            CREATE TABLE trait_definitions (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                trait_type TEXT NOT NULL
+                    CHECK (trait_type IN ('quantitative','qualitative')),
+                unit TEXT NOT NULL DEFAULT '',
+                minimum_value REAL,
+                maximum_value REAL,
+                is_core INTEGER NOT NULL DEFAULT 0 CHECK (is_core IN (0,1)),
+                created_at TEXT NOT NULL,
+                CHECK (minimum_value IS NULL OR maximum_value IS NULL
+                       OR minimum_value < maximum_value)
+            )
+            """,
+            """
+            CREATE TABLE trait_scale_values (
+                id INTEGER PRIMARY KEY,
+                trait_id INTEGER NOT NULL REFERENCES trait_definitions(id),
+                value TEXT NOT NULL,
+                sort_order INTEGER NOT NULL DEFAULT 0,
+                UNIQUE (trait_id, value)
+            )
+            """,
+            """
+            CREATE TABLE characterization_observations (
+                id INTEGER PRIMARY KEY,
+                accession_id INTEGER NOT NULL REFERENCES accessions(id),
+                trait_id INTEGER NOT NULL REFERENCES trait_definitions(id),
+                cycle_id INTEGER REFERENCES regeneration_cycles(id),
+                observed_date TEXT NOT NULL,
+                numeric_value REAL,
+                text_value TEXT NOT NULL DEFAULT '',
+                sample_size INTEGER NOT NULL DEFAULT 1 CHECK (sample_size > 0),
+                observer TEXT NOT NULL,
+                method TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                CHECK ((numeric_value IS NULL) != (text_value = ''))
+            )
+            """,
+            "CREATE INDEX idx_obs_accession ON characterization_observations(accession_id)",
+            "CREATE INDEX idx_obs_trait ON characterization_observations(trait_id)",
+        ),
+    ),
+    (
+        5,
+        "quarantine and phytosanitary tables",
+        (
+            """
+            CREATE TABLE quarantine_cases (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                accession_id INTEGER NOT NULL REFERENCES accessions(id),
+                lot_id INTEGER REFERENCES seed_lots(id),
+                reason TEXT NOT NULL
+                    CHECK (reason IN ('pest','disease','weed_seed',
+                        'documentation','unknown')),
+                organism TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'open'
+                    CHECK (status IN ('open','inspection','treatment',
+                        'cleared','condemned')),
+                opened_date TEXT NOT NULL,
+                closed_date TEXT,
+                inspector TEXT NOT NULL,
+                notes TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE quarantine_inspections (
+                id INTEGER PRIMARY KEY,
+                case_id INTEGER NOT NULL REFERENCES quarantine_cases(id),
+                inspection_date TEXT NOT NULL,
+                inspector TEXT NOT NULL,
+                method TEXT NOT NULL
+                    CHECK (method IN ('visual','laboratory','xray','grow_out')),
+                result TEXT NOT NULL
+                    CHECK (result IN ('negative','positive','inconclusive')),
+                findings TEXT NOT NULL DEFAULT ''
+            )
+            """,
+            """
+            CREATE TABLE quarantine_treatments (
+                id INTEGER PRIMARY KEY,
+                case_id INTEGER NOT NULL REFERENCES quarantine_cases(id),
+                treatment_date TEXT NOT NULL,
+                treatment_type TEXT NOT NULL
+                    CHECK (treatment_type IN ('fumigation','heat','cold',
+                        'chemical','cleaning')),
+                details TEXT NOT NULL,
+                applied_by TEXT NOT NULL,
+                withholding_days INTEGER NOT NULL DEFAULT 0
+                    CHECK (withholding_days >= 0)
+            )
+            """,
+            """
+            CREATE TABLE phyto_certificates (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                request_id INTEGER NOT NULL
+                    REFERENCES distribution_requests(id),
+                issuing_authority TEXT NOT NULL,
+                issued_date TEXT NOT NULL,
+                expiry_date TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'issued'
+                    CHECK (status IN ('issued','revoked')),
+                created_at TEXT NOT NULL,
+                CHECK (expiry_date >= issued_date)
+            )
+            """,
+            "CREATE INDEX idx_cases_accession ON quarantine_cases(accession_id)",
+            "CREATE INDEX idx_inspections_case ON quarantine_inspections(case_id)",
+            "CREATE INDEX idx_treatments_case ON quarantine_treatments(case_id)",
+            "CREATE INDEX idx_phyto_request ON phyto_certificates(request_id)",
+        ),
+    ),
+    (
+        6,
+        "safety duplication tables",
+        (
+            """
+            CREATE TABLE partner_sites (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                country TEXT NOT NULL,
+                contact_email TEXT NOT NULL DEFAULT '',
+                agreement_status TEXT NOT NULL DEFAULT 'pending'
+                    CHECK (agreement_status IN
+                        ('none','pending','signed','expired')),
+                storage_conditions TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE safety_deposits (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                accession_id INTEGER NOT NULL REFERENCES accessions(id),
+                lot_id INTEGER NOT NULL REFERENCES seed_lots(id),
+                site_id INTEGER NOT NULL REFERENCES partner_sites(id),
+                quantity_seeds INTEGER NOT NULL CHECK (quantity_seeds > 0),
+                status TEXT NOT NULL DEFAULT 'planned'
+                    CHECK (status IN ('planned','shipped','stored',
+                        'verified','returned','lost','cancelled')),
+                agreement_reference TEXT NOT NULL DEFAULT '',
+                shipped_date TEXT,
+                stored_date TEXT,
+                last_verified_date TEXT,
+                created_at TEXT NOT NULL
+            )
+            """,
+            "CREATE INDEX idx_deposits_accession ON safety_deposits(accession_id)",
+            "CREATE INDEX idx_deposits_site ON safety_deposits(site_id)",
+        ),
+    ),
+    (
+        7,
+        "permit and invoicing tables",
+        (
+            """
+            CREATE TABLE permits (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                permit_type TEXT NOT NULL
+                    CHECK (permit_type IN ('collecting','import','export','research')),
+                issuing_authority TEXT NOT NULL,
+                country TEXT NOT NULL,
+                issued_date TEXT NOT NULL,
+                expiry_date TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'active'
+                    CHECK (status IN ('active','suspended','revoked')),
+                mission_id INTEGER REFERENCES missions(id),
+                accession_id INTEGER REFERENCES accessions(id),
+                request_id INTEGER REFERENCES distribution_requests(id),
+                conditions TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                CHECK (expiry_date >= issued_date)
+            )
+            """,
+            """
+            CREATE TABLE invoices (
+                id INTEGER PRIMARY KEY,
+                code TEXT NOT NULL UNIQUE,
+                request_id INTEGER NOT NULL
+                    REFERENCES distribution_requests(id),
+                issued_date TEXT NOT NULL,
+                due_date TEXT NOT NULL,
+                amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+                status TEXT NOT NULL DEFAULT 'issued'
+                    CHECK (status IN
+                        ('draft','issued','partially_paid','paid','void')),
+                notes TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                CHECK (due_date >= issued_date)
+            )
+            """,
+            """
+            CREATE TABLE invoice_payments (
+                id INTEGER PRIMARY KEY,
+                invoice_id INTEGER NOT NULL REFERENCES invoices(id),
+                paid_date TEXT NOT NULL,
+                amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+                method TEXT NOT NULL
+                    CHECK (method IN ('bank_transfer','card','cash','cheque')),
+                reference TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL
+            )
+            """,
+            "CREATE INDEX idx_permits_mission ON permits(mission_id)",
+            "CREATE INDEX idx_permits_request ON permits(request_id)",
+            "CREATE INDEX idx_invoices_request ON invoices(request_id)",
+            "CREATE INDEX idx_payments_invoice ON invoice_payments(invoice_id)",
+        ),
+    ),
+)

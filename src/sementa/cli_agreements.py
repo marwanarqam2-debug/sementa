@@ -67,7 +67,7 @@ _HANDLERS: dict[str, cli.Handler] = {
     "renew": cli.record(
         agreements.renew_agreement, "code signed_date expiry_date reference", by="agreement_id"
     ),
-    "party": cli.listing(agreements.party_agreements, by="party_kind", pos="party_id"),
+    "party": cli.listing(agreements.party_agreements, "party_id", by="party_kind"),
     "expiring": cli.flagged_answer(agreements.expiring_agreements, "within_days"),
     "expire-overdue": lambda s, a: cli.flagged(
         [agreement.as_dict() for agreement in agreements.expire_overdue(s)]
