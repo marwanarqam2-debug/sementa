@@ -545,3 +545,28 @@ processing, distribution, shipments, and missions.
 safety duplication 80%, viability tested 90%, environment
 profiled 50%, orderable 60%, characterised 40% -- and exits 1
 while any measured KPI misses, with the gap in points.
+
+## Seed longevity
+
+`longevity assess --lot-id ID --assessed-date DATE
+--initial-viability-percent N --sigma-years N` records a
+viability-equation assessment: probit viability falls by one per
+sigma years, the regeneration threshold defaults to 85% of initial
+viability, and the monitoring interval is one third of the
+predicted time to that threshold (capped at forty years). Record
+the storage temperature and seed moisture sigma was estimated
+under, the method (`ellis_roberts`, `comparative`, `expert`), and
+a confidence level so the forecast can be challenged later.
+Recalcitrant lots are refused: the equation assumes drying they
+cannot survive.
+
+`longevity fit LOT` estimates sigma from the lot's own viability
+history by probit regression, refusing fewer than three tests, a
+span under a year, or a non-declining series. `longevity forecast`
+lists lots crossing threshold within ten years (exit 1 if any),
+`longevity monitoring-due` lists lots past their monitoring
+interval, `longevity unassessed` lists live orthodox lots never
+assessed, and `longevity project LOT --years N` shows modelled
+viability at a future horizon. `longevity dashboard` exits 1
+while any lot is modelled below threshold, overdue for
+monitoring, or unassessed.

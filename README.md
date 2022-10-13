@@ -128,6 +128,11 @@ sementa --db collection.db --actor CUR-1 operator summary
 - Risk: register scored by likelihood x impact, scoped to chambers,
   accessions, sites, or equipment, with mitigation actions blocking
   closure, overdue reviews in the work queue, and contingency gaps.
+- Longevity: viability-equation assessments (sigma, threshold at
+  85% of initial viability, monitoring interval at one third of
+  the time to threshold), probit fits from a lot's own test
+  history, threshold forecasts, and monitoring-due reporting;
+  recalcitrant lots are refused rather than extrapolated.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 
