@@ -5,6 +5,12 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.28.0] - 2023-12-23
+
+### Added
+
+- Seed longevity modelling (migration 22): viability-equation assessments with sigma, 85%-of-initial threshold and one-third monitoring interval, probit fits from test history, threshold forecasts, monitoring-due and unassessed reporting; recalcitrant lots refused
+
 ## [0.27.0] - 2023-12-22
 
 ### Changed
