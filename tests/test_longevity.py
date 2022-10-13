@@ -32,7 +32,7 @@ def test_viability_equation_arithmetic() -> None:
     assert longevity.viability_at(95.0, 20.0, 20.0) == pytest.approx(74.05, abs=0.1)
     assert longevity.viability_at(95.0, 20.0, 0.0) == pytest.approx(95.0, abs=0.01)
     horizon = longevity.years_to_threshold(95.0, 20.0, 80.75)
-    assert horizon == pytest.approx(15.58, abs=0.05)
+    assert horizon == pytest.approx(15.52, abs=0.05)
     assert longevity.monitoring_interval(horizon) == pytest.approx(horizon / 3.0)
     assert longevity.monitoring_interval(300.0) == 40.0
     with pytest.raises(RuleRefusedError, match="below initial"):
@@ -45,7 +45,7 @@ def test_assessment_derives_threshold_and_interval(
     record = assess(store, seeded_ids["lot"])
     assert record.threshold_percent == 80.75
     assert record.predicted_threshold_date.year == 2041
-    assert record.monitoring_interval_years == pytest.approx(5.193, abs=0.01)
+    assert record.monitoring_interval_years == pytest.approx(5.174, abs=0.01)
     assert record.viability_after(20.0) == pytest.approx(74.05, abs=0.1)
     assert longevity.latest_assessment(store, seeded_ids["lot"]).id == record.id
     projection = longevity_reports.project_lot(store, seeded_ids["lot"], years=30.0)
@@ -63,7 +63,7 @@ def test_recalcitrant_lots_are_refused(store: Store) -> None:
         family="Fagaceae",
         storage_behaviour="recalcitrant",
     )
-    accession_id = make_accession(store, taxon_id, None, number="ACC-OAK")
+    accession_id = make_accession(store, taxon_id, None, number="ACC-OAK", acquisition_source="exchange")
     chamber_id = make_chamber(
         store, code="ACT-1", chamber_type="active", temperature_c=5.0, relative_humidity=30.0
     )
