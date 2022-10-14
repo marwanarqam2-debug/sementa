@@ -63,7 +63,9 @@ def test_recalcitrant_lots_are_refused(store: Store) -> None:
         family="Fagaceae",
         storage_behaviour="recalcitrant",
     )
-    accession_id = make_accession(store, taxon_id, None, number="ACC-OAK", acquisition_source="exchange")
+    accession_id = make_accession(
+        store, taxon_id, None, number="ACC-OAK", acquisition_source="exchange"
+    )
     chamber_id = make_chamber(
         store, code="ACT-1", chamber_type="active", temperature_c=5.0, relative_humidity=30.0
     )
@@ -139,3 +141,15 @@ def test_longevity_cli(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     assert run(db, "longevity", "unassessed") == 0
     code, payload = run_json(db, capsys, "longevity", "forecast", "--within-years", "5")
     assert code == 0 and payload == []
+
+
+def test_model_guards_and_unassessed_latest(store: Store, seeded_ids: dict[str, int]) -> None:
+    record = assess(store, seeded_ids["lot"])
+    assert record.years_to_threshold == pytest.approx(15.52, abs=0.05)
+    with pytest.raises(Exception, match="sigma_years must be positive"):
+        longevity.viability_at(95.0, 0.0, 1.0)
+    with pytest.raises(Exception, match="years must not be negative"):
+        longevity.viability_at(95.0, 10.0, -1.0)
+    other_lot = seeded_ids["lot"] + 100
+    with pytest.raises(NotFoundError):
+        longevity.latest_assessment(store, other_lot)
