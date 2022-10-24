@@ -343,3 +343,18 @@ COMPETENCIES = (
 )
 COMPETENCY_LEVELS = ("trainee", "competent", "assessor")
 COMPETENCY_STATUSES = ("active", "suspended", "revoked")
+
+# Seed longevity modelling. The viability equation (Ellis & Roberts)
+# describes orthodox seed death in storage as a normal distribution
+# of seed deaths over time: probit viability falls linearly, and
+# sigma is the standard deviation of that distribution in years.
+# The FAO genebank standard sets the regeneration threshold at 85%
+# of initial viability and the monitoring interval at one third of
+# the predicted time to reach it.
+LONGEVITY_METHODS = ("ellis_roberts", "probit_fit", "comparative", "expert")
+LONGEVITY_CONFIDENCE_LEVELS = ("low", "medium", "high")
+LONGEVITY_THRESHOLD_FRACTION = 0.85
+# No monitoring interval is scheduled beyond this horizon however
+# long-lived the lot: chambers, staff, and standards all change
+# inside forty years, so the assessment itself must be revisited.
+LONGEVITY_MAX_MONITORING_YEARS = 40.0

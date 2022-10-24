@@ -1,6 +1,6 @@
-"""Agreements, scheduling, processing, taxonomy, risk, ordering, environment, competency.
+"""Agreements, scheduling, processing, taxonomy, risk, ordering, environment, competency, longevity.
 
-Migrations 15-21, split from schema.py by era so no file
+Migrations 15-22, split from schema.py by era so no file
 carries the whole history. Append-only: never edit a released
 migration; corrections are new migrations in schema_recent.py
 until it too is split by era.
@@ -222,6 +222,43 @@ RECENT_MIGRATIONS: tuple[Migration, ...] = (
             " ON operator_competencies(status, expires_date)",
             "ALTER TABLE access_policy ADD COLUMN competency_enforced"
             " INTEGER NOT NULL DEFAULT 0 CHECK (competency_enforced IN (0, 1))",
+        ),
+    ),
+    (
+        22,
+        "seed longevity assessments",
+        (
+            """
+            CREATE TABLE longevity_assessments (
+                id INTEGER PRIMARY KEY,
+                lot_id INTEGER NOT NULL REFERENCES seed_lots(id),
+                assessed_date TEXT NOT NULL,
+                method TEXT NOT NULL CHECK (method IN
+                    ('ellis_roberts','probit_fit','comparative','expert')),
+                initial_viability_percent REAL NOT NULL
+                    CHECK (initial_viability_percent > 0
+                        AND initial_viability_percent <= 100),
+                sigma_years REAL NOT NULL
+                    CHECK (sigma_years > 0 AND sigma_years <= 500),
+                threshold_percent REAL NOT NULL
+                    CHECK (threshold_percent > 0 AND threshold_percent < 100),
+                predicted_threshold_date TEXT NOT NULL,
+                monitoring_interval_years REAL NOT NULL
+                    CHECK (monitoring_interval_years > 0),
+                storage_temperature_c REAL
+                    CHECK (storage_temperature_c BETWEEN -30 AND 40),
+                seed_moisture_percent REAL
+                    CHECK (seed_moisture_percent BETWEEN 0 AND 30),
+                confidence TEXT NOT NULL DEFAULT 'medium'
+                    CHECK (confidence IN ('low','medium','high')),
+                assessor TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK (threshold_percent < initial_viability_percent)
+            )
+            """,
+            "CREATE INDEX idx_longevity_lot" " ON longevity_assessments(lot_id, assessed_date)",
+            "CREATE INDEX idx_longevity_threshold"
+            " ON longevity_assessments(predicted_threshold_date)",
         ),
     ),
 )
