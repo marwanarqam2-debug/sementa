@@ -1,6 +1,6 @@
-"""Agreements, scheduling, processing, taxonomy, risk, ordering, environment, competency, longevity.
+"""Agreements, scheduling, processing, taxonomy, risk, ordering, environment, competency, longevity, cryopreservation.
 
-Migrations 15-22, split from schema.py by era so no file
+Migrations 15-23, split from schema.py by era so no file
 carries the whole history. Append-only: never edit a released
 migration; corrections are new migrations in schema_recent.py
 until it too is split by era.
@@ -259,6 +259,45 @@ RECENT_MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_longevity_lot" " ON longevity_assessments(lot_id, assessed_date)",
             "CREATE INDEX idx_longevity_threshold"
             " ON longevity_assessments(predicted_threshold_date)",
+        ),
+    ),
+    (
+        23,
+        "cryopreservation units and events",
+        (
+            """
+            CREATE TABLE cryo_units (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                accession_id INTEGER NOT NULL REFERENCES accessions(id),
+                material_type TEXT NOT NULL CHECK (material_type IN
+                    ('seed','embryo','pollen','shoot_tip','callus','dormant_bud')),
+                protocol TEXT NOT NULL, vessel TEXT NOT NULL,
+                position TEXT NOT NULL DEFAULT '',
+                vials INTEGER NOT NULL CHECK (vials >= 0),
+                propagules_per_vial INTEGER CHECK (propagules_per_vial >= 1),
+                stored_date TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'stored'
+                    CHECK (status IN ('stored','thawed','discarded','lost')),
+                next_check_date TEXT,
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE cryo_events (
+                id INTEGER PRIMARY KEY,
+                unit_id INTEGER NOT NULL REFERENCES cryo_units(id),
+                event_date TEXT NOT NULL,
+                kind TEXT NOT NULL CHECK (kind IN
+                    ('thaw','viability_check','inventory','transfer')),
+                vials_used INTEGER NOT NULL DEFAULT 0 CHECK (vials_used >= 0),
+                counted_vials INTEGER CHECK (counted_vials >= 0),
+                viability_percent REAL CHECK (viability_percent BETWEEN 0 AND 100),
+                performed_by TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
+            )
+            """,
+            "CREATE INDEX idx_cryo_units_accession ON cryo_units(accession_id, status)",
+            "CREATE INDEX idx_cryo_events_unit ON cryo_events(unit_id, event_date)",
         ),
     ),
 )

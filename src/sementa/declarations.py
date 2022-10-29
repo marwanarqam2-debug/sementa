@@ -358,3 +358,11 @@ LONGEVITY_THRESHOLD_FRACTION = 0.85
 # long-lived the lot: chambers, staff, and standards all change
 # inside forty years, so the assessment itself must be revisited.
 LONGEVITY_MAX_MONITORING_YEARS = 40.0
+
+# Cryopreservation: material that cannot survive drying is held at
+# liquid-nitrogen temperature as embryos, shoot tips, dormant buds,
+# pollen, callus, or (for intermediate seed) whole seed. Units are
+# counted in vials; events consume or count them.
+CRYO_MATERIAL_TYPES = ("seed", "embryo", "pollen", "shoot_tip", "callus", "dormant_bud")
+CRYO_UNIT_STATUSES = ("stored", "thawed", "discarded", "lost")
+CRYO_EVENT_KINDS = ("thaw", "viability_check", "inventory", "transfer")

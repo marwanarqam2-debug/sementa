@@ -58,6 +58,8 @@ KNOWN_TABLES: frozenset[str] = frozenset(
         "site_profiles",
         "operator_competencies",
         "longevity_assessments",
+        "cryo_units",
+        "cryo_events",
     }
 )
 
