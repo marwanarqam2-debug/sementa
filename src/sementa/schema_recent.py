@@ -1,4 +1,4 @@
-"""Agreements, scheduling, processing, taxonomy, risk, ordering, environment, competency, longevity, cryopreservation.
+"""Recent-era migrations: agreements through cryopreservation.
 
 Migrations 15-23, split from schema.py by era so no file
 carries the whole history. Append-only: never edit a released
