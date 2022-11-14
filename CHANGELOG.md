@@ -5,6 +5,12 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.29.0] - 2023-12-23
+
+### Added
+
+- Cryopreservation and in-vitro collections (migration 23): vial-counted units in named vessels, thaw/viability-check/inventory/transfer events, candidates without cryo backup, checks due, vessel contents, and dashboard
+
 ## [0.28.0] - 2023-12-23
 
 ### Added
