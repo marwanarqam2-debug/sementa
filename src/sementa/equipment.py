@@ -254,12 +254,9 @@ def equipment_dashboard(store: Store, *, today: datetime.date | None = None) -> 
     due = calibration_due(store, within_days=90, today=today)
     overdue = [row for row in due if row["state"] == "overdue"]
     never = [row for row in due if row["state"] == "never_calibrated"]
-    attention = validation.attention_lines(
+    return validation.checked_dashboard(
         (len(overdue), "{n} equipment item(s) past calibration due date"),
         (len(never), "{n} equipment item(s) never calibrated"),
-    )
-    return validation.dashboard(
-        attention,
         as_of=validation.resolve_today(today).isoformat(),
         by_status=store.grouped_counts("equipment", "status"),
         by_kind=store.grouped_counts("equipment", "kind"),

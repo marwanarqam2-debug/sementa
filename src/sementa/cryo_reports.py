@@ -99,14 +99,11 @@ def cryo_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[
     due = checks_due(store, today=today)
     mismatches = inventory_mismatches(store)
     low = low_vial_units(store)
-    attention = validation.attention_lines(
+    return validation.checked_dashboard(
         (len(candidates), "{n} recalcitrant/intermediate accession(s) without cryo backup"),
         (sum(1 for row in due if row["overdue"]), "{n} viability check(s) overdue"),
         (len(mismatches), "{n} unit(s) with inventory variance"),
         (len(low), "{n} unit(s) down to their last vials"),
-    )
-    return validation.dashboard(
-        attention,
         stored_units=store.count("cryo_units", "status = 'stored'"),
         total_units=store.count("cryo_units"),
         by_material=store.grouped_counts("cryo_units", "material_type", "status = 'stored'"),

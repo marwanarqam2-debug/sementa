@@ -58,12 +58,9 @@ def processing_dashboard(store: Store, *, today: datetime.date | None = None) ->
     overdue = [row for row in queue if row["overdue"]]
     risks = moisture_risks(store)
     by_status = store.grouped_counts("processing_batches", "status")
-    attention = validation.attention_lines(
+    return validation.checked_dashboard(
         (len(overdue), "{n} processing batch(es) overdue"),
         (len(risks), "{n} base-stored lot(s) without target drying"),
-    )
-    return validation.dashboard(
-        attention,
         as_of=validation.resolve_today(today).isoformat(),
         by_status=by_status,
         queue=queue,

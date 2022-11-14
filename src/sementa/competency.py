@@ -342,16 +342,13 @@ def competency_coverage(
 def competency_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[str, object]:
     coverage = competency_coverage(store, today=today)
     expiring = expiring_competencies(store, today=today)
-    attention = validation.attention_lines(
+    return validation.checked_dashboard(
         (sum(1 for row in coverage if row["uncovered"]), "{n} competency(ies) with no holder"),
         (
             sum(1 for row in coverage if row["single_point_of_failure"]),
             "{n} competency(ies) held by one person",
         ),
         (sum(1 for row in expiring if row["expired"]), "{n} assessment(s) expired"),
-    )
-    return validation.dashboard(
-        attention,
         enforced=enforcement_enabled(store),
         operators=store.count("operators", "status = 'active'"),
         assessments=store.count("operator_competencies"),

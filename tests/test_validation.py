@@ -189,3 +189,15 @@ def test_attention_and_severity_helpers() -> None:
     )
     assert [row["check"] for row in ranked] == ["major", "minor"]
     assert ranked[0] == {"check": "major", "severity": "high", "count": 1}
+
+
+def test_checked_dashboard_derives_attention_and_health() -> None:
+    from sementa.validation import checked_dashboard, dashboard
+
+    quiet = checked_dashboard((0, "{n} overdue"), total=4)
+    assert quiet == {"total": 4, "attention": [], "healthy": True}
+    loud = checked_dashboard((2, "{n} overdue"), (1, "{n} missing"), total=4)
+    assert loud["attention"] == ["2 overdue", "1 missing"]
+    assert loud["healthy"] is False
+    assert dashboard([], total=1)["healthy"] is True
+    assert dashboard(["one problem"], total=1)["healthy"] is False

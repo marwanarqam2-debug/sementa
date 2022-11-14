@@ -247,11 +247,8 @@ def taxonomy_dashboard(store: Store) -> dict[str, object]:
     synonyms = store.count("taxon_synonyms")
     with_synonyms = store.count("taxa", "id IN (SELECT taxon_id FROM taxon_synonyms)")
     duplicates = synonym_duplicates(store)
-    attention = validation.attention_lines(
+    return validation.checked_dashboard(
         (len(duplicates), "{n} possible duplicate/synonym signal(s) to review"),
-    )
-    return validation.dashboard(
-        attention,
         taxa=taxa,
         synonyms=synonyms,
         taxa_with_synonyms=with_synonyms,
