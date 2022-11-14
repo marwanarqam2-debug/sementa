@@ -259,3 +259,15 @@ def approve_request(store: Store, request_id: int) -> None:
     """Submit then approve a distribution request."""
     transition_request(store, request_id, "submitted")
     transition_request(store, request_id, "approved")
+
+
+def make_recalcitrant_accession(store: Store, number: str = "ACC-OAK") -> int:
+    """A recalcitrant oak accession, for cryo/longevity/compliance tests."""
+    taxon_id = make_taxon(
+        store,
+        genus="Quercus",
+        species="robur",
+        family="Fagaceae",
+        storage_behaviour="recalcitrant",
+    )
+    return make_accession(store, taxon_id, None, number=number, acquisition_source="exchange")
