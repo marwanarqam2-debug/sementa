@@ -366,3 +366,9 @@ LONGEVITY_MAX_MONITORING_YEARS = 40.0
 CRYO_MATERIAL_TYPES = ("seed", "embryo", "pollen", "shoot_tip", "callus", "dormant_bud")
 CRYO_UNIT_STATUSES = ("stored", "thawed", "discarded", "lost")
 CRYO_EVENT_KINDS = ("thaw", "viability_check", "inventory", "transfer")
+
+# Community seed bank links: partner banks borrow seed before
+# planting and return seed after harvest, often multiplied.
+COMMUNITY_BANK_STATUSES = ("active", "suspended", "closed")
+SEED_LOAN_STATUSES = ("outstanding", "returned", "written_off")
+SEED_LOAN_PURPOSES = ("planting", "multiplication", "conservation", "education")
