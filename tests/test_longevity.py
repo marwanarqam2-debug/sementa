@@ -4,7 +4,7 @@ import datetime
 
 import pytest
 
-from conftest import make_accession, make_chamber, make_lot, make_taxon, run, run_json
+from conftest import make_chamber, make_lot, make_recalcitrant_accession, run, run_json
 from sementa import longevity, longevity_reports
 from sementa.errors import NotFoundError, RuleRefusedError
 from sementa.store import Store
@@ -56,16 +56,7 @@ def test_assessment_derives_threshold_and_interval(
 
 
 def test_recalcitrant_lots_are_refused(store: Store) -> None:
-    taxon_id = make_taxon(
-        store,
-        genus="Quercus",
-        species="robur",
-        family="Fagaceae",
-        storage_behaviour="recalcitrant",
-    )
-    accession_id = make_accession(
-        store, taxon_id, None, number="ACC-OAK", acquisition_source="exchange"
-    )
+    accession_id = make_recalcitrant_accession(store)
     chamber_id = make_chamber(
         store, code="ACT-1", chamber_type="active", temperature_c=5.0, relative_humidity=30.0
     )
