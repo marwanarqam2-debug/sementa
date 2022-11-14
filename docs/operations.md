@@ -570,3 +570,22 @@ assessed, and `longevity project LOT --years N` shows modelled
 viability at a future horizon. `longevity dashboard` exits 1
 while any lot is modelled below threshold, overdue for
 monitoring, or unassessed.
+
+## Cryopreservation
+
+`cryo store --code CODE --accession-id ID --material-type embryo
+--protocol TEXT --vessel TANK --position POS --stored-date DATE
+--vials N` places recalcitrant or intermediate material at
+liquid-nitrogen temperature; a vessel position holds one stored
+unit at a time. `cryo event UNIT --kind viability_check
+--event-date DATE --vials-used 1 --viability-percent N` records
+what happens to the unit: thaws and checks consume vials (the
+last vial thaws the unit out), inventories state the physical
+count and report variance without adjusting the record, and a
+viability check pushes the next check date out by the interval.
+`cryo close UNIT discarded|lost --reason ...` closes a unit
+honestly. `cryo candidates` lists recalcitrant/intermediate
+accessions with no stored cryo backup, `cryo due` lists checks
+falling due, `cryo vessels` summarises tank contents, and
+`cryo dashboard` exits 1 while candidates, overdue checks,
+inventory variances, or near-empty units exist.

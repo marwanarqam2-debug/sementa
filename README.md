@@ -133,6 +133,10 @@ sementa --db collection.db --actor CUR-1 operator summary
   the time to threshold), probit fits from a lot's own test
   history, threshold forecasts, and monitoring-due reporting;
   recalcitrant lots are refused rather than extrapolated.
+- Cryopreservation: liquid-nitrogen units counted in vials for
+  recalcitrant/intermediate material, vial-consuming thaws and
+  viability checks, inventory variance reporting, and a candidates
+  list of accessions with no cryo backup.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 
