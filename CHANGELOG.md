@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.30.0] - 2023-12-23
+
+### Added
+
+- Community seed bank links (migration 24): partner banks, seed loans deducted from lots, partial/surplus returns, write-offs, overdue and ageing queues, per-bank return performance
+
+### Changed
+
+- dashboards build attention through validation.checked_dashboard
+
 ## [0.29.0] - 2023-12-23
 
 ### Added
