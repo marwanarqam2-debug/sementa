@@ -105,3 +105,21 @@ def test_community_cli(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     assert run(db, "community", "performance") == 0
     assert run(db, "community", "ageing") == 0
     assert run(db, "community", "countries") == 0
+
+
+def test_ageing_buckets_and_loan_guards(
+    store: Store, bank: int, seeded_ids: dict[str, int]
+) -> None:
+    lend(store, bank, seeded_ids, code="LOAN-FUTURE", due_date="2026-12-01")
+    lend(store, bank, seeded_ids, code="LOAN-RECENT", due_date="2026-05-20")
+    lend(store, bank, seeded_ids, code="LOAN-OLD", due_date="2026-01-01")
+    ageing = community_reports.loan_ageing(store)
+    assert ageing["buckets"] == {
+        "not_due": 1,
+        "1_30_days": 1,
+        "31_90_days": 0,
+        "over_90_days": 1,
+    }
+    loan = lend(store, bank, seeded_ids, code="LOAN-GUARD")
+    with pytest.raises(RuleRefusedError, match="predates loan"):
+        community.return_seed(store, loan.id, quantity_seeds=10, return_date="2025-01-01")
