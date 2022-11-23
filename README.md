@@ -137,6 +137,9 @@ sementa --db collection.db --actor CUR-1 operator summary
   recalcitrant/intermediate material, vial-consuming thaws and
   viability checks, inventory variance reporting, and a candidates
   list of accessions with no cryo backup.
+- Community links: seed loans to community seed banks deducted
+  from named lots, partial and surplus harvest returns back into
+  the lot, overdue/ageing queues, and per-bank return ratios.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

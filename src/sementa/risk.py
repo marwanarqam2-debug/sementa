@@ -292,14 +292,11 @@ def risk_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[
     reviews = overdue_reviews(store, today=today)
     actions = overdue_actions(store, today=today)
     unowned = [row for row in register if not row["owner"]]
-    attention = validation.attention_lines(
+    return validation.checked_dashboard(
         (len(extreme), "{n} extreme risk(s) on the register"),
         (len(reviews), "{n} risk review(s) overdue or unscheduled"),
         (len(actions), "{n} mitigation action(s) overdue"),
         (len(unowned), "{n} open risk(s) with no owner"),
-    )
-    return validation.dashboard(
-        attention,
         open_risks=len(register),
         by_status=store.grouped_counts("risks", "status"),
         by_category=store.grouped_counts("risks", "category", "status != 'closed'"),

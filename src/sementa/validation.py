@@ -405,3 +405,13 @@ def dashboard(attention: list[str], **sections: object) -> dict[str, object]:
     report healthy while listing attention items.
     """
     return {**sections, "attention": attention, "healthy": not attention}
+
+
+def checked_dashboard(*checks: tuple[int, str], **sections: object) -> dict[str, object]:
+    """Dashboard whose attention lines derive from count checks.
+
+    Most dashboards count a few problem queues and phrase them the
+    same way; taking the checks directly removes the intermediate
+    attention variable every dashboard used to restate.
+    """
+    return dashboard(attention_lines(*checks), **sections)

@@ -443,11 +443,12 @@ def workload(store: Store, *, today: datetime.date | None = None) -> dict[str, o
 def schedule_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[str, object]:
     load = workload(store, today=today)
     overdue = overdue_tasks(store, today=today)
-    attention = validation.attention_lines(
+    return validation.checked_dashboard(
         (len(overdue), "{n} task(s) overdue"),
         (int(str(load["unassigned"])), "{n} open task(s) unassigned"),
+        workload=load,
+        overdue=overdue,
     )
-    return validation.dashboard(attention, workload=load, overdue=overdue)
 
 
 def task_history(store: Store, task_id: int) -> list[dict[str, object]]:

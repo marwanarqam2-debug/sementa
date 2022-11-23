@@ -270,9 +270,8 @@ def kpi_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[s
                 "gap_points": round(target - value, 1) if value is not None else None,
             }
         )
-    attention = validation.attention_lines((misses, "{n} KPI(s) below target"))
-    return validation.dashboard(
-        attention,
+    return validation.checked_dashboard(
+        (misses, "{n} KPI(s) below target"),
         as_of=validation.resolve_today(today).isoformat(),
         active_accessions=active,
         live_lots=live_lots,

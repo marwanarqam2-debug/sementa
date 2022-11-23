@@ -421,15 +421,12 @@ def overdue_deliveries(
 
 def order_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[str, object]:
     overdue = overdue_deliveries(store, today=today)
-    attention = validation.attention_lines(
+    return validation.checked_dashboard(
         (len(overdue), "{n} shipment(s) overdue for delivery"),
         (
             store.count("shipments", "status IN ('returned','lost')"),
             "{n} shipment(s) returned or lost",
         ),
-    )
-    return validation.dashboard(
-        attention,
         as_of=validation.resolve_today(today).isoformat(),
         requests_by_status=store.grouped_counts("distribution_requests", "status"),
         shipments_by_status=store.grouped_counts("shipments", "status"),

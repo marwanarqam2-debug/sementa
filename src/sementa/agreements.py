@@ -385,12 +385,9 @@ def agreement_dashboard(
     by_kind = store.grouped_counts("partner_agreements", "kind", "status = 'signed'")
     expiring = expiring_agreements(store, within_days=within_days, today=today)
     coverage = agreement_coverage(store, today=today)
-    attention = validation.attention_lines(
+    return validation.checked_dashboard(
         (len(expiring), "{n} agreement(s) expiring within " + str(within_days) + " days"),
         (int(str(coverage["uncovered_total"])), "{n} party(ies) without a live agreement"),
-    )
-    return validation.dashboard(
-        attention,
         by_status=by_status,
         live_by_kind=by_kind,
         expiring=expiring,

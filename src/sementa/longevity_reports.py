@@ -135,16 +135,13 @@ def longevity_dashboard(store: Store, *, today: datetime.date | None = None) -> 
     forecast = threshold_forecast(store, within_years=10.0, today=today)
     due = monitoring_due(store, today=today)
     missing = unassessed_lots(store)
-    attention = validation.attention_lines(
+    return validation.checked_dashboard(
         (
             sum(1 for row in forecast if row["already_below_threshold"]),
             "{n} lot(s) modelled below threshold",
         ),
         (len(due), "{n} lot(s) past their monitoring interval"),
         (len(missing), "{n} live lot(s) with no longevity assessment"),
-    )
-    return validation.dashboard(
-        attention,
         assessments=store.count("longevity_assessments"),
         assessed_live_lots=len(_latest_live(store)),
         crossing_within_10_years=forecast,

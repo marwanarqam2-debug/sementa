@@ -589,3 +589,22 @@ accessions with no stored cryo backup, `cryo due` lists checks
 falling due, `cryo vessels` summarises tank contents, and
 `cryo dashboard` exits 1 while candidates, overdue checks,
 inventory variances, or near-empty units exist.
+
+## Community seed banks
+
+`community register --code CODE --name NAME --country CC` records
+a partner community seed bank. `community lend --code CODE
+--bank-id ID --accession-id ID --lot-id ID --quantity-seeds N
+--loan-date DATE --due-date DATE` lends seed before planting,
+deducting it from the named lot; suspended or closed banks
+cannot borrow, and a bank with outstanding loans cannot close.
+`community return LOAN --quantity-seeds N --return-date DATE`
+records harvest returns -- partial returns included, and surplus
+over the loan is welcome because a good harvest multiplies seed;
+returned seed rejoins its lot. `community write-off LOAN
+--reason ...` closes an unreturned loan honestly.
+`community overdue` lists loans past their due date,
+`community performance` ranks banks by return ratio,
+`community ageing` buckets outstanding loans by days overdue,
+and `community dashboard` exits 1 while loans are overdue or
+write-offs exist.

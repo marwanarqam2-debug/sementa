@@ -332,12 +332,9 @@ def environment_dashboard(store: Store) -> dict[str, object]:
         "site_profiles",
         "elevation_m IS NULL AND annual_rainfall_mm IS NULL AND mean_temp_c IS NULL",
     )
-    attention = validation.attention_lines(
+    return validation.checked_dashboard(
         (unprofiled, "{n} accession(s) without an origin-environment profile"),
         (sparse, "{n} profile(s) with no climate or elevation metric"),
-    )
-    return validation.dashboard(
-        attention,
         accessions=accessions,
         profiled_accessions=profiled,
         coverage_percent=round(100.0 * profiled / accessions, 1) if accessions else None,

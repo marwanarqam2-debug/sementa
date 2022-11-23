@@ -1,6 +1,6 @@
 """Recent-era migrations: agreements through cryopreservation.
 
-Migrations 15-23, split from schema.py by era so no file
+Migrations 15-24, split from schema.py by era so no file
 carries the whole history. Append-only: never edit a released
 migration; corrections are new migrations in schema_recent.py
 until it too is split by era.
@@ -298,6 +298,47 @@ RECENT_MIGRATIONS: tuple[Migration, ...] = (
             """,
             "CREATE INDEX idx_cryo_units_accession ON cryo_units(accession_id, status)",
             "CREATE INDEX idx_cryo_events_unit ON cryo_events(unit_id, event_date)",
+        ),
+    ),
+    (
+        24,
+        "community seed banks and seed loans",
+        (
+            """
+            CREATE TABLE community_banks (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL, country TEXT NOT NULL,
+                region TEXT NOT NULL DEFAULT '',
+                contact_name TEXT NOT NULL DEFAULT '',
+                contact_email TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'active'
+                    CHECK (status IN ('active','suspended','closed')),
+                founded_year INTEGER CHECK (founded_year BETWEEN 1900 AND 2100),
+                member_households INTEGER CHECK (member_households >= 1),
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE seed_loans (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                bank_id INTEGER NOT NULL REFERENCES community_banks(id),
+                accession_id INTEGER NOT NULL REFERENCES accessions(id),
+                lot_id INTEGER REFERENCES seed_lots(id),
+                quantity_seeds INTEGER NOT NULL CHECK (quantity_seeds >= 1),
+                returned_seeds INTEGER NOT NULL DEFAULT 0
+                    CHECK (returned_seeds >= 0),
+                loan_date TEXT NOT NULL, due_date TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'outstanding'
+                    CHECK (status IN ('outstanding','returned','written_off')),
+                purpose TEXT NOT NULL DEFAULT 'planting'
+                    CHECK (purpose IN
+                        ('planting','multiplication','conservation','education')),
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK (due_date >= loan_date)
+            )
+            """,
+            "CREATE INDEX idx_loans_bank ON seed_loans(bank_id, status)",
+            "CREATE INDEX idx_loans_due ON seed_loans(status, due_date)",
         ),
     ),
 )
