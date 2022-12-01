@@ -378,11 +378,6 @@ SEED_LOAN_PURPOSES = ("planting", "multiplication", "conservation", "education")
 # seed set, and yield.
 TRIAL_PURPOSES = ("characterization", "evaluation", "regeneration_support")
 TRIAL_STATUSES = ("planned", "sown", "growing", "harvested", "failed", "cancelled")
-TRIAL_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "planned": ("sown", "cancelled"),
-    "sown": ("growing", "failed"),
-    "growing": ("harvested", "failed"),
-    "harvested": (),
-    "failed": (),
-    "cancelled": (),
-}
+# A trial follows the same grow-out lifecycle as a regeneration
+# cycle, so the transition table is shared, not restated.
+TRIAL_TRANSITIONS = REGENERATION_TRANSITIONS
