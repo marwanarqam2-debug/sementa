@@ -43,6 +43,7 @@ from sementa import (
     cli_scheduling,
     cli_taxonomy,
     cli_transfer,
+    cli_trials,
     cli_viability,
     diagnostics,
     observability,
@@ -95,6 +96,7 @@ GROUPS = (
     cli_longevity.GROUP,
     cli_cryo.GROUP,
     cli_community.GROUP,
+    cli_trials.GROUP,
 )
 
 HANDLERS: dict[str, Handler] = {
