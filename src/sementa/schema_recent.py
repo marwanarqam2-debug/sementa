@@ -1,6 +1,6 @@
 """Recent-era migrations: agreements through cryopreservation.
 
-Migrations 15-24, split from schema.py by era so no file
+Migrations 15-25, split from schema.py by era so no file
 carries the whole history. Append-only: never edit a released
 migration; corrections are new migrations in schema_recent.py
 until it too is split by era.
@@ -339,6 +339,53 @@ RECENT_MIGRATIONS: tuple[Migration, ...] = (
             """,
             "CREATE INDEX idx_loans_bank ON seed_loans(bank_id, status)",
             "CREATE INDEX idx_loans_due ON seed_loans(status, due_date)",
+        ),
+    ),
+    (
+        25,
+        "field trials and observations",
+        (
+            """
+            CREATE TABLE field_trials (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                accession_id INTEGER NOT NULL REFERENCES accessions(id),
+                site_name TEXT NOT NULL, country TEXT NOT NULL,
+                season_year INTEGER NOT NULL CHECK (season_year BETWEEN 1950 AND 2100),
+                purpose TEXT NOT NULL DEFAULT 'evaluation'
+                    CHECK (purpose IN
+                        ('characterization','evaluation','regeneration_support')),
+                replicates INTEGER NOT NULL DEFAULT 3
+                    CHECK (replicates BETWEEN 1 AND 100),
+                plot_size_m2 REAL CHECK (plot_size_m2 > 0),
+                isolation TEXT NOT NULL DEFAULT 'distance',
+                status TEXT NOT NULL DEFAULT 'planned'
+                    CHECK (status IN
+                        ('planned','sown','growing','harvested','failed','cancelled')),
+                sowing_date TEXT, harvest_date TEXT,
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK (harvest_date IS NULL OR sowing_date IS NULL
+                    OR harvest_date >= sowing_date)
+            )
+            """,
+            """
+            CREATE TABLE trial_observations (
+                id INTEGER PRIMARY KEY,
+                trial_id INTEGER NOT NULL REFERENCES field_trials(id),
+                observation_date TEXT NOT NULL,
+                emergence_percent REAL CHECK (emergence_percent BETWEEN 0 AND 100),
+                flowering_percent REAL CHECK (flowering_percent BETWEEN 0 AND 100),
+                pollinator_visits_per_hour REAL
+                    CHECK (pollinator_visits_per_hour >= 0),
+                seed_set_percent REAL CHECK (seed_set_percent BETWEEN 0 AND 100),
+                yield_grams REAL CHECK (yield_grams >= 0),
+                plant_count INTEGER CHECK (plant_count >= 0),
+                observer TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
+            )
+            """,
+            "CREATE INDEX idx_trials_accession ON field_trials(accession_id, season_year)",
+            "CREATE INDEX idx_observations_trial"
+            " ON trial_observations(trial_id, observation_date)",
         ),
     ),
 )

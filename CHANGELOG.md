@@ -5,6 +5,12 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.31.0] - 2023-12-23
+
+### Added
+
+- Field trials and pollinator management (migration 25): trial lifecycle sharing the grow-out transitions, observation metrics, pollinator concern and correlation, season/site comparisons, accession history, and sowing-plan calculator
+
 ## [0.30.0] - 2023-12-23
 
 ### Added

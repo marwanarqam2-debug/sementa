@@ -140,6 +140,10 @@ sementa --db collection.db --actor CUR-1 operator summary
 - Community links: seed loans to community seed banks deducted
   from named lots, partial and surplus harvest returns back into
   the lot, overdue/ageing queues, and per-bank return ratios.
+- Field trials: season trials with emergence, flowering,
+  pollinator-visitation, seed-set, and yield observations;
+  pollinator concern flags for outcrossers, site/season
+  comparisons, and a sowing-plan calculator.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

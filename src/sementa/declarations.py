@@ -372,3 +372,12 @@ CRYO_EVENT_KINDS = ("thaw", "viability_check", "inventory", "transfer")
 COMMUNITY_BANK_STATUSES = ("active", "suspended", "closed")
 SEED_LOAN_STATUSES = ("outstanding", "returned", "written_off")
 SEED_LOAN_PURPOSES = ("planting", "multiplication", "conservation", "education")
+
+# Field trials: one accession, one site, one season, with
+# observations for emergence, flowering, pollinator visitation,
+# seed set, and yield.
+TRIAL_PURPOSES = ("characterization", "evaluation", "regeneration_support")
+TRIAL_STATUSES = ("planned", "sown", "growing", "harvested", "failed", "cancelled")
+# A trial follows the same grow-out lifecycle as a regeneration
+# cycle, so the transition table is shared, not restated.
+TRIAL_TRANSITIONS = REGENERATION_TRANSITIONS

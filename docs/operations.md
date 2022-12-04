@@ -608,3 +608,25 @@ returned seed rejoins its lot. `community write-off LOAN
 `community ageing` buckets outstanding loans by days overdue,
 and `community dashboard` exits 1 while loans are overdue or
 write-offs exist.
+
+## Field trials
+
+`trial plan --code CODE --accession-id ID --site-name SITE
+--country CC --season-year YYYY` plants one accession at one
+site for characterization, evaluation, or regeneration support,
+with replicates, plot size, and isolation recorded. Trials move
+planned -> sown -> growing -> harvested (or failed/cancelled
+with a reason) via `trial transition`. `trial observe TRIAL
+--observation-date DATE` records a field visit: emergence,
+flowering, pollinator visits per hour, seed set, yield, and
+plant count, at least one metric per visit. `trial show` means
+the observations and flags outcrossing trials with under one
+pollinator visit per hour and poor seed set. `trial compare
+--season-year YYYY` ranks a season by seed set, `trial
+pollinators` correlates visitation with seed set across trials,
+`trial sites` compares sites over seasons, `trial history
+ACCESSION` follows one accession, and `trial sowing-plan`
+computes seed needed for a target stand from germination,
+emergence, and a safety margin. `trial dashboard` exits 1
+while planted trials lack observations or pollinator concern
+exists.

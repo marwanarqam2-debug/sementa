@@ -17,7 +17,7 @@ from sementa import declarations, validation
 from sementa.accessions import get_accession, require_live_accession
 from sementa.errors import ConflictError, RuleRefusedError
 from sementa.records import TimestampedRecord
-from sementa.store import Store, make_code_getter, make_getter, make_lister, transactional
+from sementa.store import Store, make_getter, make_lister, transactional
 from sementa.taxa import get_taxon
 
 
@@ -56,7 +56,6 @@ class CryoEvent(TimestampedRecord):
 
 
 get_unit = make_getter("cryo_units", "cryo unit", CryoUnit)
-get_unit_by_code = make_code_getter("cryo_units", "cryo unit", CryoUnit)
 list_units = make_lister(
     "cryo_units",
     CryoUnit,
