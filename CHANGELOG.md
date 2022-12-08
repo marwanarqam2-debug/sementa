@@ -5,6 +5,12 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.32.0] - 2023-12-23
+
+### Added
+
+- Genebank standards compliance: FAO-operationalised scorecards per accession (base storage/cryo backup, moisture, viability, safety duplication, minimum quantity, documentation, regeneration population), collection pass rates, gaps, and dashboard
+
 ## [0.31.0] - 2023-12-23
 
 ### Added
