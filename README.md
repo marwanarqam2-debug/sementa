@@ -144,6 +144,11 @@ sementa --db collection.db --actor CUR-1 operator summary
   pollinator-visitation, seed-set, and yield observations;
   pollinator concern flags for outcrossers, site/season
   comparisons, and a sowing-plan calculator.
+- Standards compliance: per-accession scorecards against FAO
+  genebank standards (base storage or cryo backup, moisture,
+  viability, safety duplication, minimum quantity, passport
+  documentation, regeneration population) with pass/fail/
+  not-assessed evidence and collection pass rates.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

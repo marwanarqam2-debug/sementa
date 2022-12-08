@@ -630,3 +630,19 @@ computes seed needed for a target stand from germination,
 emergence, and a safety margin. `trial dashboard` exits 1
 while planted trials lack observations or pollinator concern
 exists.
+
+## Standards compliance
+
+`compliance scorecard ACCESSION` judges one active accession
+against the FAO genebank standards as Sementa operationalises
+them: base storage for orthodox material (cryo backup for
+recalcitrant), base-lot moisture at most 8%, latest viability at
+or above 85% on every live lot, a live safety deposit, at least
+1500 live seeds, complete passport documentation, and harvested
+regeneration populations at or above the mating-system floor.
+Each check answers pass, fail, or not_assessed with evidence --
+missing evidence is never compliance. `compliance report` gives
+pass rates per standard across the collection, `compliance
+gaps --standard NAME` lists failing or unassessed accessions,
+and `compliance dashboard` exits 1 while any check fails or
+remains unassessed.
