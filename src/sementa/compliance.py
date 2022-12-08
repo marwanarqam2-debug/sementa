@@ -14,8 +14,6 @@ A check answers pass, fail, or not_assessed -- missing evidence is
 never dressed up as compliance.
 """
 
-import datetime
-
 from sementa import declarations, validation
 from sementa.accessions import get_accession
 from sementa.data_quality import accession_completeness
@@ -32,6 +30,29 @@ STANDARD_DESCRIPTIONS: dict[str, str] = {
     "documentation": "complete passport data",
     "regeneration_population": "harvested grow-outs met the population floor",
 }
+
+
+def _flag_accessions(
+    facts: dict[int, dict[str, object]], rows: list[dict[str, object]], key: str
+) -> None:
+    """Mark accessions present in a distinct-id query result."""
+    for row in rows:
+        accession_id = int(str(row["accession_id"]))
+        if accession_id in facts:
+            facts[accession_id][key] = True
+
+
+def _merge_facts(
+    facts: dict[int, dict[str, object]],
+    rows: list[dict[str, object]],
+    mapping: dict[str, str],
+) -> None:
+    """Copy renamed aggregate fields onto their accession facts."""
+    for row in rows:
+        entry = facts.get(int(str(row["accession_id"])))
+        if entry is not None:
+            for target, source in mapping.items():
+                entry[target] = row[source]
 
 
 def _accession_facts(store: Store) -> dict[int, dict[str, object]]:
@@ -60,13 +81,9 @@ def _accession_facts(store: Store) -> dict[int, dict[str, object]]:
         "SELECT DISTINCT accession_id FROM safety_deposits"
         " WHERE status IN ('shipped', 'stored', 'verified')"
     )
-    for row in deposits:
-        if int(str(row["accession_id"])) in facts:
-            facts[int(str(row["accession_id"]))]["safety_deposit"] = True
+    _flag_accessions(facts, deposits, "safety_deposit")
     cryo = store.query_dicts("SELECT DISTINCT accession_id FROM cryo_units WHERE status = 'stored'")
-    for row in cryo:
-        if int(str(row["accession_id"])) in facts:
-            facts[int(str(row["accession_id"]))]["cryo_unit"] = True
+    _flag_accessions(facts, cryo, "cryo_unit")
     latest = store.query_dicts(
         "SELECT lot.accession_id AS accession_id,"
         " MIN(100.0 * test.normal_seedlings / test.seeds_tested) AS worst_latest,"
@@ -77,27 +94,25 @@ def _accession_facts(store: Store) -> dict[int, dict[str, object]]:
         "  WHERE other.lot_id = lot.id ORDER BY other.test_date DESC, other.id DESC LIMIT 1)"
         " GROUP BY lot.accession_id"
     )
-    for row in latest:
-        entry = facts.get(int(str(row["accession_id"])))
-        if entry is not None:
-            entry["worst_latest_viability"] = row["worst_latest"]
-            entry["tested_lots"] = row["tested_lots"]
+    _merge_facts(
+        facts, latest, {"worst_latest_viability": "worst_latest", "tested_lots": "tested_lots"}
+    )
     cycles = store.query_dicts(
         "SELECT accession_id, MIN(plants_established) AS smallest_harvest,"
         " COUNT(*) AS harvested_cycles FROM regeneration_cycles"
         " WHERE status = 'harvested' AND plants_established IS NOT NULL"
         " GROUP BY accession_id"
     )
-    for row in cycles:
-        entry = facts.get(int(str(row["accession_id"])))
-        if entry is not None:
-            entry["smallest_harvest"] = row["smallest_harvest"]
-            entry["harvested_cycles"] = row["harvested_cycles"]
-    for entry in accession_completeness(store, limit=None):
-        target = facts.get(int(str(entry["accession_id"])))
-        if target is not None:
-            target["passport_percent"] = entry["completeness_percent"]
-            target["passport_missing"] = entry["missing_fields"]
+    _merge_facts(
+        facts,
+        cycles,
+        {"smallest_harvest": "smallest_harvest", "harvested_cycles": "harvested_cycles"},
+    )
+    _merge_facts(
+        facts,
+        accession_completeness(store, limit=None),
+        {"passport_percent": "completeness_percent", "passport_missing": "missing_fields"},
+    )
     return facts
 
 
@@ -178,6 +193,10 @@ def _scorecard(facts: dict[str, object]) -> dict[str, dict[str, object]]:
     return checks
 
 
+def _applicable(checks: dict[str, dict[str, object]]) -> list[dict[str, object]]:
+    return [check for check in checks.values() if check["status"] != "not_applicable"]
+
+
 def accession_scorecard(store: Store, accession_id: int) -> dict[str, object]:
     accession = get_accession(store, accession_id)
     taxon = get_taxon(store, accession.taxon_id)
@@ -192,7 +211,7 @@ def accession_scorecard(store: Store, accession_id: int) -> dict[str, object]:
             "note": "only active accessions are scored",
         }
     checks = _scorecard(facts)
-    applicable = [c for c in checks.values() if c["status"] != "not_applicable"]
+    applicable = _applicable(checks)
     passed = sum(1 for c in applicable if c["status"] == "pass")
     return {
         "accession_id": accession_id,
@@ -216,7 +235,7 @@ def compliance_report(store: Store) -> dict[str, object]:
     fully = 0
     for entry in facts.values():
         checks = _scorecard(entry)
-        applicable = [c for c in checks.values() if c["status"] != "not_applicable"]
+        applicable = _applicable(checks)
         if all(c["status"] == "pass" for c in applicable):
             fully += 1
         for standard, check in checks.items():
@@ -267,7 +286,7 @@ def compliance_gaps(store: Store, *, standard: str | None = None) -> list[dict[s
     return gaps
 
 
-def compliance_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[str, object]:
+def compliance_dashboard(store: Store) -> dict[str, object]:
     report = compliance_report(store)
     gaps = compliance_gaps(store)
     failing = [gap for gap in gaps if gap["status"] == "fail"]
