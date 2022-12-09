@@ -381,3 +381,19 @@ TRIAL_STATUSES = ("planned", "sown", "growing", "harvested", "failed", "cancelle
 # A trial follows the same grow-out lifecycle as a regeneration
 # cycle, so the transition table is shared, not restated.
 TRIAL_TRANSITIONS = REGENERATION_TRANSITIONS
+
+# Genebank standards compliance (FAO operationalisation): the
+# checks each active accession is judged against, the base-storage
+# moisture ceiling, and the minimum live seed quantity.
+COMPLIANCE_STANDARDS = (
+    "base_storage",
+    "cryo_backup",
+    "seed_moisture",
+    "viability",
+    "safety_duplication",
+    "minimum_quantity",
+    "documentation",
+    "regeneration_population",
+)
+BASE_MOISTURE_CEILING = 8.0
+MINIMUM_ACCESSION_SEEDS = 1500
