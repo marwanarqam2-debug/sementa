@@ -1,6 +1,6 @@
 """Recent-era migrations: agreements through cryopreservation.
 
-Migrations 15-25, split from schema.py by era so no file
+Migrations 15-26, split from schema.py by era so no file
 carries the whole history. Append-only: never edit a released
 migration; corrections are new migrations in schema_recent.py
 until it too is split by era.
@@ -386,6 +386,36 @@ RECENT_MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_trials_accession ON field_trials(accession_id, season_year)",
             "CREATE INDEX idx_observations_trial"
             " ON trial_observations(trial_id, observation_date)",
+        ),
+    ),
+    (
+        26,
+        "distribution feedback reports",
+        (
+            """
+            CREATE TABLE distribution_feedback (
+                id INTEGER PRIMARY KEY,
+                request_id INTEGER NOT NULL
+                    REFERENCES distribution_requests(id),
+                reported_date TEXT NOT NULL,
+                stage TEXT NOT NULL DEFAULT 'arrival'
+                    CHECK (stage IN ('arrival','growing','final')),
+                condition TEXT NOT NULL DEFAULT 'good'
+                    CHECK (condition IN
+                        ('good','damaged','poor','not_received')),
+                germination_percent REAL
+                    CHECK (germination_percent BETWEEN 0 AND 100),
+                plants_established INTEGER CHECK (plants_established >= 0),
+                use_outcome TEXT NOT NULL DEFAULT 'not_yet_used'
+                    CHECK (use_outcome IN
+                        ('not_yet_used','research','breeding','conservation',
+                         'education','commercial','failed')),
+                satisfaction INTEGER CHECK (satisfaction BETWEEN 1 AND 5),
+                reporter TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
+            )
+            """,
+            "CREATE INDEX idx_feedback_request" " ON distribution_feedback(request_id, stage)",
         ),
     ),
 )
