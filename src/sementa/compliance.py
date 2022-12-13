@@ -19,6 +19,7 @@ from sementa.accessions import get_accession
 from sementa.data_quality import accession_completeness
 from sementa.store import Store
 from sementa.taxa import get_taxon
+from sementa.viability_stats import LATEST_TEST_ID
 
 STANDARD_DESCRIPTIONS: dict[str, str] = {
     "base_storage": "orthodox material held in a base chamber",
@@ -30,6 +31,22 @@ STANDARD_DESCRIPTIONS: dict[str, str] = {
     "documentation": "complete passport data",
     "regeneration_population": "harvested grow-outs met the population floor",
 }
+
+
+# Worst latest viability per accession across its live lots.
+_WORST_LATEST_QUERY = (
+    """
+SELECT lot.accession_id AS accession_id,
+       MIN(100.0 * test.normal_seedlings / test.seeds_tested) AS worst_latest,
+       COUNT(DISTINCT lot.id) AS tested_lots
+FROM seed_lots AS lot
+JOIN viability_tests AS test ON test.lot_id = lot.id
+WHERE lot.status IN ('available', 'reserved') AND test.id = """
+    + LATEST_TEST_ID
+    + """
+GROUP BY lot.accession_id
+"""
+)
 
 
 def _flag_accessions(
@@ -84,16 +101,7 @@ def _accession_facts(store: Store) -> dict[int, dict[str, object]]:
     _flag_accessions(facts, deposits, "safety_deposit")
     cryo = store.query_dicts("SELECT DISTINCT accession_id FROM cryo_units WHERE status = 'stored'")
     _flag_accessions(facts, cryo, "cryo_unit")
-    latest = store.query_dicts(
-        "SELECT lot.accession_id AS accession_id,"
-        " MIN(100.0 * test.normal_seedlings / test.seeds_tested) AS worst_latest,"
-        " COUNT(DISTINCT lot.id) AS tested_lots"
-        " FROM seed_lots AS lot JOIN viability_tests AS test ON test.lot_id = lot.id"
-        " WHERE lot.status IN ('available', 'reserved')"
-        " AND test.id = (SELECT other.id FROM viability_tests AS other"
-        "  WHERE other.lot_id = lot.id ORDER BY other.test_date DESC, other.id DESC LIMIT 1)"
-        " GROUP BY lot.accession_id"
-    )
+    latest = store.query_dicts(_WORST_LATEST_QUERY)
     _merge_facts(
         facts, latest, {"worst_latest_viability": "worst_latest", "tested_lots": "tested_lots"}
     )

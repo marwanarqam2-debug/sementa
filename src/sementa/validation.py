@@ -415,3 +415,14 @@ def checked_dashboard(*checks: tuple[int, str], **sections: object) -> dict[str,
     attention variable every dashboard used to restate.
     """
     return dashboard(attention_lines(*checks), **sections)
+
+
+def round_row_fields(
+    rows: list[dict[str, object]], *keys: str, digits: int = 2
+) -> list[dict[str, object]]:
+    """Round named numeric fields in report rows, leaving nulls."""
+    for row in rows:
+        for key in keys:
+            if row.get(key) is not None:
+                row[key] = round(float(str(row[key])), digits)
+    return rows

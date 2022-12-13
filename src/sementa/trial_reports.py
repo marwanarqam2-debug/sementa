@@ -156,12 +156,9 @@ def site_comparison(store: Store) -> list[dict[str, object]]:
         " GROUP BY trial.site_name, trial.country"
         " ORDER BY mean_seed_set_percent DESC, trial.site_name"
     )
-    for row in rows:
-        for key in (
-            "mean_emergence_percent",
-            "mean_visits_per_hour",
-            "mean_seed_set_percent",
-        ):
-            if row[key] is not None:
-                row[key] = round(float(str(row[key])), 2)
-    return rows
+    return validation.round_row_fields(
+        rows,
+        "mean_emergence_percent",
+        "mean_visits_per_hour",
+        "mean_seed_set_percent",
+    )
