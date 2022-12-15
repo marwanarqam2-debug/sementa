@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.33.0] - 2023-12-23
+
+### Added
+
+- Distribution feedback (migration 26): staged recipient reports (arrival/growing/final use outcome), arrival reports move shipped requests to received, follow-up queues, recipient reporting performance, and germination-gap flags against the lot's latest vault test
+
+### Changed
+
+- report row rounding and the latest-viability-test supersession rule are shared helpers
+
 ## [0.32.0] - 2023-12-23
 
 ### Added
