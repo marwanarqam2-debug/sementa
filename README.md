@@ -149,6 +149,11 @@ sementa --db collection.db --actor CUR-1 operator summary
   viability, safety duplication, minimum quantity, passport
   documentation, regeneration population) with pass/fail/
   not-assessed evidence and collection pass rates.
+- Distribution feedback: staged recipient reports (arrival,
+  growing, final use outcome) after shipment; an arrival report
+  moves a request to received, follow-up queues chase missing
+  reports, and reported germination far below the vault test is
+  flagged as a transit signal.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

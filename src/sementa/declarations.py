@@ -397,3 +397,17 @@ COMPLIANCE_STANDARDS = (
 )
 BASE_MOISTURE_CEILING = 8.0
 MINIMUM_ACCESSION_SEEDS = 1500
+
+# Distribution feedback: recipient reports in stages after
+# shipment -- arrival condition, growing performance, final use.
+FEEDBACK_STAGES = ("arrival", "growing", "final")
+FEEDBACK_CONDITIONS = ("good", "damaged", "poor", "not_received")
+FEEDBACK_OUTCOMES = (
+    "not_yet_used",
+    "research",
+    "breeding",
+    "conservation",
+    "education",
+    "commercial",
+    "failed",
+)

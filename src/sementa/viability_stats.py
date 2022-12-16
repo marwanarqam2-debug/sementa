@@ -66,7 +66,7 @@ class RetestDue:
 
 # The latest viability test for the lot aliased ``lot``: one home
 # for the supersession rule every latest-test report relies on.
-_LATEST_TEST_ID = """(
+LATEST_TEST_ID = """(
             SELECT t.id FROM viability_tests AS t
             WHERE t.lot_id = lot.id
             ORDER BY t.test_date DESC, t.id DESC LIMIT 1
@@ -85,7 +85,7 @@ FROM seed_lots AS lot
 JOIN accessions AS acc ON acc.id = lot.accession_id
 JOIN taxa AS taxon ON taxon.id = acc.taxon_id
 LEFT JOIN viability_tests AS test ON test.id = """
-    + _LATEST_TEST_ID
+    + LATEST_TEST_ID
     + """
 WHERE lot.status IN ('available', 'reserved')
   AND acc.status != 'deaccessioned'
@@ -197,7 +197,7 @@ SELECT lot.id AS lot_id, lot.code AS lot_code,
 FROM seed_lots AS lot
 JOIN accessions AS acc ON acc.id = lot.accession_id
 JOIN viability_tests AS test ON test.id = """
-    + _LATEST_TEST_ID
+    + LATEST_TEST_ID
     + """
 WHERE lot.status IN ('available', 'reserved')
   AND acc.status != 'deaccessioned'

@@ -201,3 +201,12 @@ def test_checked_dashboard_derives_attention_and_health() -> None:
     assert loud["healthy"] is False
     assert dashboard([], total=1)["healthy"] is True
     assert dashboard(["one problem"], total=1)["healthy"] is False
+
+
+def test_round_row_fields_leaves_nulls() -> None:
+    from sementa.validation import round_row_fields
+
+    rows = [{"mean": 1.23456, "other": None}, {"mean": 2.0, "other": 3.14159}]
+    rounded = round_row_fields(rows, "mean", "other")
+    assert rounded[0] == {"mean": 1.23, "other": None}
+    assert rounded[1]["other"] == 3.14

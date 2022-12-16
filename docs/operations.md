@@ -646,3 +646,23 @@ pass rates per standard across the collection, `compliance
 gaps --standard NAME` lists failing or unassessed accessions,
 and `compliance dashboard` exits 1 while any check fails or
 remains unassessed.
+
+## Distribution feedback
+
+`feedback record REQUEST --reported-date DATE` records what a
+recipient reports after shipment, in stages: `arrival` (condition
+on receipt, observed germination, satisfaction), `growing`, and
+`final` (which must state the use outcome -- research, breeding,
+conservation, education, commercial, or failed). Feedback only
+follows shipment and cannot predate it; an arrival report that
+the seed arrived is the evidence that moves a shipped request to
+received, while `not_received` leaves it shipped and visible.
+`feedback request REQUEST` summarises one request's reports,
+`feedback follow-up` lists shipped requests with no arrival
+report after 60 days and received requests with no final report
+after a year, `feedback recipients` ranks recipients by reporting
+reliability and satisfaction, and `feedback gaps` flags reported
+germination more than twenty points below the lot's latest vault
+test -- a transit or handling signal, not a vault one.
+`feedback dashboard` exits 1 while follow-up is due, germination
+gaps exist, or shipments are reported not received.
