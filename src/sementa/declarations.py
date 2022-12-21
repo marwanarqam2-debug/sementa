@@ -411,3 +411,25 @@ FEEDBACK_OUTCOMES = (
     "commercial",
     "failed",
 )
+
+# Herbarium vouchers: the pressed specimens that anchor an
+# accession's identity. Type status follows the nomenclatural code;
+# a voucher on loan is physically absent, so loan state and voucher
+# status move together and neither is edited independently.
+VOUCHER_STATUSES = ("unmounted", "mounted", "on_loan", "damaged", "lost", "deaccessioned")
+VOUCHER_TYPE_STATUSES = (
+    "none",
+    "holotype",
+    "isotype",
+    "paratype",
+    "lectotype",
+    "neotype",
+    "topotype",
+)
+DETERMINATION_CONFIDENCES = ("certain", "probable", "possible")
+VOUCHER_LOAN_STATUSES = ("out", "returned", "lost")
+VOUCHER_LOAN_PURPOSES = ("identification", "research", "exhibition", "imaging", "exchange")
+VOUCHER_CONDITIONS = ("good", "damaged", "poor", "lost")
+# A determination older than this is stale evidence: taxonomy moves,
+# and a sheet named decades ago may no longer carry the accepted name.
+DETERMINATION_STALE_YEARS = 25

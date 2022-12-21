@@ -1,6 +1,6 @@
-"""Recent-era migrations: agreements through cryopreservation.
+"""Recent-era migrations: agreements through herbarium vouchers.
 
-Migrations 15-26, split from schema.py by era so no file
+Migrations 15-27, split from schema.py by era so no file
 carries the whole history. Append-only: never edit a released
 migration; corrections are new migrations in schema_recent.py
 until it too is split by era.
@@ -416,6 +416,81 @@ RECENT_MIGRATIONS: tuple[Migration, ...] = (
             )
             """,
             "CREATE INDEX idx_feedback_request" " ON distribution_feedback(request_id, stage)",
+        ),
+    ),
+    (
+        27,
+        "herbarium vouchers, determinations, and loans",
+        (
+            """
+            CREATE TABLE herbarium_vouchers (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                accession_id INTEGER NOT NULL REFERENCES accessions(id),
+                collector TEXT NOT NULL DEFAULT '',
+                collection_number TEXT NOT NULL DEFAULT '',
+                collected_date TEXT, country TEXT NOT NULL DEFAULT '',
+                locality TEXT NOT NULL DEFAULT '',
+                latitude REAL CHECK (latitude BETWEEN -90 AND 90),
+                longitude REAL CHECK (longitude BETWEEN -180 AND 180),
+                herbarium_code TEXT NOT NULL DEFAULT '',
+                sheet_count INTEGER NOT NULL DEFAULT 1
+                    CHECK (sheet_count BETWEEN 1 AND 100),
+                status TEXT NOT NULL DEFAULT 'unmounted'
+                    CHECK (status IN ('unmounted','mounted','on_loan',
+                        'damaged','lost','deaccessioned')),
+                type_status TEXT NOT NULL DEFAULT 'none'
+                    CHECK (type_status IN ('none','holotype','isotype',
+                        'paratype','lectotype','neotype','topotype')),
+                digitised INTEGER NOT NULL DEFAULT 0
+                    CHECK (digitised IN (0, 1)),
+                image_reference TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK ((latitude IS NULL) = (longitude IS NULL)),
+                CHECK (digitised = 0 OR image_reference != '')
+            )
+            """,
+            """
+            CREATE TABLE voucher_determinations (
+                id INTEGER PRIMARY KEY,
+                voucher_id INTEGER NOT NULL
+                    REFERENCES herbarium_vouchers(id),
+                determined_by TEXT NOT NULL,
+                determination_date TEXT NOT NULL,
+                genus TEXT NOT NULL, species TEXT NOT NULL,
+                authority TEXT NOT NULL DEFAULT '',
+                confidence TEXT NOT NULL DEFAULT 'certain'
+                    CHECK (confidence IN ('certain','probable','possible')),
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE voucher_loans (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                voucher_id INTEGER NOT NULL
+                    REFERENCES herbarium_vouchers(id),
+                borrower_institution TEXT NOT NULL,
+                borrower_name TEXT NOT NULL DEFAULT '',
+                loan_date TEXT NOT NULL, due_date TEXT NOT NULL,
+                returned_date TEXT,
+                condition_on_return TEXT
+                    CHECK (condition_on_return IN
+                        ('good','damaged','poor','lost')),
+                status TEXT NOT NULL DEFAULT 'out'
+                    CHECK (status IN ('out','returned','lost')),
+                purpose TEXT NOT NULL DEFAULT 'research'
+                    CHECK (purpose IN ('identification','research',
+                        'exhibition','imaging','exchange')),
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK (due_date >= loan_date),
+                CHECK ((status = 'out') = (returned_date IS NULL)),
+                CHECK (returned_date IS NULL OR returned_date >= loan_date)
+            )
+            """,
+            "CREATE INDEX idx_vouchers_accession" " ON herbarium_vouchers(accession_id, status)",
+            "CREATE INDEX idx_vouchers_type" " ON herbarium_vouchers(type_status, status)",
+            "CREATE INDEX idx_determinations_voucher"
+            " ON voucher_determinations(voucher_id, determination_date)",
+            "CREATE INDEX idx_voucher_loans_due" " ON voucher_loans(status, due_date)",
         ),
     ),
 )
