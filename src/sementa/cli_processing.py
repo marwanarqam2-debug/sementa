@@ -54,6 +54,9 @@ _COMMANDS = (
     ("equipment", "batches and seed per equipment item"),
     ("matrix", "accessions by furthest completed step"),
     ("replan", "plan a replacement for a failed batch", "batch_id:int --code! --planned-date!"),
+    ("search", "free-text batch search", "--text! ...page"),
+    ("overdue-by-operator", "overdue batches grouped by operator"),
+    ("scores", "per-accession processing completeness", "...limit"),
 )
 
 

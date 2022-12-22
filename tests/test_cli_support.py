@@ -143,3 +143,11 @@ def test_dashboard_factory_exit_codes(store: Store) -> None:
     assert healthy(store, argparse.Namespace()) == ({"healthy": True}, 0)
     unhealthy = cli.dashboard(lambda store: {"compliant": False}, key="compliant")
     assert unhealthy(store, argparse.Namespace())[1] == 1
+
+
+def test_group_rejects_duplicate_or_unmatched_commands() -> None:
+    handler = cli.answer(lambda _s: "pong")
+    with pytest.raises(ValueError, match="duplicate commands"):
+        cli.Group("dup", "duplicates", (("ping", "ping"), ("ping", "again")), {"ping": handler})
+    with pytest.raises(ValueError, match="do not match"):
+        cli.Group("dead", "dead handler", (("ping", "ping"),), {"ping": handler, "pong": handler})

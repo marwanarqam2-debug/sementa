@@ -326,6 +326,14 @@ class Group:
             command if isinstance(command, Command) else cmd(*command) for command in commands
         )
         self.handlers = handlers
+        names = [command.name for command in self.commands]
+        if len(names) != len(set(names)):
+            raise ValueError(f"duplicate commands in group {name}: {names}")
+        if set(names) != set(handlers):
+            raise ValueError(
+                f"group {name} handlers {sorted(handlers)}"
+                f" do not match commands {sorted(names)}"
+            )
 
     @property
     def dest(self) -> str:
