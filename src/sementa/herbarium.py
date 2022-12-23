@@ -312,3 +312,168 @@ def voucher_summary(store: Store, voucher_id: int) -> dict[str, object]:
         ),
         "determination_count": len(determinations),
     }
+
+
+class VoucherLoan(TimestampedRecord):
+    code: str
+    voucher_id: int
+    borrower_institution: str
+    borrower_name: str
+    loan_date: datetime.date
+    due_date: datetime.date
+    returned_date: datetime.date | None
+    condition_on_return: str | None
+    status: str
+    purpose: str
+    notes: str
+
+    def days_overdue(self, today: datetime.date) -> int:
+        if self.status != "out":
+            return 0
+        return max(0, (today - self.due_date).days)
+
+
+get_loan = make_getter("voucher_loans", "voucher loan", VoucherLoan)
+list_loans = make_lister(
+    "voucher_loans",
+    VoucherLoan,
+    "due_date, code",
+    {"voucher_id": None, "status": declarations.VOUCHER_LOAN_STATUSES},
+)
+
+
+@transactional
+def lend_voucher(
+    store: Store,
+    *,
+    code: str,
+    voucher_id: int,
+    borrower_institution: str,
+    loan_date: str,
+    due_date: str,
+    borrower_name: str = "",
+    purpose: str = "research",
+    notes: str = "",
+    today: datetime.date | None = None,
+) -> VoucherLoan:
+    """Send a mounted sheet out on loan to another institution.
+
+    Type specimens do not travel: a holotype is irreplaceable, and
+    the borrowing institution works from its image or a duplicate
+    sheet instead. Only mounted, present sheets can be lent, and a
+    sheet carries at most one outstanding loan.
+    """
+    voucher = get_voucher(store, voucher_id)
+    if voucher.is_type:
+        raise RuleRefusedError(
+            f"voucher {voucher.code} is a {voucher.type_status} type specimen;"
+            " type material is not lent"
+        )
+    if voucher.status != "mounted":
+        raise RuleRefusedError(
+            f"voucher {voucher.code} is {voucher.status}; only a mounted" " sheet can be lent"
+        )
+    lent = validation.parse_past_date("loan_date", loan_date, today)
+    due = validation.parse_date("due_date", due_date)
+    validation.require_date_order("loan_date", lent, "due_date", due)
+    values = {
+        **validation.field_values(
+            "borrower_institution:text160 borrower_name:opt120"
+            " purpose@VOUCHER_LOAN_PURPOSES notes:opt",
+            borrower_institution=borrower_institution,
+            borrower_name=borrower_name,
+            purpose=purpose,
+            notes=notes,
+        ),
+        "voucher_id": voucher_id,
+        "loan_date": lent.isoformat(),
+        "due_date": due.isoformat(),
+        "status": "out",
+    }
+    loan_id = store.create_coded_record(
+        "voucher_loans", code, values, "voucher loan", "herbarium.lend"
+    )
+    store.status_update(
+        "herbarium_vouchers", "on_loan", voucher_id, "herbarium.on_loan", "herbarium_voucher"
+    )
+    return get_loan(store, loan_id)
+
+
+@transactional
+def return_voucher(
+    store: Store,
+    loan_id: int,
+    *,
+    returned_date: str,
+    condition: str = "good",
+    notes: str = "",
+    today: datetime.date | None = None,
+) -> VoucherLoan:
+    """Settle a loan: the sheet comes back, or it does not.
+
+    The condition reported on return drives the voucher's status --
+    good sheets are filed again, damaged sheets are marked damaged,
+    and a lost sheet closes both records as lost, so neither the
+    loan nor the voucher can claim the sheet is still expected.
+    """
+    loan = get_loan(store, loan_id)
+    if loan.status != "out":
+        raise RuleRefusedError(f"loan {loan.code} is {loan.status}; it is already settled")
+    checked = validation.require_choice("condition", condition, declarations.VOUCHER_CONDITIONS)
+    returned = validation.parse_past_date("returned_date", returned_date, today)
+    validation.require_date_order("loan_date", loan.loan_date, "returned_date", returned)
+    voucher = get_voucher(store, loan.voucher_id)
+    loan_status = "lost" if checked == "lost" else "returned"
+    voucher_status = {"good": "mounted", "damaged": "damaged", "poor": "damaged", "lost": "lost"}[
+        checked
+    ]
+    with store.transaction():
+        store.execute(
+            "UPDATE voucher_loans SET status = ?, returned_date = ?,"
+            " condition_on_return = ?, notes = ? WHERE id = ?",
+            (
+                loan_status,
+                returned.isoformat(),
+                checked,
+                validation.optional_text("notes", notes) or loan.notes,
+                loan_id,
+            ),
+        )
+        store.audit(
+            "herbarium.return",
+            "voucher_loan",
+            loan_id,
+            f"{voucher.code} returned {checked}",
+        )
+        store.status_update(
+            "herbarium_vouchers",
+            voucher_status,
+            voucher.id,
+            "herbarium.returned",
+            "herbarium_voucher",
+            f"loan {loan.code} settled {checked}",
+        )
+    return get_loan(store, loan_id)
+
+
+def accession_vouchers(store: Store, accession_id: int) -> dict[str, object]:
+    """Every voucher anchoring one accession, with current names."""
+    accession = get_accession(store, accession_id)
+    vouchers = list_vouchers(store, accession_id=accession_id, limit=10000)
+    rows = []
+    for voucher in vouchers:
+        current = current_determination(store, voucher.id)
+        rows.append(
+            {
+                **voucher.as_dict(),
+                "current_name": current.binomial if current else None,
+            }
+        )
+    return {
+        "accession_id": accession_id,
+        "accession_number": accession.number,
+        "voucher_count": len(rows),
+        "type_specimens": sum(1 for voucher in vouchers if voucher.is_type),
+        "digitised": sum(voucher.digitised for voucher in vouchers),
+        "vouchers": rows,
+    }
