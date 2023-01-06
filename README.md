@@ -154,6 +154,11 @@ sementa --db collection.db --actor CUR-1 operator summary
   moves a request to received, follow-up queues chase missing
   reports, and reported germination far below the vault test is
   flagged as a transit signal.
+- Herbarium vouchers: specimen sheets anchoring accession
+  identity, with append-only determination history, type-specimen
+  protection (never lent, never deaccessioned), digitisation
+  backlog, voucher loans settled by return condition, and
+  name-mismatch, stale-determination, and coverage reporting.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 
