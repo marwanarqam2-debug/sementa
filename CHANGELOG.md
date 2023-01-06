@@ -5,6 +5,18 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.34.0] - 2023-12-23
+
+### Added
+
+- Herbarium vouchers (migration 27): specimen sheets per accession with mounting, digitisation by image reference, and condition states; append-only determinations with current-name and accession-mismatch reporting; voucher loans to other institutions settled by return condition, with overdue, ageing, and borrower reporting; coverage, unvouchered, type-specimen, digitisation-backlog, undetermined, and stale-determination reports
+- Processing CLI commands search, overdue-by-operator, and scores, whose handlers existed but were unreachable
+
+### Changed
+
+- Operations-era vocabularies split into declarations_operations.py, re-exported from declarations
+- CLI command groups validate at import that spec rows and handlers name exactly the same commands
+
 ## [0.33.0] - 2023-12-23
 
 ### Added

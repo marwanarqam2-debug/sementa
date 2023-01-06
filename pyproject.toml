@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sementa"
-version = "0.33.0"
+version = "0.34.0"
 description = "Operations CLI for seed banks and plant genetic resources collections"
 readme = "README.md"
 license = { text = "MIT" }
@@ -20,7 +20,7 @@ classifiers = [
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
-  "Topic :: Scientific/Engineering :: Bio-Informatics"
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
 ]
 dependencies = []
 
@@ -34,8 +34,9 @@ sementa = "sementa.cli:main"
 dev = [
   "pytest>=7.2",
   "pytest-cov>=4.0",
+  "ruff>=0.0.254,<0.9",
   "mypy>=0.991",
-  "pip-audit>=2.4"
+  "pip-audit>=2.4",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -43,6 +44,21 @@ packages = ["src/sementa"]
 
 
 
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S603", "S607"]
+"tools/**" = ["S603", "S607"]
+# store.py interpolates only allowlisted table/column identifiers;
+# all values are bound parameters (audited, see docs/architecture.md).
+"src/sementa/store.py" = ["S608"]
 
 [tool.mypy]
 python_version = "3.10"
