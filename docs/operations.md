@@ -703,3 +703,9 @@ sheets whose name disagrees with their accession, was never
 determined, or was determined decades ago. `voucher dashboard`
 exits 1 while loans are overdue, names disagree, sheets are
 undetermined, or active accessions lack a voucher.
+`voucher export-dwc` emits every sheet as a Darwin Core
+PreservedSpecimen occurrence (current determination as the
+scientific name, confidence as the identification qualifier, type
+status, collector, and disposition), `voucher label ID` prints the
+paper specimen label, and `voucher slips ID` reconstructs the
+determination slips accumulated on the sheet.

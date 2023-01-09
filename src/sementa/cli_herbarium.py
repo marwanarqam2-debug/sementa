@@ -1,7 +1,10 @@
 """CLI handlers for herbarium vouchers, determinations, and loans."""
 
+import argparse
+
 from sementa import cli_support as cli
-from sementa import herbarium, herbarium_reports
+from sementa import herbarium, herbarium_export, herbarium_reports
+from sementa.store import Store
 
 _COMMANDS = (
     (
@@ -56,8 +59,20 @@ _COMMANDS = (
     ("mismatches", "sheets named differently from their accession (exit 1 if any)"),
     ("undetermined", "living sheets never determined (exit 1 if any)"),
     ("stale", "determinations decades old (exit 1 if any)", "--stale-years=25:int"),
+    ("export-dwc", "Darwin Core occurrence CSV for every sheet"),
+    ("label", "printable specimen label for one sheet", "voucher_id:int"),
+    ("slips", "determination slips for one sheet", "voucher_id:int"),
     ("dashboard", "herbarium health (exit 1 if attention)"),
 )
+
+
+def _export_dwc(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
+    return herbarium_export.export_vouchers_dwc(store).text.rstrip("\n"), 0
+
+
+def _label(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
+    return herbarium_export.specimen_label(store, args.voucher_id), 0
+
 
 _HANDLERS: dict[str, cli.Handler] = {
     "register": cli.record(
@@ -96,7 +111,14 @@ _HANDLERS: dict[str, cli.Handler] = {
     "mismatches": cli.flagged_answer(herbarium_reports.name_mismatches),
     "undetermined": cli.flagged_answer(herbarium_reports.undetermined_vouchers),
     "stale": cli.flagged_answer(herbarium_reports.stale_determinations, "stale_years"),
+    "export-dwc": _export_dwc,
+    "label": _label,
+    "slips": cli.answer(
+        lambda store, voucher_id: herbarium_export.determination_slips(store, voucher_id),
+        by="voucher_id",
+    ),
     "dashboard": cli.dashboard(herbarium_reports.herbarium_dashboard),
 }
+
 
 GROUP = cli.Group("voucher", "herbarium vouchers and determinations", _COMMANDS, _HANDLERS)

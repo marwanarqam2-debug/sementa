@@ -9,7 +9,7 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ### Added
 
-- Herbarium vouchers (migration 27): specimen sheets per accession with mounting, digitisation by image reference, and condition states; append-only determinations with current-name and accession-mismatch reporting; voucher loans to other institutions settled by return condition, with overdue, ageing, and borrower reporting; coverage, unvouchered, type-specimen, digitisation-backlog, undetermined, and stale-determination reports
+- Herbarium vouchers (migration 27): specimen sheets per accession with mounting, digitisation by image reference, and condition states; append-only determinations with current-name and accession-mismatch reporting; voucher loans to other institutions settled by return condition, with overdue, ageing, and borrower reporting; coverage, unvouchered, type-specimen, digitisation-backlog, undetermined, and stale-determination reports; Darwin Core voucher export, specimen labels, and determination slips
 - Processing CLI commands search, overdue-by-operator, and scores, whose handlers existed but were unreachable
 
 ### Changed

@@ -16,6 +16,20 @@ def _register(store: Store, **overrides: object) -> int:
     return equipment.register_equipment(store, **fields).id  # type: ignore[arg-type]
 
 
+def _plan_drying(store: Store, accession_id: int, code: str, equipment_name: str) -> object:
+    """A drying batch naming its equipment, as processing records it."""
+    return processing.plan_batch(
+        store,
+        code=code,
+        accession_id=accession_id,
+        step="drying",
+        planned_date="2026-05-20",
+        input_seeds=1000,
+        moisture_before=14.0,
+        equipment=equipment_name,
+    )
+
+
 def test_register_and_calibration_clock(store: Store) -> None:
     equipment_id = _register(store)
     status = equipment.calibration_status(store, equipment_id)
@@ -56,16 +70,7 @@ def test_dashboard_and_processing_match(store: Store, seeded_ids: dict[str, int]
     assert dashboard["healthy"] is False
     assert dashboard["by_kind"] == {"dryer": 1}
     assert "past calibration" in dashboard["attention"][0]
-    processing.plan_batch(
-        store,
-        code="PRC-1",
-        accession_id=seeded_ids["accession"],
-        step="drying",
-        planned_date="2026-05-20",
-        input_seeds=1000,
-        moisture_before=14.0,
-        equipment="dryer one",
-    )
+    _plan_drying(store, seeded_ids["accession"], "PRC-1", "dryer one")
     processing.plan_batch(
         store,
         code="PRC-2",
@@ -87,26 +92,8 @@ def test_retired_equipment_refused_on_processing(store: Store, seeded_ids: dict[
     equipment_id = _register(store)
     equipment.set_equipment_status(store, equipment_id, "retired", reason="scrapped")
     with pytest.raises(RuleRefusedError, match="retired"):
-        processing.plan_batch(
-            store,
-            code="PRC-1",
-            accession_id=seeded_ids["accession"],
-            step="drying",
-            planned_date="2026-05-20",
-            input_seeds=1000,
-            moisture_before=14.0,
-            equipment="DRY-1",
-        )
-    batch = processing.plan_batch(
-        store,
-        code="PRC-2",
-        accession_id=seeded_ids["accession"],
-        step="drying",
-        planned_date="2026-05-20",
-        input_seeds=1000,
-        moisture_before=14.0,
-        equipment="unregistered-dryer",
-    )
+        _plan_drying(store, seeded_ids["accession"], "PRC-1", "DRY-1")
+    batch = _plan_drying(store, seeded_ids["accession"], "PRC-2", "unregistered-dryer")
     assert batch.code == "PRC-2"
 
 

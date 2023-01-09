@@ -450,3 +450,103 @@ def test_voucher_cli_refusals(db: str) -> None:
     code = run_line(db, "voucher unvouchered")
     assert code == 0
     assert datetime.date(2026, 6, 1) == TODAY
+
+
+def test_dwc_export_rows_and_bundle(store: Store, seeded_ids: dict[str, int]) -> None:
+    from sementa import herbarium_export
+
+    voucher_id = mounted_voucher(
+        store,
+        seeded_ids["accession"],
+        latitude=13.25,
+        longitude=38.5,
+        image_reference="https://images.example/VCH-1.jpg",
+    )
+    determine(store, voucher_id, confidence="probable", authority="L.")
+    undetermined_id = make_voucher(store, seeded_ids["accession"], "VCH-2", herbarium_code="")
+    herbarium.mark_voucher_condition(
+        store, undetermined_id, condition="lost", reason="never arrived"
+    )
+    rows = herbarium_export.voucher_dwc_rows(store)
+    assert len(rows) == 2
+    first = rows[0]
+    assert first["occurrenceID"] == "ETH:VCH-1"
+    assert first["basisOfRecord"] == "PreservedSpecimen"
+    assert first["scientificName"] == "Triticum aestivum L."
+    assert first["identificationQualifier"] == "cf."
+    assert first["identifiedBy"] == "Dr. Botanist"
+    assert first["decimalLatitude"] == 13.25
+    assert first["occurrenceStatus"] == "present"
+    assert first["disposition"] == "in collection"
+    assert "current determination" in str(first["occurrenceRemarks"])
+    second = rows[1]
+    assert second["occurrenceID"] == "VCH-2"
+    assert second["occurrenceStatus"] == "absent"
+    assert second["disposition"] == "missing"
+    assert "undetermined" in str(second["occurrenceRemarks"])
+    bundle = herbarium_export.export_vouchers_dwc(store)
+    assert bundle.format_name == "vouchers-dwc-csv"
+    assert bundle.row_count == 2
+    assert bundle.text.splitlines()[0].startswith("occurrenceID,basisOfRecord")
+    assert "ETH:VCH-1" in bundle.text
+    manifest = bundle.manifest()
+    assert manifest["row_count"] == 2
+    assert manifest["sha256"] == bundle.sha256
+
+
+def test_specimen_label_and_slips(store: Store, seeded_ids: dict[str, int]) -> None:
+    from sementa import herbarium_export
+
+    voucher_id = mounted_voucher(
+        store,
+        seeded_ids["accession"],
+        type_status="holotype",
+        sheet_count=3,
+        latitude=13.25,
+        longitude=38.5,
+        notes="Duplicate at K.",
+    )
+    label = herbarium_export.specimen_label(store, voucher_id)
+    assert "HERBARIUM ETH" in label
+    assert "det. -- undetermined --" in label
+    assert "TYPE: HOLOTYPE" in label
+    assert "Family: Poaceae" in label
+    assert "Simien foothills, ET" in label
+    assert "13.25000, 38.50000" in label
+    assert "A. Collector AC-104, 2025-09-14" in label
+    assert "Accession ACC-0001 | Voucher VCH-1" in label
+    assert "Sheets: 3 | Status: mounted" in label
+    assert herbarium_export.determination_slips(store, voucher_id) == []
+    determine(store, voucher_id, species="durum", confidence="possible")
+    determine(store, voucher_id, date="2026-02-11", notes="Re-examined spikelets.")
+    label = herbarium_export.specimen_label(store, voucher_id)
+    assert "Triticum aestivum" in label
+    assert "det. Dr. Botanist 2022-02-11" in label
+    slips = herbarium_export.determination_slips(store, voucher_id)
+    assert len(slips) == 2
+    assert slips[0].startswith("VCH-1: aff. Triticum durum")
+    assert "Re-examined spikelets." in slips[1]
+
+
+def test_voucher_export_and_label_cli(db: str, capsys: pytest.CaptureFixture[str]) -> None:
+    from conftest import seed_cli_accession
+
+    seed_cli_accession(db)
+    assert (
+        run_line(
+            db,
+            "voucher register --code VCH-9 --accession-id 1"
+            " --collector Collector --herbarium-code ETH",
+        )
+        == 0
+    )
+    code, payload = run_json_line(db, capsys, "voucher label 1")
+    assert code == 0
+    assert "Voucher VCH-9" in str(payload)
+    code, payload = run_json_line(db, capsys, "voucher export-dwc")
+    assert code == 0
+    assert "ETH:VCH-9" in str(payload)
+    assert "PreservedSpecimen" in str(payload)
+    code, payload = run_json_line(db, capsys, "voucher slips 1")
+    assert code == 0
+    assert payload == []
