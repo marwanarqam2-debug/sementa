@@ -709,3 +709,12 @@ scientific name, confidence as the identification qualifier, type
 status, collector, and disposition), `voucher label ID` prints the
 paper specimen label, and `voucher slips ID` reconstructs the
 determination slips accumulated on the sheet.
+`voucher holdings`, `voucher collectors`, and `voucher
+determiners` summarise sheets per herbarium, collecting effort per
+collector, and determination work per botanist (including how much
+is revision of earlier names); `voucher redetermination` measures
+how often sheets change name and how long names last, and
+`voucher recalls` drafts the recall letter for each overdue loan,
+escalating past ninety days. `voucher export-meta` and `voucher
+export-eml` produce the Darwin Core Archive descriptor and dataset
+metadata that accompany the occurrence CSV.
