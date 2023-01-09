@@ -12,7 +12,7 @@ from sementa import ordering
 from sementa.errors import ValidationError
 from sementa.store import Store
 
-_COMMANDS = (
+_ORDER_COMMANDS = (
     (
         "catalogue",
         "accessions with proven orderable seed (exit 1 if none)",
@@ -86,7 +86,7 @@ def _catalogue(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return rows, 0 if rows else 1
 
 
-_HANDLERS: dict[str, cli.Handler] = {
+_ORDER_HANDLERS: dict[str, cli.Handler] = {
     "catalogue": _catalogue,
     "availability": cli.answer(ordering.availability, by="accession_id"),
     "plan": cli.answer(
@@ -105,4 +105,6 @@ _HANDLERS: dict[str, cli.Handler] = {
     "dashboard": cli.dashboard(ordering.order_dashboard),
 }
 
-GROUP = cli.Group("order", "germplasm ordering and shipment tracking", _COMMANDS, _HANDLERS)
+GROUP = cli.Group(
+    "order", "germplasm ordering and shipment tracking", _ORDER_COMMANDS, _ORDER_HANDLERS
+)

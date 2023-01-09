@@ -11,7 +11,7 @@ from sementa import cli_support as cli
 from sementa import safety
 from sementa.store import Store
 
-_COMMANDS = (
+_SAFETY_COMMANDS = (
     (
         "add-site",
         "register a partner site",
@@ -56,7 +56,7 @@ def _coverage(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return cli.flagged(coverage, when=bool(coverage["without_deposit"]))
 
 
-_HANDLERS: dict[str, cli.Handler] = {
+_SAFETY_HANDLERS: dict[str, cli.Handler] = {
     "add-site": cli.record(
         safety.create_site, "code name country contact_email agreement_status storage_conditions"
     ),
@@ -78,4 +78,6 @@ _HANDLERS: dict[str, cli.Handler] = {
 }
 
 
-GROUP = cli.Group("safety", "safety duplication at partner sites", _COMMANDS, _HANDLERS)
+GROUP = cli.Group(
+    "safety", "safety duplication at partner sites", _SAFETY_COMMANDS, _SAFETY_HANDLERS
+)

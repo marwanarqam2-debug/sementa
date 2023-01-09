@@ -3,7 +3,7 @@
 from sementa import cli_support as cli
 from sementa import community, community_reports
 
-_COMMANDS = (
+_COMMUNITY_COMMANDS = (
     (
         "register",
         "register a community seed bank",
@@ -38,7 +38,7 @@ _COMMANDS = (
     ("dashboard", "community lending health (exit 1 if attention)"),
 )
 
-_HANDLERS: dict[str, cli.Handler] = {
+_COMMUNITY_HANDLERS: dict[str, cli.Handler] = {
     "register": cli.record(
         community.register_bank,
         "code name country region contact_name contact_email founded_year"
@@ -61,4 +61,6 @@ _HANDLERS: dict[str, cli.Handler] = {
     "dashboard": cli.dashboard(community_reports.community_dashboard),
 }
 
-GROUP = cli.Group("community", "community seed bank links", _COMMANDS, _HANDLERS)
+GROUP = cli.Group(
+    "community", "community seed bank links", _COMMUNITY_COMMANDS, _COMMUNITY_HANDLERS
+)

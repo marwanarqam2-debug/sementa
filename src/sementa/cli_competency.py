@@ -6,7 +6,7 @@ from sementa import cli_support as cli
 from sementa import competency
 from sementa.store import Store
 
-_COMMANDS = (
+_COMPETENCY_COMMANDS = (
     (
         "grant",
         "assess an operator's competency",
@@ -46,7 +46,7 @@ def _enforce(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return competency.set_enforcement(store, args.state == "on"), 0
 
 
-_HANDLERS: dict[str, cli.Handler] = {
+_COMPETENCY_HANDLERS: dict[str, cli.Handler] = {
     "grant": cli.record(
         competency.grant_competency,
         "operator_id competency level assessed_date expires_date assessor evidence notes",
@@ -63,4 +63,6 @@ _HANDLERS: dict[str, cli.Handler] = {
     "enforce": _enforce,
 }
 
-GROUP = cli.Group("competency", "operator competency and enforcement", _COMMANDS, _HANDLERS)
+GROUP = cli.Group(
+    "competency", "operator competency and enforcement", _COMPETENCY_COMMANDS, _COMPETENCY_HANDLERS
+)

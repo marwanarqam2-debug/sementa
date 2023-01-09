@@ -12,7 +12,7 @@ from sementa import cli_support as cli
 from sementa import inventory, inventory_counts, inventory_variance
 from sementa.store import Store
 
-_COMMANDS = (
+_INVENTORY_COMMANDS = (
     (
         "plan",
         "plan an audit (one chamber, or all if omitted)",
@@ -75,7 +75,7 @@ def _lot_history(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return cli.flagged(history, when=bool(history["repeat_disagreement"]))
 
 
-_HANDLERS: dict[str, cli.Handler] = {
+_INVENTORY_HANDLERS: dict[str, cli.Handler] = {
     "plan": cli.record(inventory.plan_audit, "code planned_date auditor chamber_id notes"),
     "list": cli.listing(inventory.list_audits, "status chamber_id limit offset"),
     "show": cli.record(inventory.get_audit, by="audit_id"),
@@ -99,4 +99,6 @@ _HANDLERS: dict[str, cli.Handler] = {
     "coverage": _coverage,
 }
 
-GROUP = cli.Group("inventory", "inventory audits and cycle counts", _COMMANDS, _HANDLERS)
+GROUP = cli.Group(
+    "inventory", "inventory audits and cycle counts", _INVENTORY_COMMANDS, _INVENTORY_HANDLERS
+)

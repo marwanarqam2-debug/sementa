@@ -6,7 +6,7 @@ from sementa import cli_support as cli
 from sementa import trial_reports, trials
 from sementa.store import Store
 
-_COMMANDS = (
+_TRIAL_COMMANDS = (
     (
         "plan",
         "plan a field trial for one accession",
@@ -66,7 +66,7 @@ def _sowing_plan(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return plan, 0
 
 
-_HANDLERS: dict[str, cli.Handler] = {
+_TRIAL_HANDLERS: dict[str, cli.Handler] = {
     "plan": cli.record(
         trials.plan_trial,
         "code accession_id site_name country season_year purpose replicates"
@@ -93,4 +93,4 @@ _HANDLERS: dict[str, cli.Handler] = {
     "dashboard": cli.dashboard(trial_reports.trial_dashboard),
 }
 
-GROUP = cli.Group("trial", "field trials and pollinators", _COMMANDS, _HANDLERS)
+GROUP = cli.Group("trial", "field trials and pollinators", _TRIAL_COMMANDS, _TRIAL_HANDLERS)

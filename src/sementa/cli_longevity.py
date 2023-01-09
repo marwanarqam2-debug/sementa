@@ -3,7 +3,7 @@
 from sementa import cli_support as cli
 from sementa import longevity, longevity_reports
 
-_COMMANDS = (
+_LONGEVITY_COMMANDS = (
     (
         "assess",
         "record a longevity assessment from model inputs",
@@ -27,7 +27,7 @@ _COMMANDS = (
     ("dashboard", "longevity health (exit 1 if attention)"),
 )
 
-_HANDLERS: dict[str, cli.Handler] = {
+_LONGEVITY_HANDLERS: dict[str, cli.Handler] = {
     "assess": cli.record(
         longevity.assess_lot,
         "lot_id assessed_date initial_viability_percent sigma_years method"
@@ -44,4 +44,4 @@ _HANDLERS: dict[str, cli.Handler] = {
     "dashboard": cli.dashboard(longevity_reports.longevity_dashboard),
 }
 
-GROUP = cli.Group("longevity", "seed longevity modelling", _COMMANDS, _HANDLERS)
+GROUP = cli.Group("longevity", "seed longevity modelling", _LONGEVITY_COMMANDS, _LONGEVITY_HANDLERS)

@@ -3,7 +3,7 @@
 from sementa import cli_support as cli
 from sementa import feedback, feedback_reports
 
-_COMMANDS = (
+_FEEDBACK_COMMANDS = (
     (
         "record",
         "record a recipient report against a request",
@@ -20,7 +20,7 @@ _COMMANDS = (
     ("dashboard", "feedback health (exit 1 if attention)"),
 )
 
-_HANDLERS: dict[str, cli.Handler] = {
+_FEEDBACK_HANDLERS: dict[str, cli.Handler] = {
     "record": cli.record(
         feedback.record_feedback,
         "reported_date stage condition germination_percent plants_established"
@@ -35,4 +35,4 @@ _HANDLERS: dict[str, cli.Handler] = {
     "dashboard": cli.dashboard(feedback_reports.feedback_dashboard),
 }
 
-GROUP = cli.Group("feedback", "distribution feedback", _COMMANDS, _HANDLERS)
+GROUP = cli.Group("feedback", "distribution feedback", _FEEDBACK_COMMANDS, _FEEDBACK_HANDLERS)

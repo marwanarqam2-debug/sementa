@@ -6,7 +6,7 @@ from sementa import cli_support as cli
 from sementa import herbarium, herbarium_export, herbarium_reports
 from sementa.store import Store
 
-_COMMANDS = (
+_VOUCHER_COMMANDS = (
     (
         "register",
         "register a voucher sheet for an accession",
@@ -85,7 +85,7 @@ def _label(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return herbarium_export.specimen_label(store, args.voucher_id), 0
 
 
-_HANDLERS: dict[str, cli.Handler] = {
+_VOUCHER_HANDLERS: dict[str, cli.Handler] = {
     "register": cli.record(
         herbarium.register_voucher,
         "code accession_id collector collection_number collected_date country"
@@ -150,4 +150,6 @@ _HANDLERS: dict[str, cli.Handler] = {
 }
 
 
-GROUP = cli.Group("voucher", "herbarium vouchers and determinations", _COMMANDS, _HANDLERS)
+GROUP = cli.Group(
+    "voucher", "herbarium vouchers and determinations", _VOUCHER_COMMANDS, _VOUCHER_HANDLERS
+)

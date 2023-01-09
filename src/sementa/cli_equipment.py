@@ -10,7 +10,7 @@ from sementa import cli_support as cli
 from sementa import equipment
 from sementa.store import Store
 
-_COMMANDS = (
+_EQUIPMENT_COMMANDS = (
     (
         "register",
         "register an equipment item",
@@ -46,7 +46,7 @@ def _due(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return cli.flagged(rows, when=any(row["state"] != "due_soon" for row in rows))
 
 
-_HANDLERS: dict[str, cli.Handler] = {
+_EQUIPMENT_HANDLERS: dict[str, cli.Handler] = {
     "register": cli.record(
         equipment.register_equipment,
         "code name kind location chamber_id acquired_date" " calibration_interval_days notes",
@@ -69,4 +69,6 @@ _HANDLERS: dict[str, cli.Handler] = {
     "forecast": cli.answer(equipment.calibration_forecast, "months"),
 }
 
-GROUP = cli.Group("equipment", "equipment registry and calibration", _COMMANDS, _HANDLERS)
+GROUP = cli.Group(
+    "equipment", "equipment registry and calibration", _EQUIPMENT_COMMANDS, _EQUIPMENT_HANDLERS
+)

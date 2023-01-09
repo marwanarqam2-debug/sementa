@@ -12,7 +12,7 @@ from sementa import cli_support as cli
 from sementa import mission_planning, mission_sites, missions
 from sementa.store import Store
 
-_COMMANDS = (
+_MISSION_COMMANDS = (
     (
         "add",
         "plan a collecting mission",
@@ -65,7 +65,7 @@ def _readiness(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return cli.flagged(readiness, when=not readiness["ready"])
 
 
-_HANDLERS: dict[str, cli.Handler] = {
+_MISSION_HANDLERS: dict[str, cli.Handler] = {
     "add": cli.record(
         missions.create_mission,
         "code title lead_collector start_date end_date region country permit_reference",
@@ -94,4 +94,4 @@ _HANDLERS: dict[str, cli.Handler] = {
 }
 
 
-GROUP = cli.Group("mission", "manage collecting missions", _COMMANDS, _HANDLERS)
+GROUP = cli.Group("mission", "manage collecting missions", _MISSION_COMMANDS, _MISSION_HANDLERS)

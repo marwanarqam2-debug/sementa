@@ -10,7 +10,7 @@ from sementa import characterization
 from sementa import cli_support as cli
 from sementa.store import Store
 
-_COMMANDS = (
+_CHARACTERIZATION_COMMANDS = (
     (
         "define-trait",
         "define a trait and its scale or range",
@@ -43,7 +43,7 @@ def _define_trait(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return characterization.trait_summary(store, trait.id), 0
 
 
-_HANDLERS: dict[str, cli.Handler] = {
+_CHARACTERIZATION_HANDLERS: dict[str, cli.Handler] = {
     "define-trait": _define_trait,
     "traits": cli.listing(characterization.list_traits, "trait_type limit offset"),
     "trait": cli.answer(characterization.trait_summary, by="trait_id"),
@@ -60,4 +60,9 @@ _HANDLERS: dict[str, cli.Handler] = {
     "gaps": cli.flagged_answer(characterization.core_trait_gaps),
 }
 
-GROUP = cli.Group("characterization", "trait characterization", _COMMANDS, _HANDLERS)
+GROUP = cli.Group(
+    "characterization",
+    "trait characterization",
+    _CHARACTERIZATION_COMMANDS,
+    _CHARACTERIZATION_HANDLERS,
+)

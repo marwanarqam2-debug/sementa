@@ -11,7 +11,7 @@ from sementa import cli_support as cli
 from sementa import data_quality
 from sementa.store import Store
 
-_COMMANDS = (
+_QUALITY_COMMANDS = (
     (
         "duplicates",
         "duplicate accession/taxon candidates (exit 1 if any)",
@@ -72,7 +72,7 @@ def _orphans(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return cli.flagged(orphans, when=any(orphans.values()))
 
 
-_HANDLERS: dict[str, cli.Handler] = {
+_QUALITY_HANDLERS: dict[str, cli.Handler] = {
     "duplicates": _duplicates,
     "completeness": _completeness,
     "orphans": _orphans,
@@ -81,4 +81,6 @@ _HANDLERS: dict[str, cli.Handler] = {
 }
 
 
-GROUP = cli.Group("quality", "data-quality and duplicate checks", _COMMANDS, _HANDLERS)
+GROUP = cli.Group(
+    "quality", "data-quality and duplicate checks", _QUALITY_COMMANDS, _QUALITY_HANDLERS
+)

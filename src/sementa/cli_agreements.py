@@ -11,7 +11,7 @@ from sementa import agreements
 from sementa import cli_support as cli
 from sementa.store import Store
 
-_COMMANDS = (
+_AGREEMENT_COMMANDS = (
     (
         "add",
         "record a partner agreement",
@@ -58,7 +58,7 @@ def _coverage(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return cli.flagged(coverage, when=bool(coverage["uncovered_total"]))
 
 
-_HANDLERS: dict[str, cli.Handler] = {
+_AGREEMENT_HANDLERS: dict[str, cli.Handler] = {
     "add": _add,
     "list": cli.listing(agreements.list_agreements, "status party_kind kind limit offset"),
     "show": cli.record(agreements.get_agreement, by="agreement_id"),
@@ -77,4 +77,4 @@ _HANDLERS: dict[str, cli.Handler] = {
 }
 
 
-GROUP = cli.Group("agreement", "partner agreements", _COMMANDS, _HANDLERS)
+GROUP = cli.Group("agreement", "partner agreements", _AGREEMENT_COMMANDS, _AGREEMENT_HANDLERS)
