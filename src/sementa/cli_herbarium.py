@@ -62,6 +62,17 @@ _COMMANDS = (
     ("export-dwc", "Darwin Core occurrence CSV for every sheet"),
     ("label", "printable specimen label for one sheet", "voucher_id:int"),
     ("slips", "determination slips for one sheet", "voucher_id:int"),
+    ("holdings", "sheets held per herbarium code"),
+    ("collectors", "collecting effort per collector"),
+    ("determiners", "determination work per botanist"),
+    ("redetermination", "how often sheets change name"),
+    ("recalls", "recall letter text for overdue loans (exit 1 if any)"),
+    ("export-meta", "Darwin Core Archive meta.xml descriptor"),
+    (
+        "export-eml",
+        "dataset metadata (EML) for the voucher archive",
+        "--title! --creator! --contact-email! --abstract= --licence=CC_BY_4.0",
+    ),
     ("dashboard", "herbarium health (exit 1 if attention)"),
 )
 
@@ -116,6 +127,24 @@ _HANDLERS: dict[str, cli.Handler] = {
     "slips": cli.answer(
         lambda store, voucher_id: herbarium_export.determination_slips(store, voucher_id),
         by="voucher_id",
+    ),
+    "holdings": cli.answer(herbarium_reports.holdings_by_herbarium),
+    "collectors": cli.answer(herbarium_reports.collector_summary),
+    "determiners": cli.answer(herbarium_reports.determiner_summary),
+    "redetermination": cli.answer(herbarium_reports.redetermination_rate),
+    "recalls": cli.flagged_answer(herbarium_reports.recall_notices),
+    "export-meta": cli.answer(lambda store: herbarium_export.dwca_meta_xml()),
+    "export-eml": cli.answer(
+        lambda store, title, creator, contact_email, abstract, licence: (
+            herbarium_export.dwca_eml_xml(
+                title=title,
+                creator=creator,
+                contact_email=contact_email,
+                abstract=abstract,
+                licence=licence.replace("_", " "),
+            )
+        ),
+        "title creator contact_email abstract licence",
     ),
     "dashboard": cli.dashboard(herbarium_reports.herbarium_dashboard),
 }

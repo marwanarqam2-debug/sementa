@@ -12,8 +12,11 @@ export-only: blank means not recorded, never invented.
 import csv
 import io
 import json
+from xml.sax.saxutils import escape, quoteattr
 
+from sementa import validation
 from sementa.accessions import get_accession
+from sementa.errors import ValidationError
 from sementa.herbarium import (
     current_determination,
     get_voucher,
@@ -236,3 +239,114 @@ def determination_slips(store: Store, voucher_id: int) -> list[str]:
             slip = f"{slip}\n{determination.notes}"
         slips.append(slip)
     return slips
+
+
+# Darwin Core term URIs for the archive descriptor: every exported
+# column names the term it carries, so an aggregator maps fields by
+# URI rather than by guessing from header spelling.
+_DWC_TERMS = {
+    "occurrenceID": "http://rs.tdwg.org/dwc/terms/occurrenceID",
+    "basisOfRecord": "http://rs.tdwg.org/dwc/terms/basisOfRecord",
+    "institutionCode": "http://rs.tdwg.org/dwc/terms/institutionCode",
+    "catalogNumber": "http://rs.tdwg.org/dwc/terms/catalogNumber",
+    "scientificName": "http://rs.tdwg.org/dwc/terms/scientificName",
+    "genus": "http://rs.tdwg.org/dwc/terms/genus",
+    "specificEpithet": "http://rs.tdwg.org/dwc/terms/specificEpithet",
+    "scientificNameAuthorship": "http://rs.tdwg.org/dwc/terms/scientificNameAuthorship",
+    "identifiedBy": "http://rs.tdwg.org/dwc/terms/identifiedBy",
+    "dateIdentified": "http://rs.tdwg.org/dwc/terms/dateIdentified",
+    "identificationQualifier": "http://rs.tdwg.org/dwc/terms/identificationQualifier",
+    "typeStatus": "http://rs.tdwg.org/dwc/terms/typeStatus",
+    "recordedBy": "http://rs.tdwg.org/dwc/terms/recordedBy",
+    "recordNumber": "http://rs.tdwg.org/dwc/terms/recordNumber",
+    "eventDate": "http://rs.tdwg.org/dwc/terms/eventDate",
+    "countryCode": "http://rs.tdwg.org/dwc/terms/countryCode",
+    "locality": "http://rs.tdwg.org/dwc/terms/locality",
+    "decimalLatitude": "http://rs.tdwg.org/dwc/terms/decimalLatitude",
+    "decimalLongitude": "http://rs.tdwg.org/dwc/terms/decimalLongitude",
+    "preparations": "http://rs.tdwg.org/dwc/terms/preparations",
+    "associatedMedia": "http://rs.tdwg.org/dwc/terms/associatedMedia",
+    "occurrenceStatus": "http://rs.tdwg.org/dwc/terms/occurrenceStatus",
+    "disposition": "http://rs.tdwg.org/dwc/terms/disposition",
+    "occurrenceRemarks": "http://rs.tdwg.org/dwc/terms/occurrenceRemarks",
+    "dynamicProperties": "http://rs.tdwg.org/dwc/terms/dynamicProperties",
+}
+
+
+def dwca_meta_xml(core_file: str = "occurrence.csv") -> str:
+    """Darwin Core Archive descriptor for the voucher export.
+
+    The meta.xml tells an aggregator which file is the Occurrence
+    core, how it is delimited, and which Darwin Core term each
+    column carries; without it the CSV is just a spreadsheet.
+    """
+    fields = "\n".join(
+        f'    <field index="{index}" term={quoteattr(_DWC_TERMS[column])}/>'
+        for index, column in enumerate(VOUCHER_DWC_COLUMNS)
+    )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<archive xmlns="http://rs.tdwg.org/dwc/text/"'
+        ' metadata="eml.xml">\n'
+        '  <core encoding="UTF-8" fieldsTerminatedBy=","'
+        ' linesTerminatedBy="\\n" fieldsEnclosedBy="&quot;"'
+        ' ignoreHeaderLines="1"\n'
+        '        rowType="http://rs.tdwg.org/dwc/terms/Occurrence">\n'
+        "    <files>\n"
+        f"      <location>{escape(core_file)}</location>\n"
+        "    </files>\n"
+        '    <id index="0"/>\n'
+        f"{fields}\n"
+        "  </core>\n"
+        "</archive>\n"
+    )
+
+
+def dwca_eml_xml(
+    *,
+    title: str,
+    creator: str,
+    contact_email: str,
+    abstract: str = "",
+    licence: str = "CC BY 4.0",
+) -> str:
+    """Ecological Metadata Language stub describing the dataset.
+
+    Aggregators require dataset-level metadata beside the archive:
+    who made it, how to cite it, and under what licence the
+    occurrence records may be reused.
+    """
+    checked_title = validation.require_text("title", title, max_length=300)
+    checked_creator = validation.require_text("creator", creator, max_length=200)
+    checked_email = validation.optional_email("contact_email", contact_email)
+    if not checked_email:
+        raise ValidationError("contact_email must not be blank")
+    checked_abstract = validation.optional_text("abstract", abstract, max_length=2000)
+    checked_licence = validation.require_text("licence", licence, max_length=80)
+    abstract_block = ""
+    if checked_abstract:
+        abstract_block = (
+            "    <abstract>\n"
+            f"      <para>{escape(checked_abstract)}</para>\n"
+            "    </abstract>\n"
+        )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<eml:eml xmlns:eml="eml://ecoinformatics.org/eml-2.1.1"'
+        ' packageId="sementa-herbarium-vouchers" system="sementa">\n'
+        "  <dataset>\n"
+        f"    <title>{escape(checked_title)}</title>\n"
+        "    <creator>\n"
+        f"      <organizationName>{escape(checked_creator)}</organizationName>\n"
+        "    </creator>\n"
+        f"{abstract_block}"
+        "    <contact>\n"
+        f"      <organizationName>{escape(checked_creator)}</organizationName>\n"
+        f"      <electronicMailAddress>{escape(checked_email)}</electronicMailAddress>\n"
+        "    </contact>\n"
+        "    <intellectualRights>\n"
+        f"      <para>Licensed under {escape(checked_licence)}.</para>\n"
+        "    </intellectualRights>\n"
+        "  </dataset>\n"
+        "</eml:eml>\n"
+    )
