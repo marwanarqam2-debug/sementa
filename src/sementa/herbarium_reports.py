@@ -140,18 +140,14 @@ def loan_ageing(store: Store, *, today: datetime.date | None = None) -> dict[str
     """Outstanding voucher loans bucketed by days overdue."""
     as_of = validation.resolve_today(today)
     rows = store.query_dicts("SELECT due_date FROM voucher_loans WHERE status = 'out'")
-    buckets = {"not_due": 0, "1_30_days": 0, "31_90_days": 0, "over_90_days": 0}
-    for row in rows:
-        overdue = (as_of - datetime.date.fromisoformat(str(row["due_date"]))).days
-        if overdue <= 0:
-            buckets["not_due"] += 1
-        elif overdue <= 30:
-            buckets["1_30_days"] += 1
-        elif overdue <= 90:
-            buckets["31_90_days"] += 1
-        else:
-            buckets["over_90_days"] += 1
-    return {"as_of": as_of.isoformat(), "outstanding": len(rows), "buckets": buckets}
+    overdue_days = [
+        (as_of - datetime.date.fromisoformat(str(row["due_date"]))).days for row in rows
+    ]
+    return {
+        "as_of": as_of.isoformat(),
+        "outstanding": len(rows),
+        "buckets": validation.overdue_buckets(overdue_days),
+    }
 
 
 def borrower_performance(store: Store) -> list[dict[str, object]]:

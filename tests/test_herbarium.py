@@ -442,8 +442,8 @@ def test_voucher_cli_refusals(db: str) -> None:
     assert (
         run_line(
             db,
-            "voucher lend --code LOAN-1 --voucher-id 1 --borrower-institution Kew"
-            " --loan-date 2022-04-01 --due-date 2022-05-01",
+            "voucher lend --code LOAN-T --voucher-id 1 --borrower-institution Paris"
+            " --loan-date 2022-04-03 --due-date 2022-06-01",
         )
         == 1
     )

@@ -15,8 +15,8 @@ from sementa import declarations, validation
 from sementa.accessions import get_accession
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord, record_from_row
-from sementa.store import (
-    Store,
+from sementa.store import Store
+from sementa.store_factories import (
     make_child_lister,
     make_code_getter,
     make_getter,

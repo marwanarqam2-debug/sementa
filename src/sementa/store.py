@@ -94,6 +94,17 @@ class Store:
     def schema_version(self) -> int:
         return int(self.connection.execute("PRAGMA user_version").fetchone()[0])
 
+    @staticmethod
+    def _require_table(table: str) -> None:
+        """Refuse any table outside the closed registry.
+
+        Identifiers cannot be bound parameters, so every method that
+        interpolates a table name passes it through here first; the
+        check and its wording live in exactly one place.
+        """
+        if table not in KNOWN_TABLES:
+            raise StoreError(f"unknown table: {table}")
+
     @property
     def strict_actor(self) -> bool:
         """Stored policy, or this process asked for strictness."""
@@ -231,8 +242,7 @@ class Store:
         parameter; ``where`` is a fixed clause written by the caller,
         never user input.
         """
-        if table not in KNOWN_TABLES:
-            raise StoreError(f"unknown table: {table}")
+        self._require_table(table)
         clause = f" WHERE {where}" if where else ""
         row = self.fetch_one(f"SELECT COUNT(*) AS n FROM {table}{clause}", parameters)
         return int(row["n"]) if row is not None else 0
@@ -241,8 +251,7 @@ class Store:
         self, table: str, column: str, where: str = "", parameters: Sequence[Any] = ()
     ) -> dict[str, int]:
         """Counts grouped by one column: the dashboard breakdown shape."""
-        if table not in KNOWN_TABLES:
-            raise StoreError(f"unknown table: {table}")
+        self._require_table(table)
         if not re.fullmatch(r"[a-z_]+", column):
             raise StoreError(f"grouping column is not allowed: {column}")
         clause = f" WHERE {where}" if where else ""
@@ -259,8 +268,7 @@ class Store:
         checked against the allowlist so a stray caller cannot smuggle
         an identifier through it.
         """
-        if table not in KNOWN_TABLES:
-            raise StoreError(f"unknown table: {table}")
+        self._require_table(table)
         row = self.fetch_one(f"SELECT * FROM {table} WHERE id = ?", (row_id,))
         if row is None:
             raise NotFoundError(entity, row_id)
@@ -268,8 +276,7 @@ class Store:
 
     def require_by_code(self, entity: str, table: str, code: str) -> sqlite3.Row:
         """Fetch by unique code or raise a typed not-found answer."""
-        if table not in KNOWN_TABLES:
-            raise StoreError(f"unknown table: {table}")
+        self._require_table(table)
         row = self.fetch_one(f"SELECT * FROM {table} WHERE code = ?", (code,))
         if row is None:
             raise NotFoundError(entity, code)
@@ -277,8 +284,7 @@ class Store:
 
     def ensure_unique_code(self, table: str, code: str, label: str) -> None:
         """Refuse a duplicate code inside the caller's transaction."""
-        if table not in KNOWN_TABLES:
-            raise StoreError(f"unknown table: {table}")
+        self._require_table(table)
         duplicate = self.fetch_one(f"SELECT id FROM {table} WHERE code = ?", (code,))
         if duplicate is not None:
             raise ConflictError(f"{label} code already exists: {code}")
@@ -338,8 +344,7 @@ class Store:
         Column names come from domain-module literals, but are still
         validated as plain identifiers before interpolation.
         """
-        if table not in KNOWN_TABLES:
-            raise StoreError(f"unknown table: {table}")
+        self._require_table(table)
         if table in TIMESTAMPED_TABLES and "created_at" not in values:
             values = {**values, "created_at": utc_now()}
         columns = list(values)
@@ -369,8 +374,7 @@ class Store:
 
     def update_field(self, table: str, field: str, value: object, row_id: int) -> None:
         """Set one column on one row; identifiers allowlisted as in insert."""
-        if table not in KNOWN_TABLES:
-            raise StoreError(f"unknown table: {table}")
+        self._require_table(table)
         if not field.isidentifier():
             raise StoreError(f"invalid column name: {field}")
         self.execute(f"UPDATE {table} SET {field} = ? WHERE id = ?", (value, row_id))
@@ -457,8 +461,7 @@ class Store:
         interpolation; every value is a bound parameter and a None
         filter means "no restriction on this column".
         """
-        if table not in KNOWN_TABLES:
-            raise StoreError(f"unknown table: {table}")
+        self._require_table(table)
         if not re.fullmatch(r"[a-z_]+( DESC)?(, [a-z_]+( DESC)?)*", order_by):
             raise StoreError(f"ordering is not allowed: {order_by}")
         checked_limit, checked_offset = require_pagination(limit, offset)
