@@ -7,7 +7,7 @@ as the collection grows.
 
 import datetime
 
-from sementa import declarations
+from sementa import declarations, validation
 from sementa.accessions import count_accessions
 from sementa.health_reports import positive_lots
 from sementa.store import Store
@@ -189,7 +189,7 @@ def quarantine_summary(store: Store, *, today: datetime.date | None = None) -> d
         "cases_by_status": by_status,
         "cases_by_reason": by_reason,
         "open_cases": sum(by_status.get(s, 0) for s in ("open", "inspection", "treatment")),
-        "clearance_rate_percent": round(100.0 * cleared / decided, 1) if decided else None,
+        "clearance_rate_percent": validation.percent(cleared, decided),
         "mean_days_to_close": (
             round(float(closed["mean_days"]), 1)
             if closed is not None and closed["mean_days"] is not None

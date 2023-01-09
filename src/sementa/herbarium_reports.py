@@ -56,13 +56,11 @@ def coverage(store: Store) -> dict[str, object]:
     vouchered = sum(int(str(row["vouchered"])) for row in rows)
     for row in rows:
         accessions = int(str(row["accessions"]))
-        row["coverage_percent"] = (
-            round(100.0 * int(str(row["vouchered"])) / accessions, 1) if accessions else None
-        )
+        row["coverage_percent"] = validation.percent(int(str(row["vouchered"])), accessions)
     return {
         "active_accessions": total,
         "vouchered_accessions": vouchered,
-        "coverage_percent": round(100.0 * vouchered / total, 1) if total else None,
+        "coverage_percent": validation.percent(vouchered, total),
         "by_family": rows,
     }
 

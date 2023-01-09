@@ -257,9 +257,7 @@ def compliance_report(store: Store) -> dict[str, object]:
                 "standard": standard,
                 "description": STANDARD_DESCRIPTIONS[standard],
                 **tally,
-                "pass_percent_of_judged": (
-                    round(100.0 * tally["pass"] / judged, 1) if judged else None
-                ),
+                "pass_percent_of_judged": (validation.percent(tally["pass"], judged)),
             }
         )
     return {

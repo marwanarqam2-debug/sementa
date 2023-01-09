@@ -450,3 +450,15 @@ def overdue_buckets(days: list[int]) -> dict[str, int]:
     for value in days:
         buckets[overdue_bucket(value)] += 1
     return buckets
+
+
+def percent(part: float, whole: float, *, digits: int = 1) -> float | None:
+    """``part`` as a percentage of ``whole``, or None when whole is 0.
+
+    Report percentages share this shape everywhere: a zero
+    denominator means the rate is not assessed, never 0% or 100%,
+    and rounding is stated at the call site.
+    """
+    if not whole:
+        return None
+    return round(100.0 * part / whole, digits)

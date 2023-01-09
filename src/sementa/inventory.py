@@ -252,7 +252,7 @@ def audit_progress(store: Store, audit_id: int) -> dict[str, object]:
         "snapshotted_lots": snapshotted,
         "counted_lots": counted,
         "uncounted_lots": snapshotted - counted,
-        "percent_counted": (round(100.0 * counted / snapshotted, 2) if snapshotted else None),
+        "percent_counted": validation.percent(counted, snapshotted, digits=2),
         "expected_seeds_snapshotted": (
             int(row["expected_seeds_snapshotted"] or 0) if row is not None else 0
         ),

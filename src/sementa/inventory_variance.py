@@ -29,10 +29,6 @@ from sementa.lots import adjust_lot_quantity, get_lot
 from sementa.store import Store, transactional
 
 
-def _percent(part: int, whole: int) -> float | None:
-    return round(100.0 * part / whole, 2) if whole else None
-
-
 def _variance_fields(expected: int, counted: int | None) -> dict[str, object]:
     """Derived variance fields shared by every count report.
 
@@ -47,7 +43,7 @@ def _variance_fields(expected: int, counted: int | None) -> dict[str, object]:
     variance = counted - expected
     return {
         "variance_seeds": variance,
-        "variance_percent": _percent(variance, expected),
+        "variance_percent": validation.percent(variance, expected, digits=2),
         "agreed": variance == 0,
     }
 
@@ -122,8 +118,10 @@ def variance_report(store: Store, audit_id: int) -> dict[str, object]:
         "expected_seeds_counted_lots": expected_counted,
         "counted_seeds": sum(int(str(line["counted_seeds"])) for line in counted_lines),
         "net_variance_seeds": net,
-        "variance_percent": _percent(net, expected_counted),
-        "shrinkage_percent": _percent(max(0, -net), expected_counted) if net < 0 else 0.0,
+        "variance_percent": validation.percent(net, expected_counted, digits=2),
+        "shrinkage_percent": validation.percent(max(0, -net), expected_counted, digits=2)
+        if net < 0
+        else 0.0,
         "gross_missing_seeds": -sum(variance for variance in variances if variance < 0),
         "gross_extra_seeds": sum(variance for variance in variances if variance > 0),
         "missing_lots": sum(
@@ -380,9 +378,11 @@ def shrinkage_by_chamber(store: Store) -> list[dict[str, object]]:
         summary.append(
             {
                 **row,
-                "variance_percent_in_chamber": _percent(net_here, expected_here),
+                "variance_percent_in_chamber": validation.percent(
+                    net_here, expected_here, digits=2
+                ),
                 "shrinkage_percent_in_chamber": (
-                    _percent(-net_here, expected_here) if net_here < 0 else 0.0
+                    validation.percent(-net_here, expected_here, digits=2) if net_here < 0 else 0.0
                 ),
             }
         )
