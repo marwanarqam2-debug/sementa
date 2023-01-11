@@ -575,7 +575,7 @@ def test_holdings_collectors_and_determiners(store: Store, seeded_ids: dict[str,
 
 
 def test_redetermination_rate_and_revisions(store: Store, seeded_ids: dict[str, int]) -> None:
-    voucher_id = mounted_voucher(store, seeded_ids["accession"])
+    voucher_id = mounted_voucher(store, seeded_ids["accession"], collected_date="2019-08-20")
     determine(store, voucher_id, species="durum", date="2020-01-15")
     determine(store, voucher_id, date="2022-01-15")
     rate = herbarium_reports.redetermination_rate(store)
