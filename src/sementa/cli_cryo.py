@@ -3,7 +3,7 @@
 from sementa import cli_support as cli
 from sementa import cryo, cryo_reports
 
-_COMMANDS = (
+_CRYO_COMMANDS = (
     (
         "store",
         "place material into a cryotank",
@@ -31,7 +31,7 @@ _COMMANDS = (
     ("dashboard", "cryo collection health (exit 1 if attention)"),
 )
 
-_HANDLERS: dict[str, cli.Handler] = {
+_CRYO_HANDLERS: dict[str, cli.Handler] = {
     "store": cli.record(
         cryo.store_unit,
         "code accession_id material_type protocol vessel position stored_date vials"
@@ -51,4 +51,6 @@ _HANDLERS: dict[str, cli.Handler] = {
     "dashboard": cli.dashboard(cryo_reports.cryo_dashboard),
 }
 
-GROUP = cli.Group("cryo", "cryopreservation and in-vitro collections", _COMMANDS, _HANDLERS)
+GROUP = cli.Group(
+    "cryo", "cryopreservation and in-vitro collections", _CRYO_COMMANDS, _CRYO_HANDLERS
+)

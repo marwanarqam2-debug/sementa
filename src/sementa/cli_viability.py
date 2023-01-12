@@ -10,7 +10,7 @@ from sementa import cli_support as cli
 from sementa import viability, viability_analysis, viability_stats
 from sementa.store import Store
 
-_COMMANDS = (
+_VIABILITY_COMMANDS = (
     (
         "record",
         "record a viability test",
@@ -61,7 +61,7 @@ def _sample_size(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return payload, 0
 
 
-_HANDLERS: dict[str, cli.Handler] = {
+_VIABILITY_HANDLERS: dict[str, cli.Handler] = {
     "record": cli.record(
         viability.record_test,
         "lot_id test_date seeds_tested normal_seedlings replicates abnormal_seedlings"
@@ -77,4 +77,4 @@ _HANDLERS: dict[str, cli.Handler] = {
     "sample-size": _sample_size,
 }
 
-GROUP = cli.Group("viability", "viability testing", _COMMANDS, _HANDLERS)
+GROUP = cli.Group("viability", "viability testing", _VIABILITY_COMMANDS, _VIABILITY_HANDLERS)

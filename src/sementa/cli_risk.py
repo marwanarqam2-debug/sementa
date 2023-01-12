@@ -7,7 +7,7 @@ overdue work exist, so contingency review is scriptable.
 from sementa import cli_support as cli
 from sementa import risk
 
-_COMMANDS = (
+_RISK_COMMANDS = (
     (
         "register",
         "register a risk",
@@ -39,7 +39,7 @@ _COMMANDS = (
     ("history", "audit trail for one risk", "risk_id:int"),
 )
 
-_HANDLERS: dict[str, cli.Handler] = {
+_RISK_HANDLERS: dict[str, cli.Handler] = {
     "register": cli.record(
         risk.register_risk,
         "code title category likelihood impact scope_kind scope_id owner"
@@ -61,4 +61,4 @@ _HANDLERS: dict[str, cli.Handler] = {
     "history": cli.answer(risk.risk_history, by="risk_id"),
 }
 
-GROUP = cli.Group("risk", "risk register and contingency planning", _COMMANDS, _HANDLERS)
+GROUP = cli.Group("risk", "risk register and contingency planning", _RISK_COMMANDS, _RISK_HANDLERS)

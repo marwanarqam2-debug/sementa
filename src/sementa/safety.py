@@ -315,7 +315,7 @@ def safety_coverage(store: Store) -> dict[str, object]:
     return {
         "active_accessions": total,
         "with_safety_deposit": covered,
-        "coverage_percent": round(100.0 * covered / total, 1) if total else None,
+        "coverage_percent": validation.percent(covered, total),
         "without_deposit": [str(gap["number"]) for gap in gaps],
     }
 

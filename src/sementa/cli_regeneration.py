@@ -10,7 +10,7 @@ from sementa import cli_support as cli
 from sementa import regeneration, reports
 from sementa.store import Store
 
-_COMMANDS = (
+_REGENERATION_COMMANDS = (
     (
         "plan",
         "plan a grow-out cycle",
@@ -46,7 +46,7 @@ def _harvest(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return regeneration.cycle_summary(store, cycle.id), 0
 
 
-_HANDLERS: dict[str, cli.Handler] = {
+_REGENERATION_HANDLERS: dict[str, cli.Handler] = {
     "plan": cli.record(
         regeneration.plan_cycle,
         "code accession_id source_lot_id reason site isolation_method isolation_distance_m "
@@ -62,4 +62,6 @@ _HANDLERS: dict[str, cli.Handler] = {
     "due": cli.flagged_answer(reports.regeneration_candidates, "low_stock_threshold"),
 }
 
-GROUP = cli.Group("regeneration", "regeneration grow-outs", _COMMANDS, _HANDLERS)
+GROUP = cli.Group(
+    "regeneration", "regeneration grow-outs", _REGENERATION_COMMANDS, _REGENERATION_HANDLERS
+)

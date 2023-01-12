@@ -204,7 +204,7 @@ def chamber_health(
         "setpoint_relative_humidity": chamber.relative_humidity,
         "window_days": window,
         "readings": readings,
-        "in_spec_percent": round(100.0 * in_spec / readings, 1) if readings else None,
+        "in_spec_percent": validation.percent(in_spec, readings),
         "warnings": int(row["warnings"] or 0) if row is not None else 0,
         "criticals": int(row["criticals"] or 0) if row is not None else 0,
         "mean_temperature_c": (

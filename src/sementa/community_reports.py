@@ -105,24 +105,23 @@ def community_dashboard(store: Store, *, today: datetime.date | None = None) -> 
 def loan_ageing(store: Store, *, today: datetime.date | None = None) -> dict[str, object]:
     """Outstanding loans bucketed by how far past due they are."""
     as_of = validation.resolve_today(today)
-    buckets = {"not_due": 0, "1_30_days": 0, "31_90_days": 0, "over_90_days": 0}
-    seeds_at_risk = 0
-    for loan in store.query_dicts(
+    loans = store.query_dicts(
         "SELECT due_date, quantity_seeds - returned_seeds AS outstanding"
         " FROM seed_loans WHERE status = 'outstanding'"
-    ):
-        overdue = (as_of - datetime.date.fromisoformat(str(loan["due_date"]))).days
-        if overdue <= 0:
-            buckets["not_due"] += 1
-        elif overdue <= 30:
-            buckets["1_30_days"] += 1
-        elif overdue <= 90:
-            buckets["31_90_days"] += 1
-        else:
-            buckets["over_90_days"] += 1
-        if overdue > 0:
-            seeds_at_risk += int(str(loan["outstanding"]))
-    return {"as_of": as_of.isoformat(), "buckets": buckets, "seeds_overdue": seeds_at_risk}
+    )
+    overdue_days = [
+        (as_of - datetime.date.fromisoformat(str(loan["due_date"]))).days for loan in loans
+    ]
+    seeds_at_risk = sum(
+        int(str(loan["outstanding"]))
+        for loan, overdue in zip(loans, overdue_days, strict=True)
+        if overdue > 0
+    )
+    return {
+        "as_of": as_of.isoformat(),
+        "buckets": validation.overdue_buckets(overdue_days),
+        "seeds_overdue": seeds_at_risk,
+    }
 
 
 def banks_by_country(store: Store) -> list[dict[str, object]]:

@@ -141,7 +141,7 @@ def viability_distribution(store: Store) -> dict[str, object]:
         "live_lots": total,
         "bands": bands,
         "at_or_above_floor_percent": (
-            round(100.0 * (bands["85_to_95"] + bands["95_plus"]) / total, 1) if total else None
+            validation.percent(bands["85_to_95"] + bands["95_plus"], total)
         ),
     }
 
@@ -201,16 +201,12 @@ def pipeline(store: Store) -> dict[str, object]:
     }
 
 
-def _percent(numerator: int, denominator: int) -> float | None:
-    return round(100.0 * numerator / denominator, 1) if denominator else None
-
-
 def kpi_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[str, object]:
     """Coverage KPIs against stated targets; misses flag attention."""
     active = store.count("accessions", "status = 'active'")
     live_lots = store.count("seed_lots", "status IN ('available','reserved')")
     measured: dict[str, float | None] = {
-        "safety_duplication": _percent(
+        "safety_duplication": validation.percent(
             store.count(
                 "accessions",
                 "status = 'active' AND EXISTS (SELECT 1 FROM safety_deposits"
@@ -218,7 +214,7 @@ def kpi_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[s
             ),
             active,
         ),
-        "viability_tested": _percent(
+        "viability_tested": validation.percent(
             store.count(
                 "seed_lots",
                 "status IN ('available','reserved') AND EXISTS"
@@ -226,7 +222,7 @@ def kpi_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[s
             ),
             live_lots,
         ),
-        "environment_profiled": _percent(
+        "environment_profiled": validation.percent(
             store.count(
                 "accessions",
                 "status = 'active' AND EXISTS (SELECT 1 FROM site_profiles"
@@ -234,7 +230,7 @@ def kpi_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[s
             ),
             active,
         ),
-        "orderable": _percent(
+        "orderable": validation.percent(
             store.count(
                 "accessions",
                 "status = 'active' AND EXISTS (SELECT 1 FROM seed_lots AS lot"
@@ -245,7 +241,7 @@ def kpi_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[s
             ),
             active,
         ),
-        "characterised": _percent(
+        "characterised": validation.percent(
             store.count(
                 "accessions",
                 "status = 'active' AND EXISTS (SELECT 1 FROM"

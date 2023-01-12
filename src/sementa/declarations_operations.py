@@ -1,0 +1,257 @@
+"""Operations-era domain vocabularies, split from declarations.py.
+
+Processing through herbarium vouchers: the closed sets the later
+operations modules draw from. declarations.py re-exports every name
+here, so callers keep one vocabulary home (``declarations.X``) and
+the schema/CLI/validation layers cannot drift from each other.
+"""
+
+from sementa.declarations import REGENERATION_TRANSITIONS
+
+__all__ = [
+    "BASE_MOISTURE_CEILING",
+    "CALIBRATION_RESULTS",
+    "COMMUNITY_BANK_STATUSES",
+    "COMPETENCIES",
+    "COMPETENCY_LEVELS",
+    "COMPETENCY_STATUSES",
+    "COMPLIANCE_STANDARDS",
+    "CRYO_EVENT_KINDS",
+    "CRYO_MATERIAL_TYPES",
+    "CRYO_UNIT_STATUSES",
+    "DETERMINATION_CONFIDENCES",
+    "DETERMINATION_STALE_YEARS",
+    "DRYING_TARGET_MOISTURE",
+    "EQUIPMENT_KINDS",
+    "EQUIPMENT_STATUSES",
+    "FEEDBACK_CONDITIONS",
+    "FEEDBACK_OUTCOMES",
+    "FEEDBACK_STAGES",
+    "LAND_USES",
+    "LONGEVITY_CONFIDENCE_LEVELS",
+    "LONGEVITY_MAX_MONITORING_YEARS",
+    "LONGEVITY_METHODS",
+    "LONGEVITY_THRESHOLD_FRACTION",
+    "MINIMUM_ACCESSION_SEEDS",
+    "PROCESSING_STATUSES",
+    "PROCESSING_STEPS",
+    "PROCESSING_TRANSITIONS",
+    "PROFILE_SOURCES",
+    "RISK_ACTION_STATUSES",
+    "RISK_CATEGORIES",
+    "RISK_SCOPES",
+    "RISK_STATUSES",
+    "SEED_LOAN_PURPOSES",
+    "SEED_LOAN_STATUSES",
+    "SOIL_TYPES",
+    "SYNONYM_KINDS",
+    "TRIAL_PURPOSES",
+    "TRIAL_STATUSES",
+    "TRIAL_TRANSITIONS",
+    "VOUCHER_CONDITIONS",
+    "VOUCHER_LOAN_PURPOSES",
+    "VOUCHER_LOAN_STATUSES",
+    "VOUCHER_STATUSES",
+    "VOUCHER_TYPE_STATUSES",
+]
+
+# Seed processing: cleaning, drying, sorting, treatment, and
+# packaging batches between harvest/intake and storage. Drying has a
+# moisture target because base storage assumes dry seed; cleaning
+# and sorting are judged by purity gain against yield loss.
+PROCESSING_STEPS = ("cleaning", "drying", "sorting", "treatment", "packaging")
+PROCESSING_STATUSES = ("planned", "in_progress", "completed", "failed")
+PROCESSING_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "planned": ("in_progress", "failed"),
+    "in_progress": ("completed", "failed"),
+    "completed": (),
+    "failed": (),
+}
+DRYING_TARGET_MOISTURE = 8.0
+
+# Equipment registry and calibration. Processing batches record
+# equipment by name; the registry gives that name a status and a
+# calibration clock, so a dryer running past its calibration due
+# date is visible before its moisture readings are trusted.
+EQUIPMENT_KINDS = (
+    "dryer",
+    "cleaner",
+    "sorter",
+    "balance",
+    "germinator",
+    "chamber_sensor",
+    "freezer",
+    "other",
+)
+EQUIPMENT_STATUSES = ("active", "maintenance", "retired")
+CALIBRATION_RESULTS = ("pass", "adjusted", "fail")
+
+# A synonym name pointing at the accepted taxon: homotypic (same type
+# specimen), heterotypic (different type, judged same taxon), or a
+# misapplied name used in error for this material.
+SYNONYM_KINDS = ("homotypic", "heterotypic", "misapplied")
+
+# Risk register vocabularies: hazards a seed bank actually plans
+# against, the scope a risk attaches to, and its lifecycle.
+RISK_CATEGORIES = (
+    "equipment_failure",
+    "power_loss",
+    "fire",
+    "flood",
+    "pest",
+    "disease",
+    "funding",
+    "staffing",
+    "permit_lapse",
+    "genetic_erosion",
+    "data_loss",
+    "supply_chain",
+)
+RISK_SCOPES = ("collection", "chamber", "accession", "partner_site", "equipment")
+RISK_STATUSES = ("open", "mitigating", "monitored", "closed")
+RISK_ACTION_STATUSES = ("open", "done", "dropped")
+
+# Origin-environment vocabularies for site profiles. Soil and land
+# use are closed so envelope and coverage reports group cleanly;
+# free-text detail belongs in profile notes.
+SOIL_TYPES = (
+    "clay",
+    "silt",
+    "sand",
+    "loam",
+    "clay_loam",
+    "sandy_loam",
+    "peat",
+    "chalk",
+    "volcanic",
+    "saline",
+    "unknown",
+)
+LAND_USES = (
+    "cropland",
+    "grassland",
+    "forest",
+    "shrubland",
+    "wetland",
+    "desert",
+    "urban",
+    "protected",
+    "fallow",
+    "unknown",
+)
+PROFILE_SOURCES = (
+    "field_observation",
+    "climate_database",
+    "soil_survey",
+    "literature",
+    "estimated",
+)
+
+# Operator competencies: assessed skills tied to operations. Level
+# order matters -- an assessor may sign off others, a trainee may
+# only work supervised, and expired assessments stop counting.
+COMPETENCIES = (
+    "viability_testing",
+    "seed_health_testing",
+    "seed_processing",
+    "quarantine_inspection",
+    "distribution_approval",
+    "shipment_dispatch",
+    "chamber_monitoring",
+    "inventory_audit",
+    "regeneration",
+    "equipment_calibration",
+    "data_import",
+)
+COMPETENCY_LEVELS = ("trainee", "competent", "assessor")
+COMPETENCY_STATUSES = ("active", "suspended", "revoked")
+
+# Seed longevity modelling. The viability equation (Ellis & Roberts)
+# describes orthodox seed death in storage as a normal distribution
+# of seed deaths over time: probit viability falls linearly, and
+# sigma is the standard deviation of that distribution in years.
+# The FAO genebank standard sets the regeneration threshold at 85%
+# of initial viability and the monitoring interval at one third of
+# the predicted time to reach it.
+LONGEVITY_METHODS = ("ellis_roberts", "probit_fit", "comparative", "expert")
+LONGEVITY_CONFIDENCE_LEVELS = ("low", "medium", "high")
+LONGEVITY_THRESHOLD_FRACTION = 0.85
+# No monitoring interval is scheduled beyond this horizon however
+# long-lived the lot: chambers, staff, and standards all change
+# inside forty years, so the assessment itself must be revisited.
+LONGEVITY_MAX_MONITORING_YEARS = 40.0
+
+# Cryopreservation: material that cannot survive drying is held at
+# liquid-nitrogen temperature as embryos, shoot tips, dormant buds,
+# pollen, callus, or (for intermediate seed) whole seed. Units are
+# counted in vials; events consume or count them.
+CRYO_MATERIAL_TYPES = ("seed", "embryo", "pollen", "shoot_tip", "callus", "dormant_bud")
+CRYO_UNIT_STATUSES = ("stored", "thawed", "discarded", "lost")
+CRYO_EVENT_KINDS = ("thaw", "viability_check", "inventory", "transfer")
+
+# Community seed bank links: partner banks borrow seed before
+# planting and return seed after harvest, often multiplied.
+COMMUNITY_BANK_STATUSES = ("active", "suspended", "closed")
+SEED_LOAN_STATUSES = ("outstanding", "returned", "written_off")
+SEED_LOAN_PURPOSES = ("planting", "multiplication", "conservation", "education")
+
+# Field trials: one accession, one site, one season, with
+# observations for emergence, flowering, pollinator visitation,
+# seed set, and yield.
+TRIAL_PURPOSES = ("characterization", "evaluation", "regeneration_support")
+TRIAL_STATUSES = ("planned", "sown", "growing", "harvested", "failed", "cancelled")
+# A trial follows the same grow-out lifecycle as a regeneration
+# cycle, so the transition table is shared, not restated.
+TRIAL_TRANSITIONS = REGENERATION_TRANSITIONS
+
+# Genebank standards compliance (FAO operationalisation): the
+# checks each active accession is judged against, the base-storage
+# moisture ceiling, and the minimum live seed quantity.
+COMPLIANCE_STANDARDS = (
+    "base_storage",
+    "cryo_backup",
+    "seed_moisture",
+    "viability",
+    "safety_duplication",
+    "minimum_quantity",
+    "documentation",
+    "regeneration_population",
+)
+BASE_MOISTURE_CEILING = 8.0
+MINIMUM_ACCESSION_SEEDS = 1500
+
+# Distribution feedback: recipient reports in stages after
+# shipment -- arrival condition, growing performance, final use.
+FEEDBACK_STAGES = ("arrival", "growing", "final")
+FEEDBACK_CONDITIONS = ("good", "damaged", "poor", "not_received")
+FEEDBACK_OUTCOMES = (
+    "not_yet_used",
+    "research",
+    "breeding",
+    "conservation",
+    "education",
+    "commercial",
+    "failed",
+)
+
+# Herbarium vouchers: the pressed specimens that anchor an
+# accession's identity. Type status follows the nomenclatural code;
+# a voucher on loan is physically absent, so loan state and voucher
+# status move together and neither is edited independently.
+VOUCHER_STATUSES = ("unmounted", "mounted", "on_loan", "damaged", "lost", "deaccessioned")
+VOUCHER_TYPE_STATUSES = (
+    "none",
+    "holotype",
+    "isotype",
+    "paratype",
+    "lectotype",
+    "neotype",
+    "topotype",
+)
+DETERMINATION_CONFIDENCES = ("certain", "probable", "possible")
+VOUCHER_LOAN_STATUSES = ("out", "returned", "lost")
+VOUCHER_LOAN_PURPOSES = ("identification", "research", "exhibition", "imaging", "exchange")
+VOUCHER_CONDITIONS = ("good", "damaged", "poor", "lost")
+# A determination older than this is stale evidence: taxonomy moves,
+# and a sheet named decades ago may no longer carry the accepted name.
+DETERMINATION_STALE_YEARS = 25

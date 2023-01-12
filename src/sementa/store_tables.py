@@ -65,6 +65,9 @@ KNOWN_TABLES: frozenset[str] = frozenset(
         "field_trials",
         "trial_observations",
         "distribution_feedback",
+        "herbarium_vouchers",
+        "voucher_determinations",
+        "voucher_loans",
     }
 )
 

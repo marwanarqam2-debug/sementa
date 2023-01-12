@@ -11,7 +11,7 @@ _METRIC_FLAGS = (
     " --min-temp-c:float --max-temp-c:float --frost-days:int"
     " --soil-ph:float --aridity-index:float"
 )
-_COMMANDS = (
+_ENVIRONMENT_COMMANDS = (
     (
         "record",
         "record an accession or mission-site environment profile",
@@ -52,7 +52,7 @@ def _show(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return site_environment.profile_for(store, accession_id=args.accession_id).as_dict(), 0
 
 
-_HANDLERS: dict[str, cli.Handler] = {
+_ENVIRONMENT_HANDLERS: dict[str, cli.Handler] = {
     "record": _record,
     "list": cli.listing(site_environment.list_profiles, "soil_type land_use limit offset"),
     "show": _show,
@@ -68,4 +68,6 @@ _HANDLERS: dict[str, cli.Handler] = {
     "dashboard": cli.dashboard(site_environment.environment_dashboard),
 }
 
-GROUP = cli.Group("environment", "origin site environment data", _COMMANDS, _HANDLERS)
+GROUP = cli.Group(
+    "environment", "origin site environment data", _ENVIRONMENT_COMMANDS, _ENVIRONMENT_HANDLERS
+)

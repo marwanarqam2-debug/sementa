@@ -2,6 +2,7 @@ import datetime
 
 import pytest
 
+from sementa import validation
 from sementa.errors import (
     ConflictError,
     ErrorCode,
@@ -210,3 +211,30 @@ def test_round_row_fields_leaves_nulls() -> None:
     rounded = round_row_fields(rows, "mean", "other")
     assert rounded[0] == {"mean": 1.23, "other": None}
     assert rounded[1]["other"] == 3.14
+
+
+def test_percent_not_assessed_on_zero_denominator() -> None:
+    assert validation.percent(1, 4) == 25.0
+    assert validation.percent(0, 10) == 0.0
+    assert validation.percent(3, 0) is None
+    assert validation.percent(1, 3, digits=2) == 33.33
+    assert validation.percent(2, 3) == 66.7
+    assert validation.percent(150, 100) == 150.0
+
+
+def test_overdue_ageing_bands() -> None:
+    assert validation.overdue_bucket(-5) == "not_due"
+    assert validation.overdue_bucket(0) == "not_due"
+    assert validation.overdue_bucket(1) == "1_30_days"
+    assert validation.overdue_bucket(30) == "1_30_days"
+    assert validation.overdue_bucket(31) == "31_90_days"
+    assert validation.overdue_bucket(90) == "31_90_days"
+    assert validation.overdue_bucket(91) == "over_90_days"
+    buckets = validation.overdue_buckets([-1, 10, 45, 200, 200])
+    assert buckets == {
+        "not_due": 1,
+        "1_30_days": 1,
+        "31_90_days": 1,
+        "over_90_days": 2,
+    }
+    assert validation.overdue_buckets([]) == dict.fromkeys(validation.OVERDUE_BUCKETS, 0)

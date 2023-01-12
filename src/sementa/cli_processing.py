@@ -16,7 +16,7 @@ from sementa import cli_support as cli
 from sementa import processing, processing_reports
 from sementa.store import Store
 
-_COMMANDS = (
+_PROCESSING_COMMANDS = (
     (
         "plan",
         "plan a processing batch",
@@ -54,6 +54,9 @@ _COMMANDS = (
     ("equipment", "batches and seed per equipment item"),
     ("matrix", "accessions by furthest completed step"),
     ("replan", "plan a replacement for a failed batch", "batch_id:int --code! --planned-date!"),
+    ("search", "free-text batch search", "--text! ...page"),
+    ("overdue-by-operator", "overdue batches grouped by operator"),
+    ("scores", "per-accession processing completeness", "...limit"),
 )
 
 
@@ -62,7 +65,7 @@ def _queue(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return cli.flagged(rows, when=any(row["overdue"] for row in rows))
 
 
-_HANDLERS: dict[str, cli.Handler] = {
+_PROCESSING_HANDLERS: dict[str, cli.Handler] = {
     "plan": cli.record(
         processing.plan_batch,
         "code accession_id step planned_date input_seeds lot_id"
@@ -97,4 +100,6 @@ _HANDLERS: dict[str, cli.Handler] = {
     "scores": cli.answer(processing.processing_scores, "limit"),
 }
 
-GROUP = cli.Group("processing", "seed processing batches", _COMMANDS, _HANDLERS)
+GROUP = cli.Group(
+    "processing", "seed processing batches", _PROCESSING_COMMANDS, _PROCESSING_HANDLERS
+)

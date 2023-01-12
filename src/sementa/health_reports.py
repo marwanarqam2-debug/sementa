@@ -194,7 +194,7 @@ def coverage_summary(store: Store) -> dict[str, object]:
         "live_lots": live,
         "tested_lots": tested,
         "untested_lots": live - tested,
-        "coverage_percent": round(100.0 * tested / live, 1) if live else None,
+        "coverage_percent": validation.percent(tested, live),
         "untested": untested,
     }
 

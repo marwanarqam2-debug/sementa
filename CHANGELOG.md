@@ -5,6 +5,19 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.34.0] - 2023-12-23
+
+### Added
+
+- Herbarium vouchers (migration 27): specimen sheets per accession with mounting, digitisation by image reference, and condition states; append-only determinations with current-name and accession-mismatch reporting; voucher loans to other institutions settled by return condition, with overdue, ageing, and borrower reporting; coverage, unvouchered, type-specimen, digitisation-backlog, undetermined, and stale-determination reports; Darwin Core voucher export with archive meta.xml/EML, specimen labels, and determination slips; holdings, collector, and determiner analytics, redetermination rate, and overdue-loan recall notices
+- Processing CLI commands search, overdue-by-operator, and scores, whose handlers existed but were unreachable
+
+### Changed
+
+- Operations-era vocabularies split into declarations_operations.py, re-exported from declarations
+- CLI command groups validate at import that spec rows and handlers name exactly the same commands
+- Shared overdue ageing bands, percent calculation, and store table guard; CLI command tables named per group; duplication ceilings ratcheted down (raw 30.85, filtered 17.95, blocks 7)
+
 ## [0.33.0] - 2023-12-23
 
 ### Added

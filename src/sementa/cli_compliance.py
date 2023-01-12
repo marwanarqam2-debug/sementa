@@ -3,7 +3,7 @@
 from sementa import cli_support as cli
 from sementa import compliance
 
-_COMMANDS = (
+_COMPLIANCE_COMMANDS = (
     ("scorecard", "one accession against every standard", "accession_id:int"),
     ("report", "pass rates per standard across the collection"),
     (
@@ -14,11 +14,13 @@ _COMMANDS = (
     ("dashboard", "compliance health (exit 1 if attention)"),
 )
 
-_HANDLERS: dict[str, cli.Handler] = {
+_COMPLIANCE_HANDLERS: dict[str, cli.Handler] = {
     "scorecard": cli.answer(compliance.accession_scorecard, by="accession_id"),
     "report": cli.answer(compliance.compliance_report),
     "gaps": cli.flagged_answer(compliance.compliance_gaps, "standard"),
     "dashboard": cli.dashboard(compliance.compliance_dashboard),
 }
 
-GROUP = cli.Group("compliance", "genebank standards compliance", _COMMANDS, _HANDLERS)
+GROUP = cli.Group(
+    "compliance", "genebank standards compliance", _COMPLIANCE_COMMANDS, _COMPLIANCE_HANDLERS
+)

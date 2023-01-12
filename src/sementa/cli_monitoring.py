@@ -8,7 +8,7 @@ silent sensors without parsing the payload.
 from sementa import cli_support as cli
 from sementa import monitoring
 
-_COMMANDS = (
+_MONITORING_COMMANDS = (
     (
         "record",
         "record a chamber condition reading",
@@ -28,7 +28,7 @@ _COMMANDS = (
 )
 
 
-_HANDLERS: dict[str, cli.Handler] = {
+_MONITORING_HANDLERS: dict[str, cli.Handler] = {
     "record": cli.record(
         monitoring.record_reading,
         "chamber_id recorded_date temperature_c relative_humidity recorded_by notes",
@@ -46,4 +46,6 @@ _HANDLERS: dict[str, cli.Handler] = {
 }
 
 
-GROUP = cli.Group("monitoring", "chamber condition monitoring", _COMMANDS, _HANDLERS)
+GROUP = cli.Group(
+    "monitoring", "chamber condition monitoring", _MONITORING_COMMANDS, _MONITORING_HANDLERS
+)

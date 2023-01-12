@@ -10,7 +10,7 @@ from sementa import cli_support as cli
 from sementa import scheduling
 from sementa.store import Store
 
-_COMMANDS = (
+_SCHEDULE_COMMANDS = (
     ("generate", "materialise due work as tasks", "--horizon-days=90:int"),
     (
         "add",
@@ -42,7 +42,7 @@ def _generate(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return scheduling.generate_tasks(store, horizon_days=args.horizon_days), 0
 
 
-_HANDLERS: dict[str, cli.Handler] = {
+_SCHEDULE_HANDLERS: dict[str, cli.Handler] = {
     "generate": _generate,
     "add": cli.record(scheduling.create_task, "title due_date kind code priority assignee notes"),
     "list": cli.listing(scheduling.list_tasks, "status kind priority assignee limit offset"),
@@ -60,4 +60,4 @@ _HANDLERS: dict[str, cli.Handler] = {
     "capacity": cli.answer(scheduling.capacity_plan, "weeks weekly_capacity"),
 }
 
-GROUP = cli.Group("schedule", "work queue and scheduling", _COMMANDS, _HANDLERS)
+GROUP = cli.Group("schedule", "work queue and scheduling", _SCHEDULE_COMMANDS, _SCHEDULE_HANDLERS)

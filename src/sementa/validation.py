@@ -426,3 +426,39 @@ def round_row_fields(
             if row.get(key) is not None:
                 row[key] = round(float(str(row[key])), digits)
     return rows
+
+
+# Overdue ageing bands shared by every loan-style queue (seed loans,
+# voucher loans): not yet due, then month, quarter, and beyond.
+OVERDUE_BUCKETS = ("not_due", "1_30_days", "31_90_days", "over_90_days")
+
+
+def overdue_bucket(days_overdue: int) -> str:
+    """The ageing band one overdue count falls into."""
+    if days_overdue <= 0:
+        return "not_due"
+    if days_overdue <= 30:
+        return "1_30_days"
+    if days_overdue <= 90:
+        return "31_90_days"
+    return "over_90_days"
+
+
+def overdue_buckets(days: list[int]) -> dict[str, int]:
+    """Ageing-band counts for a list of days-overdue values."""
+    buckets = dict.fromkeys(OVERDUE_BUCKETS, 0)
+    for value in days:
+        buckets[overdue_bucket(value)] += 1
+    return buckets
+
+
+def percent(part: float, whole: float, *, digits: int = 1) -> float | None:
+    """``part`` as a percentage of ``whole``, or None when whole is 0.
+
+    Report percentages share this shape everywhere: a zero
+    denominator means the rate is not assessed, never 0% or 100%,
+    and rounding is stated at the call site.
+    """
+    if not whole:
+        return None
+    return round(100.0 * part / whole, digits)

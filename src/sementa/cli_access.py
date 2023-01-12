@@ -12,7 +12,7 @@ from sementa import access_control
 from sementa import cli_support as cli
 from sementa.store import Store
 
-_COMMANDS = (
+_OPERATOR_COMMANDS = (
     (
         "add",
         "enrol an operator (first must be an admin)",
@@ -45,7 +45,7 @@ def _check(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return cli.flagged(result, when=not result["allowed"])
 
 
-_HANDLERS: dict[str, cli.Handler] = {
+_OPERATOR_HANDLERS: dict[str, cli.Handler] = {
     "add": cli.record(access_control.create_operator, "code name role"),
     "list": cli.listing(access_control.list_operators, "role status limit offset"),
     "show": cli.record(access_control.get_operator_by_code, by="code"),
@@ -57,4 +57,6 @@ _HANDLERS: dict[str, cli.Handler] = {
     "disable-strict": lambda s, a: (access_control.set_strict_actor(s, False), 0),
 }
 
-GROUP = cli.Group("operator", "operators, roles, and strict-actor mode", _COMMANDS, _HANDLERS)
+GROUP = cli.Group(
+    "operator", "operators, roles, and strict-actor mode", _OPERATOR_COMMANDS, _OPERATOR_HANDLERS
+)

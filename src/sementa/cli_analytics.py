@@ -3,7 +3,7 @@
 from sementa import cli_support as cli
 from sementa import collection_analytics
 
-_COMMANDS = (
+_ANALYTICS_COMMANDS = (
     (
         "diversity",
         "richness and evenness across a dimension",
@@ -16,7 +16,7 @@ _COMMANDS = (
     ("kpi", "coverage KPIs against targets (exit 1 if any missed)"),
 )
 
-_HANDLERS: dict[str, cli.Handler] = {
+_ANALYTICS_HANDLERS: dict[str, cli.Handler] = {
     "diversity": cli.answer(collection_analytics.diversity, "by"),
     "growth": cli.answer(collection_analytics.growth, "months"),
     "viability": cli.answer(collection_analytics.viability_distribution),
@@ -25,4 +25,6 @@ _HANDLERS: dict[str, cli.Handler] = {
     "kpi": cli.dashboard(collection_analytics.kpi_dashboard),
 }
 
-GROUP = cli.Group("analytics", "collection analytics and KPIs", _COMMANDS, _HANDLERS)
+GROUP = cli.Group(
+    "analytics", "collection analytics and KPIs", _ANALYTICS_COMMANDS, _ANALYTICS_HANDLERS
+)

@@ -666,3 +666,55 @@ germination more than twenty points below the lot's latest vault
 test -- a transit or handling signal, not a vault one.
 `feedback dashboard` exits 1 while follow-up is due, germination
 gaps exist, or shipments are reported not received.
+
+## Herbarium vouchers
+
+`voucher register --code CODE --accession-id ID` records the pressed
+specimen that anchors an accession's identity: collector and
+collection number, where and when it was gathered, the holding
+herbarium, sheet count, and type status (holotype, isotype, and the
+other nomenclatural kinds). A sheet starts unmounted;
+`voucher mount ID` files it, `voucher digitise ID
+--image-reference REF` attaches the scan that makes it digitised
+(the reference is the digitisation, not a separate flag), and
+`voucher condition ID --condition damaged|lost|deaccessioned`
+records damage or loss -- type material is never deaccessioned.
+`voucher determine ID --determined-by NAME --determination-date
+DATE --genus G --species S` appends a determination: names are
+dated opinions, so re-determination adds a row and the latest one
+is the sheet's current name, never an edit of the old one.
+`voucher show ID` compares that name with the accession's taxon,
+and `voucher accession ID` lists every sheet anchoring one
+accession.
+
+Mounted sheets travel: `voucher lend --code CODE --voucher-id ID
+--borrower-institution NAME --loan-date DATE --due-date DATE`
+sends one out (type specimens do not travel; borrowers work from
+the image), and `voucher return LOAN --returned-date DATE
+--condition good|damaged|poor|lost` settles it, driving the
+sheet's own status from the reported condition. `voucher overdue`
+and `voucher ageing` chase sheets past due, `voucher borrowers`
+ranks institutions by loan history and losses, `voucher coverage`
+and `voucher unvouchered` measure how much of the collection is
+anchored at all, `voucher types` and `voucher backlog` list type
+material and undigitised sheets (types first), and `voucher
+mismatches`, `voucher undetermined`, and `voucher stale` surface
+sheets whose name disagrees with their accession, was never
+determined, or was determined decades ago. `voucher dashboard`
+exits 1 while loans are overdue, names disagree, sheets are
+undetermined, or active accessions lack a voucher.
+`voucher export-dwc` emits every sheet as a Darwin Core
+PreservedSpecimen occurrence (current determination as the
+scientific name, confidence as the identification qualifier, type
+status, collector, and disposition), `voucher label ID` prints the
+paper specimen label, and `voucher slips ID` reconstructs the
+determination slips accumulated on the sheet.
+`voucher holdings`, `voucher collectors`, and `voucher
+determiners` summarise sheets per herbarium, collecting effort per
+collector, and determination work per botanist (including how much
+is revision of earlier names); `voucher redetermination` measures
+how often sheets change name and how long names last, and
+`voucher recalls` drafts the recall letter for each overdue loan,
+escalating past ninety days. `voucher export-meta` and `voucher
+export-eml` produce the Darwin Core Archive descriptor and dataset
+metadata that accompany the occurrence CSV.

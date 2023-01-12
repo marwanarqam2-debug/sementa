@@ -10,7 +10,7 @@ from sementa import cli_support as cli
 from sementa import taxonomy
 from sementa.store import Store
 
-_COMMANDS = (
+_TAXONOMY_COMMANDS = (
     (
         "add-synonym",
         "attach a synonym to its accepted taxon",
@@ -47,7 +47,7 @@ def _resolve(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return cli.flagged(resolved, when=resolved["accepted"] is None)
 
 
-_HANDLERS: dict[str, cli.Handler] = {
+_TAXONOMY_HANDLERS: dict[str, cli.Handler] = {
     "add-synonym": cli.record(
         taxonomy.add_synonym, "taxon_id genus species authority kind source notes"
     ),
@@ -71,4 +71,4 @@ _HANDLERS: dict[str, cli.Handler] = {
     "consistency": cli.flagged_answer(taxonomy.genus_consistency),
 }
 
-GROUP = cli.Group("taxonomy", "synonymy and accepted names", _COMMANDS, _HANDLERS)
+GROUP = cli.Group("taxonomy", "synonymy and accepted names", _TAXONOMY_COMMANDS, _TAXONOMY_HANDLERS)
