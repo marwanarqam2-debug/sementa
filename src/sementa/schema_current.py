@@ -1,6 +1,6 @@
-"""Current-era migrations: longevity through herbarium vouchers.
+"""Current-era migrations: longevity through population monitoring.
 
-Migrations 22-27, split from schema_recent.py by era so no file
+Migrations 22-28, split from schema_recent.py by era so no file
 carries the whole history. Append-only: never edit a released
 migration; corrections are new migrations in schema_current.py
 until it too is split by era.
@@ -276,6 +276,69 @@ CURRENT_MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_determinations_voucher"
             " ON voucher_determinations(voucher_id, determination_date)",
             "CREATE INDEX idx_voucher_loans_due" " ON voucher_loans(status, due_date)",
+        ),
+    ),
+    (
+        28,
+        "monitored populations, censuses, and allele snapshots",
+        (
+            """
+            CREATE TABLE monitored_populations (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                accession_id INTEGER NOT NULL REFERENCES accessions(id),
+                site_name TEXT NOT NULL, country TEXT NOT NULL DEFAULT '',
+                latitude REAL CHECK (latitude BETWEEN -90 AND 90),
+                longitude REAL CHECK (longitude BETWEEN -180 AND 180),
+                established_date TEXT NOT NULL,
+                census_interval_years REAL NOT NULL DEFAULT 5
+                    CHECK (census_interval_years BETWEEN 0.25 AND 50),
+                target_breeding_size INTEGER NOT NULL DEFAULT 50
+                    CHECK (target_breeding_size >= 1),
+                status TEXT NOT NULL DEFAULT 'active'
+                    CHECK (status IN ('active','paused','ended')),
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK ((latitude IS NULL) = (longitude IS NULL))
+            )
+            """,
+            """
+            CREATE TABLE population_censuses (
+                id INTEGER PRIMARY KEY,
+                population_id INTEGER NOT NULL
+                    REFERENCES monitored_populations(id),
+                census_date TEXT NOT NULL,
+                counted_plants INTEGER NOT NULL CHECK (counted_plants >= 0),
+                flowering_plants INTEGER NOT NULL
+                    CHECK (flowering_plants >= 0),
+                seedling_count INTEGER CHECK (seedling_count >= 0),
+                area_m2 REAL CHECK (area_m2 > 0),
+                method TEXT NOT NULL DEFAULT 'full_count'
+                    CHECK (method IN
+                        ('full_count','transect','quadrat','estimate')),
+                observer TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK (flowering_plants <= counted_plants)
+            )
+            """,
+            """
+            CREATE TABLE allele_snapshots (
+                id INTEGER PRIMARY KEY,
+                population_id INTEGER NOT NULL
+                    REFERENCES monitored_populations(id),
+                sample_date TEXT NOT NULL,
+                locus TEXT NOT NULL, allele TEXT NOT NULL,
+                frequency REAL NOT NULL CHECK (frequency BETWEEN 0 AND 1),
+                sample_size INTEGER NOT NULL CHECK (sample_size >= 1),
+                laboratory TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                UNIQUE (population_id, sample_date, locus, allele)
+            )
+            """,
+            "CREATE INDEX idx_populations_accession"
+            " ON monitored_populations(accession_id, status)",
+            "CREATE INDEX idx_censuses_population"
+            " ON population_censuses(population_id, census_date)",
+            "CREATE INDEX idx_snapshots_population"
+            " ON allele_snapshots(population_id, sample_date, locus)",
         ),
     ),
 )
