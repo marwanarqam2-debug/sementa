@@ -32,7 +32,7 @@ _BUNDLE_EXPORTS: dict[str, Callable[[Store], ExportBundle]] = {
 }
 
 
-_COMMANDS = (
+_TRANSFER_COMMANDS = (
     (
         "export",
         "export collection data",
@@ -56,7 +56,7 @@ _COMMANDS = (
 
 
 def add_transfer_commands(subparsers: cli.Subparsers) -> None:
-    cli.add_commands(subparsers, _COMMANDS)
+    cli.add_commands(subparsers, _TRANSFER_COMMANDS)
 
 
 def _export_bundle(store: Store, format_name: str) -> ExportBundle:
