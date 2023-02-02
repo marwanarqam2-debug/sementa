@@ -15,15 +15,9 @@ import math
 from sementa import declarations, validation
 from sementa.accessions import get_accession
 from sementa.errors import RuleRefusedError, ValidationError
-from sementa.records import TimestampedRecord, record_from_row
+from sementa.records import TimestampedRecord
 from sementa.store import Store
-from sementa.store_factories import (
-    make_child_lister,
-    make_code_getter,
-    make_getter,
-    make_lister,
-    transactional,
-)
+from sementa.store_factories import make_child_lister, make_getter, make_lister, transactional
 
 
 class MonitoredPopulation(TimestampedRecord):
@@ -82,9 +76,6 @@ class AlleleSnapshot(TimestampedRecord):
 
 
 get_population = make_getter("monitored_populations", "monitored population", MonitoredPopulation)
-get_population_by_code = make_code_getter(
-    "monitored_populations", "monitored population", MonitoredPopulation
-)
 list_populations = make_lister(
     "monitored_populations",
     MonitoredPopulation,
@@ -95,6 +86,7 @@ list_populations = make_lister(
         "country": "country",
     },
 )
+get_census = make_getter("population_censuses", "population census", PopulationCensus)
 list_censuses = make_child_lister(
     "population_censuses",
     PopulationCensus,
@@ -103,6 +95,7 @@ list_censuses = make_child_lister(
     "population_id",
     "census_date, id",
 )
+get_snapshot = make_getter("allele_snapshots", "allele snapshot", AlleleSnapshot)
 list_snapshots = make_child_lister(
     "allele_snapshots",
     AlleleSnapshot,
@@ -265,8 +258,7 @@ def record_census(
         "monitored_population",
         f"{population.code} counted {counted} plants, {flowering} flowering",
     )
-    row = store.require_row("population census", "population_censuses", census_id)
-    return record_from_row(PopulationCensus, row)
+    return get_census(store, census_id)
 
 
 @transactional
@@ -340,8 +332,7 @@ def record_allele_snapshot(
         "monitored_population",
         f"{population.code} {locus_name}/{allele_name} at {checked_frequency}",
     )
-    row = store.require_row("allele snapshot", "allele_snapshots", snapshot_id)
-    return record_from_row(AlleleSnapshot, row)
+    return get_snapshot(store, snapshot_id)
 
 
 def latest_census(store: Store, population_id: int) -> PopulationCensus | None:

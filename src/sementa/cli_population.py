@@ -1,7 +1,7 @@
 """CLI handlers for population monitoring and genetic drift."""
 
 from sementa import cli_support as cli
-from sementa import population, population_reports
+from sementa import population, population_genetics, population_reports
 
 _POPULATION_COMMANDS = (
     (
@@ -52,6 +52,13 @@ _POPULATION_COMMANDS = (
         "sampling effort to capture a rare allele",
         "--allele-frequency=0.05:float --confidence=0.95:float" " --seeds-per-mother=20:int",
     ),
+    (
+        "feasibility",
+        "can this population supply an adequate collection",
+        "population_id:int --allele-frequency=0.05:float --confidence=0.95:float"
+        " --max-harvest-share-percent=20:float",
+    ),
+    ("he-trend", "heterozygosity trend by regression", "population_id:int"),
     ("dashboard", "population monitoring health (exit 1 if attention)"),
 )
 
@@ -80,16 +87,16 @@ _POPULATION_HANDLERS: dict[str, cli.Handler] = {
     "breeding": cli.answer(population.breeding_assessment, by="population_id"),
     "trend": cli.answer(population_reports.population_trend, by="population_id"),
     "declining": cli.flagged_answer(population_reports.declining_populations),
-    "heterozygosity": cli.answer(population_reports.heterozygosity, by="population_id"),
-    "drift": cli.answer(population_reports.allele_drift, by="population_id"),
-    "richness": cli.answer(population_reports.allelic_richness, by="population_id"),
+    "heterozygosity": cli.answer(population_genetics.heterozygosity, by="population_id"),
+    "drift": cli.answer(population_genetics.allele_drift, by="population_id"),
+    "richness": cli.answer(population_genetics.allelic_richness, by="population_id"),
     "due": cli.flagged_answer(population_reports.census_due),
     "below-target": cli.flagged_answer(population_reports.below_target),
     "risk": cli.answer(population_reports.drift_risk_ranking),
     "recollect": cli.answer(population_reports.recollection_urgency),
     "capture-plan": cli.answer(
         lambda store, allele_frequency, confidence, seeds_per_mother: (
-            population_reports.allele_capture_plan(
+            population_genetics.allele_capture_plan(
                 allele_frequency=allele_frequency,
                 confidence=confidence,
                 seeds_per_mother=seeds_per_mother,
@@ -97,6 +104,12 @@ _POPULATION_HANDLERS: dict[str, cli.Handler] = {
         ),
         "allele_frequency confidence seeds_per_mother",
     ),
+    "feasibility": cli.answer(
+        population_genetics.collection_feasibility,
+        "allele_frequency confidence max_harvest_share_percent",
+        by="population_id",
+    ),
+    "he-trend": cli.answer(population_genetics.heterozygosity_trend, by="population_id"),
     "dashboard": cli.dashboard(population_reports.population_dashboard),
 }
 
