@@ -59,6 +59,7 @@ _POPULATION_COMMANDS = (
         " --max-harvest-share-percent=20:float",
     ),
     ("he-trend", "heterozygosity trend by regression", "population_id:int"),
+    ("briefing", "field-visit briefing for one population", "population_id:int"),
     ("dashboard", "population monitoring health (exit 1 if attention)"),
 )
 
@@ -110,6 +111,7 @@ _POPULATION_HANDLERS: dict[str, cli.Handler] = {
         by="population_id",
     ),
     "he-trend": cli.answer(population_genetics.heterozygosity_trend, by="population_id"),
+    "briefing": cli.answer(population_genetics.field_briefing, by="population_id"),
     "dashboard": cli.dashboard(population_reports.population_dashboard),
 }
 

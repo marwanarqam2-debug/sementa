@@ -10,6 +10,7 @@ import datetime
 import math
 
 from sementa import validation
+from sementa.accessions import get_accession
 from sementa.population import get_population, latest_census, list_snapshots
 from sementa.store import Store
 
@@ -294,3 +295,75 @@ def heterozygosity_trend(store: Store, population_id: int) -> dict[str, object]:
         "fitted_change": round(fitted_change, 4),
         "trend": trend,
     }
+
+
+def field_briefing(store: Store, population_id: int) -> str:
+    """One-page briefing for the next field visit to a population.
+
+    The team travelling to a site needs the last count, the
+    breeding target, what diversity was last measured, and how
+    much seed a recollection should take -- in that order, on one
+    page, without opening the database in the field.
+    """
+    from sementa.population import breeding_assessment, list_censuses
+    from sementa.population_reports import population_trend
+
+    population = get_population(store, population_id)
+    accession = get_accession(store, population.accession_id)
+    censuses = list_censuses(store, population_id)
+    breeding = breeding_assessment(store, population_id)
+    trend = population_trend(store, population_id)
+    he_trend = heterozygosity_trend(store, population_id)
+    feasibility = collection_feasibility(store, population_id)
+    lines = [
+        f"POPULATION {population.code} -- {population.site_name}",
+        f"Accession {accession.number} | Status {population.status}"
+        f" | Census every {population.census_interval_years} year(s)",
+    ]
+    if population.country:
+        lines.append(f"Country {population.country}")
+    if population.latitude is not None and population.longitude is not None:
+        lines.append(f"Coordinates {population.latitude:.5f}, {population.longitude:.5f}")
+    if censuses:
+        latest = censuses[-1]
+        lines.append(
+            f"Last census {latest.census_date.isoformat()}:"
+            f" {latest.counted_plants} plants,"
+            f" {latest.flowering_plants} flowering"
+            f" ({latest.method}, {latest.observer or 'observer unrecorded'})"
+        )
+    else:
+        lines.append("No census recorded yet: this visit sets the baseline.")
+    lines.append(
+        f"Trend {trend['trend']}"
+        + (
+            f" at {trend['annual_change_percent']}% per year"
+            if trend["annual_change_percent"] is not None
+            else ""
+        )
+    )
+    if breeding["assessed"]:
+        lines.append(
+            f"Breeding plants {breeding['breeding_plants']}"
+            f" against target {breeding['target_breeding_size']}"
+            f" ({'met' if breeding['meets_target'] else 'shortfall ' + str(breeding['shortfall'])})"
+        )
+    if he_trend["trend"] != "insufficient_data":
+        lines.append(
+            f"Heterozygosity {he_trend['mean_heterozygosity_first']}"
+            f" -> {he_trend['mean_heterozygosity_latest']}"
+            f" ({he_trend['trend']}, slope {he_trend['slope_per_year']}/year)"
+        )
+    plan = allele_capture_plan()
+    lines.append(
+        f"Recollection: {'feasible' if feasibility['feasible'] else 'not feasible'}"
+        f" -- {feasibility['binding_constraint']}"
+    )
+    lines.append(
+        f"Capture plan: {plan['mothers_needed']} mothers,"
+        f" {plan['seeds_total']} seeds for a {plan['allele_frequency']}"
+        f" allele at {plan['confidence']} confidence"
+    )
+    if population.notes:
+        lines.append(f"Notes: {population.notes}")
+    return "\n".join(lines)

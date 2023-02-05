@@ -397,3 +397,19 @@ def test_heterozygosity_trend_regression(store: Store, seeded_ids: dict[str, int
     snapshot(store, fresh_id, "2025-05-01", "EST-1", "b", 0.45)
     stable = population_genetics.heterozygosity_trend(store, fresh_id)
     assert stable["trend"] == "stable"
+
+
+def test_field_briefing(store: Store, seeded_ids: dict[str, int]) -> None:
+    population_id = seed_declining(store, seeded_ids["accession"])
+    briefing = population_genetics.field_briefing(store, population_id)
+    assert briefing.startswith("POPULATION POP-1 -- Simien foothills")
+    assert "Accession ACC-0001" in briefing
+    assert "Last census 2022-04-15: 120 plants, 40 flowering" in briefing
+    assert "Trend steep_decline" in briefing
+    assert "Breeding plants 40 against target 50 (shortfall 10)" in briefing
+    assert "Heterozygosity 0.62 -> 0.32 (losing_diversity" in briefing
+    assert "Capture plan: 10 mothers, 200 seeds" in briefing
+    fresh_id = make_population(store, seeded_ids["accession"], "POP-FRESH")
+    fresh = population_genetics.field_briefing(store, fresh_id)
+    assert "No census recorded yet" in fresh
+    assert "not feasible" in fresh
