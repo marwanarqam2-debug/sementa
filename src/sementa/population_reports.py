@@ -10,9 +10,9 @@ import datetime
 from sementa import validation
 from sementa.accessions import get_accession
 from sementa.population import (
+    active_populations,
     breeding_assessment,
     list_censuses,
-    list_populations,
 )
 from sementa.population_genetics import (
     allele_capture_plan,
@@ -79,7 +79,7 @@ def population_trend(store: Store, population_id: int) -> dict[str, object]:
 def declining_populations(store: Store) -> list[dict[str, object]]:
     """Active populations in decline or extirpated at last census."""
     rows: list[dict[str, object]] = []
-    for population in list_populations(store, status="active", limit=10000):
+    for population in active_populations(store):
         trend = population_trend(store, population.id)
         if trend["trend"] in ("steep_decline", "declining", "extirpated"):
             rows.append(
@@ -98,7 +98,7 @@ def census_due(store: Store, *, today: datetime.date | None = None) -> list[dict
     """Active populations past their census interval, longest first."""
     as_of = validation.resolve_today(today)
     rows: list[dict[str, object]] = []
-    for population in list_populations(store, status="active", limit=10000):
+    for population in active_populations(store):
         censuses = list_censuses(store, population.id)
         last_visit = censuses[-1].census_date if censuses else population.established_date
         interval_days = population.census_interval_years * 365.25
@@ -122,7 +122,7 @@ def census_due(store: Store, *, today: datetime.date | None = None) -> list[dict
 def below_target(store: Store) -> list[dict[str, object]]:
     """Populations whose latest breeding count misses its target."""
     rows: list[dict[str, object]] = []
-    for population in list_populations(store, status="active", limit=10000):
+    for population in active_populations(store):
         assessment = breeding_assessment(store, population.id)
         if assessment["assessed"] and not assessment["meets_target"]:
             rows.append(
@@ -150,7 +150,7 @@ def drift_risk_ranking(store: Store) -> list[dict[str, object]]:
     term instead of trusting a black box.
     """
     ranking: list[dict[str, object]] = []
-    for population in list_populations(store, status="active", limit=10000):
+    for population in active_populations(store):
         trend = population_trend(store, population.id)
         richness = allelic_richness(store, population.id)
         he_rows = heterozygosity(store, population.id)
@@ -218,7 +218,7 @@ def recollection_urgency(store: Store) -> list[dict[str, object]]:
     reasons are stated so the decision can be argued with.
     """
     rows: list[dict[str, object]] = []
-    for population in list_populations(store, status="active", limit=10000):
+    for population in active_populations(store):
         trend = population_trend(store, population.id)
         breeding = breeding_assessment(store, population.id)
         richness = allelic_richness(store, population.id)

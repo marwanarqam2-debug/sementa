@@ -23,6 +23,16 @@ def make_population(
     return population.establish_population(store, **{**fields, **overrides}).id  # type: ignore[arg-type]
 
 
+@pytest.fixture()
+def population_id(store: Store, seeded_ids: dict[str, int]) -> int:
+    return make_population(store, seeded_ids["accession"])
+
+
+@pytest.fixture()
+def declining_id(store: Store, seeded_ids: dict[str, int]) -> int:
+    return seed_declining(store, seeded_ids["accession"])
+
+
 def census(
     store: Store,
     population_id: int,
@@ -88,8 +98,7 @@ def test_establish_and_status_lifecycle(store: Store, seeded_ids: dict[str, int]
     assert [row.code for row in listed] == ["POP-1"]
 
 
-def test_census_rules_and_derived_values(store: Store, seeded_ids: dict[str, int]) -> None:
-    population_id = make_population(store, seeded_ids["accession"])
+def test_census_rules_and_derived_values(store: Store, population_id: int) -> None:
     first = census(store, population_id, "2016-04-15", 400, 240, seedling_count=90, area_m2=2000.0)
     assert first.flowering_share_percent == 60.0  # type: ignore[attr-defined]
     assert first.density_per_100m2 == 20.0  # type: ignore[attr-defined]
@@ -107,8 +116,7 @@ def test_census_rules_and_derived_values(store: Store, seeded_ids: dict[str, int
     assert [row.counted_plants for row in history] == [400, 0]
 
 
-def test_census_refused_when_paused(store: Store, seeded_ids: dict[str, int]) -> None:
-    population_id = make_population(store, seeded_ids["accession"])
+def test_census_refused_when_paused(store: Store, population_id: int) -> None:
     population.set_population_status(store, population_id, status="paused", reason="conflict")
     with pytest.raises(RuleRefusedError, match="requires active"):
         census(store, population_id, "2026-04-15", 100, 50)
@@ -116,8 +124,7 @@ def test_census_refused_when_paused(store: Store, seeded_ids: dict[str, int]) ->
         snapshot(store, population_id, "2026-04-15", "EST-1", "a", 0.5)
 
 
-def test_allele_snapshot_frequency_rules(store: Store, seeded_ids: dict[str, int]) -> None:
-    population_id = make_population(store, seeded_ids["accession"])
+def test_allele_snapshot_frequency_rules(store: Store, population_id: int) -> None:
     snapshot(store, population_id, "2016-05-01", "EST-1", "a", 0.6)
     snapshot(store, population_id, "2016-05-01", "EST-1", "b", 0.4)
     with pytest.raises(RuleRefusedError, match="already recorded"):
@@ -144,8 +151,8 @@ def seed_declining(store: Store, accession_id: int) -> int:
     return population_id
 
 
-def test_trend_and_breeding_assessment(store: Store, seeded_ids: dict[str, int]) -> None:
-    population_id = seed_declining(store, seeded_ids["accession"])
+def test_trend_and_breeding_assessment(store: Store, declining_id: int) -> None:
+    population_id = declining_id
     trend = population_reports.population_trend(store, population_id)
     assert trend["trend"] == "steep_decline"
     assert trend["change_plants"] == -280
@@ -182,8 +189,8 @@ def test_trend_edge_cases(store: Store, seeded_ids: dict[str, int]) -> None:
     assert population_reports.population_trend(store, growing_id)["trend"] == "growing"
 
 
-def test_heterozygosity_drift_and_richness(store: Store, seeded_ids: dict[str, int]) -> None:
-    population_id = seed_declining(store, seeded_ids["accession"])
+def test_heterozygosity_drift_and_richness(store: Store, declining_id: int) -> None:
+    population_id = declining_id
     he = population_genetics.heterozygosity(store, population_id)
     assert len(he) == 2
     assert he[0]["expected_heterozygosity"] == 0.62
@@ -350,8 +357,7 @@ def test_recollection_urgency(store: Store, seeded_ids: dict[str, int]) -> None:
     assert rows[1]["urgency_score"] == 0
 
 
-def test_collection_feasibility(store: Store, seeded_ids: dict[str, int]) -> None:
-    population_id = make_population(store, seeded_ids["accession"])
+def test_collection_feasibility(store: Store, population_id: int) -> None:
     unknown = population_genetics.collection_feasibility(store, population_id)
     assert unknown["feasible"] is False
     assert "no census" in str(unknown["binding_constraint"])
@@ -380,8 +386,10 @@ def test_collection_feasibility(store: Store, seeded_ids: dict[str, int]) -> Non
         )
 
 
-def test_heterozygosity_trend_regression(store: Store, seeded_ids: dict[str, int]) -> None:
-    population_id = seed_declining(store, seeded_ids["accession"])
+def test_heterozygosity_trend_regression(
+    store: Store, seeded_ids: dict[str, int], declining_id: int
+) -> None:
+    population_id = declining_id
     trend = population_genetics.heterozygosity_trend(store, population_id)
     assert trend["samplings"] == 2
     assert trend["mean_heterozygosity_first"] == 0.62
@@ -399,8 +407,8 @@ def test_heterozygosity_trend_regression(store: Store, seeded_ids: dict[str, int
     assert stable["trend"] == "stable"
 
 
-def test_field_briefing(store: Store, seeded_ids: dict[str, int]) -> None:
-    population_id = seed_declining(store, seeded_ids["accession"])
+def test_field_briefing(store: Store, seeded_ids: dict[str, int], declining_id: int) -> None:
+    population_id = declining_id
     briefing = population_genetics.field_briefing(store, population_id)
     assert briefing.startswith("POPULATION POP-1 -- Simien foothills")
     assert "Accession ACC-0001" in briefing
@@ -413,3 +421,83 @@ def test_field_briefing(store: Store, seeded_ids: dict[str, int]) -> None:
     fresh = population_genetics.field_briefing(store, fresh_id)
     assert "No census recorded yet" in fresh
     assert "not feasible" in fresh
+
+
+def test_temporal_effective_size(
+    store: Store, seeded_ids: dict[str, int], declining_id: int
+) -> None:
+    population_id = declining_id
+    estimate = population_genetics.temporal_effective_size(store, population_id)
+    assert estimate["estimated"] is True
+    assert estimate["alleles_compared"] == 3
+    assert estimate["generations_between"] == 10.0
+    ne = float(str(estimate["effective_population_size"]))
+    assert 5 < ne < 60
+    assert "inbreeding" in str(estimate["interpretation"]) or "50 bound" in str(
+        estimate["interpretation"]
+    )
+    perennial = population_genetics.temporal_effective_size(
+        store, population_id, generation_years=5.0
+    )
+    assert perennial["generations_between"] == 2.0
+    assert float(str(perennial["effective_population_size"])) < ne
+    fresh_id = make_population(store, seeded_ids["accession"], "POP-FRESH")
+    missing = population_genetics.temporal_effective_size(store, fresh_id)
+    assert missing["estimated"] is False
+    snapshot(store, fresh_id, "2020-05-01", "EST-1", "a", 1.0)
+    snapshot(store, fresh_id, "2025-05-01", "EST-1", "a", 1.0)
+    fixed = population_genetics.temporal_effective_size(store, fresh_id)
+    assert fixed["estimated"] is False
+    assert "fixed" in str(fixed["reason"])
+    with pytest.raises(ValidationError, match="generation_years"):
+        population_genetics.temporal_effective_size(store, population_id, generation_years=0.0)
+
+
+def test_active_populations_and_briefing_cli(
+    store: Store, seeded_ids: dict[str, int], db: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from conftest import seed_cli_accession
+
+    active_id = make_population(store, seeded_ids["accession"], "POP-ACTIVE")
+    paused_id = make_population(store, seeded_ids["accession"], "POP-PAUSED")
+    population.set_population_status(store, paused_id, status="paused", reason="access")
+    assert [row.id for row in population.active_populations(store)] == [active_id]
+    seed_cli_accession(db)
+    run_ok_line(
+        db,
+        "population establish --code POP-1 --accession-id 1"
+        " --site-name Simien --established-date 2016-04-01",
+    )
+    code, payload = run_json_line(db, capsys, "population briefing 1")
+    assert code == 0
+    assert "POPULATION POP-1" in str(payload)
+    code, payload = run_json_line(db, capsys, "population capture-plan")
+    assert payload["mothers_needed"] == 10  # type: ignore[index]
+    code, payload = run_json_line(db, capsys, "population feasibility 1")
+    assert payload["feasible"] is False  # type: ignore[index]
+    code, payload = run_json_line(db, capsys, "population ne 1")
+    assert payload["estimated"] is False  # type: ignore[index]
+    code, payload = run_json_line(db, capsys, "population he-trend 1")
+    assert payload["trend"] == "insufficient_data"  # type: ignore[index]
+    code, payload = run_json_line(db, capsys, "population recollect")
+    assert payload[0]["recommendation"] == "monitor"  # type: ignore[index]
+
+
+def test_sampling_design_follows_evidence(
+    store: Store, seeded_ids: dict[str, int], declining_id: int
+) -> None:
+    design = population_genetics.sampling_design(store, declining_id)
+    assert design["purpose"] == "confirm allele loss"
+    assert design["individuals_recommended"] == 40
+    assert "capped at 40 flowering" in str(design["reasoning"])
+    fresh_id = make_population(store, seeded_ids["accession"], "POP-FRESH")
+    baseline = population_genetics.sampling_design(store, fresh_id)
+    assert baseline["purpose"] == "baseline survey"
+    assert baseline["loci_recommended"] == 20
+    stable_id = make_population(store, seeded_ids["accession"], "POP-STABLE")
+    census(store, stable_id, "2026-04-15", 300, 200)
+    snapshot(store, stable_id, "2020-05-01", "EST-1", "a", 0.5)
+    snapshot(store, stable_id, "2025-05-01", "EST-1", "a", 0.52)
+    routine = population_genetics.sampling_design(store, stable_id)
+    assert routine["purpose"] == "routine resampling"
+    assert routine["individuals_recommended"] == 40

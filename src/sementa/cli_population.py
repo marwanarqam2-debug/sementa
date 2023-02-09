@@ -60,6 +60,12 @@ _POPULATION_COMMANDS = (
     ),
     ("he-trend", "heterozygosity trend by regression", "population_id:int"),
     ("briefing", "field-visit briefing for one population", "population_id:int"),
+    (
+        "ne",
+        "temporal-method effective population size",
+        "population_id:int --generation-years=1:float",
+    ),
+    ("sampling-design", "next genetic sampling design", "population_id:int"),
     ("dashboard", "population monitoring health (exit 1 if attention)"),
 )
 
@@ -112,6 +118,12 @@ _POPULATION_HANDLERS: dict[str, cli.Handler] = {
     ),
     "he-trend": cli.answer(population_genetics.heterozygosity_trend, by="population_id"),
     "briefing": cli.answer(population_genetics.field_briefing, by="population_id"),
+    "ne": cli.answer(
+        population_genetics.temporal_effective_size,
+        "generation_years",
+        by="population_id",
+    ),
+    "sampling-design": cli.answer(population_genetics.sampling_design, by="population_id"),
     "dashboard": cli.dashboard(population_reports.population_dashboard),
 }
 

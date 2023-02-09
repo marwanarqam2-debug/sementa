@@ -367,3 +367,132 @@ def field_briefing(store: Store, population_id: int) -> str:
     if population.notes:
         lines.append(f"Notes: {population.notes}")
     return "\n".join(lines)
+
+
+def temporal_effective_size(
+    store: Store, population_id: int, *, generation_years: float = 1.0
+) -> dict[str, object]:
+    """Effective population size from allele-frequency change.
+
+    The temporal method (Waples) estimates Ne from the standardised
+    variance of allele-frequency change between two samplings:
+    F = mean over alleles of (p1-p0)^2 / (p_bar (1-p_bar)), corrected
+    for sampling error at both ends, and Ne = t / (2F) for t
+    generations between samples. It needs no pedigree and no census
+    -- the drift itself is the measurement -- but it is noisy with
+    few alleles, so the allele count travels with the estimate.
+    """
+    generation = validation.require_number(
+        "generation_years", generation_years, minimum=0.1, maximum=100.0
+    )
+    snapshots = list_snapshots(store, population_id)
+    dates = sorted({snapshot.sample_date for snapshot in snapshots})
+    if len(dates) < 2:
+        return {
+            "population_id": population_id,
+            "estimated": False,
+            "reason": "needs allele snapshots on two dates",
+        }
+    first_date, latest_date = dates[0], dates[-1]
+    first = {(s.locus, s.allele): s for s in snapshots if s.sample_date == first_date}
+    latest = {(s.locus, s.allele): s for s in snapshots if s.sample_date == latest_date}
+    shared = sorted(set(first) & set(latest))
+    if not shared:
+        return {
+            "population_id": population_id,
+            "estimated": False,
+            "reason": "no allele sampled on both dates",
+        }
+    terms: list[float] = []
+    sample_correction = 0.0
+    for key in shared:
+        p0 = first[key].frequency
+        p1 = latest[key].frequency
+        p_bar = (p0 + p1) / 2
+        if p_bar in (0.0, 1.0):
+            continue
+        terms.append((p1 - p0) ** 2 / (p_bar * (1 - p_bar)))
+        sample_correction += 1 / first[key].sample_size + 1 / latest[key].sample_size
+    if not terms:
+        return {
+            "population_id": population_id,
+            "estimated": False,
+            "reason": "all shared alleles fixed or absent",
+        }
+    standardised_variance = sum(terms) / len(terms)
+    corrected = standardised_variance - sample_correction / len(terms)
+    generations = (latest_date - first_date).days / 365.25 / generation
+    estimate = generations / (2 * corrected) if corrected > 0 else None
+    return {
+        "population_id": population_id,
+        "estimated": estimate is not None,
+        "first_sample": first_date.isoformat(),
+        "latest_sample": latest_date.isoformat(),
+        "generations_between": round(generations, 2),
+        "alleles_compared": len(terms),
+        "standardised_variance": round(standardised_variance, 5),
+        "sampling_correction": round(sample_correction / len(terms), 5),
+        "effective_population_size": round(estimate, 1) if estimate else None,
+        "interpretation": (
+            "drift too weak to estimate Ne from these samples"
+            if estimate is None
+            else "Ne below 50: short-term inbreeding risk"
+            if estimate < 50
+            else "Ne at or above the short-term 50 bound"
+        ),
+    }
+
+
+def sampling_design(store: Store, population_id: int) -> dict[str, object]:
+    """Next genetic sampling design for one population.
+
+    Sampling effort should follow what is already known: a
+    population with no snapshots needs a broad first survey, one
+    losing alleles needs denser resampling of the loci that
+    changed, and one stable across samplings can be sampled
+    lightly and rarely. The design states loci, individuals, and
+    interval with the reasoning attached to each number.
+    """
+    population = get_population(store, population_id)
+    snapshots = list_snapshots(store, population_id)
+    drift = allele_drift(store, population_id)
+    changing_loci = sorted({str(row["locus"]) for row in drift if row["large_shift"]})
+    lost_loci = sorted({str(row["locus"]) for row in drift if row["lost"]})
+    census = latest_census(store, population_id)
+    flowering = census.flowering_plants if census else None
+    if not snapshots:
+        design = {
+            "purpose": "baseline survey",
+            "loci_recommended": 20,
+            "individuals_recommended": 50,
+            "interval_years": population.census_interval_years,
+            "reasoning": "no allele data yet; breadth first, depth later",
+        }
+    elif lost_loci:
+        design = {
+            "purpose": "confirm allele loss",
+            "loci_recommended": max(20, len(changing_loci) * 4),
+            "individuals_recommended": 80,
+            "interval_years": min(2.0, population.census_interval_years),
+            "reasoning": f"alleles lost at {', '.join(lost_loci)}; resample densely",
+        }
+    elif changing_loci:
+        design = {
+            "purpose": "track shifting loci",
+            "loci_recommended": max(12, len(changing_loci) * 3),
+            "individuals_recommended": 60,
+            "interval_years": min(3.0, population.census_interval_years),
+            "reasoning": f"large shifts at {', '.join(changing_loci)}",
+        }
+    else:
+        design = {
+            "purpose": "routine resampling",
+            "loci_recommended": 12,
+            "individuals_recommended": 40,
+            "interval_years": population.census_interval_years,
+            "reasoning": "frequencies stable across samplings",
+        }
+    if flowering is not None and int(str(design["individuals_recommended"])) > flowering:
+        design["individuals_recommended"] = flowering
+        design["reasoning"] = str(design["reasoning"]) + f"; capped at {flowering} flowering plants"
+    return {"population_code": population.code, **design}

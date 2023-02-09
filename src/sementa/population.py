@@ -391,3 +391,12 @@ def population_summary(store: Store, population_id: int) -> dict[str, object]:
         "loci_sampled": sorted({snapshot.locus for snapshot in snapshots}),
         "breeding": breeding_assessment(store, population_id),
     }
+
+
+def active_populations(store: Store) -> list[MonitoredPopulation]:
+    """Every population under active monitoring, code order.
+
+    Reports iterate this set repeatedly; naming it once keeps the
+    status filter and the pagination ceiling in one place.
+    """
+    return list_populations(store, status="active", limit=10000)
