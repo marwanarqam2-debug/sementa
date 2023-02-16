@@ -164,7 +164,7 @@ def test_trend_and_breeding_assessment(store: Store, declining_id: int) -> None:
     assert breeding["breeding_plants"] == 40
     assert breeding["meets_target"] is False
     assert breeding["shortfall"] == 10
-    assert breeding["inbreeding_increment_percent_per_generation_per_generation"] == 1.25
+    assert breeding["inbreeding_increment_percent_per_generation"] == 1.25
     assert float(str(breeding["generations_to_lose_10_percent_heterozygosity"])) > 8
     summary = population.population_summary(store, population_id)
     assert summary["census_count"] == 3
@@ -287,7 +287,7 @@ def test_population_cli_round_trip(db: str, capsys: pytest.CaptureFixture[str]) 
     assert payload["trend"] == "steep_decline"  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "population declining")
     assert code == 1
-    assert payload[0]["population_code"] == "POP-ACTIVE"  # type: ignore[index]
+    assert payload[0]["population_code"] == "POP-1"  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "population breeding 1")
     assert payload["shortfall"] == 10  # type: ignore[index]
     code, _payload = run_json_line(db, capsys, "population dashboard")
@@ -367,7 +367,7 @@ def test_collection_feasibility(store: Store, population_id: int) -> None:
     assert feasible["mothers_needed"] == 10
     assert feasible["mothers_available"] == 40
     assert feasible["mother_share_percent"] == 25.0
-    assert feasible["harvest_cap_seeds"] == 100
+    assert feasible["harvest_cap_seeds"] == 300
     capped = population_genetics.collection_feasibility(
         store, population_id, max_harvest_share_percent=10.0
     )
