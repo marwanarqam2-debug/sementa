@@ -287,7 +287,7 @@ def test_population_cli_round_trip(db: str, capsys: pytest.CaptureFixture[str]) 
     assert payload["trend"] == "steep_decline"  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "population declining")
     assert code == 1
-    assert payload[0]["population_code"] == "POP-1"  # type: ignore[index]
+    assert payload[0]["population_code"] == "POP-ACTIVE"  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "population breeding 1")
     assert payload["shortfall"] == 10  # type: ignore[index]
     code, _payload = run_json_line(db, capsys, "population dashboard")
@@ -361,7 +361,7 @@ def test_collection_feasibility(store: Store, population_id: int) -> None:
     unknown = population_genetics.collection_feasibility(store, population_id)
     assert unknown["feasible"] is False
     assert "no census" in str(unknown["binding_constraint"])
-    census(store, population_id, "2026-04-15", 120, 40, seedling_count=500)
+    census(store, population_id, "2026-04-15", 120, 40, seedling_count=1500)
     feasible = population_genetics.collection_feasibility(store, population_id)
     assert feasible["feasible"] is True
     assert feasible["mothers_needed"] == 10
@@ -456,28 +456,25 @@ def test_temporal_effective_size(
 def test_active_populations_and_briefing_cli(
     store: Store, seeded_ids: dict[str, int], db: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from conftest import seed_cli_accession
-
     active_id = make_population(store, seeded_ids["accession"], "POP-ACTIVE")
     paused_id = make_population(store, seeded_ids["accession"], "POP-PAUSED")
     population.set_population_status(store, paused_id, status="paused", reason="access")
     assert [row.id for row in population.active_populations(store)] == [active_id]
-    seed_cli_accession(db)
     run_ok_line(
         db,
-        "population establish --code POP-1 --accession-id 1"
+        f"population establish --code POP-CLI --accession-id {seeded_ids['accession']}"
         " --site-name Simien --established-date 2016-04-01",
     )
-    code, payload = run_json_line(db, capsys, "population briefing 1")
+    code, payload = run_json_line(db, capsys, "population briefing 3")
     assert code == 0
-    assert "POPULATION POP-1" in str(payload)
+    assert "POPULATION POP-CLI" in str(payload)
     code, payload = run_json_line(db, capsys, "population capture-plan")
     assert payload["mothers_needed"] == 10  # type: ignore[index]
-    code, payload = run_json_line(db, capsys, "population feasibility 1")
+    code, payload = run_json_line(db, capsys, "population feasibility 3")
     assert payload["feasible"] is False  # type: ignore[index]
-    code, payload = run_json_line(db, capsys, "population ne 1")
+    code, payload = run_json_line(db, capsys, "population ne 3")
     assert payload["estimated"] is False  # type: ignore[index]
-    code, payload = run_json_line(db, capsys, "population he-trend 1")
+    code, payload = run_json_line(db, capsys, "population he-trend 3")
     assert payload["trend"] == "insufficient_data"  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "population recollect")
     assert payload[0]["recommendation"] == "monitor"  # type: ignore[index]
@@ -501,3 +498,49 @@ def test_sampling_design_follows_evidence(
     routine = population_genetics.sampling_design(store, stable_id)
     assert routine["purpose"] == "routine resampling"
     assert routine["individuals_recommended"] == 40
+
+
+def test_trend_method_comparability(store: Store, population_id: int) -> None:
+    census(store, population_id, "2016-04-15", 400, 240)
+    census(store, population_id, "2026-04-15", 200, 100, method="estimate")
+    trend = population_reports.population_trend(store, population_id)
+    assert trend["methods_used"] == ["estimate", "full_count"]
+    assert trend["method_comparable"] is False
+    assert "indicative" in str(trend["comparability_note"])
+    other_id = make_population(store, 1, "POP-TRANSECT")
+    census(store, other_id, "2016-04-15", 400, 240, method="transect")
+    census(store, other_id, "2026-04-15", 380, 220, method="transect")
+    comparable = population_reports.population_trend(store, other_id)
+    assert comparable["method_comparable"] is True
+    assert "like-for-like" in str(comparable["comparability_note"])
+
+
+def test_briefing_coordinates_and_notes(store: Store, seeded_ids: dict[str, int]) -> None:
+    population_id = population.establish_population(
+        store,
+        code="POP-COORD",
+        accession_id=seeded_ids["accession"],
+        site_name="Bale highlands",
+        established_date="2016-04-01",
+        country="ET",
+        latitude=6.75,
+        longitude=39.75,
+        notes="grazing pressure rising",
+    ).id
+    briefing = population_genetics.field_briefing(store, population_id)
+    assert "Country ET" in briefing
+    assert "Coordinates 6.75000, 39.75000" in briefing
+    assert "Notes: grazing pressure rising" in briefing
+    assert "Trend insufficient_data" in briefing
+
+
+def test_capture_plan_confidence_curve() -> None:
+    ninety = population_genetics.allele_capture_plan(confidence=0.90)
+    ninety_five = population_genetics.allele_capture_plan(confidence=0.95)
+    ninety_nine = population_genetics.allele_capture_plan(confidence=0.99)
+    assert ninety["gametes_needed"] < ninety_five["gametes_needed"]  # type: ignore[operator]
+    assert ninety_five["gametes_needed"] < ninety_nine["gametes_needed"]  # type: ignore[operator]
+    rare = population_genetics.allele_capture_plan(allele_frequency=0.01)
+    assert rare["mothers_needed"] > ninety_five["mothers_needed"]  # type: ignore[operator]
+    common = population_genetics.allele_capture_plan(allele_frequency=0.20)
+    assert common["seeds_total"] < ninety_five["seeds_total"]  # type: ignore[operator]

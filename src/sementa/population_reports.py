@@ -10,6 +10,7 @@ import datetime
 from sementa import validation
 from sementa.accessions import get_accession
 from sementa.population import (
+    PopulationCensus,
     active_populations,
     breeding_assessment,
     list_censuses,
@@ -73,7 +74,28 @@ def population_trend(store: Store, population_id: int) -> dict[str, object]:
         "annual_change_percent": annual,
         "trend": trend,
         "flowering_trend": [census.flowering_plants for census in censuses],
+        "methods_used": sorted({census.method for census in censuses}),
+        "method_comparable": len({census.method for census in censuses}) == 1,
+        "comparability_note": _comparability_note(censuses),
     }
+
+
+def _comparability_note(censuses: list[PopulationCensus]) -> str:
+    """Whether census methods make the trend like-for-like.
+
+    A full count and a transect estimate of the same population
+    differ by method alone; a trend spanning a method change may
+    be measuring the method, so the report says so instead of
+    letting a steep decline be read at face value.
+    """
+    methods = [census.method for census in censuses]
+    if len(set(methods)) == 1:
+        return f"all censuses by {methods[0]}; trend is like-for-like"
+    if "estimate" in methods:
+        return (
+            "trend spans estimate and counted censuses;" " treat the rate as indicative, not exact"
+        )
+    return f"trend spans methods {', '.join(sorted(set(methods)))}; compare with care"
 
 
 def declining_populations(store: Store) -> list[dict[str, object]]:
