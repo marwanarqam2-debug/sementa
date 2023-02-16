@@ -288,3 +288,61 @@ def recollection_urgency(store: Store) -> list[dict[str, object]]:
         )
     rows.sort(key=lambda row: -int(str(row["urgency_score"])))
     return rows
+
+
+def supplementation_assessment(store: Store, population_id: int) -> dict[str, object]:
+    """Whether ex situ seed should be sown back into this population.
+
+    Supplementation (genetic rescue from the bank's own holdings)
+    is justified when the wild population is both demographically
+    short -- flowering plants below the breeding target -- and
+    genetically eroding, because sowing into a healthy population
+    risks swamping local adaptation for no benefit, while waiting
+    on an eroding one loses alleles the bank already holds. The
+    verdict names which leg of that test failed when it refuses.
+    """
+    from sementa.population import get_population
+    from sementa.population_genetics import heterozygosity_trend
+
+    population = get_population(store, population_id)
+    breeding = breeding_assessment(store, population_id)
+    trend = population_trend(store, population_id)
+    richness = allelic_richness(store, population_id)
+    he_trend = heterozygosity_trend(store, population_id)
+    demographic_shortfall = bool(breeding.get("assessed")) and not breeding.get("meets_target")
+    alleles_lost = int(str(richness.get("alleles_lost", 0)))
+    diversity_eroding = alleles_lost > 0 or he_trend.get("trend") == "losing_diversity"
+    shrinking = trend.get("trend") in {"steep_decline", "declining", "extirpated"}
+    if population.status != "active":
+        verdict = "not_active"
+        rationale = f"population is {population.status}; supplementation needs a live site"
+    elif demographic_shortfall and diversity_eroding:
+        verdict = "supplement_now"
+        rationale = (
+            "breeding plants below target and diversity measurably eroding;"
+            " banked seed can restore both numbers and alleles"
+        )
+    elif demographic_shortfall and shrinking:
+        verdict = "prepare_supplementation"
+        rationale = (
+            "breeding shortfall on a shrinking census, but genetic erosion"
+            " not yet measured; resample alleles before sowing"
+        )
+    elif demographic_shortfall:
+        verdict = "monitor"
+        rationale = "breeding shortfall alone; habitat work before genetic intervention"
+    else:
+        verdict = "no_supplementation"
+        rationale = "breeding target met; avoid swamping local adaptation"
+    return {
+        "population_code": population.code,
+        "verdict": verdict,
+        "rationale": rationale,
+        "demographic_shortfall": demographic_shortfall,
+        "diversity_eroding": diversity_eroding,
+        "alleles_lost": alleles_lost,
+        "census_trend": trend.get("trend"),
+        "heterozygosity_trend": he_trend.get("trend"),
+        "breeding_plants": breeding.get("breeding_plants"),
+        "target_breeding_size": breeding.get("target_breeding_size"),
+    }

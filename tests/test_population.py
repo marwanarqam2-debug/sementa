@@ -164,7 +164,7 @@ def test_trend_and_breeding_assessment(store: Store, declining_id: int) -> None:
     assert breeding["breeding_plants"] == 40
     assert breeding["meets_target"] is False
     assert breeding["shortfall"] == 10
-    assert breeding["inbreeding_increment_percent_per_generation"] == 1.25
+    assert breeding["inbreeding_increment_percent_per_generation_per_generation"] == 1.25
     assert float(str(breeding["generations_to_lose_10_percent_heterozygosity"])) > 8
     summary = population.population_summary(store, population_id)
     assert summary["census_count"] == 3
@@ -544,3 +544,43 @@ def test_capture_plan_confidence_curve() -> None:
     assert rare["mothers_needed"] > ninety_five["mothers_needed"]  # type: ignore[operator]
     common = population_genetics.allele_capture_plan(allele_frequency=0.20)
     assert common["seeds_total"] < ninety_five["seeds_total"]  # type: ignore[operator]
+
+
+def test_breeding_target_generations_to_lose_diversity(store: Store, declining_id: int) -> None:
+    breeding = population.breeding_assessment(store, declining_id)
+    assert breeding["breeding_plants"] == 40
+    assert breeding["inbreeding_increment_percent_per_generation"] == 1.25
+    generations = float(str(breeding["generations_to_lose_10_percent_heterozygosity"]))
+    assert 8.0 < generations < 9.0
+    assert breeding["meets_target"] is False
+    assert breeding["shortfall"] == 10
+
+
+def test_supplementation_assessment(
+    store: Store, seeded_ids: dict[str, int], declining_id: int
+) -> None:
+    verdict = population_reports.supplementation_assessment(store, declining_id)
+    assert verdict["verdict"] == "supplement_now"
+    assert verdict["demographic_shortfall"] is True
+    assert verdict["diversity_eroding"] is True
+    assert int(str(verdict["alleles_lost"])) >= 1
+    healthy_id = make_population(store, seeded_ids["accession"], "POP-HEALTHY")
+    census(store, healthy_id, "2026-04-15", 500, 300)
+    healthy = population_reports.supplementation_assessment(store, healthy_id)
+    assert healthy["verdict"] == "no_supplementation"
+    assert "swamping" in str(healthy["rationale"])
+    paused_id = make_population(store, seeded_ids["accession"], "POP-RESTING")
+    population.set_population_status(store, paused_id, status="paused", reason="access")
+    resting = population_reports.supplementation_assessment(store, paused_id)
+    assert resting["verdict"] == "not_active"
+
+
+def test_supplementation_prepare_branch(store: Store, seeded_ids: dict[str, int]) -> None:
+    shrinking_id = make_population(store, seeded_ids["accession"], "POP-SHRINKING")
+    census(store, shrinking_id, "2016-04-15", 400, 240)
+    census(store, shrinking_id, "2026-04-15", 90, 30)
+    verdict = population_reports.supplementation_assessment(store, shrinking_id)
+    assert verdict["verdict"] == "prepare_supplementation"
+    assert verdict["census_trend"] == "steep_decline"
+    assert verdict["heterozygosity_trend"] == "insufficient_data"
+    assert verdict["breeding_plants"] == 30

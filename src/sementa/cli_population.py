@@ -66,6 +66,7 @@ _POPULATION_COMMANDS = (
         "population_id:int --generation-years=1:float",
     ),
     ("sampling-design", "next genetic sampling design", "population_id:int"),
+    ("supplement", "supplementation (genetic rescue) assessment", "population_id:int"),
     ("dashboard", "population monitoring health (exit 1 if attention)"),
 )
 
@@ -124,6 +125,7 @@ _POPULATION_HANDLERS: dict[str, cli.Handler] = {
         by="population_id",
     ),
     "sampling-design": cli.answer(population_genetics.sampling_design, by="population_id"),
+    "supplement": cli.answer(population_reports.supplementation_assessment, by="population_id"),
     "dashboard": cli.dashboard(population_reports.population_dashboard),
 }
 
