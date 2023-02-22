@@ -718,3 +718,33 @@ how often sheets change name and how long names last, and
 escalating past ninety days. `voucher export-meta` and `voucher
 export-eml` produce the Darwin Core Archive descriptor and dataset
 metadata that accompany the occurrence CSV.
+
+## Population monitoring
+
+`population establish --code CODE --accession-id ID --site-name
+NAME --established-date DATE` begins watching the wild population
+behind an accession, with a census interval and a breeding-size
+target (50 flowering plants by default, the short-term bound of
+the 50/500 rule). `population census ID --census-date DATE
+--counted-plants N --flowering-plants N` records a revisit count
+-- flowering plants are the breeding population drift acts on --
+and `population snapshot ID --sample-date DATE --locus L --allele
+A --frequency F --sample-size N` records allele frequencies,
+which at one locus on one date may be incomplete but never sum
+past one. `population trend ID` compounds census change into an
+annual rate, `population breeding ID` judges flowering count
+against target with the inbreeding increment it implies,
+`population heterozygosity ID`, `population drift ID`, and
+`population richness ID` measure diversity and allele loss from
+the snapshots, `population he-trend ID` regresses heterozygosity
+on time, and `population ne ID` estimates effective population
+size by the temporal method. `population capture-plan` computes
+the mothers and seed needed to capture a rare allele,
+`population feasibility ID` checks that plan against the latest
+census and a harvest cap, `population recollect` ranks
+recollection urgency with reasons, `population sampling-design
+ID` designs the next genetic sampling from the evidence so far,
+and `population briefing ID` prints the one-page field-visit
+briefing. `population declining`, `population due`, and
+`population below-target` are the attention queues;
+`population dashboard` exits 1 while any of them is non-empty.

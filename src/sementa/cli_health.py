@@ -11,7 +11,7 @@ from sementa import cli_support as cli
 from sementa import dormancy, dormancy_reports, health_reports, seed_health
 from sementa.store import Store
 
-_COMMANDS = (
+_SEED_HEALTH_COMMANDS = (
     (
         "record-test",
         "record a seed-health test",
@@ -63,7 +63,7 @@ def _effectiveness(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
     return dormancy.treatment_effectiveness(store, args.treatment_id).as_dict(), 0
 
 
-_HANDLERS: dict[str, cli.Handler] = {
+_SEED_HEALTH_HANDLERS: dict[str, cli.Handler] = {
     "record-test": cli.record(
         seed_health.record_health_test,
         "lot_id test_date organism method seeds_tested infected_seeds result analyst notes",
@@ -93,5 +93,8 @@ _HANDLERS: dict[str, cli.Handler] = {
 }
 
 GROUP = cli.Group(
-    "seed-health", "seed-health testing and dormancy treatments", _COMMANDS, _HANDLERS
+    "seed-health",
+    "seed-health testing and dormancy treatments",
+    _SEED_HEALTH_COMMANDS,
+    _SEED_HEALTH_HANDLERS,
 )

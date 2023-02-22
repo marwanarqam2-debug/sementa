@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.35.0] - 2023-12-23
+
+### Added
+
+- Population monitoring (migration 28): monitored wild populations per accession with census interval and breeding-size target, revisit censuses, and allele-frequency snapshots whose locus frequencies never sum past one; compound census trend, breeding assessment with inbreeding increment, heterozygosity, allele drift and loss, allelic richness, heterozygosity regression, temporal-method effective population size, allele-capture sampling plans, collection feasibility against census and harvest cap, recollection urgency, sampling design, and field-visit briefings
+
+### Changed
+
+- Current-era schema migrations (22-28) split into schema_current.py; seed-health and transfer CLI command tables named per group
+
 ## [0.34.0] - 2023-12-23
 
 ### Added

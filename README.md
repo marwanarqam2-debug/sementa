@@ -159,6 +159,11 @@ sementa --db collection.db --actor CUR-1 operator summary
   protection (never lent, never deaccessioned), digitisation
   backlog, voucher loans settled by return condition, and
   name-mismatch, stale-determination, and coverage reporting.
+- Population monitoring: wild populations behind accessions,
+  revisited on a census interval with flowering-plant breeding
+  targets, allele-frequency snapshots, heterozygosity and drift
+  measurement, temporal-method effective size, allele-capture
+  sampling plans, recollection urgency, and field briefings.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

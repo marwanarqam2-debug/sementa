@@ -11,6 +11,7 @@ from sementa.declarations import REGENERATION_TRANSITIONS
 __all__ = [
     "BASE_MOISTURE_CEILING",
     "CALIBRATION_RESULTS",
+    "CENSUS_METHODS",
     "COMMUNITY_BANK_STATUSES",
     "COMPETENCIES",
     "COMPETENCY_LEVELS",
@@ -33,6 +34,7 @@ __all__ = [
     "LONGEVITY_METHODS",
     "LONGEVITY_THRESHOLD_FRACTION",
     "MINIMUM_ACCESSION_SEEDS",
+    "POPULATION_STATUSES",
     "PROCESSING_STATUSES",
     "PROCESSING_STEPS",
     "PROCESSING_TRANSITIONS",
@@ -255,3 +257,10 @@ VOUCHER_CONDITIONS = ("good", "damaged", "poor", "lost")
 # A determination older than this is stale evidence: taxonomy moves,
 # and a sheet named decades ago may no longer carry the accepted name.
 DETERMINATION_STALE_YEARS = 25
+
+
+# Population monitoring: wild populations behind accessions,
+# revisited on a census interval and sampled for allele
+# frequencies so decline and drift are measured, not assumed.
+POPULATION_STATUSES = ("active", "paused", "ended")
+CENSUS_METHODS = ("full_count", "transect", "quadrat", "estimate")
