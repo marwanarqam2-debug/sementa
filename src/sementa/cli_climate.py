@@ -1,0 +1,109 @@
+"""CLI handlers for climate adaptation screening."""
+
+from sementa import cli_support as cli
+from sementa import climate, climate_reports, climate_scoring
+
+_CLIMATE_COMMANDS = (
+    (
+        "protocol-add",
+        "define a stress screening protocol",
+        "--code! --name! --stress-type!@STRESS_TYPES --intensity-value!:float"
+        " --intensity-min!:float --intensity-max!:float --intensity-unit="
+        " --scale-min=0:float --scale-max=100:float"
+        " --scale-direction=higher_is_better@SCREENING_SCALE_DIRECTIONS"
+        " --replicates-expected=3:int --duration-days=30:int ...notes",
+    ),
+    (
+        "protocols",
+        "list screening protocols",
+        "--stress-type@STRESS_TYPES --status@SCREENING_PROTOCOL_STATUSES ...page",
+    ),
+    ("protocol-retire", "withdraw a protocol from new runs", "protocol_id:int ...reason"),
+    (
+        "plan",
+        "plan a screening run for an accession",
+        "--code! --protocol-id!:int --accession-id!:int --planned-date!"
+        " --lot-id:int --control-accession-id:int --applied-intensity:float"
+        " --replicate-count:int"
+        " --environment=growth_chamber@SCREENING_ENVIRONMENTS --operator= ...notes",
+    ),
+    (
+        "runs",
+        "list screening runs",
+        "--accession-id:int --protocol-id:int --status@SCREENING_RUN_STATUSES ...page",
+    ),
+    ("show", "one run with its scores and coverage", "run_id:int"),
+    ("start", "sow a planned run", "run_id:int --started-date"),
+    (
+        "score",
+        "score one replicate trait against its control",
+        "run_id:int --replicate-no!:int --trait!@SCREENING_TRAITS"
+        " --score-value!:float --control-value:float --scored-date! --scorer= ...notes",
+    ),
+    ("scores", "every score on one run", "run_id:int"),
+    ("discard-score", "remove a misread score from a running run", "score_id:int ...reason"),
+    (
+        "complete",
+        "score off a running run, fixing its tolerance index",
+        "run_id:int --finished-date",
+    ),
+    ("fail", "write off a running run", "run_id:int --finished-date ...reason"),
+    ("cancel", "abandon a planned or running run", "run_id:int --finished-date ...reason"),
+    ("accession", "screening history of one accession", "accession_id:int"),
+    ("coverage", "share of active accessions scored, per stress"),
+    (
+        "ranking",
+        "accessions by mean tolerance index for a stress",
+        "stress_type@STRESS_TYPES ...limit",
+    ),
+    ("repeatability", "agreement between repeat screenings", "--stress-type@STRESS_TYPES"),
+    (
+        "gaps",
+        "origin-relevant stresses never screened for (exit 1 if any)",
+        "--stress-type@STRESS_TYPES ...limit",
+    ),
+    ("overdue", "runs past their scoring window (exit 1 if any)"),
+    ("incomplete", "running runs that cannot yet be scored off (exit 1 if any)"),
+    ("usage", "runs and outcomes per protocol"),
+    ("dashboard", "climate screening health (exit 1 if attention)"),
+)
+
+_CLIMATE_HANDLERS: dict[str, cli.Handler] = {
+    "protocol-add": cli.record(
+        climate.create_protocol,
+        "code name stress_type intensity_value intensity_min intensity_max"
+        " intensity_unit scale_min scale_max scale_direction"
+        " replicates_expected duration_days notes",
+    ),
+    "protocols": cli.listing(climate.list_protocols, "stress_type status limit offset"),
+    "protocol-retire": cli.record(climate.retire_protocol, "reason", by="protocol_id"),
+    "plan": cli.record(
+        climate.plan_run,
+        "code protocol_id accession_id planned_date lot_id control_accession_id"
+        " applied_intensity replicate_count environment operator notes",
+    ),
+    "runs": cli.listing(climate.list_runs, "accession_id protocol_id status limit offset"),
+    "show": cli.answer(climate_reports.run_summary, by="run_id"),
+    "start": cli.record(climate.start_run, "started_date", by="run_id"),
+    "score": cli.record(
+        climate_scoring.record_score,
+        "replicate_no trait score_value control_value scored_date scorer notes",
+        by="run_id",
+    ),
+    "scores": cli.listing(climate.list_scores, by="run_id"),
+    "discard-score": cli.record(climate_scoring.discard_score, "reason", by="score_id"),
+    "complete": cli.record(climate_scoring.complete_run, "finished_date", by="run_id"),
+    "fail": cli.record(climate_scoring.fail_run, "reason finished_date", by="run_id"),
+    "cancel": cli.record(climate_scoring.cancel_run, "reason finished_date", by="run_id"),
+    "accession": cli.answer(climate_reports.accession_screening, by="accession_id"),
+    "coverage": cli.answer(climate_reports.screening_coverage),
+    "ranking": cli.answer(climate_reports.tolerance_ranking, "limit", pos="stress_type"),
+    "repeatability": cli.answer(climate_reports.repeatability, "stress_type"),
+    "gaps": cli.flagged_answer(climate_reports.coverage_gaps, "stress_type limit"),
+    "overdue": cli.flagged_answer(climate_reports.overdue_runs),
+    "incomplete": cli.flagged_answer(climate_reports.incomplete_runs),
+    "usage": cli.answer(climate_reports.protocol_usage),
+    "dashboard": cli.dashboard(climate_reports.climate_dashboard),
+}
+
+GROUP = cli.Group("climate", "climate adaptation screening", _CLIMATE_COMMANDS, _CLIMATE_HANDLERS)
