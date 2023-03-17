@@ -17,14 +17,8 @@ from sementa.accessions import require_live_accession
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import get_lot
 from sementa.records import TimestampedRecord
-from sementa.store import (
-    Store,
-    make_child_lister,
-    make_code_getter,
-    make_getter,
-    make_lister,
-    transactional,
-)
+from sementa.store import Store, transactional
+from sementa.store_factories import make_child_lister, make_code_getter, make_getter, make_lister
 
 
 class ScreeningProtocol(TimestampedRecord):

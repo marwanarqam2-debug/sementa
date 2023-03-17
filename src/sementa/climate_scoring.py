@@ -256,8 +256,8 @@ def cancel_run(
     run_id: int,
     *,
     reason: str,
-    finished_date: str | None = None,
     today: datetime.date | None = None,
+    finished_date: str | None = None,
 ) -> ScreeningRun:
     """Abandon a planned or running run before it is scored off."""
     return _close_run(
