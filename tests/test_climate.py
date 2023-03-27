@@ -190,24 +190,10 @@ def test_scoring_lifecycle_and_tolerance_index(store: Store, seeded_ids: dict[st
             scored_date="2026-05-20",
         )
     with pytest.raises(RuleRefusedError, match="predates run RUN-1 sowing"):
-        climate_scoring.record_score(
-            store,
-            run_id,
-            replicate_no=2,
-            trait="survival",
-            score_value=90.0,
-            scored_date="2026-05-01",
-        )
+        score_one(store, run_id, 2, 90.0, scored_date="2026-05-01")
     with pytest.raises(RuleRefusedError, match="no score for replicate"):
         climate_scoring.complete_run(store, run_id, finished_date="2026-05-21")
-    climate_scoring.record_score(
-        store,
-        run_id,
-        replicate_no=2,
-        trait="survival",
-        score_value=90.0,
-        scored_date="2026-05-20",
-    )
+    score_one(store, run_id, 2, 90.0)
     with pytest.raises(RuleRefusedError, match="no control value for replicate 2"):
         climate_scoring.complete_run(store, run_id, finished_date="2026-05-21")
     stray = climate.list_scores(store, run_id)[-1]
@@ -215,15 +201,7 @@ def test_scoring_lifecycle_and_tolerance_index(store: Store, seeded_ids: dict[st
     with pytest.raises(ValidationError, match="reason"):
         climate_scoring.discard_score(store, stray.id, reason=" ")
     climate_scoring.discard_score(store, stray.id, reason="control plot label swapped")
-    climate_scoring.record_score(
-        store,
-        run_id,
-        replicate_no=2,
-        trait="survival",
-        score_value=90.0,
-        control_value=70.0,
-        scored_date="2026-05-20",
-    )
+    score_one(store, run_id, 2, 90.0, control=70.0)
     with pytest.raises(ValidationError, match="predates the last score"):
         climate_scoring.complete_run(store, run_id, finished_date="2026-05-19")
     finished = climate_scoring.complete_run(store, run_id, finished_date="2026-05-21")
