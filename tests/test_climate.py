@@ -3,7 +3,14 @@
 import pytest
 
 from conftest import TODAY, make_accession, run_json_line, run_line, run_ok_line, seed_cli_accession
-from sementa import climate, climate_reports, climate_scoring, lots, site_environment
+from sementa import (
+    climate,
+    climate_analysis,
+    climate_reports,
+    climate_scoring,
+    lots,
+    site_environment,
+)
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.store import Store
 
@@ -21,6 +28,17 @@ def make_protocol(store: Store, code: str = "DRT-40", **overrides: object) -> in
         duration_days=30,
     )
     return climate.create_protocol(store, **{**fields, **overrides}).id  # type: ignore[arg-type]
+
+
+def make_salinity_protocol(store: Store) -> int:
+    return make_protocol(
+        store,
+        "SAL-8",
+        stress_type="salinity",
+        intensity_value=8.0,
+        intensity_min=4.0,
+        intensity_max=12.0,
+    )
 
 
 def plan(
@@ -483,3 +501,85 @@ def test_climate_cli_refusals(db: str) -> None:
         )
         == 2
     )
+
+
+def test_dose_response_slope_and_crossing(store: Store, seeded_ids: dict[str, int]) -> None:
+    protocol_id = make_protocol(store)
+    accession_id = seeded_ids["accession"]
+    for code, intensity, pairs in (
+        ("RUN-LOW", 25.0, [(95.0, 70.0), (95.0, 70.0)]),
+        ("RUN-MID", 40.0, [(80.0, 70.0), (80.0, 70.0)]),
+        ("RUN-HIGH", 55.0, [(65.0, 70.0), (65.0, 70.0)]),
+    ):
+        run_id = growing_run(store, protocol_id, accession_id, code, applied_intensity=intensity)
+        score_pair(store, run_id, pairs)
+        climate_scoring.complete_run(store, run_id, finished_date="2026-05-21")
+    response = climate_analysis.dose_response(store, accession_id, "drought")
+    assert response["fitted"] is True
+    assert response["scored_runs"] == 3
+    assert float(str(response["slope_per_unit"])) == -1.0
+    assert response["sensitive_crossing_intensity"] == 60.0
+    assert response["crossing_within_fitted_range"] is False
+    assert "extrapolation" in str(response["interpretation"])
+    single = climate_analysis.dose_response(store, accession_id, "frost")
+    assert single["fitted"] is False
+    assert "two intensities" in str(single["reason"])
+
+
+def test_accession_climate_profile_and_discrimination(
+    store: Store, seeded_ids: dict[str, int]
+) -> None:
+    drought_id = make_protocol(store)
+    salinity_id = make_salinity_protocol(store)
+    accession_id = seeded_ids["accession"]
+    scored_run(store, drought_id, accession_id, "RUN-D", [(90.0, 70.0), (90.0, 70.0)])
+    scored_run(store, salinity_id, accession_id, "RUN-S", [(50.0, 70.0), (50.0, 70.0)])
+    profile = climate_analysis.accession_climate_profile(store, accession_id)
+    assert profile["stresses_screened"] == 2
+    assert profile["stresses_tolerant"] == 1
+    assert profile["stresses_sensitive"] == 1
+    assert profile["weakest_stress"] == "salinity"
+    assert profile["classification"] == "stress_specific"
+    other_id = second_accession(store, seeded_ids)
+    empty = climate_analysis.accession_climate_profile(store, other_id)
+    assert empty["classification"] == "unscreened"
+    assert empty["weakest_stress"] is None
+    discrimination = climate_analysis.protocol_discrimination(store)
+    assert {row["protocol_code"] for row in discrimination} == {"DRT-40", "SAL-8"}
+    assert all(row["accessions_screened"] == 1 for row in discrimination)
+
+
+def test_trait_contributions(store: Store, seeded_ids: dict[str, int]) -> None:
+    protocol_id = make_protocol(store)
+    run_id = growing_run(store, protocol_id, seeded_ids["accession"])
+    score_pair(store, run_id, [(90.0, 70.0), (90.0, 70.0)], trait="survival")
+    score_pair(store, run_id, [(60.0, 70.0), (60.0, 70.0)], trait="biomass")
+    climate_scoring.complete_run(store, run_id, finished_date="2026-05-21")
+    contributions = climate_analysis.trait_contributions(store, run_id)
+    assert contributions["strongest_trait"] == "survival"
+    assert contributions["weakest_trait"] == "biomass"
+    assert contributions["trait_spread"] == 30.0
+    by_trait = {row["trait"]: row for row in contributions["traits"]}  # type: ignore[union-attr]
+    assert by_trait["survival"]["mean_contribution"] == 120.0
+    assert by_trait["biomass"]["band"] == "sensitive"
+
+
+def test_screening_priorities_and_breadth(store: Store, seeded_ids: dict[str, int]) -> None:
+    drought_id = make_protocol(store)
+    salinity_id = make_salinity_protocol(store)
+    accession_id = seeded_ids["accession"]
+    scored_run(store, drought_id, accession_id, "RUN-D1", [(90.0, 70.0), (90.0, 70.0)])
+    scored_run(store, drought_id, accession_id, "RUN-D2", [(50.0, 70.0), (50.0, 70.0)])
+    scored_run(store, salinity_id, accession_id, "RUN-S1", [(90.0, 70.0), (90.0, 70.0)])
+    priorities = climate_analysis.screening_priorities(store)
+    kinds = [row["kind"] for row in priorities]
+    assert "unrepeatable_result" in kinds
+    unrepeatable = next(row for row in priorities if row["kind"] == "unrepeatable_result")
+    assert unrepeatable["stress_type"] == "drought"
+    assert "decides which number" in str(unrepeatable["reason"])
+    board = climate_analysis.stress_breadth_leaderboard(store)
+    assert len(board) == 1
+    assert board[0]["accession_number"] == "ACC-0001"
+    assert board[0]["stresses_screened"] == 2
+    assert board[0]["weakest_stress"] == "drought"
+    assert climate_analysis.stress_breadth_leaderboard(store, minimum_stresses=3) == []

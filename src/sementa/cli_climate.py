@@ -1,7 +1,7 @@
 """CLI handlers for climate adaptation screening."""
 
 from sementa import cli_support as cli
-from sementa import climate, climate_reports, climate_scoring
+from sementa import climate, climate_analysis, climate_reports, climate_scoring
 
 _CLIMATE_COMMANDS = (
     (
@@ -65,6 +65,20 @@ _CLIMATE_COMMANDS = (
     ("overdue", "runs past their scoring window (exit 1 if any)"),
     ("incomplete", "running runs that cannot yet be scored off (exit 1 if any)"),
     ("usage", "runs and outcomes per protocol"),
+    (
+        "dose-response",
+        "tolerance slope against applied intensity",
+        "accession_id:int stress_type@STRESS_TYPES",
+    ),
+    ("profile", "one accession across every stress", "accession_id:int"),
+    ("discrimination", "which protocols separate accessions"),
+    ("traits", "trait contributions behind one run index", "run_id:int"),
+    ("priorities", "where the next screening earns most", "...limit"),
+    (
+        "breadth",
+        "accessions tolerant across the most stresses",
+        "--minimum-stresses=2:int ...limit",
+    ),
     ("dashboard", "climate screening health (exit 1 if attention)"),
 )
 
@@ -103,6 +117,14 @@ _CLIMATE_HANDLERS: dict[str, cli.Handler] = {
     "overdue": cli.flagged_answer(climate_reports.overdue_runs),
     "incomplete": cli.flagged_answer(climate_reports.incomplete_runs),
     "usage": cli.answer(climate_reports.protocol_usage),
+    "dose-response": cli.answer(
+        climate_analysis.dose_response, pos="stress_type", by="accession_id"
+    ),
+    "profile": cli.answer(climate_analysis.accession_climate_profile, by="accession_id"),
+    "discrimination": cli.answer(climate_analysis.protocol_discrimination),
+    "traits": cli.answer(climate_analysis.trait_contributions, by="run_id"),
+    "priorities": cli.answer(climate_analysis.screening_priorities, "limit"),
+    "breadth": cli.answer(climate_analysis.stress_breadth_leaderboard, "minimum_stresses limit"),
     "dashboard": cli.dashboard(climate_reports.climate_dashboard),
 }
 
