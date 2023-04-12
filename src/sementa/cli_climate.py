@@ -79,6 +79,11 @@ _CLIMATE_COMMANDS = (
         "accessions tolerant across the most stresses",
         "--minimum-stresses=2:int ...limit",
     ),
+    (
+        "target-match",
+        "accessions predicted to bear a target intensity",
+        "stress_type@STRESS_TYPES intensity:float ...limit",
+    ),
     ("dashboard", "climate screening health (exit 1 if attention)"),
 )
 
@@ -125,6 +130,9 @@ _CLIMATE_HANDLERS: dict[str, cli.Handler] = {
     "traits": cli.answer(climate_analysis.trait_contributions, by="run_id"),
     "priorities": cli.answer(climate_analysis.screening_priorities, "limit"),
     "breadth": cli.answer(climate_analysis.stress_breadth_leaderboard, "minimum_stresses limit"),
+    "target-match": cli.answer(
+        climate_analysis.target_environment_match, "limit", pos="stress_type intensity"
+    ),
     "dashboard": cli.dashboard(climate_reports.climate_dashboard),
 }
 

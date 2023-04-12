@@ -30,6 +30,11 @@ def make_protocol(store: Store, code: str = "DRT-40", **overrides: object) -> in
     return climate.create_protocol(store, **{**fields, **overrides}).id  # type: ignore[arg-type]
 
 
+@pytest.fixture()
+def protocol_id(store: Store) -> int:
+    return make_protocol(store)
+
+
 def make_salinity_protocol(store: Store) -> int:
     return make_protocol(
         store,
@@ -100,6 +105,10 @@ def score_one(
     )
 
 
+def finish(store: Store, run_id: int) -> climate.ScreeningRun:
+    return climate_scoring.complete_run(store, run_id, finished_date="2026-05-21")
+
+
 def scored_run(
     store: Store,
     protocol_id: int,
@@ -110,7 +119,7 @@ def scored_run(
 ) -> int:
     run_id = growing_run(store, protocol_id, accession_id, code)
     score_pair(store, run_id, pairs, trait)
-    climate_scoring.complete_run(store, run_id, finished_date="2026-05-21")
+    finish(store, run_id)
     return run_id
 
 
@@ -120,8 +129,7 @@ def second_accession(store: Store, seeded_ids: dict[str, int]) -> int:
     )
 
 
-def test_protocol_bounds_and_scale_are_enforced(store: Store) -> None:
-    protocol_id = make_protocol(store)
+def test_protocol_bounds_and_scale_are_enforced(store: Store, protocol_id: int) -> None:
     protocol = climate.get_protocol(store, protocol_id)
     assert protocol.status == "active"
     assert protocol.accepts_runs is True
@@ -141,8 +149,9 @@ def test_protocol_bounds_and_scale_are_enforced(store: Store) -> None:
         make_protocol(store, "DRT-W", stress_type="hail")
 
 
-def test_plan_defaults_and_material_guards(store: Store, seeded_ids: dict[str, int]) -> None:
-    protocol_id = make_protocol(store)
+def test_plan_defaults_and_material_guards(
+    store: Store, seeded_ids: dict[str, int], protocol_id: int
+) -> None:
     accession_id = seeded_ids["accession"]
     run_id = plan(store, protocol_id, accession_id, lot_id=seeded_ids["lot"])
     run = climate.get_run(store, run_id)
@@ -178,8 +187,9 @@ def test_plan_defaults_and_material_guards(store: Store, seeded_ids: dict[str, i
         plan(store, protocol_id, accession_id, "RUN-7", lot_id=seeded_ids["lot"])
 
 
-def test_scoring_lifecycle_and_tolerance_index(store: Store, seeded_ids: dict[str, int]) -> None:
-    protocol_id = make_protocol(store)
+def test_scoring_lifecycle_and_tolerance_index(
+    store: Store, seeded_ids: dict[str, int], protocol_id: int
+) -> None:
     run_id = plan(store, protocol_id, seeded_ids["accession"], lot_id=seeded_ids["lot"])
     with pytest.raises(RuleRefusedError, match="only while a run is running"):
         score_pair(store, run_id, [(80.0, 70.0)])
@@ -210,10 +220,10 @@ def test_scoring_lifecycle_and_tolerance_index(store: Store, seeded_ids: dict[st
     with pytest.raises(RuleRefusedError, match="predates run RUN-1 sowing"):
         score_one(store, run_id, 2, 90.0, scored_date="2026-05-01")
     with pytest.raises(RuleRefusedError, match="no score for replicate"):
-        climate_scoring.complete_run(store, run_id, finished_date="2026-05-21")
+        finish(store, run_id)
     score_one(store, run_id, 2, 90.0)
     with pytest.raises(RuleRefusedError, match="no control value for replicate 2"):
-        climate_scoring.complete_run(store, run_id, finished_date="2026-05-21")
+        finish(store, run_id)
     stray = climate.list_scores(store, run_id)[-1]
     assert stray.has_control is False
     with pytest.raises(ValidationError, match="reason"):
@@ -222,7 +232,7 @@ def test_scoring_lifecycle_and_tolerance_index(store: Store, seeded_ids: dict[st
     score_one(store, run_id, 2, 90.0, control=70.0)
     with pytest.raises(ValidationError, match="predates the last score"):
         climate_scoring.complete_run(store, run_id, finished_date="2026-05-19")
-    finished = climate_scoring.complete_run(store, run_id, finished_date="2026-05-21")
+    finished = finish(store, run_id)
     assert finished.status == "scored"
     assert finished.tolerance_index == 115.0
     assert finished.mean_score == 85.0
@@ -275,8 +285,9 @@ def test_lower_is_better_scale_reads_the_same_way(store: Store, seeded_ids: dict
     assert run.tolerance_band == "tolerant"
 
 
-def test_failure_cancellation_and_retirement(store: Store, seeded_ids: dict[str, int]) -> None:
-    protocol_id = make_protocol(store)
+def test_failure_cancellation_and_retirement(
+    store: Store, seeded_ids: dict[str, int], protocol_id: int
+) -> None:
     accession_id = seeded_ids["accession"]
     planned_id = plan(store, protocol_id, accession_id, "RUN-P")
     with pytest.raises(RuleRefusedError, match="cannot move from planned to failed"):
@@ -321,7 +332,6 @@ def test_failure_cancellation_and_retirement(store: Store, seeded_ids: dict[str,
 
 def seed_screened_collection(store: Store, seeded_ids: dict[str, int]) -> dict[str, int]:
     """Two accessions screened for drought; one of them twice, shakily."""
-    protocol_id = make_protocol(store)
     accession_id = seeded_ids["accession"]
     other_id = second_accession(store, seeded_ids)
     scored_run(store, protocol_id, accession_id, "RUN-A1", [(80.0, 70.0), (90.0, 70.0)])
@@ -503,8 +513,9 @@ def test_climate_cli_refusals(db: str) -> None:
     )
 
 
-def test_dose_response_slope_and_crossing(store: Store, seeded_ids: dict[str, int]) -> None:
-    protocol_id = make_protocol(store)
+def test_dose_response_slope_and_crossing(
+    store: Store, seeded_ids: dict[str, int], protocol_id: int
+) -> None:
     accession_id = seeded_ids["accession"]
     for code, intensity, pairs in (
         ("RUN-LOW", 25.0, [(95.0, 70.0), (95.0, 70.0)]),
@@ -513,7 +524,7 @@ def test_dose_response_slope_and_crossing(store: Store, seeded_ids: dict[str, in
     ):
         run_id = growing_run(store, protocol_id, accession_id, code, applied_intensity=intensity)
         score_pair(store, run_id, pairs)
-        climate_scoring.complete_run(store, run_id, finished_date="2026-05-21")
+        finish(store, run_id)
     response = climate_analysis.dose_response(store, accession_id, "drought")
     assert response["fitted"] is True
     assert response["scored_runs"] == 3
@@ -549,12 +560,11 @@ def test_accession_climate_profile_and_discrimination(
     assert all(row["accessions_screened"] == 1 for row in discrimination)
 
 
-def test_trait_contributions(store: Store, seeded_ids: dict[str, int]) -> None:
-    protocol_id = make_protocol(store)
+def test_trait_contributions(store: Store, seeded_ids: dict[str, int], protocol_id: int) -> None:
     run_id = growing_run(store, protocol_id, seeded_ids["accession"])
     score_pair(store, run_id, [(90.0, 70.0), (90.0, 70.0)], trait="survival")
     score_pair(store, run_id, [(60.0, 70.0), (60.0, 70.0)], trait="biomass")
-    climate_scoring.complete_run(store, run_id, finished_date="2026-05-21")
+    finish(store, run_id)
     contributions = climate_analysis.trait_contributions(store, run_id)
     assert contributions["strongest_trait"] == "survival"
     assert contributions["weakest_trait"] == "biomass"
@@ -583,3 +593,33 @@ def test_screening_priorities_and_breadth(store: Store, seeded_ids: dict[str, in
     assert board[0]["stresses_screened"] == 2
     assert board[0]["weakest_stress"] == "drought"
     assert climate_analysis.stress_breadth_leaderboard(store, minimum_stresses=3) == []
+
+
+def test_target_environment_match(
+    store: Store, seeded_ids: dict[str, int], protocol_id: int
+) -> None:
+    accession_id = seeded_ids["accession"]
+    for code, intensity, value in (
+        ("RUN-LOW", 25.0, 95.0),
+        ("RUN-HIGH", 55.0, 65.0),
+    ):
+        run_id = growing_run(store, protocol_id, accession_id, code, applied_intensity=intensity)
+        score_pair(store, run_id, [(value, 70.0), (value, 70.0)])
+        finish(store, run_id)
+    other_id = second_accession(store, seeded_ids)
+    scored_run(store, protocol_id, other_id, "RUN-OTHER", [(90.0, 70.0), (90.0, 70.0)])
+    matches = climate_analysis.target_environment_match(store, "drought", 40.0)
+    assert len(matches) == 2
+    by_number = {row["accession_number"]: row for row in matches}
+    fitted = by_number["ACC-0001"]
+    assert fitted["evidence"] == "dose_response"
+    assert fitted["predicted_tolerance_index"] == 110.0
+    assert fitted["predicted_band"] == "tolerant"
+    assert fitted["extrapolation"] is False
+    single = by_number["ACC-0002"]
+    assert single["evidence"] == "single_intensity_mean"
+    assert single["predicted_tolerance_index"] == 120.0
+    far = climate_analysis.target_environment_match(store, "drought", 80.0)
+    far_fitted = next(row for row in far if row["accession_number"] == "ACC-0001")
+    assert far_fitted["extrapolation"] is True
+    assert far_fitted["predicted_band"] == "sensitive"

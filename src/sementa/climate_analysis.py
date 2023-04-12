@@ -419,3 +419,67 @@ def stress_breadth_leaderboard(
         )
     )
     return board[:window]
+
+
+def target_environment_match(
+    store: Store, stress_type: str, intensity: float, *, limit: int = 50
+) -> list[dict[str, object]]:
+    """Accessions predicted to bear a stated target intensity.
+
+    A deployment decision names its environment first -- salinity
+    at 10 dS/m, drought at 30 percent field capacity -- and asks
+    who is known to bear it. Where an accession has a fitted dose
+    response, the prediction comes off its own slope; where it
+    has only single-intensity evidence, the mean index stands but
+    is labelled as such, and predictions rank below fitted ones
+    at the same predicted index because they carry less evidence.
+    """
+    stress = validation.require_choice("stress_type", stress_type, declarations.STRESS_TYPES)
+    target = validation.require_number("intensity", intensity, minimum=-10000.0, maximum=10000.0)
+    window = validation.require_int("limit", limit, minimum=1, maximum=10000)
+    accession_ids = [
+        int(str(row["accession_id"]))
+        for row in store.query_dicts(
+            "SELECT DISTINCT run.accession_id AS accession_id"
+            " FROM screening_runs AS run"
+            " JOIN screening_protocols AS protocol ON protocol.id = run.protocol_id"
+            " WHERE run.status = 'scored' AND protocol.stress_type = ?",
+            (stress,),
+        )
+    ]
+    matches: list[dict[str, object]] = []
+    for accession_id in accession_ids:
+        response = dose_response(store, accession_id, stress)
+        if response["fitted"]:
+            slope = float(str(response["slope_per_unit"]))
+            intercept = float(str(response["intercept_index"]))
+            predicted = intercept + slope * target
+            evidence = "dose_response"
+            fitted_range = cast("list[float]", response["intensity_range"])
+            extrapolation = target < fitted_range[0] or target > fitted_range[1]
+        else:
+            points = _scored_points(store, accession_id, stress)
+            predicted = statistics.fmean(point[1] for point in points)
+            evidence = "single_intensity_mean"
+            extrapolation = True
+        matches.append(
+            {
+                "accession_id": accession_id,
+                "accession_number": response["accession_number"],
+                "stress_type": stress,
+                "target_intensity": target,
+                "predicted_tolerance_index": round(predicted, 2),
+                "predicted_band": _band(predicted),
+                "evidence": evidence,
+                "extrapolation": extrapolation,
+                "scored_runs": response["scored_runs"],
+            }
+        )
+    matches.sort(
+        key=lambda row: (
+            -float(str(row["predicted_tolerance_index"])),
+            row["evidence"] != "dose_response",
+            str(row["accession_number"]),
+        )
+    )
+    return matches[:window]
