@@ -31,6 +31,11 @@ def make_protocol(store: Store, code: str = "DRT-40", **overrides: object) -> in
 
 
 @pytest.fixture()
+def accession_id(seeded_ids: dict[str, int]) -> int:
+    return seeded_ids["accession"]
+
+
+@pytest.fixture()
 def protocol_id(store: Store) -> int:
     return make_protocol(store)
 
@@ -150,9 +155,8 @@ def test_protocol_bounds_and_scale_are_enforced(store: Store, protocol_id: int) 
 
 
 def test_plan_defaults_and_material_guards(
-    store: Store, seeded_ids: dict[str, int], protocol_id: int
+    store: Store, seeded_ids: dict[str, int], protocol_id: int, accession_id: int
 ) -> None:
-    accession_id = seeded_ids["accession"]
     run_id = plan(store, protocol_id, accession_id, lot_id=seeded_ids["lot"])
     run = climate.get_run(store, run_id)
     assert run.status == "planned"
@@ -286,9 +290,8 @@ def test_lower_is_better_scale_reads_the_same_way(store: Store, seeded_ids: dict
 
 
 def test_failure_cancellation_and_retirement(
-    store: Store, seeded_ids: dict[str, int], protocol_id: int
+    store: Store, seeded_ids: dict[str, int], protocol_id: int, accession_id: int
 ) -> None:
-    accession_id = seeded_ids["accession"]
     planned_id = plan(store, protocol_id, accession_id, "RUN-P")
     with pytest.raises(RuleRefusedError, match="cannot move from planned to failed"):
         climate_scoring.fail_run(store, planned_id, reason="never sown")
@@ -332,7 +335,6 @@ def test_failure_cancellation_and_retirement(
 
 def seed_screened_collection(store: Store, seeded_ids: dict[str, int]) -> dict[str, int]:
     """Two accessions screened for drought; one of them twice, shakily."""
-    accession_id = seeded_ids["accession"]
     other_id = second_accession(store, seeded_ids)
     scored_run(store, protocol_id, accession_id, "RUN-A1", [(80.0, 70.0), (90.0, 70.0)])
     scored_run(store, protocol_id, accession_id, "RUN-A2", [(50.0, 70.0), (60.0, 70.0)])
@@ -514,9 +516,8 @@ def test_climate_cli_refusals(db: str) -> None:
 
 
 def test_dose_response_slope_and_crossing(
-    store: Store, seeded_ids: dict[str, int], protocol_id: int
+    store: Store, seeded_ids: dict[str, int], protocol_id: int, accession_id: int
 ) -> None:
-    accession_id = seeded_ids["accession"]
     for code, intensity, pairs in (
         ("RUN-LOW", 25.0, [(95.0, 70.0), (95.0, 70.0)]),
         ("RUN-MID", 40.0, [(80.0, 70.0), (80.0, 70.0)]),
@@ -538,11 +539,10 @@ def test_dose_response_slope_and_crossing(
 
 
 def test_accession_climate_profile_and_discrimination(
-    store: Store, seeded_ids: dict[str, int]
+    store: Store, seeded_ids: dict[str, int], accession_id: int
 ) -> None:
     drought_id = make_protocol(store)
     salinity_id = make_salinity_protocol(store)
-    accession_id = seeded_ids["accession"]
     scored_run(store, drought_id, accession_id, "RUN-D", [(90.0, 70.0), (90.0, 70.0)])
     scored_run(store, salinity_id, accession_id, "RUN-S", [(50.0, 70.0), (50.0, 70.0)])
     profile = climate_analysis.accession_climate_profile(store, accession_id)
@@ -574,10 +574,11 @@ def test_trait_contributions(store: Store, seeded_ids: dict[str, int], protocol_
     assert by_trait["biomass"]["band"] == "sensitive"
 
 
-def test_screening_priorities_and_breadth(store: Store, seeded_ids: dict[str, int]) -> None:
+def test_screening_priorities_and_breadth(
+    store: Store, seeded_ids: dict[str, int], accession_id: int
+) -> None:
     drought_id = make_protocol(store)
     salinity_id = make_salinity_protocol(store)
-    accession_id = seeded_ids["accession"]
     scored_run(store, drought_id, accession_id, "RUN-D1", [(90.0, 70.0), (90.0, 70.0)])
     scored_run(store, drought_id, accession_id, "RUN-D2", [(50.0, 70.0), (50.0, 70.0)])
     scored_run(store, salinity_id, accession_id, "RUN-S1", [(90.0, 70.0), (90.0, 70.0)])
@@ -596,9 +597,8 @@ def test_screening_priorities_and_breadth(store: Store, seeded_ids: dict[str, in
 
 
 def test_target_environment_match(
-    store: Store, seeded_ids: dict[str, int], protocol_id: int
+    store: Store, seeded_ids: dict[str, int], protocol_id: int, accession_id: int
 ) -> None:
-    accession_id = seeded_ids["accession"]
     for code, intensity, value in (
         ("RUN-LOW", 25.0, 95.0),
         ("RUN-HIGH", 55.0, 65.0),
@@ -623,3 +623,27 @@ def test_target_environment_match(
     far_fitted = next(row for row in far if row["accession_number"] == "ACC-0001")
     assert far_fitted["extrapolation"] is True
     assert far_fitted["predicted_band"] == "sensitive"
+
+
+def test_climate_briefings(
+    store: Store, protocol_id: int, accession_id: int, seeded_ids: dict[str, int]
+) -> None:
+    from sementa import climate_briefing
+
+    card = climate_briefing.protocol_card(store, protocol_id)
+    assert card.startswith("PROTOCOL DRT-40 -- Drought at 40 percent field capacity")
+    assert "Stress drought at 40 percent field capacity" in card
+    assert "higher scores are healthier" in card
+    assert "Tolerance bands: 110+ tolerant" in card
+    run_id = scored_run(store, protocol_id, accession_id, "RUN-1", [(90.0, 70.0), (80.0, 70.0)])
+    briefing = climate_briefing.run_briefing(store, run_id)
+    assert "RUN RUN-1 -- drought screening of ACC-0001" in briefing
+    assert "Tolerance index 115 (tolerant)" in briefing
+    assert "survival: contribution 115" in briefing
+    summary = climate_briefing.accession_briefing(store, accession_id)
+    assert "ACCESSION ACC-0001 -- climate screening summary" in summary
+    assert "drought: mean index 115 (tolerant" in summary
+    assert "salinity: never screened" in summary
+    other_id = second_accession(store, seeded_ids)
+    empty = climate_briefing.accession_briefing(store, other_id)
+    assert "No climate evidence yet" in empty
