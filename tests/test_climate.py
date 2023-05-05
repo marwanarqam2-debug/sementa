@@ -335,6 +335,8 @@ def test_failure_cancellation_and_retirement(
 
 def seed_screened_collection(store: Store, seeded_ids: dict[str, int]) -> dict[str, int]:
     """Two accessions screened for drought; one of them twice, shakily."""
+    protocol_id = make_protocol(store)
+    accession_id = seeded_ids["accession"]
     other_id = second_accession(store, seeded_ids)
     scored_run(store, protocol_id, accession_id, "RUN-A1", [(80.0, 70.0), (90.0, 70.0)])
     scored_run(store, protocol_id, accession_id, "RUN-A2", [(50.0, 70.0), (60.0, 70.0)])
@@ -563,12 +565,12 @@ def test_accession_climate_profile_and_discrimination(
 def test_trait_contributions(store: Store, seeded_ids: dict[str, int], protocol_id: int) -> None:
     run_id = growing_run(store, protocol_id, seeded_ids["accession"])
     score_pair(store, run_id, [(90.0, 70.0), (90.0, 70.0)], trait="survival")
-    score_pair(store, run_id, [(60.0, 70.0), (60.0, 70.0)], trait="biomass")
+    score_pair(store, run_id, [(50.0, 70.0), (50.0, 70.0)], trait="biomass")
     finish(store, run_id)
     contributions = climate_analysis.trait_contributions(store, run_id)
     assert contributions["strongest_trait"] == "survival"
     assert contributions["weakest_trait"] == "biomass"
-    assert contributions["trait_spread"] == 30.0
+    assert contributions["trait_spread"] == 40.0
     by_trait = {row["trait"]: row for row in contributions["traits"]}  # type: ignore[union-attr]
     assert by_trait["survival"]["mean_contribution"] == 120.0
     assert by_trait["biomass"]["band"] == "sensitive"
