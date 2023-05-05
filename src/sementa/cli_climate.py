@@ -1,7 +1,14 @@
 """CLI handlers for climate adaptation screening."""
 
 from sementa import cli_support as cli
-from sementa import climate, climate_analysis, climate_briefing, climate_reports, climate_scoring
+from sementa import (
+    climate,
+    climate_analogue,
+    climate_analysis,
+    climate_briefing,
+    climate_reports,
+    climate_scoring,
+)
 
 _CLIMATE_COMMANDS = (
     (
@@ -87,6 +94,12 @@ _CLIMATE_COMMANDS = (
     ("protocol-card", "bench card for one protocol", "protocol_id:int"),
     ("briefing", "one run on one page", "run_id:int"),
     ("summary", "curator summary of one accession", "accession_id:int"),
+    ("analogues", "nearest origin-climate neighbours", "accession_id:int ...limit"),
+    (
+        "inferred",
+        "tolerance borrowed from screened analogues",
+        "accession_id:int stress_type@STRESS_TYPES",
+    ),
     ("dashboard", "climate screening health (exit 1 if attention)"),
 )
 
@@ -139,6 +152,10 @@ _CLIMATE_HANDLERS: dict[str, cli.Handler] = {
     "protocol-card": cli.answer(climate_briefing.protocol_card, by="protocol_id"),
     "briefing": cli.answer(climate_briefing.run_briefing, by="run_id"),
     "summary": cli.answer(climate_briefing.accession_briefing, by="accession_id"),
+    "analogues": cli.answer(climate_analogue.climate_analogues, "limit", by="accession_id"),
+    "inferred": cli.answer(
+        climate_analogue.inferred_tolerance, pos="stress_type", by="accession_id"
+    ),
     "dashboard": cli.dashboard(climate_reports.climate_dashboard),
 }
 

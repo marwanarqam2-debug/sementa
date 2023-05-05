@@ -649,3 +649,42 @@ def test_climate_briefings(
     other_id = second_accession(store, seeded_ids)
     empty = climate_briefing.accession_briefing(store, other_id)
     assert "No climate evidence yet" in empty
+
+
+def test_climate_analogues_and_inference(
+    store: Store, protocol_id: int, accession_id: int, seeded_ids: dict[str, int]
+) -> None:
+    from sementa import climate_analogue
+
+    neighbour_id = second_accession(store, seeded_ids)
+    far_id = make_accession(
+        store, seeded_ids["taxon"], None, number="ACC-0003", acquisition_source="exchange"
+    )
+    for target, rainfall, aridity, max_temp in (
+        (accession_id, 420.0, 0.32, 36.0),
+        (neighbour_id, 450.0, 0.35, 35.0),
+        (far_id, 2400.0, 1.40, 24.0),
+    ):
+        site_environment.record_profile(
+            store,
+            accession_id=target,
+            annual_rainfall_mm=rainfall,
+            aridity_index=aridity,
+            max_temp_c=max_temp,
+            soil_type="sandy",
+        )
+    analogues = climate_analogue.climate_analogues(store, accession_id)
+    assert analogues["profiled"] is True
+    rows = analogues["analogues"]
+    assert rows[0]["accession_number"] == "ACC-0002"  # type: ignore[index]
+    assert rows[0]["similarity"] == "close"  # type: ignore[index]
+    assert rows[-1]["accession_number"] == "ACC-0003"  # type: ignore[index]
+    scored_run(store, protocol_id, neighbour_id, "RUN-N", [(90.0, 70.0), (90.0, 70.0)])
+    inferred = climate_analogue.inferred_tolerance(store, accession_id, "drought")
+    assert inferred["basis"] == "analogue_inference"
+    assert inferred["inferred_tolerance_index"] == 120.0
+    assert inferred["contributing_accessions"] == ["ACC-0002"]
+    direct = climate_analogue.inferred_tolerance(store, neighbour_id, "drought")
+    assert direct["basis"] == "direct_evidence"
+    missing = climate_analogue.inferred_tolerance(store, accession_id, "frost")
+    assert missing["basis"] == "no_evidence"

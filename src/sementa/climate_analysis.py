@@ -155,7 +155,7 @@ def accession_climate_profile(store: Store, accession_id: int) -> dict[str, obje
                 "scored_runs": len(indices),
                 "mean_tolerance_index": round(mean_index, 2),
                 "best_tolerance_index": round(max(indices), 2),
-                "band": _band(mean_index),
+                "band": tolerance_band(mean_index),
                 "last_scored_date": latest[stress],
             }
         )
@@ -187,7 +187,7 @@ def accession_climate_profile(store: Store, accession_id: int) -> dict[str, obje
     }
 
 
-def _band(mean_index: float) -> str:
+def tolerance_band(mean_index: float) -> str:
     if mean_index >= declarations.SCREENING_TOLERANT_INDEX:
         return "tolerant"
     if mean_index >= declarations.SCREENING_SENSITIVE_INDEX:
@@ -231,7 +231,7 @@ def protocol_discrimination(store: Store) -> list[dict[str, object]]:
     for protocol_id, identity in grouped.items():
         values = indices[protocol_id]
         spread = statistics.pstdev(values) if len(values) > 1 else 0.0
-        bands = [_band(value) for value in values]
+        bands = [tolerance_band(value) for value in values]
         report.append(
             {
                 **identity,
@@ -279,7 +279,7 @@ def trait_contributions(store: Store, run_id: int) -> dict[str, object]:
             "trait": trait,
             "paired_scores": len(values),
             "mean_contribution": round(statistics.fmean(values), 2),
-            "band": _band(statistics.fmean(values)),
+            "band": tolerance_band(statistics.fmean(values)),
         }
         for trait, values in sorted(grouped.items())
     ]
@@ -469,7 +469,7 @@ def target_environment_match(
                 "stress_type": stress,
                 "target_intensity": target,
                 "predicted_tolerance_index": round(predicted, 2),
-                "predicted_band": _band(predicted),
+                "predicted_band": tolerance_band(predicted),
                 "evidence": evidence,
                 "extrapolation": extrapolation,
                 "scored_runs": response["scored_runs"],
