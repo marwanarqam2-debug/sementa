@@ -688,3 +688,30 @@ def test_climate_analogues_and_inference(
     assert direct["basis"] == "direct_evidence"
     missing = climate_analogue.inferred_tolerance(store, accession_id, "frost")
     assert missing["basis"] == "no_evidence"
+
+
+def test_bench_calendar_and_capacity(
+    store: Store, protocol_id: int, accession_id: int, seeded_ids: dict[str, int]
+) -> None:
+    from sementa import climate_planning
+
+    plan(store, protocol_id, accession_id, "RUN-PLAN")
+    growing_run(store, protocol_id, second_accession(store, seeded_ids), "RUN-GROW")
+    calendar = climate_planning.bench_calendar(store, weeks=6, today=TODAY)
+    assert len(calendar) == 6
+    assert calendar[0]["week_start"] == "2026-06-01"
+    assert calendar[0]["replicate_plots"] == 4
+    assert sorted(calendar[0]["runs_active"]) == ["RUN-GROW", "RUN-PLAN"]  # type: ignore[arg-type]
+    assert calendar[0]["stresses"] == ["drought"]
+    check = climate_planning.capacity_check(store, bench_capacity=3, today=TODAY)
+    assert check["verdict"] == "over_capacity"
+    assert check["peak_demand"] == 4
+    assert check["overloaded_weeks"][0]["excess_plots"] == 1  # type: ignore[index]
+    roomy = climate_planning.capacity_check(store, bench_capacity=40, today=TODAY)
+    assert roomy["verdict"] == "within_capacity"
+    assert roomy["utilisation_at_peak_percent"] == 10.0
+    season = climate_planning.season_summary(store, today=TODAY)
+    assert season["total_runs"] == 2
+    assert season["total_scored"] == 0
+    advice = climate_planning.sowing_recommendations(store, bench_capacity=3, today=TODAY)
+    assert advice[0].startswith("Delay sowing")

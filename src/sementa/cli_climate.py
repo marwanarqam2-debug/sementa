@@ -6,6 +6,7 @@ from sementa import (
     climate_analogue,
     climate_analysis,
     climate_briefing,
+    climate_planning,
     climate_reports,
     climate_scoring,
 )
@@ -100,6 +101,10 @@ _CLIMATE_COMMANDS = (
         "tolerance borrowed from screened analogues",
         "accession_id:int stress_type@STRESS_TYPES",
     ),
+    ("calendar", "replicate-plot demand per week", "--weeks=12:int"),
+    ("capacity", "weeks over bench capacity", "--bench-capacity!:int --weeks=12:int"),
+    ("season", "screening season by stress"),
+    ("sowing", "plain-language sowing advice", "--bench-capacity!:int"),
     ("dashboard", "climate screening health (exit 1 if attention)"),
 )
 
@@ -156,6 +161,10 @@ _CLIMATE_HANDLERS: dict[str, cli.Handler] = {
     "inferred": cli.answer(
         climate_analogue.inferred_tolerance, pos="stress_type", by="accession_id"
     ),
+    "calendar": cli.answer(climate_planning.bench_calendar, "weeks"),
+    "capacity": cli.answer(climate_planning.capacity_check, "bench_capacity weeks"),
+    "season": cli.answer(climate_planning.season_summary),
+    "sowing": cli.answer(climate_planning.sowing_recommendations, "bench_capacity"),
     "dashboard": cli.dashboard(climate_reports.climate_dashboard),
 }
 
