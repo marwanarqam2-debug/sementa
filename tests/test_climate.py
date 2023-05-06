@@ -715,3 +715,23 @@ def test_bench_calendar_and_capacity(
     assert season["total_scored"] == 0
     advice = climate_planning.sowing_recommendations(store, bench_capacity=3, today=TODAY)
     assert advice[0].startswith("Delay sowing")
+
+
+def test_climate_exports(store: Store, protocol_id: int, accession_id: int) -> None:
+    from sementa import climate_export
+
+    run_id = scored_run(store, protocol_id, accession_id, "RUN-1", [(90.0, 70.0), (80.0, 70.0)])
+    runs_csv = climate_export.scored_runs_csv(store)
+    header, row = runs_csv.strip().splitlines()
+    assert header.startswith("accession_number,stress_type,protocol_code")
+    assert "ACC-0001,drought,DRT-40,RUN-1" in row
+    assert ",115.0,tolerant," in row
+    assert climate_export.scored_runs_csv(store, stress_type="frost").count("\n") == 1
+    summary_csv = climate_export.accession_summary_csv(store)
+    summary_header, summary_row = summary_csv.strip().splitlines()
+    assert "drought_index" in summary_header
+    assert summary_row.startswith("ACC-0001,115.0,")
+    certificate = climate_export.screening_certificate(store, run_id)
+    assert certificate.startswith("CLIMATE SCREENING CERTIFICATE")
+    assert "tolerance index 115 (tolerant)" in certificate
+    assert "100 is parity with the paired control" in certificate

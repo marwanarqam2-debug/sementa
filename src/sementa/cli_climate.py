@@ -6,6 +6,7 @@ from sementa import (
     climate_analogue,
     climate_analysis,
     climate_briefing,
+    climate_export,
     climate_planning,
     climate_reports,
     climate_scoring,
@@ -105,6 +106,9 @@ _CLIMATE_COMMANDS = (
     ("capacity", "weeks over bench capacity", "--bench-capacity!:int --weeks=12:int"),
     ("season", "screening season by stress"),
     ("sowing", "plain-language sowing advice", "--bench-capacity!:int"),
+    ("export-runs", "scored runs as CSV", "--stress-type@STRESS_TYPES"),
+    ("export-summary", "per-accession tolerance summary as CSV"),
+    ("certificate", "screening certificate for one run", "run_id:int"),
     ("dashboard", "climate screening health (exit 1 if attention)"),
 )
 
@@ -165,6 +169,9 @@ _CLIMATE_HANDLERS: dict[str, cli.Handler] = {
     "capacity": cli.answer(climate_planning.capacity_check, "bench_capacity weeks"),
     "season": cli.answer(climate_planning.season_summary),
     "sowing": cli.answer(climate_planning.sowing_recommendations, "bench_capacity"),
+    "export-runs": cli.answer(climate_export.scored_runs_csv, "stress_type"),
+    "export-summary": cli.answer(climate_export.accession_summary_csv),
+    "certificate": cli.answer(climate_export.screening_certificate, by="run_id"),
     "dashboard": cli.dashboard(climate_reports.climate_dashboard),
 }
 
