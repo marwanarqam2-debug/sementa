@@ -735,3 +735,17 @@ def test_climate_exports(store: Store, protocol_id: int, accession_id: int) -> N
     assert certificate.startswith("CLIMATE SCREENING CERTIFICATE")
     assert "tolerance index 115 (tolerant)" in certificate
     assert "100 is parity with the paired control" in certificate
+
+
+def test_climate_methods_and_guidance() -> None:
+    from sementa import climate_methods
+
+    notes = climate_methods.method_notes()
+    assert notes["bands"]["tolerant_at_or_above"] == 110.0  # type: ignore[index]
+    assert "parity" in notes["tolerance_index"]["definition"]  # type: ignore[index]
+    assert notes["stresses"][0] == "drought"  # type: ignore[index]
+    guidance = climate_methods.stress_guidance("salinity")
+    assert "electrical conductivity" in str(guidance["impose"])
+    assert "salt accumulation" in str(guidance["pitfall"])
+    with pytest.raises(ValidationError, match="stress_type"):
+        climate_methods.stress_guidance("hail")
