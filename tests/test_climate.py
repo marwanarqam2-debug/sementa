@@ -671,7 +671,7 @@ def test_climate_analogues_and_inference(
             annual_rainfall_mm=rainfall,
             aridity_index=aridity,
             max_temp_c=max_temp,
-            soil_type="sandy",
+            soil_type="sand",
         )
     analogues = climate_analogue.climate_analogues(store, accession_id)
     assert analogues["profiled"] is True
@@ -695,7 +695,7 @@ def test_bench_calendar_and_capacity(
 ) -> None:
     from sementa import climate_planning
 
-    plan(store, protocol_id, accession_id, "RUN-PLAN")
+    plan(store, protocol_id, accession_id, "RUN-PLAN", planned_date="2026-06-01")
     growing_run(store, protocol_id, second_accession(store, seeded_ids), "RUN-GROW")
     calendar = climate_planning.bench_calendar(store, weeks=6, today=TODAY)
     assert len(calendar) == 6
