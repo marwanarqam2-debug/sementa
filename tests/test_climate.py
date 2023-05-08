@@ -814,3 +814,22 @@ def test_climate_analysis_cli(db: str, capsys: pytest.CaptureFixture[str]) -> No
     assert payload["profiled"] is False  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "climate inferred 1 drought")
     assert payload["basis"] == "direct_evidence"  # type: ignore[index]
+
+
+def test_climate_history(store: Store, protocol_id: int, accession_id: int) -> None:
+    from sementa import climate_history
+
+    scored_run(store, protocol_id, accession_id, "RUN-1", [(90.0, 70.0), (80.0, 70.0)])
+    timeline = climate_history.accession_timeline(store, accession_id)
+    assert [event["event"] for event in timeline] == ["planned", "sown", "scored"]
+    assert "tolerance index 115" in str(timeline[-1]["detail"])
+    history = climate_history.collection_history(store)
+    assert history["total_runs"] == 1
+    assert history["first_scored_by_stress"]["drought"] == "2026-05-21"  # type: ignore[index]
+    assert "salinity" in history["stresses_never_scored"]  # type: ignore[operator]
+    lifecycle = climate_history.protocol_lifecycle(store, protocol_id)
+    assert lifecycle["mean_tolerance_index"] == 115.0
+    assert lifecycle["failure_share_percent"] == 0.0
+    narrative = climate_history.history_narrative(store, today=TODAY)
+    assert "drought screening began" in narrative
+    assert "salinity has never produced a scored run" in narrative

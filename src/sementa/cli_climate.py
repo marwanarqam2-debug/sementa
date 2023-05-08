@@ -7,6 +7,7 @@ from sementa import (
     climate_analysis,
     climate_briefing,
     climate_export,
+    climate_history,
     climate_methods,
     climate_planning,
     climate_quality,
@@ -119,6 +120,10 @@ _CLIMATE_COMMANDS = (
         "accession_id:int stress_type@STRESS_TYPES",
     ),
     ("weak-claims", "tolerance claims on thin evidence (exit 1 if any)"),
+    ("timeline", "screening events for one accession", "accession_id:int"),
+    ("history", "how screening coverage accumulated"),
+    ("lifecycle", "one protocol working life", "protocol_id:int"),
+    ("narrative", "screening story as prose"),
     ("dashboard", "climate screening health (exit 1 if attention)"),
 )
 
@@ -186,6 +191,10 @@ _CLIMATE_HANDLERS: dict[str, cli.Handler] = {
     "guidance": cli.answer(climate_methods.stress_guidance, pos="stress_type"),
     "evidence": cli.answer(climate_quality.evidence_quality, pos="stress_type", by="accession_id"),
     "weak-claims": cli.flagged_answer(climate_quality.weak_evidence_claims),
+    "timeline": cli.answer(climate_history.accession_timeline, by="accession_id"),
+    "history": cli.answer(climate_history.collection_history),
+    "lifecycle": cli.answer(climate_history.protocol_lifecycle, by="protocol_id"),
+    "narrative": cli.answer(climate_history.history_narrative),
     "dashboard": cli.dashboard(climate_reports.climate_dashboard),
 }
 
