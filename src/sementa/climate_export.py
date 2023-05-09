@@ -47,10 +47,9 @@ def scored_runs_csv(store: Store, *, stress_type: str | None = None) -> str:
         " run.mean_score AS mean_score, run.mean_control AS mean_control,"
         " run.tolerance_index AS tolerance_index,"
         " run.finished_date AS finished_date"
-        " FROM screening_runs AS run"
-        " JOIN screening_protocols AS protocol ON protocol.id = run.protocol_id"
-        " JOIN accessions AS acc ON acc.id = run.accession_id"
-        " WHERE run.status = 'scored'"
+        + climate.RUN_FROM
+        + climate.RUN_ACCESSION_JOIN
+        + " WHERE run.status = 'scored'"
         " AND (? IS NULL OR protocol.stress_type = ?)"
         " ORDER BY run.finished_date, acc.number, run.code",
         (stress_type, stress_type),

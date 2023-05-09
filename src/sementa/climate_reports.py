@@ -32,10 +32,7 @@ _ORIGIN_RELEVANCE: dict[str, tuple[str, tuple[object, ...]]] = {
 }
 
 _SCORED_JOIN = (
-    " FROM screening_runs AS run"
-    " JOIN screening_protocols AS protocol ON protocol.id = run.protocol_id"
-    " JOIN accessions AS acc ON acc.id = run.accession_id"
-    " JOIN taxa AS taxon ON taxon.id = acc.taxon_id"
+    climate.RUN_FROM + climate.RUN_ACCESSION_JOIN + " JOIN taxa AS taxon ON taxon.id = acc.taxon_id"
     " WHERE run.status = 'scored'"
 )
 
@@ -214,10 +211,9 @@ def overdue_runs(store: Store, *, today: datetime.date | None = None) -> list[di
         " protocol.code AS protocol_code, protocol.stress_type AS stress_type,"
         " protocol.duration_days AS duration_days,"
         " acc.number AS accession_number"
-        " FROM screening_runs AS run"
-        " JOIN screening_protocols AS protocol ON protocol.id = run.protocol_id"
-        " JOIN accessions AS acc ON acc.id = run.accession_id"
-        " WHERE run.status = 'running' ORDER BY run.started_date, run.code"
+        + climate.RUN_FROM
+        + climate.RUN_ACCESSION_JOIN
+        + " WHERE run.status = 'running' ORDER BY run.started_date, run.code"
     )
     overdue: list[dict[str, object]] = []
     for row in rows:
@@ -247,10 +243,9 @@ def incomplete_runs(store: Store) -> list[dict[str, object]]:
         " COUNT(DISTINCT score.replicate_no) AS replicates_covered,"
         " SUM(score.id IS NOT NULL AND score.control_value IS NULL)"
         "  AS scores_without_control"
-        " FROM screening_runs AS run"
-        " JOIN screening_protocols AS protocol ON protocol.id = run.protocol_id"
-        " JOIN accessions AS acc ON acc.id = run.accession_id"
-        " LEFT JOIN screening_scores AS score ON score.run_id = run.id"
+        + climate.RUN_FROM
+        + climate.RUN_ACCESSION_JOIN
+        + " LEFT JOIN screening_scores AS score ON score.run_id = run.id"
         " WHERE run.status = 'running'"
         " GROUP BY run.id ORDER BY run.started_date, run.code"
     )

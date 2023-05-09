@@ -28,9 +28,8 @@ def _scored_points(
         "SELECT run.applied_intensity AS intensity,"
         " run.tolerance_index AS tolerance_index,"
         " protocol.intensity_unit AS unit"
-        " FROM screening_runs AS run"
-        " JOIN screening_protocols AS protocol ON protocol.id = run.protocol_id"
-        " WHERE run.status = 'scored' AND run.accession_id = ?"
+        + climate.RUN_FROM
+        + " WHERE run.status = 'scored' AND run.accession_id = ?"
         " AND protocol.stress_type = ?"
         " ORDER BY run.applied_intensity, run.finished_date",
         (accession_id, stress_type),
@@ -130,9 +129,8 @@ def accession_climate_profile(store: Store, accession_id: int) -> dict[str, obje
         "SELECT protocol.stress_type AS stress_type,"
         " run.tolerance_index AS tolerance_index,"
         " run.finished_date AS finished_date"
-        " FROM screening_runs AS run"
-        " JOIN screening_protocols AS protocol ON protocol.id = run.protocol_id"
-        " WHERE run.status = 'scored' AND run.accession_id = ?"
+        + climate.RUN_FROM
+        + " WHERE run.status = 'scored' AND run.accession_id = ?"
         " ORDER BY protocol.stress_type, run.finished_date",
         (accession_id,),
     )
@@ -209,9 +207,8 @@ def protocol_discrimination(store: Store) -> list[dict[str, object]]:
         " protocol.stress_type AS stress_type, protocol.status AS status,"
         " run.accession_id AS accession_id,"
         " run.tolerance_index AS tolerance_index"
-        " FROM screening_runs AS run"
-        " JOIN screening_protocols AS protocol ON protocol.id = run.protocol_id"
-        " WHERE run.status = 'scored'"
+        + climate.RUN_FROM
+        + " WHERE run.status = 'scored'"
         " ORDER BY protocol.code, run.finished_date"
     )
     grouped: dict[int, dict[str, object]] = {}
@@ -441,9 +438,8 @@ def target_environment_match(
         int(str(row["accession_id"]))
         for row in store.query_dicts(
             "SELECT DISTINCT run.accession_id AS accession_id"
-            " FROM screening_runs AS run"
-            " JOIN screening_protocols AS protocol ON protocol.id = run.protocol_id"
-            " WHERE run.status = 'scored' AND protocol.stress_type = ?",
+            + climate.RUN_FROM
+            + " WHERE run.status = 'scored' AND protocol.stress_type = ?",
             (stress,),
         )
     ]

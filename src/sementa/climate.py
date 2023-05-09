@@ -20,6 +20,14 @@ from sementa.records import TimestampedRecord
 from sementa.store import Store, transactional
 from sementa.store_factories import make_child_lister, make_code_getter, make_getter, make_lister
 
+# Shared SQL fragments for run/protocol/accession joins, stated
+# once so every climate report queries the same shape.
+RUN_FROM = (
+    " FROM screening_runs AS run"
+    " JOIN screening_protocols AS protocol ON protocol.id = run.protocol_id"
+)
+RUN_ACCESSION_JOIN = " JOIN accessions AS acc ON acc.id = run.accession_id"
+
 
 class ScreeningProtocol(TimestampedRecord):
     code: str
