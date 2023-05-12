@@ -833,3 +833,23 @@ def test_climate_history(store: Store, protocol_id: int, accession_id: int) -> N
     narrative = climate_history.history_narrative(store, today=TODAY)
     assert "drought screening began" in narrative
     assert "salinity has never produced a scored run" in narrative
+
+
+def test_climate_scenarios(store: Store, protocol_id: int, accession_id: int) -> None:
+    from sementa import climate_scenarios
+
+    empty = climate_scenarios.named_scenario(store, "hotter_drier")
+    assert empty["verdict"] == "exposed"
+    assert set(empty["exposed_legs"]) == {"drought", "heat"}  # type: ignore[arg-type]
+    scored_run(store, protocol_id, accession_id, "RUN-1", [(90.0, 70.0), (80.0, 70.0)])
+    custom = climate_scenarios.scenario_readiness(store, {"drought": 40.0})
+    assert custom["legs"][0]["predicted_tolerant"] == 1  # type: ignore[index]
+    assert custom["accessions_bearing_all_legs"] == 1
+    assert custom["verdict"] == "thin"
+    board = climate_scenarios.all_scenarios(store)
+    assert len(board) == 5
+    assert board[0]["verdict"] == "exposed"
+    with pytest.raises(ValidationError, match="scenario"):
+        climate_scenarios.named_scenario(store, "ice_age")
+    with pytest.raises(ValidationError, match="at least one"):
+        climate_scenarios.scenario_readiness(store, {})

@@ -12,6 +12,7 @@ from sementa import (
     climate_planning,
     climate_quality,
     climate_reports,
+    climate_scenarios,
     climate_scoring,
 )
 
@@ -124,6 +125,8 @@ _CLIMATE_COMMANDS = (
     ("history", "how screening coverage accumulated"),
     ("lifecycle", "one protocol working life", "protocol_id:int"),
     ("narrative", "screening story as prose"),
+    ("scenario", "readiness for a named climate scenario", "name"),
+    ("scenarios", "every named scenario, most exposed first"),
     ("dashboard", "climate screening health (exit 1 if attention)"),
 )
 
@@ -195,6 +198,8 @@ _CLIMATE_HANDLERS: dict[str, cli.Handler] = {
     "history": cli.answer(climate_history.collection_history),
     "lifecycle": cli.answer(climate_history.protocol_lifecycle, by="protocol_id"),
     "narrative": cli.answer(climate_history.history_narrative),
+    "scenario": cli.answer(climate_scenarios.named_scenario, pos="name"),
+    "scenarios": cli.answer(climate_scenarios.all_scenarios),
     "dashboard": cli.dashboard(climate_reports.climate_dashboard),
 }
 
