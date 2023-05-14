@@ -5,6 +5,7 @@ from sementa import (
     climate,
     climate_analogue,
     climate_analysis,
+    climate_annual,
     climate_briefing,
     climate_export,
     climate_history,
@@ -127,6 +128,7 @@ _CLIMATE_COMMANDS = (
     ("narrative", "screening story as prose"),
     ("scenario", "readiness for a named climate scenario", "name"),
     ("scenarios", "every named scenario, most exposed first"),
+    ("annual", "prose annual report for one year", "year:int"),
     ("dashboard", "climate screening health (exit 1 if attention)"),
 )
 
@@ -200,6 +202,7 @@ _CLIMATE_HANDLERS: dict[str, cli.Handler] = {
     "narrative": cli.answer(climate_history.history_narrative),
     "scenario": cli.answer(climate_scenarios.named_scenario, pos="name"),
     "scenarios": cli.answer(climate_scenarios.all_scenarios),
+    "annual": cli.answer(climate_annual.annual_report, pos="year"),
     "dashboard": cli.dashboard(climate_reports.climate_dashboard),
 }
 

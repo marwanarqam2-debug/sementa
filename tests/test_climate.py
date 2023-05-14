@@ -853,3 +853,17 @@ def test_climate_scenarios(store: Store, protocol_id: int, accession_id: int) ->
         climate_scenarios.named_scenario(store, "ice_age")
     with pytest.raises(ValidationError, match="at least one"):
         climate_scenarios.scenario_readiness(store, {})
+
+
+def test_climate_annual_report(store: Store, protocol_id: int, accession_id: int) -> None:
+    from sementa import climate_annual
+
+    scored_run(store, protocol_id, accession_id, "RUN-1", [(90.0, 70.0), (80.0, 70.0)])
+    report = climate_annual.annual_report(store, 2022, today=TODAY)
+    assert report.startswith("CLIMATE SCREENING ANNUAL REPORT 2022")
+    assert "Runs scored off in 2022: 1." in report
+    assert "drought: 1 scored run(s); best index 115 by run RUN-1." in report
+    assert "salinity: no scored run this year." in report
+    assert "Tolerant results this year: 1." in report
+    empty = climate_annual.annual_report(store, 2020, today=TODAY)
+    assert "No run reached a tolerance index this year." in empty
