@@ -7,6 +7,7 @@ from sementa import (
     climate_analysis,
     climate_annual,
     climate_briefing,
+    climate_checklist,
     climate_export,
     climate_history,
     climate_methods,
@@ -129,6 +130,9 @@ _CLIMATE_COMMANDS = (
     ("scenario", "readiness for a named climate scenario", "name"),
     ("scenarios", "every named scenario, most exposed first"),
     ("annual", "prose annual report for one year", "year:int"),
+    ("checklist", "bench checklist for one run phase", "phase"),
+    ("checklists", "every bench checklist in run order"),
+    ("trait-guidance", "scoring guidance for one trait", "trait@SCREENING_TRAITS"),
     ("dashboard", "climate screening health (exit 1 if attention)"),
 )
 
@@ -203,6 +207,9 @@ _CLIMATE_HANDLERS: dict[str, cli.Handler] = {
     "scenario": cli.answer(climate_scenarios.named_scenario, pos="name"),
     "scenarios": cli.answer(climate_scenarios.all_scenarios),
     "annual": cli.answer(climate_annual.annual_report, pos="year"),
+    "checklist": cli.answer(climate_checklist.checklist, pos="phase"),
+    "checklists": cli.answer(climate_checklist.all_checklists),
+    "trait-guidance": cli.answer(climate_checklist.trait_guidance, pos="trait"),
     "dashboard": cli.dashboard(climate_reports.climate_dashboard),
 }
 

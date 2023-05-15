@@ -867,3 +867,27 @@ def test_climate_annual_report(store: Store, protocol_id: int, accession_id: int
     assert "Tolerant results this year: 1." in report
     empty = climate_annual.annual_report(store, 2020, today=TODAY)
     assert "No run reached a tolerance index this year." in empty
+
+
+def test_climate_checklists() -> None:
+    from sementa import climate_checklist
+
+    scoring = climate_checklist.checklist("scoring")
+    assert scoring["step_count"] == 8
+    assert scoring["steps"][0]["step"] == 1  # type: ignore[index]
+    assert "paired control" in scoring["steps"][0]["instruction"]  # type: ignore[index]
+    everything = climate_checklist.all_checklists()
+    assert everything["phases"][0] == "planning"  # type: ignore[index]
+    assert everything["total_steps"] == 40
+    with pytest.raises(ValidationError, match="phase"):
+        climate_checklist.checklist("harvesting")
+
+
+def test_trait_guidance() -> None:
+    from sementa import climate_checklist
+
+    guidance = climate_checklist.trait_guidance("leaf_damage")
+    assert len(guidance["instructions"]) == 3  # type: ignore[arg-type]
+    assert any("damage scale" in line for line in guidance["instructions"])  # type: ignore[union-attr]
+    with pytest.raises(ValidationError, match="trait"):
+        climate_checklist.trait_guidance("taste")
