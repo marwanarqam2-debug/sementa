@@ -917,3 +917,29 @@ def test_climate_glossary() -> None:
     terms = {row["term"]: row["meaning"] for row in climate_checklist.glossary()["terms"]}  # type: ignore[union-attr]
     assert "Parity-100" in terms["tolerance_index"]
     assert len(terms) == 12
+
+
+def test_climate_faq() -> None:
+    from sementa import climate_checklist
+
+    questions = climate_checklist.frequently_asked()["questions"]
+    assert len(questions) == 6  # type: ignore[arg-type]
+    assert "parity" in questions[0]["question"]  # type: ignore[index]
+
+
+def test_checklist_content_spot_checks() -> None:
+    from sementa import climate_checklist
+
+    planning = climate_checklist.checklist("planning")["steps"]
+    assert "intensity bounds" in planning[0]["instruction"]  # type: ignore[index]
+    assert "control accession before sowing" in planning[1]["instruction"]  # type: ignore[index]
+    sowing = climate_checklist.checklist("sowing")["steps"]
+    assert "interleaved" in sowing[1]["instruction"]  # type: ignore[index]
+    completion = climate_checklist.checklist("completion")["steps"]
+    assert "control-paired" in completion[0]["instruction"]  # type: ignore[index]
+    interpretation = climate_checklist.checklist("interpretation")["steps"]
+    assert "percentage survival" in interpretation[1]["instruction"]  # type: ignore[index]
+    chamber = climate_checklist.environment_guidance("growth_chamber")
+    assert any("shelf gradients" in line for line in chamber["instructions"])  # type: ignore[union-attr]
+    drought_faq = climate_checklist.frequently_asked()["questions"]
+    assert "provenance" in drought_faq[4]["answer"]  # type: ignore[index]

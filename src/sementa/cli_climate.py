@@ -140,6 +140,7 @@ _CLIMATE_COMMANDS = (
     ),
     ("failure-mode", "guidance when a run goes wrong", "mode"),
     ("glossary", "climate screening terms as used here"),
+    ("faq", "screening questions answered once"),
     ("dashboard", "climate screening health (exit 1 if attention)"),
 )
 
@@ -220,6 +221,7 @@ _CLIMATE_HANDLERS: dict[str, cli.Handler] = {
     "environment-guidance": cli.answer(climate_checklist.environment_guidance, pos="environment"),
     "failure-mode": cli.answer(climate_checklist.failure_mode_guidance, pos="mode"),
     "glossary": cli.answer(climate_checklist.glossary),
+    "faq": cli.answer(climate_checklist.frequently_asked),
     "dashboard": cli.dashboard(climate_reports.climate_dashboard),
 }
 

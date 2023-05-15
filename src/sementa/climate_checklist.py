@@ -242,3 +242,36 @@ _GLOSSARY: dict[str, str] = {
 def glossary() -> dict[str, object]:
     """Climate screening terms as used in this register."""
     return {"terms": [{"term": term, "meaning": meaning} for term, meaning in _GLOSSARY.items()]}
+
+
+_FAQ: tuple[tuple[str, str], ...] = (
+    (
+        "Why is 100 parity rather than zero?",
+        "Because the index compares against a living control, not absence of stress.",
+    ),
+    (
+        "Can runs under different protocols be compared?",
+        "Only through dose response or shared controls; raw indices assume one protocol.",
+    ),
+    (
+        "What if the control outperforms every accession?",
+        "Indices below 100 are honest results; check the control is not a different species.",
+    ),
+    (
+        "How many replicates are enough?",
+        "Three is the protocol default; evidence grading rewards more.",
+    ),
+    (
+        "Does screening consume seed from the lot?",
+        "No; the lot is provenance for the run, quantities are not deducted.",
+    ),
+    (
+        "When should a protocol be retired?",
+        "When its discrimination is weak or its treatment no longer matches targets.",
+    ),
+)
+
+
+def frequently_asked() -> dict[str, object]:
+    """Questions every new screening operator asks, answered once."""
+    return {"questions": [{"question": question, "answer": answer} for question, answer in _FAQ]}
