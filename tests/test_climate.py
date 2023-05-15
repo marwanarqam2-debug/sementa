@@ -891,3 +891,29 @@ def test_trait_guidance() -> None:
     assert any("damage scale" in line for line in guidance["instructions"])  # type: ignore[union-attr]
     with pytest.raises(ValidationError, match="trait"):
         climate_checklist.trait_guidance("taste")
+
+
+def test_environment_guidance() -> None:
+    from sementa import climate_checklist
+
+    guidance = climate_checklist.environment_guidance("field")
+    assert any("weather noise" in line for line in guidance["instructions"])  # type: ignore[union-attr]
+    with pytest.raises(ValidationError, match="environment"):
+        climate_checklist.environment_guidance("moon")
+
+
+def test_failure_mode_guidance() -> None:
+    from sementa import climate_checklist
+
+    guidance = climate_checklist.failure_mode_guidance("label_swap")
+    assert any("never guessed" in line for line in guidance["instructions"])  # type: ignore[union-attr]
+    with pytest.raises(ValidationError, match="mode"):
+        climate_checklist.failure_mode_guidance("act_of_god")
+
+
+def test_climate_glossary() -> None:
+    from sementa import climate_checklist
+
+    terms = {row["term"]: row["meaning"] for row in climate_checklist.glossary()["terms"]}  # type: ignore[union-attr]
+    assert "Parity-100" in terms["tolerance_index"]
+    assert len(terms) == 12

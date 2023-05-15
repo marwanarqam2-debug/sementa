@@ -147,3 +147,98 @@ def trait_guidance(trait: str) -> dict[str, object]:
             f"trait must be one of {', '.join(sorted(_TRAIT_GUIDANCE))}: {trait!r}"
         )
     return {"trait": trait, "instructions": list(_TRAIT_GUIDANCE[trait])}
+
+
+_ENVIRONMENT_GUIDANCE: dict[str, tuple[str, ...]] = {
+    "growth_chamber": (
+        "Log chamber temperature and humidity at scoring, not just setpoints.",
+        "Rotate tray positions to cancel shelf gradients.",
+        "Chamber runs discriminate well but extrapolate cautiously to field.",
+        "Keep door openings brief during heat treatments.",
+    ),
+    "greenhouse": (
+        "Record shading and vent settings alongside applied intensity.",
+        "Greenhouse benches near walls run colder; block replicates accordingly.",
+        "Pest pressure in greenhouses can masquerade as stress sensitivity.",
+        "Irrigation uniformity checks matter more than in chambers.",
+    ),
+    "field": (
+        "Field runs carry weather noise; replication is the only cure.",
+        "Record rainfall during the run from the nearest gauge.",
+        "Soil variation across the plot needs blocking by replicate.",
+        "Field tolerance claims still need control pairing per replicate.",
+    ),
+    "laboratory": (
+        "Laboratory assays suit germination and early vigour traits.",
+        "Solution concentrations drift; refresh on a stated schedule.",
+        "Petri dish position effects are real; randomise shelf placement.",
+        "Lab indices predict field behaviour weakly; label them as such.",
+    ),
+}
+
+
+def environment_guidance(environment: str) -> dict[str, object]:
+    """Bench guidance for one screening environment."""
+    if environment not in _ENVIRONMENT_GUIDANCE:
+        raise ValidationError(
+            "environment must be one of "
+            f"{', '.join(sorted(_ENVIRONMENT_GUIDANCE))}: {environment!r}"
+        )
+    return {"environment": environment, "instructions": list(_ENVIRONMENT_GUIDANCE[environment])}
+
+
+_FAILURE_MODES: dict[str, tuple[str, ...]] = {
+    "control_collapse": (
+        "When controls die, the comparison dies with them; fail the run.",
+        "Investigate bench causes before resowing the same protocol.",
+        "Record control collapse distinctly from accession sensitivity.",
+    ),
+    "intensity_drift": (
+        "Logged intensity is the applied intensity, not the setpoint.",
+        "Drift beyond protocol bounds invalidates cross-run comparison.",
+        "Recalibrate equipment before the next run under that protocol.",
+    ),
+    "label_swap": (
+        "Suspected label swaps are discarded with reasons, never guessed back.",
+        "A swapped replicate poisons pairing for the whole run.",
+        "Resow rather than publish indices from doubtful identity.",
+    ),
+    "pest_outbreak": (
+        "Pests are not the imposed stress; treat or fail the run.",
+        "Note outbreak timing against scoring dates in run notes.",
+        "Quarantine affected benches before neighbouring runs score.",
+    ),
+    "equipment_failure": (
+        "Chamber failures during treatment are recorded with duration.",
+        "Short excursions may be noted; long ones fail the run.",
+        "Maintenance history belongs with the protocol record.",
+    ),
+}
+
+
+def failure_mode_guidance(mode: str) -> dict[str, object]:
+    """What to do when a screening run goes wrong, by failure mode."""
+    if mode not in _FAILURE_MODES:
+        raise ValidationError(f"mode must be one of {', '.join(sorted(_FAILURE_MODES))}: {mode!r}")
+    return {"mode": mode, "instructions": list(_FAILURE_MODES[mode])}
+
+
+_GLOSSARY: dict[str, str] = {
+    "tolerance_index": "Parity-100 comparison of accession against paired control.",
+    "control_pairing": "Each score matched with a control value from the same session.",
+    "dose_response": "Slope of tolerance index against applied stress intensity.",
+    "coverage_gap": "Origin-relevant stress never screened for an accession.",
+    "repeatability": "Agreement of indices across repeat runs of one accession.",
+    "analogue": "Accession from a climatically similar origin site.",
+    "discrimination": "How well a protocol separates accessions from each other.",
+    "evidence_grade": "Quality score behind a tolerance claim, from replication and recency.",
+    "scenario": "Bundle of target intensities describing a stated future climate.",
+    "bench_capacity": "Replicate plots the facility can hold at one time.",
+    "sensitive_crossing": "Intensity where fitted tolerance crosses into sensitive.",
+    "breadth": "Number of stresses under which an accession reads tolerant.",
+}
+
+
+def glossary() -> dict[str, object]:
+    """Climate screening terms as used in this register."""
+    return {"terms": [{"term": term, "meaning": meaning} for term, meaning in _GLOSSARY.items()]}

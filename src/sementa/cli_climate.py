@@ -133,6 +133,13 @@ _CLIMATE_COMMANDS = (
     ("checklist", "bench checklist for one run phase", "phase"),
     ("checklists", "every bench checklist in run order"),
     ("trait-guidance", "scoring guidance for one trait", "trait@SCREENING_TRAITS"),
+    (
+        "environment-guidance",
+        "bench guidance for one environment",
+        "environment@SCREENING_ENVIRONMENTS",
+    ),
+    ("failure-mode", "guidance when a run goes wrong", "mode"),
+    ("glossary", "climate screening terms as used here"),
     ("dashboard", "climate screening health (exit 1 if attention)"),
 )
 
@@ -210,6 +217,9 @@ _CLIMATE_HANDLERS: dict[str, cli.Handler] = {
     "checklist": cli.answer(climate_checklist.checklist, pos="phase"),
     "checklists": cli.answer(climate_checklist.all_checklists),
     "trait-guidance": cli.answer(climate_checklist.trait_guidance, pos="trait"),
+    "environment-guidance": cli.answer(climate_checklist.environment_guidance, pos="environment"),
+    "failure-mode": cli.answer(climate_checklist.failure_mode_guidance, pos="mode"),
+    "glossary": cli.answer(climate_checklist.glossary),
     "dashboard": cli.dashboard(climate_reports.climate_dashboard),
 }
 
