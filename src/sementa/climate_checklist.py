@@ -5,6 +5,29 @@ unpaired, intensities drifted, replicates mislabelled. These
 checklists state the discipline for each phase of a run in the
 order it is performed, served through the CLI so the bench copy
 and the register copy cannot drift apart.
+
+How to use this module in practice:
+
+- Print the planning checklist when a protocol is proposed, and
+  attach the completed copy to the protocol record notes.
+- Pin the sowing checklist at the bench for the first run under
+  any new protocol, when label discipline is still forming.
+- Read the scoring checklist aloud at scorer calibration, where
+  paired-control discipline is agreed before plants are touched.
+- Work the completion checklist before pressing complete; the
+  register refuses unpaired scores, but reasons are cheaper here.
+- Quote the interpretation checklist in distribution paperwork
+  wherever a tolerance index is cited to recipients.
+- Consult trait guidance when a trait is scored for the first
+  time in a season, not after its scores look inconsistent.
+- Consult environment guidance when moving a protocol between
+  chamber, greenhouse, field, and laboratory settings.
+- Consult failure-mode guidance at the moment something goes
+  wrong, while discard-versus-fail decisions are still honest.
+- Teach the glossary to new operators before their first run,
+  so index, band, and parity mean the same to everyone.
+- Answer recurring questions from the FAQ and add new ones here
+  when the same question is asked a second season running.
 """
 
 from sementa.errors import ValidationError
