@@ -943,3 +943,14 @@ def test_checklist_content_spot_checks() -> None:
     assert any("shelf gradients" in line for line in chamber["instructions"])  # type: ignore[union-attr]
     drought_faq = climate_checklist.frequently_asked()["questions"]
     assert "provenance" in drought_faq[4]["answer"]  # type: ignore[index]
+
+
+def test_more_guidance_content() -> None:
+    from sementa import climate_checklist
+
+    heat = climate_checklist.environment_guidance("greenhouse")
+    assert any("vent settings" in line for line in heat["instructions"])  # type: ignore[union-attr]
+    roots = climate_checklist.trait_guidance("root_length")
+    assert any("destructive sampling" in line for line in roots["instructions"])  # type: ignore[union-attr]
+    pests = climate_checklist.failure_mode_guidance("pest_outbreak")
+    assert any("not the imposed stress" in line for line in pests["instructions"])  # type: ignore[union-attr]
