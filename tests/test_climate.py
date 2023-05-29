@@ -1090,6 +1090,7 @@ def test_broadly_tolerant_and_priorities(store: Store, protocol_id: int, accessi
     report = climate_annual.annual_report(store, 2022, today=TODAY)
     assert "Breadth leader ACC-0001" in report
     assert "Carried into next year" in report
+    plan(store, protocol_id, accession_id, "RUN-NEXT", planned_date="2026-06-01")
     advice = climate_planning.sowing_recommendations(store, bench_capacity=100, today=TODAY)
     assert advice[0].startswith("Capacity holds")
     assert any(line.startswith("Prioritise ACC-0001") for line in advice)
