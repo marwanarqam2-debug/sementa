@@ -1077,8 +1077,8 @@ def test_broadly_tolerant_and_priorities(store: Store, protocol_id: int, accessi
         store,
         accession_id=accession_id,
         soil_type="saline",
-        aridity_index=0.3,
-        annual_rainfall_mm=400.0,
+        aridity_index=0.31,
+        annual_rainfall_mm=410.0,
         max_temp_c=36.0,
         frost_days=40,
     )
