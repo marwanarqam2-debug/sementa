@@ -737,18 +737,18 @@ def test_climate_exports(store: Store, protocol_id: int, accession_id: int) -> N
     assert "100 is parity with the paired control" in certificate
 
 
-def test_climate_methods_and_guidance() -> None:
+def test_climate_methods_and_guidance(store: Store) -> None:
     from sementa import climate_methods
 
-    notes = climate_methods.method_notes()
+    notes = climate_methods.method_notes(store)
     assert notes["bands"]["tolerant_at_or_above"] == 110.0  # type: ignore[index]
     assert "parity" in notes["tolerance_index"]["definition"]  # type: ignore[index]
     assert notes["stresses"][0] == "drought"  # type: ignore[index]
-    guidance = climate_methods.stress_guidance("salinity")
+    guidance = climate_methods.stress_guidance(store, "salinity")
     assert "electrical conductivity" in str(guidance["impose"])
     assert "salt accumulation" in str(guidance["pitfall"])
     with pytest.raises(ValidationError, match="stress_type"):
-        climate_methods.stress_guidance("hail")
+        climate_methods.stress_guidance(store, "hail")
 
 
 def test_evidence_quality_grades(store: Store, protocol_id: int, accession_id: int) -> None:
@@ -869,88 +869,97 @@ def test_climate_annual_report(store: Store, protocol_id: int, accession_id: int
     assert "No run reached a tolerance index this year." in empty
 
 
-def test_climate_checklists() -> None:
+def test_climate_checklists(store: Store) -> None:
     from sementa import climate_checklist
 
-    scoring = climate_checklist.checklist("scoring")
+    scoring = climate_checklist.checklist(store, "scoring")
     assert scoring["step_count"] == 8
     assert scoring["steps"][0]["step"] == 1  # type: ignore[index]
     assert "paired control" in scoring["steps"][0]["instruction"]  # type: ignore[index]
-    everything = climate_checklist.all_checklists()
+    everything = climate_checklist.all_checklists(store)
     assert everything["phases"][0] == "planning"  # type: ignore[index]
     assert everything["total_steps"] == 40
     with pytest.raises(ValidationError, match="phase"):
-        climate_checklist.checklist("harvesting")
+        climate_checklist.checklist(store, "harvesting")
 
 
-def test_trait_guidance() -> None:
+def test_trait_guidance(store: Store) -> None:
     from sementa import climate_checklist
 
-    guidance = climate_checklist.trait_guidance("leaf_damage")
+    guidance = climate_checklist.trait_guidance(store, "leaf_damage")
     assert len(guidance["instructions"]) == 3  # type: ignore[arg-type]
     assert any("damage scale" in line for line in guidance["instructions"])  # type: ignore[union-attr]
     with pytest.raises(ValidationError, match="trait"):
-        climate_checklist.trait_guidance("taste")
+        climate_checklist.trait_guidance(store, "taste")
 
 
-def test_environment_guidance() -> None:
+def test_environment_guidance(store: Store) -> None:
     from sementa import climate_checklist
 
-    guidance = climate_checklist.environment_guidance("field")
+    guidance = climate_checklist.environment_guidance(store, "field")
     assert any("weather noise" in line for line in guidance["instructions"])  # type: ignore[union-attr]
     with pytest.raises(ValidationError, match="environment"):
-        climate_checklist.environment_guidance("moon")
+        climate_checklist.environment_guidance(store, "moon")
 
 
-def test_failure_mode_guidance() -> None:
+def test_failure_mode_guidance(store: Store) -> None:
     from sementa import climate_checklist
 
-    guidance = climate_checklist.failure_mode_guidance("label_swap")
+    guidance = climate_checklist.failure_mode_guidance(store, "label_swap")
     assert any("never guessed" in line for line in guidance["instructions"])  # type: ignore[union-attr]
     with pytest.raises(ValidationError, match="mode"):
-        climate_checklist.failure_mode_guidance("act_of_god")
+        climate_checklist.failure_mode_guidance(store, "act_of_god")
 
 
-def test_climate_glossary() -> None:
+def test_climate_glossary(store: Store) -> None:
     from sementa import climate_checklist
 
-    terms = {row["term"]: row["meaning"] for row in climate_checklist.glossary()["terms"]}  # type: ignore[union-attr]
+    terms = {row["term"]: row["meaning"] for row in climate_checklist.glossary(store)["terms"]}  # type: ignore[union-attr]
     assert "Parity-100" in terms["tolerance_index"]
     assert len(terms) == 12
 
 
-def test_climate_faq() -> None:
+def test_climate_faq(store: Store) -> None:
     from sementa import climate_checklist
 
-    questions = climate_checklist.frequently_asked()["questions"]
+    questions = climate_checklist.frequently_asked(store)["questions"]
     assert len(questions) == 6  # type: ignore[arg-type]
     assert "parity" in questions[0]["question"]  # type: ignore[index]
 
 
-def test_checklist_content_spot_checks() -> None:
+def test_checklist_content_spot_checks(store: Store) -> None:
     from sementa import climate_checklist
 
-    planning = climate_checklist.checklist("planning")["steps"]
+    planning = climate_checklist.checklist(store, "planning")["steps"]
     assert "intensity bounds" in planning[0]["instruction"]  # type: ignore[index]
     assert "control accession before sowing" in planning[1]["instruction"]  # type: ignore[index]
-    sowing = climate_checklist.checklist("sowing")["steps"]
+    sowing = climate_checklist.checklist(store, "sowing")["steps"]
     assert "interleaved" in sowing[1]["instruction"]  # type: ignore[index]
-    completion = climate_checklist.checklist("completion")["steps"]
+    completion = climate_checklist.checklist(store, "completion")["steps"]
     assert "control-paired" in completion[0]["instruction"]  # type: ignore[index]
-    interpretation = climate_checklist.checklist("interpretation")["steps"]
+    interpretation = climate_checklist.checklist(store, "interpretation")["steps"]
     assert "percentage survival" in interpretation[1]["instruction"]  # type: ignore[index]
-    chamber = climate_checklist.environment_guidance("growth_chamber")
+    chamber = climate_checklist.environment_guidance(store, "growth_chamber")
     assert any("shelf gradients" in line for line in chamber["instructions"])  # type: ignore[union-attr]
-    drought_faq = climate_checklist.frequently_asked()["questions"]
+    drought_faq = climate_checklist.frequently_asked(store)["questions"]
     assert "provenance" in drought_faq[4]["answer"]  # type: ignore[index]
 
 
-def test_more_guidance_content() -> None:
+def test_more_guidance_content(store: Store) -> None:
     from sementa import climate_checklist
 
-    heat = climate_checklist.environment_guidance("greenhouse")
+    heat = climate_checklist.environment_guidance(store, "greenhouse")
     assert any("vent settings" in line for line in heat["instructions"])  # type: ignore[union-attr]
-    roots = climate_checklist.trait_guidance("root_length")
+    roots = climate_checklist.trait_guidance(store, "root_length")
     assert any("destructive sampling" in line for line in roots["instructions"])  # type: ignore[union-attr]
-    pests = climate_checklist.failure_mode_guidance("pest_outbreak")
+    pests = climate_checklist.failure_mode_guidance(store, "pest_outbreak")
     assert any("not the imposed stress" in line for line in pests["instructions"])  # type: ignore[union-attr]
+
+
+def test_guidance_store_argument_consistency(store: Store) -> None:
+    from sementa import climate_checklist, climate_methods
+
+    assert climate_methods.method_notes(store)["stresses"][0] == "drought"  # type: ignore[index]
+    assert climate_checklist.glossary(store)["terms"]  # type: ignore[truthy-bool]
+    assert climate_checklist.all_checklists(store)["total_steps"] == 40
+    assert climate_checklist.frequently_asked(store)["questions"]  # type: ignore[truthy-bool]

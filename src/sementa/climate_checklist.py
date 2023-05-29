@@ -31,6 +31,7 @@ How to use this module in practice:
 """
 
 from sementa.errors import ValidationError
+from sementa.store import Store
 
 _CHECKLISTS: dict[str, tuple[str, ...]] = {
     "planning": (
@@ -86,7 +87,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
 }
 
 
-def checklist(phase: str) -> dict[str, object]:
+def checklist(store: Store, phase: str) -> dict[str, object]:
     """Ordered bench checklist for one phase of a screening run."""
     if phase not in _CHECKLISTS:
         raise ValidationError(f"phase must be one of {', '.join(sorted(_CHECKLISTS))}: {phase!r}")
@@ -100,11 +101,11 @@ def checklist(phase: str) -> dict[str, object]:
     }
 
 
-def all_checklists() -> dict[str, object]:
+def all_checklists(store: Store) -> dict[str, object]:
     """Every phase checklist, in run order, for training material."""
     return {
         "phases": list(_CHECKLISTS),
-        "checklists": [checklist(phase) for phase in _CHECKLISTS],
+        "checklists": [checklist(store, phase) for phase in _CHECKLISTS],
         "total_steps": sum(len(steps) for steps in _CHECKLISTS.values()),
     }
 
@@ -163,7 +164,7 @@ _TRAIT_GUIDANCE: dict[str, tuple[str, ...]] = {
 }
 
 
-def trait_guidance(trait: str) -> dict[str, object]:
+def trait_guidance(store: Store, trait: str) -> dict[str, object]:
     """Scoring guidance for one trait, as bench instructions."""
     if trait not in _TRAIT_GUIDANCE:
         raise ValidationError(
@@ -200,7 +201,7 @@ _ENVIRONMENT_GUIDANCE: dict[str, tuple[str, ...]] = {
 }
 
 
-def environment_guidance(environment: str) -> dict[str, object]:
+def environment_guidance(store: Store, environment: str) -> dict[str, object]:
     """Bench guidance for one screening environment."""
     if environment not in _ENVIRONMENT_GUIDANCE:
         raise ValidationError(
@@ -239,7 +240,7 @@ _FAILURE_MODES: dict[str, tuple[str, ...]] = {
 }
 
 
-def failure_mode_guidance(mode: str) -> dict[str, object]:
+def failure_mode_guidance(store: Store, mode: str) -> dict[str, object]:
     """What to do when a screening run goes wrong, by failure mode."""
     if mode not in _FAILURE_MODES:
         raise ValidationError(f"mode must be one of {', '.join(sorted(_FAILURE_MODES))}: {mode!r}")
@@ -262,7 +263,7 @@ _GLOSSARY: dict[str, str] = {
 }
 
 
-def glossary() -> dict[str, object]:
+def glossary(store: Store) -> dict[str, object]:
     """Climate screening terms as used in this register."""
     return {"terms": [{"term": term, "meaning": meaning} for term, meaning in _GLOSSARY.items()]}
 
@@ -295,6 +296,6 @@ _FAQ: tuple[tuple[str, str], ...] = (
 )
 
 
-def frequently_asked() -> dict[str, object]:
+def frequently_asked(store: Store) -> dict[str, object]:
     """Questions every new screening operator asks, answered once."""
     return {"questions": [{"question": question, "answer": answer} for question, answer in _FAQ]}

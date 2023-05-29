@@ -9,9 +9,11 @@ bench.
 """
 
 from sementa import declarations
+from sementa.errors import ValidationError
+from sementa.store import Store
 
 
-def method_notes() -> dict[str, object]:
+def method_notes(store: Store) -> dict[str, object]:
     """Definitions and thresholds behind every climate report."""
     return {
         "tolerance_index": {
@@ -87,7 +89,7 @@ def method_notes() -> dict[str, object]:
     }
 
 
-def stress_guidance(stress_type: str) -> dict[str, object]:
+def stress_guidance(store: Store, stress_type: str) -> dict[str, object]:
     """Bench guidance for imposing one stress credibly."""
     guidance = {
         "drought": {
@@ -122,8 +124,6 @@ def stress_guidance(stress_type: str) -> dict[str, object]:
         },
     }
     if stress_type not in guidance:
-        from sementa.errors import ValidationError
-
         raise ValidationError(
             f"stress_type must be one of {', '.join(declarations.STRESS_TYPES)}: {stress_type!r}"
         )
