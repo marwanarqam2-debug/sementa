@@ -1,6 +1,6 @@
-"""Current-era migrations: longevity through climate screening.
+"""Current-era migrations: longevity through grant budgets.
 
-Migrations 22-29, split from schema_recent.py by era so no file
+Migrations 22-30, split from schema_recent.py by era so no file
 carries the whole history. Append-only: never edit a released
 migration; corrections are new migrations in schema_current.py
 until it too is split by era.
@@ -433,6 +433,113 @@ CURRENT_MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_screening_runs_open" " ON screening_runs(status, started_date)",
             "CREATE UNIQUE INDEX idx_screening_score_slot"
             " ON screening_scores(run_id, replicate_no, trait)",
+        ),
+    ),
+    (
+        30,
+        "grants, budget lines, expenditures, and commitments",
+        (
+            """
+            CREATE TABLE grants (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                title TEXT NOT NULL, funder TEXT NOT NULL,
+                funder_reference TEXT NOT NULL DEFAULT '',
+                award_cents INTEGER NOT NULL CHECK (award_cents > 0),
+                currency TEXT NOT NULL DEFAULT 'USD' CHECK (currency = 'USD'),
+                start_date TEXT NOT NULL, end_date TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'proposed'
+                    CHECK (status IN ('proposed','active','closed','terminated')),
+                closed_date TEXT,
+                termination_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK (end_date >= start_date),
+                CHECK ((status IN ('closed','terminated'))
+                    = (closed_date IS NOT NULL)),
+                CHECK ((status = 'terminated') = (termination_reason != ''))
+            )
+            """,
+            """
+            CREATE TABLE grant_report_deadlines (
+                id INTEGER PRIMARY KEY,
+                grant_id INTEGER NOT NULL REFERENCES grants(id),
+                kind TEXT NOT NULL CHECK (kind IN
+                    ('interim','final','financial','technical')),
+                due_date TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'pending'
+                    CHECK (status IN ('pending','submitted','waived')),
+                submitted_date TEXT,
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK ((status = 'submitted') = (submitted_date IS NOT NULL))
+            )
+            """,
+            """
+            CREATE TABLE budget_lines (
+                id INTEGER PRIMARY KEY,
+                grant_id INTEGER NOT NULL REFERENCES grants(id),
+                category TEXT NOT NULL CHECK (category IN
+                    ('staff','fieldwork','equipment','consumables',
+                     'travel','overhead','other')),
+                label TEXT NOT NULL DEFAULT '',
+                allocated_cents INTEGER NOT NULL CHECK (allocated_cents >= 0),
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                UNIQUE (grant_id, category, label)
+            )
+            """,
+            """
+            CREATE TABLE budget_reallocations (
+                id INTEGER PRIMARY KEY,
+                grant_id INTEGER NOT NULL REFERENCES grants(id),
+                from_line_id INTEGER NOT NULL REFERENCES budget_lines(id),
+                to_line_id INTEGER NOT NULL REFERENCES budget_lines(id),
+                amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+                moved_date TEXT NOT NULL, reason TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                CHECK (from_line_id != to_line_id)
+            )
+            """,
+            """
+            CREATE TABLE commitments (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                line_id INTEGER NOT NULL REFERENCES budget_lines(id),
+                committed_date TEXT NOT NULL, expected_date TEXT,
+                supplier TEXT NOT NULL,
+                description TEXT NOT NULL DEFAULT '',
+                amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+                status TEXT NOT NULL DEFAULT 'open'
+                    CHECK (status IN ('open','settled','cancelled')),
+                settled_date TEXT,
+                cancellation_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK (expected_date IS NULL OR expected_date >= committed_date),
+                CHECK ((status = 'settled') = (settled_date IS NOT NULL)),
+                CHECK ((status = 'cancelled') = (cancellation_reason != ''))
+            )
+            """,
+            """
+            CREATE TABLE expenditures (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                line_id INTEGER NOT NULL REFERENCES budget_lines(id),
+                commitment_id INTEGER REFERENCES commitments(id),
+                spent_date TEXT NOT NULL, payee TEXT NOT NULL,
+                description TEXT NOT NULL DEFAULT '',
+                reference TEXT NOT NULL DEFAULT '',
+                amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+                status TEXT NOT NULL DEFAULT 'pending'
+                    CHECK (status IN ('pending','approved','rejected')),
+                decided_by TEXT NOT NULL DEFAULT '', decided_date TEXT,
+                decision_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK ((status = 'pending') = (decided_date IS NULL)),
+                CHECK (status != 'rejected' OR decision_reason != '')
+            )
+            """,
+            "CREATE INDEX idx_grants_status ON grants(status, end_date)",
+            "CREATE INDEX idx_deadlines_due" " ON grant_report_deadlines(status, due_date)",
+            "CREATE INDEX idx_budget_lines_grant" " ON budget_lines(grant_id, category)",
+            "CREATE INDEX idx_reallocations_grant" " ON budget_reallocations(grant_id, moved_date)",
+            "CREATE INDEX idx_commitments_line" " ON commitments(line_id, status)",
+            "CREATE INDEX idx_expenditures_line" " ON expenditures(line_id, status)",
+            "CREATE INDEX idx_expenditures_commitment" " ON expenditures(commitment_id, status)",
         ),
     ),
 )

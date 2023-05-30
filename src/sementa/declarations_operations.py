@@ -10,8 +10,11 @@ from sementa.declarations import REGENERATION_TRANSITIONS
 
 __all__ = [
     "BASE_MOISTURE_CEILING",
+    "BUDGET_CATEGORIES",
+    "BURN_VARIANCE_POINTS",
     "CALIBRATION_RESULTS",
     "CENSUS_METHODS",
+    "COMMITMENT_STATUSES",
     "COMMUNITY_BANK_STATUSES",
     "COMPETENCIES",
     "COMPETENCY_LEVELS",
@@ -25,9 +28,17 @@ __all__ = [
     "DRYING_TARGET_MOISTURE",
     "EQUIPMENT_KINDS",
     "EQUIPMENT_STATUSES",
+    "EXPENDITURE_STALE_DAYS",
+    "EXPENDITURE_STATUSES",
     "FEEDBACK_CONDITIONS",
     "FEEDBACK_OUTCOMES",
     "FEEDBACK_STAGES",
+    "GRANT_CURRENCIES",
+    "GRANT_EXPIRY_WARNING_DAYS",
+    "GRANT_REPORT_KINDS",
+    "GRANT_REPORT_STATUSES",
+    "GRANT_STATUSES",
+    "GRANT_TRANSITIONS",
     "LAND_USES",
     "LONGEVITY_CONFIDENCE_LEVELS",
     "LONGEVITY_MAX_MONITORING_YEARS",
@@ -316,3 +327,34 @@ SCREENING_REPEATABILITY_CV_CEILING = 15.0
 # Days past a protocol's expected duration before a running run
 # counts as overdue rather than merely slow.
 SCREENING_OVERDUE_GRACE_DAYS = 7
+
+
+# Grants and budgets: a funder award divided into category lines.
+# Money is integer USD cents everywhere, so the currency vocabulary
+# is closed at USD -- a foreign award is converted before entry.
+GRANT_STATUSES = ("proposed", "active", "closed", "terminated")
+GRANT_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "proposed": ("active", "terminated"),
+    "active": ("closed", "terminated"),
+    "closed": (),
+    "terminated": (),
+}
+GRANT_CURRENCIES = ("USD",)
+GRANT_REPORT_KINDS = ("interim", "final", "financial", "technical")
+GRANT_REPORT_STATUSES = ("pending", "submitted", "waived")
+BUDGET_CATEGORIES = (
+    "staff",
+    "fieldwork",
+    "equipment",
+    "consumables",
+    "travel",
+    "overhead",
+    "other",
+)
+EXPENDITURE_STATUSES = ("pending", "approved", "rejected")
+COMMITMENT_STATUSES = ("open", "settled", "cancelled")
+# Burn-rate pace band, in percentage points of spend vs elapsed
+# period; expiry warning horizon; approval-queue staleness.
+BURN_VARIANCE_POINTS = 10.0
+GRANT_EXPIRY_WARNING_DAYS = 90
+EXPENDITURE_STALE_DAYS = 30
