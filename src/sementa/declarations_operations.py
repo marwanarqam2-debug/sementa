@@ -43,9 +43,20 @@ __all__ = [
     "RISK_CATEGORIES",
     "RISK_SCOPES",
     "RISK_STATUSES",
+    "SCREENING_ENVIRONMENTS",
+    "SCREENING_OVERDUE_GRACE_DAYS",
+    "SCREENING_PROTOCOL_STATUSES",
+    "SCREENING_REPEATABILITY_CV_CEILING",
+    "SCREENING_RUN_STATUSES",
+    "SCREENING_RUN_TRANSITIONS",
+    "SCREENING_SCALE_DIRECTIONS",
+    "SCREENING_SENSITIVE_INDEX",
+    "SCREENING_TOLERANT_INDEX",
+    "SCREENING_TRAITS",
     "SEED_LOAN_PURPOSES",
     "SEED_LOAN_STATUSES",
     "SOIL_TYPES",
+    "STRESS_TYPES",
     "SYNONYM_KINDS",
     "TRIAL_PURPOSES",
     "TRIAL_STATUSES",
@@ -264,3 +275,44 @@ DETERMINATION_STALE_YEARS = 25
 # frequencies so decline and drift are measured, not assumed.
 POPULATION_STATUSES = ("active", "paused", "ended")
 CENSUS_METHODS = ("full_count", "transect", "quadrat", "estimate")
+
+
+# Climate adaptation screening: protocols impose one stress at a
+# stated intensity; runs score an accession against a paired
+# control. The tolerance index reads 100 at parity with the
+# control on either scale direction, so the bands and the
+# repeatability ceiling are stated once, here.
+STRESS_TYPES = ("drought", "heat", "salinity", "flooding", "frost", "nutrient")
+SCREENING_SCALE_DIRECTIONS = ("higher_is_better", "lower_is_better")
+SCREENING_PROTOCOL_STATUSES = ("active", "retired")
+SCREENING_RUN_STATUSES = ("planned", "running", "scored", "failed", "cancelled")
+SCREENING_RUN_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "planned": ("running", "cancelled"),
+    "running": ("scored", "failed", "cancelled"),
+    "scored": (),
+    "failed": (),
+    "cancelled": (),
+}
+SCREENING_ENVIRONMENTS = ("growth_chamber", "greenhouse", "field", "laboratory")
+SCREENING_TRAITS = (
+    "survival",
+    "biomass",
+    "height",
+    "leaf_damage",
+    "chlorophyll",
+    "germination",
+    "yield",
+    "root_length",
+    "wilting",
+    "flowering_delay",
+)
+# Index at or above this reads "tolerant"; below the sensitive
+# line the accession bore the stress worse than its control.
+SCREENING_TOLERANT_INDEX = 110.0
+SCREENING_SENSITIVE_INDEX = 90.0
+# Repeat screenings whose indices vary by more than this percent
+# of their mean have not characterised the accession yet.
+SCREENING_REPEATABILITY_CV_CEILING = 15.0
+# Days past a protocol's expected duration before a running run
+# counts as overdue rather than merely slow.
+SCREENING_OVERDUE_GRACE_DAYS = 7

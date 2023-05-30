@@ -748,3 +748,44 @@ and `population briefing ID` prints the one-page field-visit
 briefing. `population declining`, `population due`, and
 `population below-target` are the attention queues;
 `population dashboard` exits 1 while any of them is non-empty.
+
+## Climate adaptation screening
+
+`climate protocol-add --code CODE --name NAME --stress-type
+drought|heat|salinity|flooding|frost|nutrient --intensity-value N
+--intensity-min N --intensity-max N` defines a stress treatment:
+the intensity a run applies must stay inside the protocol's bounds,
+and scores are read on its scale (`--scale-min`, `--scale-max`,
+`--scale-direction higher_is_better|lower_is_better`, for damage
+scores where lower is better). `climate plan --code CODE
+--protocol-id ID --accession-id ID --planned-date DATE` plans a run
+for one accession, optionally from a named lot (`--lot-id`) against
+a named control accession (`--control-accession-id`); `climate
+start ID` sows it. While it runs, `climate score ID --replicate-no
+N --trait TRAIT --score-value N --control-value N --scored-date
+DATE` records each replicate against its paired control plot --
+scores are refused before sowing and after the run closes, and a
+misread score is removed with `climate discard-score ID --reason
+TEXT` so the correction stays in the audit trail. `climate
+complete ID` scores the run off only when every replicate is
+scored and every score has its control value, fixing a tolerance
+index where 100 is parity with the control and higher is always
+more tolerant; `climate fail ID --reason TEXT` and `climate cancel
+ID --reason TEXT` close a run without an index. `climate ranking
+STRESS` orders accessions by mean index, `climate repeatability`
+shows where repeat screenings disagree, `climate gaps` names
+accessions never screened for a stress their origin profile argues
+for, and `climate dashboard` exits 1 while runs are overdue,
+incomplete, unrepeatable, or a coverage gap stands.
+
+Beyond the register, `climate dose-response ID STRESS` fits
+tolerance against applied intensity and estimates where the
+accession crosses into sensitive, `climate target-match STRESS
+INTENSITY` predicts who bears a stated target environment,
+`climate profile ID` and `climate summary ID` summarise one
+accession across stresses, `climate breadth` ranks donor
+candidates by stresses tolerated, `climate discrimination` shows
+which protocols actually separate accessions, `climate
+priorities` merges coverage gaps and unrepeatable results into
+one bench queue, and `climate protocol-card ID` / `climate
+briefing ID` print the bench card and run page.

@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.36.0] - 2023-12-23
+
+### Added
+
+- Climate adaptation screening (migration 29): stress protocols (drought, heat, salinity, flooding, frost, nutrient) with bounded intensities and directed scoring scales, runs planned/started/scored/failed/cancelled with optional lot and control accession, control-paired replicate scores, and a tolerance index where 100 is parity with the control on either scale direction; ranking, repeatability, origin-relevant coverage gaps, overdue/incomplete queues, dose-response regression with sensitive-crossing intensity, target-environment matching, accession climate profiles and breadth leaderboard, protocol discrimination, screening priorities, trait contributions, and bench briefings
+
+### Changed
+
+- Scheduling task generation split into scheduling_candidates.py at the due-list collection seam
+
 ## [0.35.0] - 2023-12-23
 
 ### Added
