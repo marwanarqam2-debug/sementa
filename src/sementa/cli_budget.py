@@ -1,0 +1,145 @@
+"""CLI handlers for grants, budget lines, spend, and commitments."""
+
+from sementa import budget, budget_lines, budget_reports, budget_spend
+from sementa import cli_support as cli
+
+_BUDGET_COMMANDS = (
+    (
+        "add-grant",
+        "record a proposed grant from a funder",
+        "--code! --title! --funder! --funder-reference= --award!~usd"
+        " --start-date! --end-date! --final-report-due ...notes",
+    ),
+    ("grants", "list grants", "--status@GRANT_STATUSES --funder ...page"),
+    ("grant", "one grant with lines, deadlines, and virements", "grant_id:int"),
+    (
+        "transition",
+        "activate, close, or terminate a grant",
+        "grant_id:int target@active|closed|terminated --on-date ...reason",
+    ),
+    ("amend", "amend a grant award total", "grant_id:int --award!>new_award~usd ...reason"),
+    (
+        "extend",
+        "extend a grant end date (no-cost extension)",
+        "grant_id:int --end-date!>new_end_date ...reason",
+    ),
+    (
+        "add-deadline",
+        "add a funder reporting deadline",
+        "grant_id:int --kind!@GRANT_REPORT_KINDS --due-date! ...notes",
+    ),
+    ("deadlines", "reporting deadlines of one grant", "grant_id:int"),
+    (
+        "settle-deadline",
+        "mark a funder report submitted or waived",
+        "deadline_id:int outcome@submitted|waived --submitted-date ...reason",
+    ),
+    (
+        "add-line",
+        "allocate part of an award to a category line",
+        "grant_id:int --category!@BUDGET_CATEGORIES --allocated!~usd --label= ...notes",
+    ),
+    ("lines", "list budget lines", "--grant-id:int --category@BUDGET_CATEGORIES ...page"),
+    ("line", "one line's allocation against its claims", "line_id:int"),
+    (
+        "reallocate",
+        "move unclaimed allocation between lines of one grant",
+        "--from-line-id!:int --to-line-id!:int --amount!~usd --moved-date ...reason",
+    ),
+    ("reallocations", "virement history of one grant", "grant_id:int"),
+    (
+        "commit",
+        "reserve line funds for a purchase not yet invoiced",
+        "--code! --line-id!:int --committed-date! --supplier! --amount!~usd"
+        " --expected-date --description= ...notes",
+    ),
+    ("commitments", "list commitments", "--line-id:int --status@COMMITMENT_STATUSES ...page"),
+    ("cancel-commitment", "release a commitment reservation", "commitment_id:int ...reason"),
+    (
+        "spend",
+        "record expenditure against a budget line",
+        "--code! --line-id!:int --spent-date! --payee! --amount!~usd"
+        " --commitment-id:int --description= --reference= ...notes",
+    ),
+    (
+        "expenditures",
+        "list expenditures",
+        "--line-id:int --status@EXPENDITURE_STATUSES ...page",
+    ),
+    ("approve", "approve pending expenditure", "expenditure_id:int --approved-by= --on-date"),
+    ("reject", "reject pending expenditure", "expenditure_id:int --on-date ...reason"),
+    ("burn", "spend pace against elapsed grant period", "--grant-id:int"),
+    ("categories", "remaining balance by budget category", "--grant-id:int"),
+    ("expiring", "active grants ending soon (exit 1 if any)", "--days=90:int"),
+    ("reporting", "funder reports due soon (exit 1 if any)", "--days=30:int"),
+    ("unspent", "balances handed back by closed grants"),
+    ("queue", "unapproved expenditure, oldest first (exit 1 if any)"),
+    ("ageing", "unapproved expenditure by age band"),
+    ("stale-commitments", "open reservations past expectation (exit 1 if any)"),
+    ("monthly", "approved spend by month for one grant", "grant_id:int"),
+    ("funders", "award and spend totals by funder"),
+    ("exhausted", "lines at least 90% claimed (exit 1 if any)", "--threshold-percent=90:int"),
+    ("dashboard", "budget health (exit 1 if attention)"),
+)
+
+_BUDGET_HANDLERS: dict[str, cli.Handler] = {
+    "add-grant": cli.record(
+        budget.create_grant,
+        "code title funder funder_reference award start_date end_date" " final_report_due notes",
+    ),
+    "grants": cli.listing(budget.list_grants, "status funder limit offset"),
+    "grant": cli.answer(budget_reports.grant_summary, by="grant_id"),
+    "transition": cli.record(
+        budget.transition_grant, "reason on_date", by="grant_id", pos="target"
+    ),
+    "amend": cli.record(budget.amend_award, "new_award reason", by="grant_id"),
+    "extend": cli.record(budget.extend_grant, "new_end_date reason", by="grant_id"),
+    "add-deadline": cli.record(budget.add_report_deadline, "kind due_date notes", by="grant_id"),
+    "deadlines": cli.listing(budget.list_deadlines, by="grant_id"),
+    "settle-deadline": cli.record(
+        budget.settle_report_deadline,
+        "submitted_date reason",
+        by="deadline_id",
+        pos="outcome",
+    ),
+    "add-line": cli.record(
+        budget_lines.add_budget_line, "category allocated label notes", by="grant_id"
+    ),
+    "lines": cli.listing(budget.list_lines, "grant_id category limit offset"),
+    "line": cli.answer(budget.line_balance, by="line_id"),
+    "reallocate": cli.record(
+        budget_lines.reallocate, "from_line_id to_line_id amount reason moved_date"
+    ),
+    "reallocations": cli.listing(budget.list_reallocations, by="grant_id"),
+    "commit": cli.record(
+        budget_spend.create_commitment,
+        "code line_id committed_date supplier amount expected_date description notes",
+    ),
+    "commitments": cli.listing(budget_spend.list_commitments, "line_id status limit offset"),
+    "cancel-commitment": cli.record(budget_spend.cancel_commitment, "reason", by="commitment_id"),
+    "spend": cli.record(
+        budget_spend.record_expenditure,
+        "code line_id spent_date payee amount commitment_id description reference notes",
+    ),
+    "expenditures": cli.listing(budget_spend.list_expenditures, "line_id status limit offset"),
+    "approve": cli.record(
+        budget_spend.approve_expenditure, "approved_by on_date", by="expenditure_id"
+    ),
+    "reject": cli.record(budget_spend.reject_expenditure, "reason on_date", by="expenditure_id"),
+    "burn": cli.answer(budget_reports.burn_rate, "grant_id"),
+    "categories": cli.answer(budget_reports.remaining_by_category, "grant_id"),
+    "expiring": cli.flagged_answer(budget_reports.expiring_soon, "days"),
+    "reporting": cli.flagged_answer(budget_reports.reporting_due, "days"),
+    "unspent": cli.answer(budget_reports.unspent_balances),
+    "queue": cli.flagged_answer(budget_reports.unapproved_queue),
+    "ageing": cli.answer(budget_reports.expenditure_ageing),
+    "stale-commitments": cli.flagged_answer(budget_reports.stale_commitments),
+    "monthly": cli.answer(budget_reports.spend_by_month, by="grant_id"),
+    "funders": cli.answer(budget_reports.funder_totals),
+    "exhausted": cli.flagged_answer(budget_reports.exhausted_lines, "threshold_percent"),
+    "dashboard": cli.dashboard(budget_reports.budget_dashboard),
+}
+
+GROUP = cli.Group(
+    "budget", "grants, budgets, and collection finance", _BUDGET_COMMANDS, _BUDGET_HANDLERS
+)
