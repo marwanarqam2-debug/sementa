@@ -168,6 +168,9 @@ sementa --db collection.db --actor CUR-1 operator summary
   intensities, control-paired replicate scores, tolerance indices
   (100 = parity), dose-response slopes, target-environment
   matching, origin-relevant coverage gaps, and bench briefings.
+- Grants and budgets: funder awards divided into category lines,
+  expenditures claiming from entry, commitments reserving funds,
+  reallocation of unclaimed money, burn-rate and expiry reporting.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

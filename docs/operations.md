@@ -789,3 +789,30 @@ which protocols actually separate accessions, `climate
 priorities` merges coverage gaps and unrepeatable results into
 one bench queue, and `climate protocol-card ID` / `climate
 briefing ID` print the bench card and run page.
+
+## Grants and budgets
+
+
+`budget add-grant --code CODE --title TITLE --funder FUNDER
+--award USD --start-date DATE --end-date DATE` records a
+proposed grant; amounts are USD, stored as integer cents.
+`budget add-line ID --category CATEGORY --allocated USD`
+divides the award into staff, fieldwork, equipment,
+consumables, travel, overhead, and other lines (allocations
+never exceed the award), and `budget transition ID active`
+opens spending. `budget spend` records expenditure, which
+claims against its line while pending until `budget approve`
+or `budget reject`; `budget commit` reserves funds for a
+purchase not yet invoiced, and spend raised against the
+commitment converts the reservation instead of double
+counting. Overspend, spend outside the grant period, and
+spend after closure are refused; `budget reallocate` moves
+only unclaimed allocation between lines, on the record.
+`budget burn` compares spend pace with elapsed period,
+`budget categories` shows remaining balances, `budget queue`
+and `budget ageing` age unapproved spend, `budget expiring`
+and `budget reporting` flag grants and funder reports coming
+due (exit 1 if any), and `budget dashboard` summarises budget
+health (exit 1 if attention). Closure requires settled books;
+termination rejects pending spend and cancels open
+commitments with the recorded reason.
