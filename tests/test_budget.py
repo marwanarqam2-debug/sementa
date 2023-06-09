@@ -535,7 +535,9 @@ def test_budget_cli_refusals(db: str) -> None:
         )
         == 1
     )
-    assert run_line(db, "budget add-line 1 --category catering --allocated 1.00") == 2
+    with pytest.raises(SystemExit) as exit_info:
+        run_line(db, "budget add-line 1 --category catering --allocated 1.00")
+    assert exit_info.value.code == 2
     assert run_line(db, "budget add-line 1 --category staff --allocated 1000.00") == 0
     assert run_line(db, "budget transition 1 active") == 0
     assert (
