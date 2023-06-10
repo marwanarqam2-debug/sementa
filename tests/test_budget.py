@@ -550,3 +550,21 @@ def test_budget_cli_refusals(db: str) -> None:
     )
     assert run_line(db, "budget transition 1 terminated") == 2
     assert datetime.date(2026, 6, 1) == TODAY
+
+
+def test_budget_briefings(store: Store) -> None:
+    from sementa import budget_briefing
+
+    grant_id, lines = funded_grant(store)
+    approved_spend(store, lines["staff"], "EXP-1", "10000.00")
+    briefing = budget_briefing.grant_briefing(store, grant_id, today=TODAY)
+    assert briefing.startswith("GRANT GRT-1 -- Highland cereals conservation")
+    assert "Funder Crop Trust (reference CT-2026-114)" in briefing
+    assert "staff: allocated" in briefing
+    assert "Report final due 2027-01-31: pending" in briefing
+    letter = budget_briefing.funder_letter(store, grant_id, today=TODAY)
+    assert letter.startswith("Dear Crop Trust,")
+    assert "next final report is due 2027-01-31" in letter
+    card = budget_briefing.line_card(store, lines["staff"])
+    assert card.startswith("BUDGET LINE staff on grant GRT-1")
+    assert "Pending spend claims immediately" in card

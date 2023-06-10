@@ -1,6 +1,6 @@
 """CLI handlers for grants, budget lines, spend, and commitments."""
 
-from sementa import budget, budget_lines, budget_reports, budget_spend
+from sementa import budget, budget_briefing, budget_lines, budget_reports, budget_spend
 from sementa import cli_support as cli
 
 _BUDGET_COMMANDS = (
@@ -79,6 +79,9 @@ _BUDGET_COMMANDS = (
     ("monthly", "approved spend by month for one grant", "grant_id:int"),
     ("funders", "award and spend totals by funder"),
     ("exhausted", "lines at least 90% claimed (exit 1 if any)", "--threshold-percent=90:int"),
+    ("briefing", "one grant on one page", "grant_id:int"),
+    ("funder-letter", "draft covering letter for next report", "grant_id:int"),
+    ("line-card", "wall card for one budget line", "line_id:int"),
     ("dashboard", "budget health (exit 1 if attention)"),
 )
 
@@ -137,6 +140,9 @@ _BUDGET_HANDLERS: dict[str, cli.Handler] = {
     "monthly": cli.answer(budget_reports.spend_by_month, by="grant_id"),
     "funders": cli.answer(budget_reports.funder_totals),
     "exhausted": cli.flagged_answer(budget_reports.exhausted_lines, "threshold_percent"),
+    "briefing": cli.answer(budget_briefing.grant_briefing, by="grant_id"),
+    "funder-letter": cli.answer(budget_briefing.funder_letter, by="grant_id"),
+    "line-card": cli.answer(budget_briefing.line_card, by="line_id"),
     "dashboard": cli.dashboard(budget_reports.budget_dashboard),
 }
 
