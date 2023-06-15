@@ -9,9 +9,14 @@ conflating them is how overspend surprises happen.
 """
 
 import datetime
+from typing import cast
 
 from sementa import budget, budget_reports, validation
 from sementa.store import Store
+
+
+def _rows(summary: dict[str, object], key: str) -> list[dict[str, object]]:
+    return cast("list[dict[str, object]]", summary[key])
 
 
 def _usd(cents: object) -> str:
@@ -41,16 +46,16 @@ def grant_briefing(store: Store, grant_id: int, *, today: datetime.date | None =
         f"Burn pace {burn['pace']}: {burn['spent_percent']} percent spent"
         f" against {burn['elapsed_percent']} percent of period elapsed",
     ]
-    for line in summary["lines"]:  # type: ignore[union-attr]
+    for line in _rows(summary, "lines"):  # type: ignore[union-attr]
         lines.append(
             f"  {line['category']}"
             + (f" ({line['label']})" if line["label"] else "")
             + f": allocated {_usd(line['allocated_cents'])},"
             f" available {_usd(line['available_cents'])}"
         )
-    for deadline in summary["deadlines"]:  # type: ignore[union-attr]
+    for deadline in _rows(summary, "deadlines"):  # type: ignore[union-attr]
         lines.append(f"Report {deadline['kind']} due {deadline['due_date']}: {deadline['status']}")
-    for move in summary["reallocations"]:  # type: ignore[union-attr]
+    for move in _rows(summary, "reallocations"):  # type: ignore[union-attr]
         lines.append(
             f"Reallocated {_usd(move['amount_cents'])} on {move['moved_date']}:"
             f" {move['reason']}"
@@ -69,7 +74,7 @@ def funder_letter(store: Store, grant_id: int, *, today: datetime.date | None = 
     as_of = validation.resolve_today(today)
     pending_deadlines = [
         row
-        for row in summary["deadlines"]
+        for row in _rows(summary, "deadlines")
         if row["status"] == "pending"  # type: ignore[union-attr]
     ]
     lines = [
