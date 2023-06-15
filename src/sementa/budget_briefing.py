@@ -46,16 +46,16 @@ def grant_briefing(store: Store, grant_id: int, *, today: datetime.date | None =
         f"Burn pace {burn['pace']}: {burn['spent_percent']} percent spent"
         f" against {burn['elapsed_percent']} percent of period elapsed",
     ]
-    for line in _rows(summary, "lines"):  # type: ignore[union-attr]
+    for line in _rows(summary, "lines"):
         lines.append(
             f"  {line['category']}"
             + (f" ({line['label']})" if line["label"] else "")
             + f": allocated {_usd(line['allocated_cents'])},"
             f" available {_usd(line['available_cents'])}"
         )
-    for deadline in _rows(summary, "deadlines"):  # type: ignore[union-attr]
+    for deadline in _rows(summary, "deadlines"):
         lines.append(f"Report {deadline['kind']} due {deadline['due_date']}: {deadline['status']}")
-    for move in _rows(summary, "reallocations"):  # type: ignore[union-attr]
+    for move in _rows(summary, "reallocations"):
         lines.append(
             f"Reallocated {_usd(move['amount_cents'])} on {move['moved_date']}:"
             f" {move['reason']}"
@@ -72,11 +72,7 @@ def funder_letter(store: Store, grant_id: int, *, today: datetime.date | None = 
     grant = budget.get_grant(store, grant_id)
     summary = budget_reports.grant_summary(store, grant_id)
     as_of = validation.resolve_today(today)
-    pending_deadlines = [
-        row
-        for row in _rows(summary, "deadlines")
-        if row["status"] == "pending"  # type: ignore[union-attr]
-    ]
+    pending_deadlines = [row for row in _rows(summary, "deadlines") if row["status"] == "pending"]
     lines = [
         f"Dear {grant.funder},",
         f"Re: {grant.title} ({grant.code}"
