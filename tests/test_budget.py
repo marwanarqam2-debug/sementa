@@ -568,3 +568,26 @@ def test_budget_briefings(store: Store) -> None:
     card = budget_briefing.line_card(store, lines["staff"])
     assert card.startswith("BUDGET LINE staff on grant GRT-1")
     assert "Pending spend claims immediately" in card
+
+
+def test_budget_analysis(store: Store) -> None:
+    from sementa import budget_analysis
+
+    grant_id, lines = funded_grant(store)
+    empty = budget_analysis.exhaustion_forecast(store, grant_id, today=TODAY)
+    assert empty["forecast"] is False
+    approved_spend(store, lines["staff"], "EXP-1", "30000.00")
+    spend(store, lines["fieldwork"], "EXP-2", "5000.00")
+    forecast = budget_analysis.exhaustion_forecast(store, grant_id, today=TODAY)
+    assert forecast["forecast"] is True
+    assert forecast["exhaustion_date"] is not None
+    concentration = budget_analysis.funder_concentration(store)
+    assert concentration["largest_funder_share_percent"] == 100.0
+    assert concentration["concentration"] == "high"
+    risks = budget_analysis.category_risk(store, grant_id=grant_id)
+    assert risks[0]["category"] == "staff"
+    assert any(row["risk"] == "unfunded" for row in risks)
+    throughput = budget_analysis.approval_throughput(store)
+    assert throughput["decided"] == 1
+    assert throughput["pending"] == 1
+    assert throughput["approval_rate_percent"] == 100.0
