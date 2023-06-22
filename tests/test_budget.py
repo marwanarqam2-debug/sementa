@@ -591,3 +591,20 @@ def test_budget_analysis(store: Store) -> None:
     assert throughput["decided"] == 1
     assert throughput["pending"] == 1
     assert throughput["approval_rate_percent"] == 100.0
+
+
+def test_budget_exports(store: Store) -> None:
+    from sementa import budget_export
+
+    grant_id, lines = funded_grant(store)
+    approved_spend(store, lines["staff"], "EXP-1", "10000.00")
+    grants = budget_export.grants_csv(store)
+    assert grants.splitlines()[0].startswith("code,title,funder")
+    assert "GRT-1,Highland cereals conservation,Crop Trust" in grants
+    lines_csv = budget_export.lines_csv(store, grant_id)
+    assert "GRT-1,staff,,60000.00" in lines_csv
+    spend_csv = budget_export.expenditures_csv(store, grant_id)
+    assert "EXP-1,staff,2026-05-15,Field Services Ltd" in spend_csv
+    certificate = budget_export.grant_certificate(store, grant_id)
+    assert certificate.startswith("GRANT POSITION CERTIFICATE")
+    assert "Award: 120000.00 USD" in certificate
