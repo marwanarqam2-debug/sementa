@@ -4,6 +4,7 @@ from sementa import (
     budget,
     budget_analysis,
     budget_briefing,
+    budget_checklist,
     budget_export,
     budget_lines,
     budget_reports,
@@ -98,6 +99,10 @@ _BUDGET_COMMANDS = (
     ("export-lines", "budget lines of one grant as CSV", "grant_id:int"),
     ("export-spend", "expenditures of one grant as CSV", "grant_id:int"),
     ("certificate", "grant position statement", "grant_id:int"),
+    ("checklist", "grant checklist for one phase", "phase"),
+    ("category-guidance", "spending guidance for one category", "category@BUDGET_CATEGORIES"),
+    ("glossary", "budget terms as used here"),
+    ("faq", "grant questions answered once"),
     ("dashboard", "budget health (exit 1 if attention)"),
 )
 
@@ -167,6 +172,10 @@ _BUDGET_HANDLERS: dict[str, cli.Handler] = {
     "export-lines": cli.answer(budget_export.lines_csv, by="grant_id"),
     "export-spend": cli.answer(budget_export.expenditures_csv, by="grant_id"),
     "certificate": cli.answer(budget_export.grant_certificate, by="grant_id"),
+    "checklist": cli.answer(budget_checklist.checklist, pos="phase"),
+    "category-guidance": cli.answer(budget_checklist.category_guidance, pos="category"),
+    "glossary": cli.answer(budget_checklist.glossary),
+    "faq": cli.answer(budget_checklist.frequently_asked),
     "dashboard": cli.dashboard(budget_reports.budget_dashboard),
 }
 

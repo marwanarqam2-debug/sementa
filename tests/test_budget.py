@@ -608,3 +608,21 @@ def test_budget_exports(store: Store) -> None:
     certificate = budget_export.grant_certificate(store, grant_id)
     assert certificate.startswith("GRANT POSITION CERTIFICATE")
     assert "Award: 120000.00 USD" in certificate
+
+
+def test_budget_checklists(store: Store) -> None:
+    from sementa import budget_checklist
+
+    spending = budget_checklist.checklist(store, "spending")
+    assert spending["step_count"] == 8
+    assert "claims immediately" in spending["steps"][2]["instruction"]  # type: ignore[index]
+    guidance = budget_checklist.category_guidance(store, "fieldwork")
+    assert any("per diems" in line for line in guidance["instructions"])  # type: ignore[union-attr]
+    terms = {row["term"]: row["meaning"] for row in budget_checklist.glossary(store)["terms"]}  # type: ignore[union-attr]
+    assert "USD cents" in terms["award"]
+    questions = budget_checklist.frequently_asked(store)["questions"]
+    assert len(questions) == 6  # type: ignore[arg-type]
+    with pytest.raises(ValidationError, match="phase"):
+        budget_checklist.checklist(store, "auditing")
+    with pytest.raises(ValidationError, match="category"):
+        budget_checklist.category_guidance(store, "catering")

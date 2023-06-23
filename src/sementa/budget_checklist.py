@@ -1,0 +1,195 @@
+"""Budget checklists: grant discipline as data.
+
+Most budget failures are procedural: spend recorded against the
+wrong line, commitments left open past delivery, reports
+discovered the week they are due. These checklists state the
+discipline for each phase of a grant in the order it is
+performed, served through the CLI so office copy and register
+copy cannot drift apart.
+
+How to use this module in practice:
+
+- Print the setup checklist when a grant is proposed, and attach
+  the completed copy to the grant record notes.
+- Pin the spending checklist where invoices are processed, when
+  line discipline is still forming.
+- Read the approval checklist at approver calibration, where
+  segregation of duties is agreed before money moves.
+- Work the reporting checklist a month before each funder
+  deadline, not the week it falls due.
+- Work the closure checklist before pressing close; the register
+  refuses unsettled books, but reasons are cheaper here.
+- Consult category guidance when a line is created for the first
+  time in a season, not after spend lands in the wrong category.
+- Teach the glossary to new project staff before their first
+  purchase, so claimed, reserved, and unclaimed mean one thing.
+- Answer recurring questions from the FAQ and add new ones here
+  when the same question is asked a second grant running.
+"""
+
+from sementa.errors import ValidationError
+from sementa.store import Store
+
+_CHECKLISTS: dict[str, tuple[str, ...]] = {
+    "setup": (
+        "Record the funder reference exactly as the award letter states it.",
+        "Divide the award into category lines before activating the grant.",
+        "Leave unallocated headroom only where the funder permits it.",
+        "Enter every report deadline at setup, not when the first is due.",
+        "Confirm the grant period covers planned field seasons.",
+        "Name who may approve spend before the first invoice arrives.",
+        "Convert foreign awards to USD before entry; currency is closed.",
+        "Attach award conditions to grant notes while they are fresh.",
+    ),
+    "spending": (
+        "Check the line balance before committing, not after invoicing.",
+        "Record expenditure against the line the funder agreed, not the fullest.",
+        "Pending spend claims immediately; do not spend the same money twice.",
+        "Raise commitments for purchases before invoices arrive.",
+        "Link spend to its commitment so reservation converts, not doubles.",
+        "Keep payee names consistent so funder audits reconcile.",
+        "Record references from invoices, not internal nicknames.",
+        "Refuse spend outside the grant period even if the work was worthy.",
+    ),
+    "approval": (
+        "Approvers never approve their own recorded expenditure in strict mode.",
+        "Check the line still has unclaimed balance at approval time.",
+        "Reject with a reason the recorder can act on.",
+        "Clear the pending queue weekly; ageing spend hides overspend.",
+        "Approval may postdate period end for close-out, never closure.",
+        "Spot-check references against invoices before approving.",
+        "Escalate stale pending items to the grant manager by name.",
+        "Record decision dates as decision dates, not data entry dates.",
+    ),
+    "reporting": (
+        "Start funder reports a month before the deadline entered at setup.",
+        "Reconcile approved spend against bank records before reporting.",
+        "Explain burn pace variance in the covering letter, not footnotes.",
+        "List reallocations with reasons; funders read virements closely.",
+        "Report commitments outstanding so remaining balances make sense.",
+        "Waive deadlines only with funder agreement recorded as reason.",
+        "Attach the grant certificate and line export to every report.",
+        "File submitted dates the day the report actually leaves.",
+    ),
+    "closure": (
+        "Settle or cancel every open commitment before closing.",
+        "Decide every pending expenditure; closure needs settled books.",
+        "Record unspent balances handed back, by line, for the funder.",
+        "Confirm the final report deadline survives closure in the diary.",
+        "Terminate only with reason; pending spend is auto-rejected.",
+        "Archive exports with the grant code in every filename.",
+        "Note lessons for the next proposal in grant notes.",
+        "Thank the funder with the certificate attached, not bare numbers.",
+    ),
+}
+
+_CATEGORY_GUIDANCE: dict[str, tuple[str, ...]] = {
+    "staff": (
+        "Staff lines carry salaries and stipends, not casual day labour.",
+        "Check staff burn monthly; it rarely underspends by accident.",
+        "Reallocate into staff only with funder agreement where required.",
+    ),
+    "fieldwork": (
+        "Fieldwork lines carry travel to sites, per diems, and local hire.",
+        "Commit field trips before departure so reservations protect funds.",
+        "Seasonal fieldwork burns in bursts; pace bands need judgement.",
+    ),
+    "equipment": (
+        "Equipment lines carry capital items the funder may audit by serial.",
+        "Commit equipment orders early; delivery lags strand balances.",
+        "Record asset references in expenditure descriptions.",
+    ),
+    "consumables": (
+        "Consumables are the small recurring costs that leak quietly.",
+        "Review consumables monthly against activity, not just balance.",
+        "Bulk buys near period end attract funder questions; document need.",
+    ),
+    "travel": (
+        "Travel lines carry fares and accommodation, not field per diems.",
+        "Book against commitments so cancelled trips release reservations.",
+        "Keep boarding records with references for audit sampling.",
+    ),
+    "overhead": (
+        "Overhead follows the funder rate; do not invent percentages.",
+        "Check overhead claims against approved direct spend, not award.",
+        "Overhead lines should never be reallocated without agreement.",
+    ),
+    "other": (
+        "Other is a confession, not a category; label every line in it.",
+        "Review other lines at reporting time for reclassification.",
+        "Funders distrust large other balances; keep them small and named.",
+    ),
+}
+
+_GLOSSARY: dict[str, str] = {
+    "award": "Total funder commitment for the grant period, in USD cents.",
+    "allocation": "Share of the award assigned to one category line.",
+    "claimed": "Approved plus pending plus reserved against a line.",
+    "commitment": "Reservation for a purchase not yet invoiced.",
+    "unclaimed": "Allocation minus everything claimed; safe to reallocate.",
+    "burn_rate": "Approved spend pace against elapsed grant period.",
+    "virement": "Reallocation of unclaimed money between lines, on record.",
+    "close_out": "Approving final spend after period end, before closure.",
+    "concentration": "Exposure of the portfolio to any single funder.",
+    "exhaustion": "Forecast date unclaimed money runs out at current pace.",
+}
+
+_FAQ: tuple[tuple[str, str], ...] = (
+    (
+        "Why does pending spend claim money?",
+        "So approval can never discover an overspend that entry created.",
+    ),
+    (
+        "Can I spend against a commitment twice?",
+        "No; linked spend converts reservation and is capped at its remainder.",
+    ),
+    (
+        "What happens to pending spend on termination?",
+        "It is auto-rejected with the termination reason stamped on each row.",
+    ),
+    (
+        "Can allocations exceed the award if spend will not?",
+        "No; allocations never exceed the award, whatever spend later does.",
+    ),
+    (
+        "Why is currency closed to USD?",
+        "Foreign awards are converted before entry so cents stay exact.",
+    ),
+    (
+        "When may approval postdate the period end?",
+        "During close-out before closure, for work done inside the period.",
+    ),
+)
+
+
+def checklist(store: Store, phase: str) -> dict[str, object]:
+    """Ordered grant checklist for one phase of grant life."""
+    if phase not in _CHECKLISTS:
+        raise ValidationError(f"phase must be one of {', '.join(sorted(_CHECKLISTS))}: {phase!r}")
+    return {
+        "phase": phase,
+        "steps": [
+            {"step": number, "instruction": instruction}
+            for number, instruction in enumerate(_CHECKLISTS[phase], start=1)
+        ],
+        "step_count": len(_CHECKLISTS[phase]),
+    }
+
+
+def category_guidance(store: Store, category: str) -> dict[str, object]:
+    """Spending guidance for one budget category."""
+    if category not in _CATEGORY_GUIDANCE:
+        raise ValidationError(
+            f"category must be one of {', '.join(sorted(_CATEGORY_GUIDANCE))}: {category!r}"
+        )
+    return {"category": category, "instructions": list(_CATEGORY_GUIDANCE[category])}
+
+
+def glossary(store: Store) -> dict[str, object]:
+    """Budget terms as used in this register."""
+    return {"terms": [{"term": term, "meaning": meaning} for term, meaning in _GLOSSARY.items()]}
+
+
+def frequently_asked(store: Store) -> dict[str, object]:
+    """Questions every new grant manager asks, answered once."""
+    return {"questions": [{"question": question, "answer": answer} for question, answer in _FAQ]}
