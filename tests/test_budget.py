@@ -4,7 +4,7 @@ import datetime
 
 import pytest
 
-from conftest import TODAY, run_json_line, run_line
+from conftest import TODAY, run_json_line, run_line, run_ok_line
 from sementa import budget, budget_lines, budget_reports, budget_spend
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.store import Store
@@ -54,6 +54,17 @@ def spend(
     )
     merged = {**fields, **overrides}
     return budget_spend.record_expenditure(store, **merged).id  # type: ignore[arg-type]
+
+
+def commit(store: Store, line_id: int, code: str = "PO-1", amount: str = "2000.00") -> int:
+    return budget_spend.create_commitment(
+        store,
+        code=code,
+        line_id=line_id,
+        committed_date="2026-05-01",
+        supplier="Lab Supplies",
+        amount=amount,
+    ).id
 
 
 def approved_spend(store: Store, line_id: int, code: str, amount: str, **kw: object) -> int:
@@ -196,7 +207,7 @@ def test_commitment_reserves_then_settles(store: Store) -> None:
     assert balance["approved_cents"] == 1_500_000
     assert balance["available_cents"] == 500_000
     with pytest.raises(RuleRefusedError, match="is settled"):
-        budget_spend.cancel_commitment(store, commitment.id, reason="too late")
+        budget_spend.cancel_commitment(store, commitment_id, reason="too late")
     with pytest.raises(RuleRefusedError, match="after grant end"):
         budget_spend.create_commitment(
             store,
@@ -223,8 +234,8 @@ def test_commitment_cancel_frees_reservation(store: Store) -> None:
     budget_spend.reject_expenditure(store, linked, reason="wrong vehicle class")
     assert budget.line_balance(store, lines["fieldwork"])["reserved_cents"] == 4_000_000
     with pytest.raises(ValidationError, match="reason"):
-        budget_spend.cancel_commitment(store, commitment.id, reason="")
-    cancelled = budget_spend.cancel_commitment(store, commitment.id, reason="expedition postponed")
+        budget_spend.cancel_commitment(store, commitment_id, reason="")
+    cancelled = budget_spend.cancel_commitment(store, commitment_id, reason="expedition postponed")
     assert cancelled.cancellation_reason == "expedition postponed"
     assert budget.line_balance(store, lines["fieldwork"])["available_cents"] == 4_000_000
     spend(store, lines["fieldwork"], "EXP-2", "40000.00")
@@ -318,17 +329,10 @@ def test_close_blocked_then_unspent(store: Store) -> None:
     with pytest.raises(RuleRefusedError, match="1 unapproved expenditure"):
         budget.transition_grant(store, grant_id, "closed")
     budget_spend.reject_expenditure(store, pending, reason="not eligible")
-    commitment = budget_spend.create_commitment(
-        store,
-        code="PO-1",
-        line_id=lines["equipment"],
-        committed_date="2026-05-01",
-        supplier="Lab Supplies",
-        amount="2000.00",
-    )
+    commitment_id = commit(store, lines["equipment"])
     with pytest.raises(RuleRefusedError, match="1 open commitment"):
         budget.transition_grant(store, grant_id, "closed")
-    budget_spend.cancel_commitment(store, commitment.id, reason="order withdrawn")
+    budget_spend.cancel_commitment(store, commitment_id, reason="order withdrawn")
     closed = budget.transition_grant(store, grant_id, "closed")
     assert closed.closed_date == TODAY
     assert closed.is_live is False
@@ -345,14 +349,7 @@ def test_close_blocked_then_unspent(store: Store) -> None:
 def test_terminate_settles_books(store: Store) -> None:
     grant_id, lines = funded_grant(store)
     spend(store, lines["staff"], "EXP-1", "1000.00")
-    budget_spend.create_commitment(
-        store,
-        code="PO-1",
-        line_id=lines["equipment"],
-        committed_date="2026-05-01",
-        supplier="Lab Supplies",
-        amount="2000.00",
-    )
+    commit(store, lines["equipment"])
     with pytest.raises(ValidationError, match="reason"):
         budget.transition_grant(store, grant_id, "terminated")
     terminated = budget.transition_grant(
@@ -519,13 +516,10 @@ def test_budget_cli_refusals(db: str) -> None:
         )
         == 2
     )
-    assert (
-        run_line(
-            db,
-            "budget add-grant --code GRT-1 --title T --funder F --award 1000.00"
-            " --start-date 2022-01-01 --end-date 2022-12-31",
-        )
-        == 0
+    run_ok_line(
+        db,
+        "budget add-grant --code GRT-1 --title T --funder F --award 1000.00"
+        " --start-date 2022-01-01 --end-date 2022-12-31",
     )
     assert (
         run_line(

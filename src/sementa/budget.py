@@ -15,14 +15,8 @@ import datetime
 from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord, record_from_row
-from sementa.store import (
-    Store,
-    make_child_lister,
-    make_code_getter,
-    make_getter,
-    make_lister,
-    transactional,
-)
+from sementa.store import Store, transactional
+from sementa.store_factories import make_child_lister, make_code_getter, make_getter, make_lister
 
 
 class Grant(TimestampedRecord):

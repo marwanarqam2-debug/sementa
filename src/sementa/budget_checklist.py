@@ -27,7 +27,7 @@ How to use this module in practice:
   when the same question is asked a second grant running.
 """
 
-from sementa.errors import ValidationError
+from sementa import guidance
 from sementa.store import Store
 
 _CHECKLISTS: dict[str, tuple[str, ...]] = {
@@ -164,32 +164,19 @@ _FAQ: tuple[tuple[str, str], ...] = (
 
 def checklist(store: Store, phase: str) -> dict[str, object]:
     """Ordered grant checklist for one phase of grant life."""
-    if phase not in _CHECKLISTS:
-        raise ValidationError(f"phase must be one of {', '.join(sorted(_CHECKLISTS))}: {phase!r}")
-    return {
-        "phase": phase,
-        "steps": [
-            {"step": number, "instruction": instruction}
-            for number, instruction in enumerate(_CHECKLISTS[phase], start=1)
-        ],
-        "step_count": len(_CHECKLISTS[phase]),
-    }
+    return guidance.checklist_payload(phase, _CHECKLISTS)
 
 
 def category_guidance(store: Store, category: str) -> dict[str, object]:
     """Spending guidance for one budget category."""
-    if category not in _CATEGORY_GUIDANCE:
-        raise ValidationError(
-            f"category must be one of {', '.join(sorted(_CATEGORY_GUIDANCE))}: {category!r}"
-        )
-    return {"category": category, "instructions": list(_CATEGORY_GUIDANCE[category])}
+    return guidance.guidance_payload("category", category, _CATEGORY_GUIDANCE)
 
 
 def glossary(store: Store) -> dict[str, object]:
     """Budget terms as used in this register."""
-    return {"terms": [{"term": term, "meaning": meaning} for term, meaning in _GLOSSARY.items()]}
+    return guidance.glossary_payload(_GLOSSARY)
 
 
 def frequently_asked(store: Store) -> dict[str, object]:
     """Questions every new grant manager asks, answered once."""
-    return {"questions": [{"question": question, "answer": answer} for question, answer in _FAQ]}
+    return guidance.faq_payload(_FAQ)
