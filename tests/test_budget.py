@@ -620,3 +620,29 @@ def test_budget_checklists(store: Store) -> None:
         budget_checklist.checklist(store, "auditing")
     with pytest.raises(ValidationError, match="category"):
         budget_checklist.category_guidance(store, "catering")
+
+
+def test_budget_history(store: Store) -> None:
+    from sementa import budget_history
+
+    grant_id, lines = funded_grant(store)
+    budget_lines.reallocate(
+        store,
+        from_line_id=lines["equipment"],
+        to_line_id=lines["fieldwork"],
+        amount="5000.00",
+        reason="extra expedition",
+        moved_date="2026-04-01",
+    )
+    timeline = budget_history.grant_timeline(store, grant_id)
+    events = [row["event"] for row in timeline]
+    assert events[0] == "period_start"
+    assert "reallocation" in events
+    assert "report_final" in events
+    history = budget_history.portfolio_history(store)
+    assert history["total_grants"] == 1
+    assert history["funders"] == ["Crop Trust"]
+    report = budget_history.annual_report(store, 2022, today=TODAY)
+    assert report.startswith("GRANT FINANCE ANNUAL REPORT 2022")
+    assert "New grant GRT-1 from Crop Trust" in report
+    assert "Funder Crop Trust: 1 grant(s)" in report
