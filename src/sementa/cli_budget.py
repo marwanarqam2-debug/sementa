@@ -9,6 +9,7 @@ from sementa import (
     budget_history,
     budget_lines,
     budget_methods,
+    budget_quality,
     budget_reports,
     budget_scenarios,
     budget_spend,
@@ -122,6 +123,8 @@ _BUDGET_COMMANDS = (
         "grant_id:int --end-date!>new_end_date",
     ),
     ("preview-amend", "headroom an amendment buys", "grant_id:int --award!>new_award~usd"),
+    ("quality", "audit-readiness grade for one grant", "grant_id:int"),
+    ("portfolio-quality", "live grants by audit readiness"),
     ("dashboard", "budget health (exit 1 if attention)"),
 )
 
@@ -205,6 +208,8 @@ _BUDGET_HANDLERS: dict[str, cli.Handler] = {
     ),
     "preview-extend": cli.answer(budget_scenarios.extension_preview, "new_end_date", by="grant_id"),
     "preview-amend": cli.answer(budget_scenarios.amendment_preview, "new_award", by="grant_id"),
+    "quality": cli.answer(budget_quality.grant_quality, by="grant_id"),
+    "portfolio-quality": cli.answer(budget_quality.portfolio_quality),
     "dashboard": cli.dashboard(budget_reports.budget_dashboard),
 }
 

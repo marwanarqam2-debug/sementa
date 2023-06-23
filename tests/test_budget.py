@@ -682,3 +682,15 @@ def test_budget_scenarios(store: Store) -> None:
     assert amendment["feasible"] is True
     cut = budget_scenarios.amendment_preview(store, grant_id, "100000.00")
     assert cut["feasible"] is False
+
+
+def test_budget_quality(store: Store) -> None:
+    from sementa import budget_quality
+
+    grant_id, lines = funded_grant(store)
+    approved_spend(store, lines["staff"], "EXP-1", "10000.00")
+    quality = budget_quality.grant_quality(store, grant_id, today=TODAY)
+    assert quality["grade"] in {"minor_cleanup", "audit_ready"}
+    assert any("references" in finding for finding in quality["findings"])  # type: ignore[union-attr]
+    portfolio = budget_quality.portfolio_quality(store, today=TODAY)
+    assert portfolio[0]["grant_code"] == "GRT-1"
