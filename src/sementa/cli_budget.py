@@ -10,6 +10,7 @@ from sementa import (
     budget_lines,
     budget_methods,
     budget_reports,
+    budget_scenarios,
     budget_spend,
 )
 from sementa import cli_support as cli
@@ -110,6 +111,17 @@ _BUDGET_COMMANDS = (
     ("annual", "prose annual finance report", "year:int"),
     ("methods", "what the money numbers mean"),
     ("category-notes", "what each category is for"),
+    (
+        "preview-reallocate",
+        "what a virement does before recording it",
+        "--from-line-id!:int --to-line-id!:int --amount!~usd",
+    ),
+    (
+        "preview-extend",
+        "whether an extension rescues pace",
+        "grant_id:int --end-date!>new_end_date",
+    ),
+    ("preview-amend", "headroom an amendment buys", "grant_id:int --award!>new_award~usd"),
     ("dashboard", "budget health (exit 1 if attention)"),
 )
 
@@ -188,6 +200,11 @@ _BUDGET_HANDLERS: dict[str, cli.Handler] = {
     "annual": cli.answer(budget_history.annual_report, pos="year"),
     "methods": cli.answer(budget_methods.method_notes),
     "category-notes": cli.answer(budget_methods.category_notes),
+    "preview-reallocate": cli.answer(
+        budget_scenarios.reallocation_preview, "from_line_id to_line_id amount"
+    ),
+    "preview-extend": cli.answer(budget_scenarios.extension_preview, "new_end_date", by="grant_id"),
+    "preview-amend": cli.answer(budget_scenarios.amendment_preview, "new_award", by="grant_id"),
     "dashboard": cli.dashboard(budget_reports.budget_dashboard),
 }
 
