@@ -207,7 +207,7 @@ def test_commitment_reserves_then_settles(store: Store) -> None:
     assert balance["approved_cents"] == 1_500_000
     assert balance["available_cents"] == 500_000
     with pytest.raises(RuleRefusedError, match="is settled"):
-        budget_spend.cancel_commitment(store, commitment_id, reason="too late")
+        budget_spend.cancel_commitment(store, commitment.id, reason="too late")
     with pytest.raises(RuleRefusedError, match="after grant end"):
         budget_spend.create_commitment(
             store,
@@ -234,8 +234,8 @@ def test_commitment_cancel_frees_reservation(store: Store) -> None:
     budget_spend.reject_expenditure(store, linked, reason="wrong vehicle class")
     assert budget.line_balance(store, lines["fieldwork"])["reserved_cents"] == 4_000_000
     with pytest.raises(ValidationError, match="reason"):
-        budget_spend.cancel_commitment(store, commitment_id, reason="")
-    cancelled = budget_spend.cancel_commitment(store, commitment_id, reason="expedition postponed")
+        budget_spend.cancel_commitment(store, commitment.id, reason="")
+    cancelled = budget_spend.cancel_commitment(store, commitment.id, reason="expedition postponed")
     assert cancelled.cancellation_reason == "expedition postponed"
     assert budget.line_balance(store, lines["fieldwork"])["available_cents"] == 4_000_000
     spend(store, lines["fieldwork"], "EXP-2", "40000.00")
