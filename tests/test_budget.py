@@ -646,3 +646,15 @@ def test_budget_history(store: Store) -> None:
     assert report.startswith("GRANT FINANCE ANNUAL REPORT 2022")
     assert "New grant GRT-1 from Crop Trust" in report
     assert "Funder Crop Trust: 1 grant(s)" in report
+
+
+def test_budget_methods(store: Store) -> None:
+    from sementa import budget_methods
+
+    notes = budget_methods.method_notes(store)
+    assert notes["money"]["unit"].startswith("integer USD cents")  # type: ignore[index]
+    assert notes["burn_rate"]["pace_band_points"] == 10.0  # type: ignore[index]
+    assert notes["categories"][0] == "staff"  # type: ignore[index]
+    categories = budget_methods.category_notes(store)["categories"]
+    assert len(categories) == 7  # type: ignore[arg-type]
+    assert "serial" in categories[2]["covers"]  # type: ignore[index]
