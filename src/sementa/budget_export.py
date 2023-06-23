@@ -161,7 +161,8 @@ def grant_certificate(store: Store, grant_id: int) -> str:
             f"Award: {validation.format_money(grant.award_cents)} {grant.currency}",
             f"Approved spend: {validation.format_money(int(str(summary['approved_cents'])))}",
             f"Pending approval: {validation.format_money(int(str(summary['pending_cents'])))}",
-            f"Reserved by commitments: {validation.format_money(int(str(summary['reserved_cents'])))}",
+            "Reserved by commitments: "
+            f"{validation.format_money(int(str(summary['reserved_cents'])))}",
             f"Remaining: {validation.format_money(int(str(summary['remaining_cents'])))}",
             "Pending spend claims against lines from entry; commitments"
             " reserve funds until converted to expenditure.",
