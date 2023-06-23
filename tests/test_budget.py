@@ -694,3 +694,33 @@ def test_budget_quality(store: Store) -> None:
     assert any("references" in finding for finding in quality["findings"])  # type: ignore[union-attr]
     portfolio = budget_quality.portfolio_quality(store, today=TODAY)
     assert portfolio[0]["grant_code"] == "GRT-1"
+
+
+def test_budget_depth_cli(db: str, capsys: pytest.CaptureFixture[str]) -> None:
+    from conftest import run_ok_line
+
+    run_ok_line(
+        db,
+        "budget add-grant --code GRT-1 --title Highland --funder CropTrust"
+        " --award 120000.00 --start-date 2022-01-01 --end-date 2022-12-31",
+    )
+    run_ok_line(db, "budget add-line 1 --category staff --allocated 120000.00")
+    run_ok_line(db, "budget transition 1 active")
+    code, payload = run_json_line(db, capsys, "budget briefing 1")
+    assert "GRANT GRT-1 -- Highland" in str(payload)
+    code, payload = run_json_line(db, capsys, "budget forecast 1")
+    assert payload["forecast"] is False  # type: ignore[index]
+    code, payload = run_json_line(db, capsys, "budget concentration")
+    assert payload["concentration"] == "high"  # type: ignore[index]
+    code, payload = run_json_line(db, capsys, "budget methods")
+    assert payload["money"]["currency"].startswith("closed to USD")  # type: ignore[index]
+    code, payload = run_json_line(db, capsys, "budget checklist spending")
+    assert payload["step_count"] == 8  # type: ignore[index]
+    code, payload = run_json_line(db, capsys, "budget quality 1")
+    assert payload["grant_code"] == "GRT-1"  # type: ignore[index]
+    code, payload = run_json_line(db, capsys, "budget annual 2022")
+    assert "GRANT FINANCE ANNUAL REPORT 2022" in str(payload)
+    code, payload = run_json_line(db, capsys, "budget certificate 1")
+    assert "GRANT POSITION CERTIFICATE" in str(payload)
+    code, payload = run_json_line(db, capsys, "budget preview-amend 1 --award 150000.00")
+    assert payload["feasible"] is True  # type: ignore[index]
