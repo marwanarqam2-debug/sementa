@@ -24,7 +24,6 @@ def reallocation_preview(
     if source.grant_id != target.grant_id:
         raise RuleRefusedError("reallocation stays within one grant")
     source_balance = budget.line_balance(store, from_line_id)
-    target_balance = budget.line_balance(store, to_line_id)
     available = int(str(source_balance["available_cents"]))
     return {
         "grant_code": source_balance["grant_code"],
