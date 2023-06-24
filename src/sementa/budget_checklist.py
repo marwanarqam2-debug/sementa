@@ -180,3 +180,37 @@ def glossary(store: Store) -> dict[str, object]:
 def frequently_asked(store: Store) -> dict[str, object]:
     """Questions every new grant manager asks, answered once."""
     return guidance.faq_payload(_FAQ)
+
+
+_FAILURE_MODES: dict[str, tuple[str, ...]] = {
+    "overspend": (
+        "Stop recording spend against the line until reallocation is agreed.",
+        "Pending claims already count; cancelling commitments frees reserved money.",
+        "Tell the funder early with a virement proposal, not at reporting time.",
+    ),
+    "funder_withdrawal": (
+        "Terminate with the funder reason recorded verbatim.",
+        "Pending spend auto-rejects; commitments auto-cancel with the reason.",
+        "Export the grant position certificate for the final conversation.",
+    ),
+    "audit_query": (
+        "Answer from exports and references, not memory or spreadsheets.",
+        "Missing invoice references are findings; fix the habit, not just rows.",
+        "Reallocation reasons are read closely; keep them specific.",
+    ),
+    "currency_surprise": (
+        "Convert foreign awards before entry at the agreed rate.",
+        "Record the conversion rate in grant notes for auditors.",
+        "Exchange movements after entry are amendments, not edits.",
+    ),
+    "deadline_missed": (
+        "File late with explanation rather than silently waiving.",
+        "Waivers need funder agreement recorded as the reason.",
+        "Move the next deadline checklist a month earlier.",
+    ),
+}
+
+
+def failure_mode_guidance(store: Store, mode: str) -> dict[str, object]:
+    """What to do when grant finance goes wrong, by failure mode."""
+    return guidance.guidance_payload("mode", mode, _FAILURE_MODES)

@@ -125,6 +125,7 @@ _BUDGET_COMMANDS = (
     ("preview-amend", "headroom an amendment buys", "grant_id:int --award!>new_award~usd"),
     ("quality", "audit-readiness grade for one grant", "grant_id:int"),
     ("portfolio-quality", "live grants by audit readiness"),
+    ("failure-mode", "guidance when finance goes wrong", "mode"),
     ("dashboard", "budget health (exit 1 if attention)"),
 )
 
@@ -210,6 +211,7 @@ _BUDGET_HANDLERS: dict[str, cli.Handler] = {
     "preview-amend": cli.answer(budget_scenarios.amendment_preview, "new_award", by="grant_id"),
     "quality": cli.answer(budget_quality.grant_quality, by="grant_id"),
     "portfolio-quality": cli.answer(budget_quality.portfolio_quality),
+    "failure-mode": cli.answer(budget_checklist.failure_mode_guidance, pos="mode"),
     "dashboard": cli.dashboard(budget_reports.budget_dashboard),
 }
 

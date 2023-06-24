@@ -724,3 +724,28 @@ def test_budget_depth_cli(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     assert "GRANT POSITION CERTIFICATE" in str(payload)
     code, payload = run_json_line(db, capsys, "budget preview-amend 1 --award 150000.00")
     assert payload["feasible"] is True  # type: ignore[index]
+
+
+def test_budget_guidance_content(store: Store) -> None:
+    from sementa import budget_checklist, budget_methods
+
+    setup = budget_checklist.checklist(store, "setup")["steps"]
+    assert "award letter" in setup[0]["instruction"]  # type: ignore[index]
+    approval = budget_checklist.checklist(store, "approval")["steps"]
+    assert "strict mode" in approval[0]["instruction"]  # type: ignore[index]
+    closure = budget_checklist.checklist(store, "closure")["steps"]
+    assert "open commitment" in closure[0]["instruction"]  # type: ignore[index]
+    overhead = budget_checklist.category_guidance(store, "overhead")
+    assert any("funder rate" in line for line in overhead["instructions"])  # type: ignore[union-attr]
+    notes = budget_methods.method_notes(store)
+    assert "never exceeds a line" in notes["claims"]["invariant"]  # type: ignore[index]
+    assert notes["expiry"]["warning_days"] == 90  # type: ignore[index]
+
+
+def test_budget_failure_modes(store: Store) -> None:
+    from sementa import budget_checklist
+
+    guidance = budget_checklist.failure_mode_guidance(store, "overspend")
+    assert any("virement proposal" in line for line in guidance["instructions"])  # type: ignore[union-attr]
+    with pytest.raises(ValidationError, match="mode"):
+        budget_checklist.failure_mode_guidance(store, "act_of_god")
