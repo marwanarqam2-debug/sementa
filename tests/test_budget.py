@@ -749,3 +749,29 @@ def test_budget_failure_modes(store: Store) -> None:
     assert any("virement proposal" in line for line in guidance["instructions"])  # type: ignore[union-attr]
     with pytest.raises(ValidationError, match="mode"):
         budget_checklist.failure_mode_guidance(store, "act_of_god")
+
+
+def test_more_budget_content(store: Store) -> None:
+    from sementa import budget_checklist, budget_methods
+
+    reporting = budget_checklist.checklist(store, "reporting")["steps"]
+    assert "month before the deadline" in reporting[0]["instruction"]  # type: ignore[index]
+    equipment = budget_checklist.category_guidance(store, "equipment")
+    assert any("serial" in line for line in equipment["instructions"])  # type: ignore[union-attr]
+    audit = budget_checklist.failure_mode_guidance(store, "audit_query")
+    assert any("not memory" in line for line in audit["instructions"])  # type: ignore[union-attr]
+    notes = budget_methods.method_notes(store)
+    assert "hand-back risk" in notes["burn_rate"]["behind"]  # type: ignore[index]
+    assert notes["approval"]["stale_days"] == 30  # type: ignore[index]
+    terms = {row["term"]: row["meaning"] for row in budget_checklist.glossary(store)["terms"]}  # type: ignore[union-attr]
+    assert "safe to reallocate" in terms["unclaimed"]
+
+
+def test_budget_methods_more(store: Store) -> None:
+    from sementa import budget_methods
+
+    notes = budget_methods.method_notes(store)
+    assert "double counting" in notes["commitments"]["conversion"]  # type: ignore[index]
+    assert "append-only" in notes["reallocation"]["trail"]  # type: ignore[index]
+    categories = budget_methods.category_notes(store)["categories"]
+    assert "per diems" in categories[1]["covers"]  # type: ignore[index]
