@@ -5,6 +5,25 @@ are only useful if every reader interprets them the same way.
 This module is the single statement of those definitions, served
 through the CLI so the explanation travels with the tool instead
 of living in a finance manual nobody opens at the bench.
+
+How to use these definitions in practice:
+
+- Quote the claims invariant in funder reports wherever pending
+  and reserved figures appear beside approved spend.
+- Use the burn pace band in management meetings so ahead and
+  behind mean the same to programme and finance staff.
+- Teach commitment conversion to anyone raising purchase orders,
+  because double counting is the classic budget error.
+- Cite the reallocation rule when proposing virements, so the
+  unclaimed-only constraint is agreed before numbers move.
+- Apply the approval stale threshold in weekly queue reviews,
+  naming owners for items older than the threshold.
+- Use the expiry warning horizon in planning calendars, so
+  close-out work is scheduled before the period ends.
+- Check category notes when a new line is proposed, especially
+  anything headed for the other category.
+- Keep money in cents in every export and spreadsheet formula;
+  decimal rendering happens once, at the edge, for readers.
 """
 
 from sementa import declarations
