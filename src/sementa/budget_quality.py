@@ -4,6 +4,17 @@ A grant can be inside its lines and still fail an audit: missing
 references, stale commitments, undecided spend, reports overdue.
 Quality scoring grades each grant on the hygiene an auditor
 checks first, so cleanup happens before the funder asks.
+
+How to use the grades in practice:
+
+- Run portfolio quality before every funder reporting round.
+- Treat missing invoice references as the first cleanup queue.
+- Clear stale pending spend before discussing new commitments.
+- Release or chase commitments past their expected dates.
+- Never let an overdue report coexist with a new proposal.
+- Allocate remaining award headroom or explain it to the funder.
+- Re-grade after cleanup; the score should move visibly.
+- Attach the quality grade to internal grant reviews.
 """
 
 import datetime

@@ -775,3 +775,26 @@ def test_budget_methods_more(store: Store) -> None:
     assert "append-only" in notes["reallocation"]["trail"]  # type: ignore[index]
     categories = budget_methods.category_notes(store)["categories"]
     assert "per diems" in categories[1]["covers"]  # type: ignore[index]
+
+
+def test_budget_content_spot_checks(store: Store) -> None:
+    from sementa import budget_checklist, budget_methods
+
+    spending = budget_checklist.checklist(store, "spending")["steps"]
+    assert "wrong line" not in spending[0]["instruction"]  # type: ignore[index]
+    assert "line balance before committing" in spending[0]["instruction"]  # type: ignore[index]
+    travel = budget_checklist.category_guidance(store, "travel")
+    assert any("boarding records" in line for line in travel["instructions"])  # type: ignore[union-attr]
+    notes = budget_methods.method_notes(store)
+    assert notes["grant_statuses"] == ["proposed", "active", "closed", "terminated"]
+    assert notes["report_kinds"][0] == "interim"  # type: ignore[index]
+
+
+def test_budget_quality_content(store: Store) -> None:
+    from sementa import budget_quality
+
+    grant_id, lines = funded_grant(store)
+    spend(store, lines["staff"], "EXP-1", "1000.00", spent_date="2026-03-01")
+    quality = budget_quality.grant_quality(store, grant_id, today=TODAY)
+    assert any("stale" in finding for finding in quality["findings"])  # type: ignore[union-attr]
+    assert float(str(quality["score"])) < 100.0
