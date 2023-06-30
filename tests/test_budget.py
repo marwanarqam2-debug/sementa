@@ -798,3 +798,16 @@ def test_budget_quality_content(store: Store) -> None:
     quality = budget_quality.grant_quality(store, grant_id, today=TODAY)
     assert any("stale" in finding for finding in quality["findings"])  # type: ignore[union-attr]
     assert float(str(quality["score"])) < 100.0
+
+
+def test_budget_export_content(store: Store) -> None:
+    from sementa import budget_export
+
+    grant_id, lines = funded_grant(store)
+    approved_spend(store, lines["equipment"], "EXP-9", "2500.00", reference="INV-9")
+    spend_csv = budget_export.expenditures_csv(store, grant_id)
+    assert "INV-9" in spend_csv
+    assert "equipment" in spend_csv
+    lines_csv = budget_export.lines_csv(store, grant_id)
+    assert "fieldwork" in lines_csv
+    assert "claimed_percent" in lines_csv.splitlines()[0]

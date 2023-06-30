@@ -5,6 +5,16 @@ lines, and expenditures as flat CSV with money in USD decimal
 form, plus a certificate stating one grant's position for
 attachment to reports. Values render exactly as stored in cents,
 converted once at the edge.
+
+Export discipline:
+
+- Send grants CSV for portfolio reviews, lines CSV for grant
+  meetings, and expenditures CSV for audit sampling.
+- Keep filenames carrying the grant code and export date.
+- Never edit exported money in a spreadsheet and re-import it;
+  the register in cents is the record, exports are views.
+- Attach the certificate to funder reports so the position
+  statement and the tables cannot be separated.
 """
 
 import csv
