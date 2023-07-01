@@ -811,3 +811,14 @@ def test_budget_export_content(store: Store) -> None:
     lines_csv = budget_export.lines_csv(store, grant_id)
     assert "fieldwork" in lines_csv
     assert "claimed_percent" in lines_csv.splitlines()[0]
+
+
+def test_budget_history_content(store: Store) -> None:
+    from sementa import budget_history
+
+    grant_id, _lines = funded_grant(store)
+    timeline = budget_history.grant_timeline(store, grant_id)
+    assert timeline[-1]["event"] in {"period_end", "report_final"}
+    history = budget_history.portfolio_history(store)
+    assert history["live_grants"] == 1
+    assert history["yearly"][0]["year"] == 2022  # type: ignore[index]

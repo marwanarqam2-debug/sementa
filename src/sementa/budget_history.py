@@ -5,6 +5,14 @@ accumulated -- when each grant opened, where reallocations
 clustered, which years carried the spend, and what the annual
 report should say. Curators inherit grants whose past is usually
 oral tradition; this renders it from the register.
+
+Reading the history:
+
+- Timelines explain a grant to a new manager in one screen.
+- Portfolio years show whether funding is growing or thinning.
+- Annual reports quote history figures, not memory.
+- Reallocation clusters often mark field season surprises.
+- Closed grants remain in history; live exposure excludes them.
 """
 
 import datetime
