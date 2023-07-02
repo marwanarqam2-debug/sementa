@@ -822,3 +822,18 @@ def test_budget_history_content(store: Store) -> None:
     history = budget_history.portfolio_history(store)
     assert history["live_grants"] == 1
     assert history["yearly"][0]["year"] == 2022  # type: ignore[index]
+
+
+def test_budget_scenario_content(store: Store) -> None:
+    from sementa import budget_scenarios
+
+    grant_id, lines = funded_grant(store)
+    preview = budget_scenarios.reallocation_preview(
+        store,
+        lines["staff"],
+        lines["travel"] if "travel" in lines else lines["fieldwork"],
+        "1000.00",
+    )
+    assert "unclaimed money" in str(preview["reading"])
+    extension = budget_scenarios.extension_preview(store, grant_id, "2027-12-31", today=TODAY)
+    assert extension["extension_days"] == 365
