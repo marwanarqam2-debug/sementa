@@ -847,3 +847,15 @@ def test_budget_preview_readings(store: Store) -> None:
     assert amendment["reading"] == "amendment exactly covers allocation"
     extension = budget_scenarios.extension_preview(store, grant_id, "2027-01-31", today=TODAY)
     assert extension["proposed_end_date"] == "2027-01-31"
+
+
+def test_budget_final_content(store: Store) -> None:
+    from sementa import budget_briefing, budget_quality
+
+    grant_id, lines = funded_grant(store)
+    card = budget_briefing.line_card(store, lines["equipment"])
+    assert "equipment" in card
+    assert "Commitments reserve funds" in card
+    quality = budget_quality.grant_quality(store, grant_id, today=TODAY)
+    assert quality["expenditures_checked"] == 0
+    assert quality["commitments_checked"] == 0
