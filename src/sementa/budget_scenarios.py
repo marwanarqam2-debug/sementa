@@ -5,6 +5,24 @@ consequences that are easier to see before they are recorded.
 These models run the arithmetic without writing anything: what a
 virement does to both lines, whether an extension rescues burn
 pace, and how much headroom an amendment actually buys.
+
+Using previews well:
+
+- Preview every virement above a trivial amount before recording.
+- Show the source line after-state to the line owner, not just
+  the target line that gains money.
+- Treat shortfall figures as negotiation starting points with
+  the funder, not as rounding errors to absorb silently.
+- Preview extensions against pace, not hope: if days needed
+  exceed the extension, plan spend acceleration or hand-back.
+- Preview amendments against allocation, because headroom is
+  only real once lines can absorb it within the period.
+- Record the decision after previewing; previews write nothing,
+  so the audit trail begins at the recorded action.
+- Re-preview after any spend decision that changes unclaimed
+  balances, because yesterday's feasible virement may not be.
+- Attach preview figures to funder correspondence when asking
+  for virement or extension approval.
 """
 
 import datetime

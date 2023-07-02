@@ -837,3 +837,13 @@ def test_budget_scenario_content(store: Store) -> None:
     assert "unclaimed money" in str(preview["reading"])
     extension = budget_scenarios.extension_preview(store, grant_id, "2027-12-31", today=TODAY)
     assert extension["extension_days"] == 365
+
+
+def test_budget_preview_readings(store: Store) -> None:
+    from sementa import budget_scenarios
+
+    grant_id, _lines = funded_grant(store)
+    amendment = budget_scenarios.amendment_preview(store, grant_id, "120000.00")
+    assert amendment["reading"] == "amendment exactly covers allocation"
+    extension = budget_scenarios.extension_preview(store, grant_id, "2027-01-31", today=TODAY)
+    assert extension["proposed_end_date"] == "2027-01-31"
