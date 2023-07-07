@@ -859,3 +859,14 @@ def test_budget_final_content(store: Store) -> None:
     quality = budget_quality.grant_quality(store, grant_id, today=TODAY)
     assert quality["expenditures_checked"] == 0
     assert quality["commitments_checked"] == 0
+
+
+def test_budget_last_asserts(store: Store) -> None:
+    from sementa import budget_analysis
+
+    grant_id, _lines = funded_grant(store)
+    risks = budget_analysis.category_risk(store, grant_id=grant_id)
+    assert len(risks) == 7
+    throughput = budget_analysis.approval_throughput(store)
+    assert throughput["expenditures"] == 0
+    assert throughput["median_decision_lag_days"] is None
