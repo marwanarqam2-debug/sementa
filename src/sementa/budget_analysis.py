@@ -6,6 +6,19 @@ whether the portfolio depends on one funder, which categories
 carry the risk, and whether approvals move fast enough to keep
 fieldwork funded. Every forecast states its basis so a straight
 line is never mistaken for a promise.
+
+Reading the analysis:
+
+- Exhaustion forecasts assume pace continues; seasonal fieldwork
+  makes straight lines optimistic in quiet months.
+- Concentration above sixty percent in one funder is a strategy
+  question, not a finance error.
+- Category risk ranks pressure, not importance; staff pressure
+  and consumables pressure need different responses.
+- Approval throughput below the stale threshold keeps fieldwork
+  funded; above it, pending spend becomes a hidden overdraft.
+- Re-run analysis after reallocations, because category risk
+  moves with the money.
 """
 
 import datetime
