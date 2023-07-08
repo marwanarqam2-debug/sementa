@@ -870,3 +870,12 @@ def test_budget_last_asserts(store: Store) -> None:
     throughput = budget_analysis.approval_throughput(store)
     assert throughput["expenditures"] == 0
     assert throughput["median_decision_lag_days"] is None
+
+
+def test_budget_analysis_reading(store: Store) -> None:
+    from sementa import budget_analysis
+
+    concentration = budget_analysis.funder_concentration(store)
+    assert concentration["total_award_cents"] == 0
+    assert concentration["concentration"] == "spread"
+    assert concentration["herfindahl_index"] == 0.0
