@@ -879,3 +879,13 @@ def test_budget_analysis_reading(store: Store) -> None:
     assert concentration["total_award_cents"] == 0
     assert concentration["concentration"] == "spread"
     assert concentration["herfindahl_index"] == 0.0
+
+
+def test_budget_empty_portfolio(store: Store) -> None:
+    from sementa import budget_history, budget_quality
+
+    assert budget_history.portfolio_history(store)["total_grants"] == 0
+    assert budget_quality.portfolio_quality(store, today=TODAY) == []
+    report = budget_history.annual_report(store, 2022, today=TODAY)
+    assert "Grants started in 2022: 0." in report
+    assert "Unapproved expenditure awaiting decision: 0 item(s)." in report
