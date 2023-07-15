@@ -889,3 +889,10 @@ def test_budget_empty_portfolio(store: Store) -> None:
     report = budget_history.annual_report(store, 2022, today=TODAY)
     assert "Grants started in 2022: 0." in report
     assert "Unapproved expenditure awaiting decision: 0 item(s)." in report
+
+
+def test_budget_one_more_assert(store: Store) -> None:
+    from sementa import budget_export
+
+    assert budget_export.grants_csv(store).count("\n") == 1
+    assert "code,title,funder" in budget_export.grants_csv(store)
