@@ -896,3 +896,11 @@ def test_budget_one_more_assert(store: Store) -> None:
 
     assert budget_export.grants_csv(store).count("\n") == 1
     assert "code,title,funder" in budget_export.grants_csv(store)
+
+
+def test_budget_header_asserts(store: Store) -> None:
+    from sementa import budget_export
+
+    grant_id, _lines = funded_grant(store)
+    assert "grant_code,category,label" in budget_export.lines_csv(store, grant_id)
+    assert "grant_code,code,category" in budget_export.expenditures_csv(store, grant_id)
