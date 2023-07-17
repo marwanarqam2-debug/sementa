@@ -5,6 +5,17 @@ screening, grant budgets -- and the payload shapes are identical
 even though the words differ. Stating the shapes once here keeps
 the domain modules about their words, and stops near-duplicate
 accessor functions accumulating per domain.
+
+Domains keep their words; this module keeps the shapes:
+
+- checklist_payload numbers steps from one, in declared order.
+- guidance_payload refuses unknown topics with the valid list.
+- glossary_payload preserves declaration order for teaching.
+- faq_payload preserves question order for reading flow.
+- Store arguments stay in domain accessors for CLI uniformity,
+  even though guidance itself needs no database.
+- New domains should reuse these payloads before inventing
+  another checklist or glossary shape.
 """
 
 from sementa.errors import ValidationError
