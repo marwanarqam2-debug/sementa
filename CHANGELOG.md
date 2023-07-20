@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.37.0] - 2023-12-23
+
+### Added
+
+- Grants and budgets (migration 30): funder awards in integer USD cents divided into category budget lines, report deadlines, expenditures claiming against lines from entry through approval, commitments reserving funds and converting to spend without double counting, reallocation of unclaimed allocation on the record, award amendment and no-cost extension, burn-rate pace, expiring-grant and reporting queues, unapproved-spend ageing, and a budget dashboard
+
+### Changed
+
+- Taxonomy reports split into taxonomy_reports.py; expansion-era schema migrations (22-26) split into schema_expansion.py
+
 ## [0.36.0] - 2023-12-23
 
 ### Added

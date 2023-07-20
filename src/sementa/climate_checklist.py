@@ -30,7 +30,7 @@ How to use this module in practice:
   when the same question is asked a second season running.
 """
 
-from sementa.errors import ValidationError
+from sementa import guidance
 from sementa.store import Store
 
 _CHECKLISTS: dict[str, tuple[str, ...]] = {
@@ -89,16 +89,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
 
 def checklist(store: Store, phase: str) -> dict[str, object]:
     """Ordered bench checklist for one phase of a screening run."""
-    if phase not in _CHECKLISTS:
-        raise ValidationError(f"phase must be one of {', '.join(sorted(_CHECKLISTS))}: {phase!r}")
-    return {
-        "phase": phase,
-        "steps": [
-            {"step": number, "instruction": instruction}
-            for number, instruction in enumerate(_CHECKLISTS[phase], start=1)
-        ],
-        "step_count": len(_CHECKLISTS[phase]),
-    }
+    return guidance.checklist_payload(phase, _CHECKLISTS)
 
 
 def all_checklists(store: Store) -> dict[str, object]:
@@ -165,12 +156,7 @@ _TRAIT_GUIDANCE: dict[str, tuple[str, ...]] = {
 
 
 def trait_guidance(store: Store, trait: str) -> dict[str, object]:
-    """Scoring guidance for one trait, as bench instructions."""
-    if trait not in _TRAIT_GUIDANCE:
-        raise ValidationError(
-            f"trait must be one of {', '.join(sorted(_TRAIT_GUIDANCE))}: {trait!r}"
-        )
-    return {"trait": trait, "instructions": list(_TRAIT_GUIDANCE[trait])}
+    return guidance.guidance_payload("trait", trait, _TRAIT_GUIDANCE)
 
 
 _ENVIRONMENT_GUIDANCE: dict[str, tuple[str, ...]] = {
@@ -202,13 +188,7 @@ _ENVIRONMENT_GUIDANCE: dict[str, tuple[str, ...]] = {
 
 
 def environment_guidance(store: Store, environment: str) -> dict[str, object]:
-    """Bench guidance for one screening environment."""
-    if environment not in _ENVIRONMENT_GUIDANCE:
-        raise ValidationError(
-            "environment must be one of "
-            f"{', '.join(sorted(_ENVIRONMENT_GUIDANCE))}: {environment!r}"
-        )
-    return {"environment": environment, "instructions": list(_ENVIRONMENT_GUIDANCE[environment])}
+    return guidance.guidance_payload("environment", environment, _ENVIRONMENT_GUIDANCE)
 
 
 _FAILURE_MODES: dict[str, tuple[str, ...]] = {
@@ -241,10 +221,7 @@ _FAILURE_MODES: dict[str, tuple[str, ...]] = {
 
 
 def failure_mode_guidance(store: Store, mode: str) -> dict[str, object]:
-    """What to do when a screening run goes wrong, by failure mode."""
-    if mode not in _FAILURE_MODES:
-        raise ValidationError(f"mode must be one of {', '.join(sorted(_FAILURE_MODES))}: {mode!r}")
-    return {"mode": mode, "instructions": list(_FAILURE_MODES[mode])}
+    return guidance.guidance_payload("mode", mode, _FAILURE_MODES)
 
 
 _GLOSSARY: dict[str, str] = {
@@ -265,7 +242,7 @@ _GLOSSARY: dict[str, str] = {
 
 def glossary(store: Store) -> dict[str, object]:
     """Climate screening terms as used in this register."""
-    return {"terms": [{"term": term, "meaning": meaning} for term, meaning in _GLOSSARY.items()]}
+    return guidance.glossary_payload(_GLOSSARY)
 
 
 _FAQ: tuple[tuple[str, str], ...] = (
