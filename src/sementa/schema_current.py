@@ -1,6 +1,6 @@
-"""Current-era migrations: herbarium vouchers through grant budgets.
+"""Current-era migrations: herbarium vouchers through federation.
 
-Migrations 27-30, split from schema_expansion.py by era so no
+Migrations 27-31, split from schema_expansion.py by era so no
 file carries the whole history. Append-only: never edit a
 released migration; corrections are new migrations here until
 this era too is split.
@@ -346,6 +346,139 @@ CURRENT_MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_commitments_line" " ON commitments(line_id, status)",
             "CREATE INDEX idx_expenditures_line" " ON expenditures(line_id, status)",
             "CREATE INDEX idx_expenditures_commitment" " ON expenditures(commitment_id, status)",
+        ),
+    ),
+    (
+        31,
+        "federation nodes, sync packages, conflicts, and heartbeats",
+        (
+            """
+            CREATE TABLE federation_nodes (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL, country TEXT NOT NULL DEFAULT '',
+                endpoint_reference TEXT NOT NULL DEFAULT '',
+                contact_email TEXT NOT NULL DEFAULT '',
+                trust_level TEXT NOT NULL DEFAULT 'provisional'
+                    CHECK (trust_level IN ('provisional','standard','full')),
+                status TEXT NOT NULL DEFAULT 'invited'
+                    CHECK (status IN
+                        ('invited','active','suspended','retired')),
+                scope TEXT NOT NULL DEFAULT 'passport'
+                    CHECK (scope IN ('passport','inventory','identity',
+                        'full_collection')),
+                scope_detail TEXT NOT NULL DEFAULT '',
+                partner_site_id INTEGER REFERENCES partner_sites(id),
+                invited_date TEXT NOT NULL, last_seen_date TEXT,
+                last_schema_version INTEGER
+                    CHECK (last_schema_version >= 1),
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK (status NOT IN ('active','suspended')
+                    OR endpoint_reference != '')
+            )
+            """,
+            """
+            CREATE TABLE sync_packages (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                node_id INTEGER NOT NULL REFERENCES federation_nodes(id),
+                direction TEXT NOT NULL
+                    CHECK (direction IN ('outbound','inbound')),
+                status TEXT NOT NULL DEFAULT 'prepared'
+                    CHECK (status IN ('prepared','sent','acknowledged',
+                        'applied','rejected','failed')),
+                checksum TEXT NOT NULL CHECK (length(checksum) = 64),
+                schema_version INTEGER NOT NULL
+                    CHECK (schema_version >= 1),
+                declared_total INTEGER NOT NULL
+                    CHECK (declared_total >= 1),
+                applied_total INTEGER
+                    CHECK (applied_total BETWEEN 0 AND declared_total),
+                prepared_date TEXT NOT NULL, sent_date TEXT,
+                acknowledged_date TEXT, applied_date TEXT,
+                failure_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK ((status = 'acknowledged')
+                    = (acknowledged_date IS NOT NULL)),
+                CHECK ((status = 'applied')
+                    = (applied_date IS NOT NULL)),
+                CHECK ((status IN ('rejected','failed'))
+                    = (failure_reason != '')),
+                CHECK ((status IN ('acknowledged','applied'))
+                    = (applied_total IS NOT NULL)),
+                CHECK (direction = 'outbound' OR sent_date IS NULL),
+                CHECK (status NOT IN ('sent','acknowledged')
+                    OR sent_date IS NOT NULL),
+                CHECK (sent_date IS NULL OR sent_date >= prepared_date),
+                CHECK (acknowledged_date IS NULL
+                    OR acknowledged_date >= sent_date),
+                CHECK (applied_date IS NULL
+                    OR applied_date >= prepared_date)
+            )
+            """,
+            """
+            CREATE TABLE sync_package_counts (
+                id INTEGER PRIMARY KEY,
+                package_id INTEGER NOT NULL
+                    REFERENCES sync_packages(id),
+                entity TEXT NOT NULL CHECK (entity IN
+                    ('accessions','taxa','seed_lots','viability_tests',
+                     'vouchers','characterization')),
+                declared_count INTEGER NOT NULL
+                    CHECK (declared_count >= 1),
+                applied_count INTEGER CHECK (applied_count >= 0
+                    AND applied_count <= declared_count),
+                created_at TEXT NOT NULL,
+                UNIQUE (package_id, entity)
+            )
+            """,
+            """
+            CREATE TABLE sync_conflicts (
+                id INTEGER PRIMARY KEY,
+                package_id INTEGER NOT NULL
+                    REFERENCES sync_packages(id),
+                entity TEXT NOT NULL CHECK (entity IN
+                    ('accessions','taxa','seed_lots','viability_tests',
+                     'vouchers','characterization')),
+                record_key TEXT NOT NULL,
+                local_summary TEXT NOT NULL,
+                remote_summary TEXT NOT NULL,
+                state TEXT NOT NULL DEFAULT 'unresolved'
+                    CHECK (state IN ('unresolved','resolved','waived')),
+                resolution TEXT CHECK (resolution IN
+                    ('keep_local','accept_remote','merge_manual')),
+                resolved_by TEXT NOT NULL DEFAULT '',
+                resolved_date TEXT,
+                waiver_reason TEXT NOT NULL DEFAULT '',
+                detected_date TEXT NOT NULL,
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK ((state = 'unresolved')
+                    = (resolved_date IS NULL)),
+                CHECK ((state = 'resolved')
+                    = (resolution IS NOT NULL)),
+                CHECK ((state = 'waived') = (waiver_reason != '')),
+                CHECK (state = 'unresolved' OR resolved_by != '')
+            )
+            """,
+            """
+            CREATE TABLE node_heartbeats (
+                id INTEGER PRIMARY KEY,
+                node_id INTEGER NOT NULL
+                    REFERENCES federation_nodes(id),
+                seen_date TEXT NOT NULL,
+                reported_schema_version INTEGER
+                    CHECK (reported_schema_version >= 1),
+                note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
+            )
+            """,
+            "CREATE INDEX idx_federation_nodes_status" " ON federation_nodes(status, scope)",
+            "CREATE INDEX idx_sync_packages_node" " ON sync_packages(node_id, status)",
+            "CREATE INDEX idx_sync_packages_pipeline" " ON sync_packages(status, prepared_date)",
+            "CREATE UNIQUE INDEX idx_sync_packages_checksum"
+            " ON sync_packages(node_id, checksum)"
+            " WHERE status NOT IN ('failed', 'rejected')",
+            "CREATE INDEX idx_sync_counts_package" " ON sync_package_counts(package_id, entity)",
+            "CREATE INDEX idx_sync_conflicts_package" " ON sync_conflicts(package_id, state)",
+            "CREATE INDEX idx_sync_conflicts_open" " ON sync_conflicts(state, detected_date)",
+            "CREATE INDEX idx_node_heartbeats_node" " ON node_heartbeats(node_id, seen_date)",
         ),
     ),
 )

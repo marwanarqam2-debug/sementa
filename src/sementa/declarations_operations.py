@@ -30,6 +30,13 @@ __all__ = [
     "EQUIPMENT_STATUSES",
     "EXPENDITURE_STALE_DAYS",
     "EXPENDITURE_STATUSES",
+    "FEDERATION_APPLY_STALE_DAYS",
+    "FEDERATION_NODE_STATUSES",
+    "FEDERATION_NODE_TRANSITIONS",
+    "FEDERATION_SCOPES",
+    "FEDERATION_SCOPE_ENTITIES",
+    "FEDERATION_STALE_DAYS",
+    "FEDERATION_TRUST_LEVELS",
     "FEEDBACK_CONDITIONS",
     "FEEDBACK_OUTCOMES",
     "FEEDBACK_STAGES",
@@ -68,6 +75,12 @@ __all__ = [
     "SEED_LOAN_STATUSES",
     "SOIL_TYPES",
     "STRESS_TYPES",
+    "SYNC_CONFLICT_STATES",
+    "SYNC_DIRECTIONS",
+    "SYNC_ENTITY_KINDS",
+    "SYNC_PACKAGE_STATUSES",
+    "SYNC_PACKAGE_TRANSITIONS",
+    "SYNC_RESOLUTIONS",
     "SYNONYM_KINDS",
     "TRIAL_PURPOSES",
     "TRIAL_STATUSES",
@@ -358,3 +371,57 @@ COMMITMENT_STATUSES = ("open", "settled", "cancelled")
 BURN_VARIANCE_POINTS = 10.0
 GRANT_EXPIRY_WARNING_DAYS = 90
 EXPENDITURE_STALE_DAYS = 30
+
+
+# Multi-site federation: partner genebank nodes exchanging sync
+# packages. Trust gates conflict waivers (provisional nodes get
+# every clash looked at); scope gates which entity kinds a package
+# may carry at all. Package lifecycle is direction-aware in the
+# domain (outbound is acknowledged, inbound is applied); the table
+# states the union of legal moves.
+FEDERATION_NODE_STATUSES = ("invited", "active", "suspended", "retired")
+FEDERATION_NODE_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "invited": ("active", "retired"),
+    "active": ("suspended", "retired"),
+    "suspended": ("active", "retired"),
+    "retired": (),
+}
+FEDERATION_TRUST_LEVELS = ("provisional", "standard", "full")
+SYNC_ENTITY_KINDS = (
+    "accessions",
+    "taxa",
+    "seed_lots",
+    "viability_tests",
+    "vouchers",
+    "characterization",
+)
+FEDERATION_SCOPES = ("passport", "inventory", "identity", "full_collection")
+FEDERATION_SCOPE_ENTITIES: dict[str, tuple[str, ...]] = {
+    "passport": ("accessions", "taxa"),
+    "inventory": ("accessions", "seed_lots", "viability_tests"),
+    "identity": ("taxa", "vouchers", "characterization"),
+    "full_collection": SYNC_ENTITY_KINDS,
+}
+SYNC_DIRECTIONS = ("outbound", "inbound")
+SYNC_PACKAGE_STATUSES = (
+    "prepared",
+    "sent",
+    "acknowledged",
+    "applied",
+    "rejected",
+    "failed",
+)
+SYNC_PACKAGE_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "prepared": ("sent", "applied", "rejected", "failed"),
+    "sent": ("acknowledged", "rejected", "failed"),
+    "acknowledged": (),
+    "applied": (),
+    "rejected": (),
+    "failed": (),
+}
+SYNC_CONFLICT_STATES = ("unresolved", "resolved", "waived")
+SYNC_RESOLUTIONS = ("keep_local", "accept_remote", "merge_manual")
+# An active node silent longer than this is stale; an inbound
+# package waiting longer than this to be applied is a blockage.
+FEDERATION_STALE_DAYS = 30
+FEDERATION_APPLY_STALE_DAYS = 14
