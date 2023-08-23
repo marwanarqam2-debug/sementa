@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.38.0] - 2023-12-23
+
+### Added
+
+- Multi-site federation (migration 31): partner genebank nodes with trust levels, shared scopes, and lifecycle, a sync-package registry with direction, per-entity counts, sha256 checksum, schema version, and direction-aware lifecycle, conflict logging with curator resolution or reasoned waiver (never for provisional trust), heartbeat recording with staleness detection, throughput and failure reporting, conflict ageing, and scope coverage; no network code, packages travel by trusted channels
+
+### Changed
+
+- Store access-control gates split into a store_access mixin
+
 ## [0.37.0] - 2023-12-23
 
 ### Added
