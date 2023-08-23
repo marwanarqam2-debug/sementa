@@ -171,6 +171,12 @@ sementa --db collection.db --actor CUR-1 operator summary
 - Grants and budgets: funder awards divided into category lines,
   expenditures claiming from entry, commitments reserving funds,
   reallocation of unclaimed money, burn-rate and expiry reporting.
+- Multi-site federation: partner genebank nodes with trust levels
+  and shared collection scopes, a sync-package registry (direction,
+  counts by entity, checksum, schema version, lifecycle), conflict
+  logging with curator resolution or reasoned waiver, and heartbeat
+  staleness detection. No network code: packages travel by the
+  channel the sites already trust, federation is the ledger.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

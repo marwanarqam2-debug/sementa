@@ -816,3 +816,39 @@ due (exit 1 if any), and `budget dashboard` summarises budget
 health (exit 1 if attention). Closure requires settled books;
 termination rejects pending spend and cancels open
 commitments with the recorded reason.
+
+## Federation
+
+`federation invite --code CODE --name NAME` registers a partner
+genebank as an invited node; `--endpoint-reference REF` records the
+channel packages travel by (an SFTP drop, a couriered drive, a
+mailbox), `--trust provisional|standard|full` and
+`--scope passport|inventory|identity|full_collection` bound what
+may be exchanged, and `--partner-site-id ID` links a node that is
+also a safety-duplication site. `federation node-status ID
+--status active` activates it (an endpoint reference is required);
+suspending stops new packages in both directions at once, and
+retirement is refused while packages are in flight.
+`federation prepare --code CODE --node-id ID --direction inbound
+--checksum DIGEST --accessions N --taxa N` registers a package with
+its counts by entity; the checksum must be a sha256 digest, counted
+entities must fall inside the node's scope, and a package stamped
+with a schema version ahead of this database is refused. Outbound
+packages move `federation send ID` then `federation acknowledge ID
+--applied-count N` on the partner's word; inbound packages are
+closed with `federation apply ID`, optionally with per-entity
+`--applied-accessions N` counts that can never exceed what the
+package declared. `federation conflict PACKAGE --entity accessions
+--record-key KEY --local-summary TEXT --remote-summary TEXT` logs
+an inbound record clashing with a local one; unresolved conflicts
+block application until `federation resolve ID --resolution
+keep_local|accept_remote|merge_manual --resolved-by NAME` settles
+each, or they are waived with `federation waive ID --waived-by
+NAME --reason TEXT` — never for provisional-trust nodes.
+`federation heartbeat ID` records that a node was heard from;
+`federation stale` exits 1 while an active node is silent past the
+threshold, `federation performance` ranks throughput and failure
+rate per node, `federation ageing` buckets unresolved conflicts,
+`federation coverage` shows which entity kinds the active
+federation actually shares, and `federation dashboard` exits 1
+while any of that needs attention.
