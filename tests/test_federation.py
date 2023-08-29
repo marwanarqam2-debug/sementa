@@ -480,3 +480,21 @@ def test_federation_cli_flow(db: str, capsys: pytest.CaptureFixture[str]) -> Non
     ):
         code, _payload = run_json_line(db, capsys, f"federation {command}")
         assert code == 0, command
+
+
+def test_federation_briefings(store: Store) -> None:
+    from sementa import federation_briefing
+
+    node_id = make_node(store)
+    package_id = make_package(store, node_id)
+    briefing = federation_briefing.node_briefing(store, node_id, today=TODAY)
+    assert briefing.startswith("NODE NODE-KE -- Kenya Genebank (KE)")
+    assert "trust standard; scope full_collection" in briefing
+    manifest = federation_briefing.package_manifest(store, package_id)
+    assert manifest.startswith("SYNC PACKAGE MANIFEST PKG-1")
+    assert "accessions: declared 10" in manifest
+    assert federation_briefing.conflict_docket(store, today=TODAY).startswith("No unresolved")
+    log_clash(store, package_id)
+    docket = federation_briefing.conflict_docket(store, today=TODAY)
+    assert "UNRESOLVED CONFLICTS: 1" in docket
+    assert "local:" in docket

@@ -3,7 +3,13 @@
 import argparse
 
 from sementa import cli_support as cli
-from sementa import declarations, federation, federation_conflicts, federation_reports
+from sementa import (
+    declarations,
+    federation,
+    federation_briefing,
+    federation_conflicts,
+    federation_reports,
+)
 from sementa.store import Store
 
 _FEDERATION_COMMANDS = (
@@ -92,6 +98,9 @@ _FEDERATION_COMMANDS = (
     ("ageing", "unresolved conflicts by age band"),
     ("coverage", "entity kinds the active federation shares"),
     ("pipeline", "packages in flight and how long they have waited"),
+    ("briefing", "one partner node on one page", "node_id:int"),
+    ("manifest", "manifest travelling with one package", "package_id:int"),
+    ("docket", "unresolved conflicts as a worklist"),
     ("dashboard", "federation health (exit 1 if attention)"),
 )
 
@@ -196,6 +205,9 @@ _FEDERATION_HANDLERS: dict[str, cli.Handler] = {
     "ageing": cli.answer(federation_reports.conflict_ageing),
     "coverage": cli.answer(federation_reports.scope_coverage),
     "pipeline": cli.answer(federation_reports.package_pipeline),
+    "briefing": cli.answer(federation_briefing.node_briefing, by="node_id"),
+    "manifest": cli.answer(federation_briefing.package_manifest, by="package_id"),
+    "docket": cli.answer(federation_briefing.conflict_docket),
     "dashboard": cli.dashboard(federation_reports.federation_dashboard),
 }
 
