@@ -206,6 +206,8 @@ def apply_package(
                 f"applied {count} {entity} from package {package.code},"
                 f" which declared {declared.get(entity, 0)}"
             )
+    if waiver_reason and not waiver_reason.strip():
+        validation.require_reason(waiver_reason)
     open_rows = list_conflicts(store, package_id=package_id, state="unresolved", limit=10000)
     if open_rows and not waiver_reason.strip():
         raise RuleRefusedError(
