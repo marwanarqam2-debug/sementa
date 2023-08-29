@@ -92,7 +92,8 @@ def _settle(
 ) -> SyncConflict:
     assignments = ", ".join(f"{field} = ?" for field in fields)
     store.execute(
-        f"UPDATE sync_conflicts SET {assignments} WHERE id = ?"  # noqa: S608, [*fields.values(), conflict.id]
+        f"UPDATE sync_conflicts SET {assignments} WHERE id = ?",  # noqa: S608
+        [*fields.values(), conflict.id],
     )
     store.audit(action, "sync_conflict", conflict.id, detail)
     return get_conflict(store, conflict.id)
