@@ -101,6 +101,10 @@ _FEDERATION_COMMANDS = (
     ("briefing", "one partner node on one page", "node_id:int"),
     ("manifest", "manifest travelling with one package", "package_id:int"),
     ("docket", "unresolved conflicts as a worklist"),
+    ("reliability", "partners by package success"),
+    ("balance", "inbound against outbound per node"),
+    ("schema-drift", "partner schema lag and lead"),
+    ("trust-review", "trust levels against behaviour"),
     ("dashboard", "federation health (exit 1 if attention)"),
 )
 
@@ -208,6 +212,10 @@ _FEDERATION_HANDLERS: dict[str, cli.Handler] = {
     "briefing": cli.answer(federation_briefing.node_briefing, by="node_id"),
     "manifest": cli.answer(federation_briefing.package_manifest, by="package_id"),
     "docket": cli.answer(federation_briefing.conflict_docket),
+    "reliability": cli.answer(federation_analysis.node_reliability),
+    "balance": cli.answer(federation_analysis.exchange_balance),
+    "schema-drift": cli.answer(federation_analysis.schema_drift),
+    "trust-review": cli.answer(federation_analysis.trust_review),
     "dashboard": cli.dashboard(federation_reports.federation_dashboard),
 }
 

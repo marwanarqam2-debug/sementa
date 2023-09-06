@@ -498,3 +498,21 @@ def test_federation_briefings(store: Store) -> None:
     docket = federation_briefing.conflict_docket(store, today=TODAY)
     assert "UNRESOLVED CONFLICTS: 1" in docket
     assert "local:" in docket
+
+
+def test_federation_analysis(store: Store) -> None:
+    from sementa import federation_analysis
+
+    node_id = make_node(store)
+    package_id = make_package(store, node_id)
+    federation_conflicts.apply_package(store, package_id)
+    reliability = federation_analysis.node_reliability(store)
+    assert reliability[0]["node_code"] == "NODE-KE"
+    assert reliability[0]["success_percent"] == 100.0
+    balance = federation_analysis.exchange_balance(store)
+    assert balance[0]["balance"] == "receiving_only"
+    assert balance[0]["inbound_records"] == 12
+    drift = federation_analysis.schema_drift(store)
+    assert drift["local_schema_version"] == store.schema_version
+    review = federation_analysis.trust_review(store)
+    assert review[0]["recommendation"] == "trust_matches_behaviour"
