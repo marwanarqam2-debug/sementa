@@ -6,10 +6,9 @@ match behaviour, whether exchange is reciprocal or one-way, and
 where schema drift threatens the next package.
 """
 
-import datetime
 import statistics
 
-from sementa import declarations, federation, federation_reports, validation
+from sementa import federation, federation_reports, validation
 from sementa.store import Store
 
 

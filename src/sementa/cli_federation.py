@@ -6,6 +6,7 @@ from sementa import cli_support as cli
 from sementa import (
     declarations,
     federation,
+    federation_analysis,
     federation_briefing,
     federation_conflicts,
     federation_reports,
