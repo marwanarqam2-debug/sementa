@@ -7,6 +7,7 @@ where schema drift threatens the next package.
 """
 
 import statistics
+from typing import cast
 
 from sementa import federation, federation_reports, validation
 from sementa.store import Store
@@ -84,22 +85,18 @@ def exchange_balance(store: Store) -> list[dict[str, object]]:
 def schema_drift(store: Store) -> dict[str, object]:
     """How far partner schemas lag or lead the local schema."""
     health = federation_reports.node_health(store)
-    nodes = health["nodes"]  # type: ignore[assignment]
-    lags = [
-        int(str(row["schema_lag"]))
-        for row in nodes  # type: ignore[union-attr]
-        if row["schema_lag"] is not None
-    ]
+    nodes = cast("list[dict[str, object]]", health["nodes"])
+    lags = [int(str(row["schema_lag"])) for row in nodes if row["schema_lag"] is not None]
     return {
         "local_schema_version": store.schema_version,
         "nodes_reporting": len(lags),
         "median_lag": statistics.median(lags) if lags else None,
         "worst_lag": max(lags) if lags else None,
-        "nodes_ahead": sum(1 for row in nodes if row["schema_ahead"]),  # type: ignore[union-attr]
+        "nodes_ahead": sum(1 for row in nodes if row["schema_ahead"]),
         "nodes_current": sum(1 for lag in lags if lag == 0),
         "reading": (
             "partners ahead of local schema will have packages refused"
-            if any(row["schema_ahead"] for row in nodes)  # type: ignore[union-attr]
+            if any(row["schema_ahead"] for row in nodes)
             else "no partner is ahead of the local schema"
         ),
     }
