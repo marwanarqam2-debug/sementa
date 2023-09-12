@@ -15,7 +15,7 @@ from sementa import federation, federation_reports
 from sementa.store import Store
 
 
-def _csv(columns: list[str], rows: list[dict[str, object]]) -> str:
+def _csv(columns: list[str], rows: list[dict[str, object]] | list[dict[str, str]]) -> str:
     buffer = io.StringIO()
     writer = csv.DictWriter(buffer, fieldnames=columns, lineterminator="\n")
     writer.writeheader()
