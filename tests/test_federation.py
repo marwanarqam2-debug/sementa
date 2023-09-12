@@ -516,3 +516,20 @@ def test_federation_analysis(store: Store) -> None:
     assert drift["local_schema_version"] == store.schema_version
     review = federation_analysis.trust_review(store)
     assert review[0]["recommendation"] == "trust_matches_behaviour"
+
+
+def test_federation_exports(store: Store) -> None:
+    from sementa import federation_export
+
+    node_id = make_node(store)
+    make_package(store, node_id)
+    nodes = federation_export.nodes_csv(store)
+    assert nodes.splitlines()[0].startswith("code,name,status")
+    assert "NODE-KE,Kenya Genebank,active,standard,full_collection" in nodes
+    packages = federation_export.packages_csv(store)
+    assert "PKG-1,NODE-KE,inbound,prepared" in packages
+    conflicts = federation_export.conflicts_csv(store)
+    assert conflicts.splitlines()[0].startswith("package_code,entity")
+    certificate = federation_export.node_certificate(store, node_id)
+    assert certificate.startswith("FEDERATION NODE CERTIFICATE")
+    assert "trust: standard" in certificate

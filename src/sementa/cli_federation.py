@@ -9,6 +9,7 @@ from sementa import (
     federation_analysis,
     federation_briefing,
     federation_conflicts,
+    federation_export,
     federation_reports,
 )
 from sementa.store import Store
@@ -106,6 +107,10 @@ _FEDERATION_COMMANDS = (
     ("balance", "inbound against outbound per node"),
     ("schema-drift", "partner schema lag and lead"),
     ("trust-review", "trust levels against behaviour"),
+    ("export-nodes", "every node as CSV"),
+    ("export-packages", "every package as CSV"),
+    ("export-conflicts", "every conflict as CSV"),
+    ("certificate", "node position statement", "node_id:int"),
     ("dashboard", "federation health (exit 1 if attention)"),
 )
 
@@ -217,6 +222,10 @@ _FEDERATION_HANDLERS: dict[str, cli.Handler] = {
     "balance": cli.answer(federation_analysis.exchange_balance),
     "schema-drift": cli.answer(federation_analysis.schema_drift),
     "trust-review": cli.answer(federation_analysis.trust_review),
+    "export-nodes": cli.answer(federation_export.nodes_csv),
+    "export-packages": cli.answer(federation_export.packages_csv),
+    "export-conflicts": cli.answer(federation_export.conflicts_csv),
+    "certificate": cli.answer(federation_export.node_certificate, by="node_id"),
     "dashboard": cli.dashboard(federation_reports.federation_dashboard),
 }
 
