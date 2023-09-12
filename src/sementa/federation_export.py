@@ -9,6 +9,7 @@ defeat the point of recording them.
 
 import csv
 import io
+from typing import cast
 
 from sementa import federation, federation_reports
 from sementa.store import Store
@@ -39,7 +40,7 @@ def nodes_csv(store: Store) -> str:
             "heartbeats": row["heartbeats"],
             "in_flight": row["in_flight"],
         }
-        for row in health["nodes"]  # type: ignore[union-attr]
+        for row in cast("list[dict[str, object]]", health["nodes"])
     ]
     return _csv(
         [
