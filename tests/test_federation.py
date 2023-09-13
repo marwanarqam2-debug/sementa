@@ -533,3 +533,19 @@ def test_federation_exports(store: Store) -> None:
     certificate = federation_export.node_certificate(store, node_id)
     assert certificate.startswith("FEDERATION NODE CERTIFICATE")
     assert "trust: standard" in certificate
+
+
+def test_federation_checklists(store: Store) -> None:
+    from sementa import federation_checklist
+
+    applying = federation_checklist.checklist(store, "applying")
+    assert applying["step_count"] == 8
+    assert "checksum" in applying["steps"][0]["instruction"]  # type: ignore[index]
+    scope = federation_checklist.scope_guidance(store, "passport")
+    assert any("identity only" in line for line in scope["instructions"])  # type: ignore[union-attr]
+    terms = {row["term"]: row["meaning"] for row in federation_checklist.glossary(store)["terms"]}  # type: ignore[union-attr]
+    assert "gates conflict waivers" in terms["trust_level"]
+    questions = federation_checklist.frequently_asked(store)["questions"]
+    assert len(questions) == 6  # type: ignore[arg-type]
+    with pytest.raises(ValidationError, match="phase"):
+        federation_checklist.checklist(store, "auditing")

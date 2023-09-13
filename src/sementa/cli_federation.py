@@ -8,6 +8,7 @@ from sementa import (
     federation,
     federation_analysis,
     federation_briefing,
+    federation_checklist,
     federation_conflicts,
     federation_export,
     federation_reports,
@@ -111,6 +112,10 @@ _FEDERATION_COMMANDS = (
     ("export-packages", "every package as CSV"),
     ("export-conflicts", "every conflict as CSV"),
     ("certificate", "node position statement", "node_id:int"),
+    ("checklist", "exchange checklist for one phase", "phase"),
+    ("scope-guidance", "sharing guidance for one scope", "scope@FEDERATION_SCOPES"),
+    ("glossary", "federation terms as used here"),
+    ("faq", "federation questions answered once"),
     ("dashboard", "federation health (exit 1 if attention)"),
 )
 
@@ -226,6 +231,10 @@ _FEDERATION_HANDLERS: dict[str, cli.Handler] = {
     "export-packages": cli.answer(federation_export.packages_csv),
     "export-conflicts": cli.answer(federation_export.conflicts_csv),
     "certificate": cli.answer(federation_export.node_certificate, by="node_id"),
+    "checklist": cli.answer(federation_checklist.checklist, pos="phase"),
+    "scope-guidance": cli.answer(federation_checklist.scope_guidance, pos="scope"),
+    "glossary": cli.answer(federation_checklist.glossary),
+    "faq": cli.answer(federation_checklist.frequently_asked),
     "dashboard": cli.dashboard(federation_reports.federation_dashboard),
 }
 
