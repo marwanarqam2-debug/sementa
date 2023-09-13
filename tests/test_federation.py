@@ -549,3 +549,19 @@ def test_federation_checklists(store: Store) -> None:
     assert len(questions) == 6  # type: ignore[arg-type]
     with pytest.raises(ValidationError, match="phase"):
         federation_checklist.checklist(store, "auditing")
+
+
+def test_federation_history(store: Store) -> None:
+    from sementa import federation_history
+
+    node_id = make_node(store)
+    make_package(store, node_id)
+    timeline = federation_history.node_timeline(store, node_id)
+    assert timeline[0]["event"] == "invited"
+    assert any(row["event"] == "package_inbound" for row in timeline)
+    history = federation_history.portfolio_history(store)
+    assert history["total_nodes"] == 1
+    assert history["active_nodes"] == 1
+    report = federation_history.annual_report(store, 2022, today=TODAY)
+    assert report.startswith("FEDERATION ANNUAL REPORT 2022")
+    assert "Packages prepared in 2022: 1." in report

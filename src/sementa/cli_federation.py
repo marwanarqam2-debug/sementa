@@ -11,6 +11,7 @@ from sementa import (
     federation_checklist,
     federation_conflicts,
     federation_export,
+    federation_history,
     federation_reports,
 )
 from sementa.store import Store
@@ -116,6 +117,9 @@ _FEDERATION_COMMANDS = (
     ("scope-guidance", "sharing guidance for one scope", "scope@FEDERATION_SCOPES"),
     ("glossary", "federation terms as used here"),
     ("faq", "federation questions answered once"),
+    ("timeline", "dated events for one node", "node_id:int"),
+    ("history", "federation portfolio by year"),
+    ("annual", "prose annual federation report", "year:int"),
     ("dashboard", "federation health (exit 1 if attention)"),
 )
 
@@ -235,6 +239,9 @@ _FEDERATION_HANDLERS: dict[str, cli.Handler] = {
     "scope-guidance": cli.answer(federation_checklist.scope_guidance, pos="scope"),
     "glossary": cli.answer(federation_checklist.glossary),
     "faq": cli.answer(federation_checklist.frequently_asked),
+    "timeline": cli.answer(federation_history.node_timeline, by="node_id"),
+    "history": cli.answer(federation_history.portfolio_history),
+    "annual": cli.answer(federation_history.annual_report, pos="year"),
     "dashboard": cli.dashboard(federation_reports.federation_dashboard),
 }
 
