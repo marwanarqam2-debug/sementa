@@ -565,3 +565,24 @@ def test_federation_history(store: Store) -> None:
     report = federation_history.annual_report(store, 2022, today=TODAY)
     assert report.startswith("FEDERATION ANNUAL REPORT 2022")
     assert "Packages prepared in 2022: 1." in report
+
+
+def test_federation_depth(store: Store) -> None:
+    from sementa import federation_methods, federation_quality, federation_scenarios
+
+    node_id = make_node(store)
+    package_id = make_package(store, node_id)
+    notes = federation_methods.method_notes(store)
+    assert notes["trust"]["provisional"].startswith("conflicts resolved")  # type: ignore[index]
+    quality = federation_quality.node_quality(store, node_id, today=TODAY)
+    assert quality["node_code"] == "NODE-KE"
+    assert any("stale" in finding for finding in quality["findings"])  # type: ignore[union-attr]
+    promotion = federation_scenarios.promotion_preview(store, node_id, "full")
+    assert promotion["is_promotion"] is True
+    scope = federation_scenarios.scope_preview(store, node_id, "passport")
+    assert "seed_lots" in scope["entities_lost"]  # type: ignore[operator]
+    retirement = federation_scenarios.retirement_preview(store, node_id)
+    assert retirement["retireable"] is False
+    assert retirement["packages_in_flight"] == ["PKG-1"]
+    federation_conflicts.apply_package(store, package_id)
+    assert federation_scenarios.retirement_preview(store, node_id)["retireable"] is True

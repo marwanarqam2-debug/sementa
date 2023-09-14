@@ -12,7 +12,10 @@ from sementa import (
     federation_conflicts,
     federation_export,
     federation_history,
+    federation_methods,
+    federation_quality,
     federation_reports,
+    federation_scenarios,
 )
 from sementa.store import Store
 
@@ -120,6 +123,20 @@ _FEDERATION_COMMANDS = (
     ("timeline", "dated events for one node", "node_id:int"),
     ("history", "federation portfolio by year"),
     ("annual", "prose annual federation report", "year:int"),
+    ("methods", "what the exchange numbers mean"),
+    ("quality", "audit-readiness grade for one node", "node_id:int"),
+    ("portfolio-quality", "live nodes by audit readiness"),
+    (
+        "preview-promotion",
+        "whether trust promotion is earned",
+        "node_id:int --trust!@FEDERATION_TRUST_LEVELS>target_trust",
+    ),
+    (
+        "preview-scope",
+        "what a scope change would share",
+        "node_id:int --scope!@FEDERATION_SCOPES>target_scope",
+    ),
+    ("preview-retirement", "what retirement would strand", "node_id:int"),
     ("dashboard", "federation health (exit 1 if attention)"),
 )
 
@@ -242,6 +259,14 @@ _FEDERATION_HANDLERS: dict[str, cli.Handler] = {
     "timeline": cli.answer(federation_history.node_timeline, by="node_id"),
     "history": cli.answer(federation_history.portfolio_history),
     "annual": cli.answer(federation_history.annual_report, pos="year"),
+    "methods": cli.answer(federation_methods.method_notes),
+    "quality": cli.answer(federation_quality.node_quality, by="node_id"),
+    "portfolio-quality": cli.answer(federation_quality.portfolio_quality),
+    "preview-promotion": cli.answer(
+        federation_scenarios.promotion_preview, "target_trust", by="node_id"
+    ),
+    "preview-scope": cli.answer(federation_scenarios.scope_preview, "target_scope", by="node_id"),
+    "preview-retirement": cli.answer(federation_scenarios.retirement_preview, by="node_id"),
     "dashboard": cli.dashboard(federation_reports.federation_dashboard),
 }
 
