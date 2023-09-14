@@ -54,3 +54,29 @@ def faq_payload(questions: tuple[tuple[str, str], ...]) -> dict[str, object]:
     return {
         "questions": [{"question": question, "answer": answer} for question, answer in questions]
     }
+
+
+def render_csv(columns: list[str], rows: list[dict[str, object]] | list[dict[str, str]]) -> str:
+    """Flat CSV rendering shared by domain export modules."""
+    import csv
+    import io
+
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=columns, lineterminator="\n")
+    writer.writeheader()
+    for row in rows:
+        writer.writerow({column: row.get(column, "") for column in columns})
+    return buffer.getvalue()
+
+
+def audit_grade(score: float) -> str:
+    """Audit-readiness grade bands shared by quality modules."""
+    return (
+        "audit_ready"
+        if score >= 90.0
+        else "minor_cleanup"
+        if score >= 75.0
+        else "needs_work"
+        if score >= 55.0
+        else "audit_risk"
+    )

@@ -18,7 +18,7 @@ How to use the grades in practice:
 
 import datetime
 
-from sementa import declarations, federation, federation_reports, validation
+from sementa import declarations, federation, federation_reports, guidance, validation
 from sementa.store import Store
 
 
@@ -57,15 +57,7 @@ def node_quality(
         findings.append(f"{len(failed)} failed or rejected package(s) on record")
     if not findings:
         findings.append("no audit hygiene findings")
-    grade = (
-        "audit_ready"
-        if score >= 90.0
-        else "minor_cleanup"
-        if score >= 75.0
-        else "needs_work"
-        if score >= 55.0
-        else "audit_risk"
-    )
+    grade = guidance.audit_grade(score)
     return {
         "node_code": node.code,
         "grade": grade,

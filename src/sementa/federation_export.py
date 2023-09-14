@@ -7,21 +7,10 @@ correspondence. Checksums render in full; truncating them would
 defeat the point of recording them.
 """
 
-import csv
-import io
 from typing import cast
 
-from sementa import federation, federation_reports
+from sementa import federation, federation_reports, guidance
 from sementa.store import Store
-
-
-def _csv(columns: list[str], rows: list[dict[str, object]] | list[dict[str, str]]) -> str:
-    buffer = io.StringIO()
-    writer = csv.DictWriter(buffer, fieldnames=columns, lineterminator="\n")
-    writer.writeheader()
-    for row in rows:
-        writer.writerow({column: row.get(column, "") for column in columns})
-    return buffer.getvalue()
 
 
 def nodes_csv(store: Store) -> str:
@@ -42,7 +31,7 @@ def nodes_csv(store: Store) -> str:
         }
         for row in cast("list[dict[str, object]]", health["nodes"])
     ]
-    return _csv(
+    return guidance.render_csv(
         [
             "code",
             "name",
@@ -77,7 +66,7 @@ def packages_csv(store: Store) -> str:
                 "prepared_date": package.prepared_date.isoformat(),
             }
         )
-    return _csv(
+    return guidance.render_csv(
         [
             "code",
             "node_code",
@@ -110,7 +99,7 @@ def conflicts_csv(store: Store) -> str:
                 "waiver_reason": conflict.waiver_reason,
             }
         )
-    return _csv(
+    return guidance.render_csv(
         [
             "package_code",
             "entity",
