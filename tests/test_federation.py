@@ -586,3 +586,29 @@ def test_federation_depth(store: Store) -> None:
     assert retirement["packages_in_flight"] == ["PKG-1"]
     federation_conflicts.apply_package(store, package_id)
     assert federation_scenarios.retirement_preview(store, node_id)["retireable"] is True
+
+
+def test_federation_depth_cli(db: str, capsys: pytest.CaptureFixture[str]) -> None:
+    from conftest import run_ok_line
+
+    run_ok_line(
+        db,
+        "federation invite --code NODE-KE --name Kenya --country KE"
+        " --endpoint-reference sftp://ke.example/federation"
+        " --trust standard --scope full_collection",
+    )
+    run_ok_line(db, "federation node-status 1 --status active")
+    code, payload = run_json_line(db, capsys, "federation briefing 1")
+    assert "NODE NODE-KE -- Kenya (KE)" in str(payload)
+    code, payload = run_json_line(db, capsys, "federation methods")
+    assert payload["trust"]["provisional"].startswith("conflicts resolved")  # type: ignore[index]
+    code, payload = run_json_line(db, capsys, "federation checklist applying")
+    assert payload["step_count"] == 8  # type: ignore[index]
+    code, payload = run_json_line(db, capsys, "federation quality 1")
+    assert payload["node_code"] == "NODE-KE"  # type: ignore[index]
+    code, payload = run_json_line(db, capsys, "federation annual 2022")
+    assert "FEDERATION ANNUAL REPORT 2022" in str(payload)
+    code, payload = run_json_line(db, capsys, "federation certificate 1")
+    assert "FEDERATION NODE CERTIFICATE" in str(payload)
+    code, payload = run_json_line(db, capsys, "federation preview-retirement 1")
+    assert payload["retireable"] is True  # type: ignore[index]

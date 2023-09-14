@@ -19,14 +19,8 @@ import re
 from sementa import declarations, validation
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
-from sementa.store import (
-    Store,
-    make_child_lister,
-    make_code_getter,
-    make_getter,
-    make_lister,
-    transactional,
-)
+from sementa.store import Store, transactional
+from sementa.store_factories import make_child_lister, make_code_getter, make_getter, make_lister
 
 _CHECKSUM = re.compile(r"^(?:sha256:)?([0-9a-f]{64})$")
 
