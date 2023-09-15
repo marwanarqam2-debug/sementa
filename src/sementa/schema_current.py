@@ -433,11 +433,9 @@ CURRENT_MIGRATIONS: tuple[Migration, ...] = (
             """
             CREATE TABLE sync_conflicts (
                 id INTEGER PRIMARY KEY,
-                package_id INTEGER NOT NULL
-                    REFERENCES sync_packages(id),
-                entity TEXT NOT NULL CHECK (entity IN
-                    ('accessions','taxa','seed_lots','viability_tests',
-                     'vouchers','characterization')),
+                package_id INTEGER NOT NULL REFERENCES sync_packages(id),
+                entity TEXT NOT NULL CHECK (entity IN ('accessions','taxa',
+                    'seed_lots','viability_tests','vouchers','characterization')),
                 record_key TEXT NOT NULL,
                 local_summary TEXT NOT NULL,
                 remote_summary TEXT NOT NULL,
