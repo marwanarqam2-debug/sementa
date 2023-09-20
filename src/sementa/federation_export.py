@@ -5,6 +5,17 @@ packages, and conflicts as flat CSV, plus a certificate stating
 one node's federation position for attachment to partner
 correspondence. Checksums render in full; truncating them would
 defeat the point of recording them.
+
+Export discipline:
+
+- Send nodes CSV for partner reviews, packages CSV for exchange
+  reconciliation, and conflicts CSV for curator dockets.
+- Keep filenames carrying the node code and export date.
+- Never edit exported checksums in a spreadsheet and re-import
+  them; the register is the record, exports are views.
+- Attach the node certificate to partner correspondence so the
+  position statement and tables cannot be separated.
+- Verify checksums from the manifest, not from email bodies.
 """
 
 from typing import cast

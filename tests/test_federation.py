@@ -626,3 +626,26 @@ def test_federation_content_spot_checks(store: Store) -> None:
     assert notes["packages"]["checksum"].startswith("sha256")  # type: ignore[index]
     scope = federation_checklist.scope_guidance(store, "full_collection")
     assert any("every entity kind" in line for line in scope["instructions"])  # type: ignore[union-attr]
+
+
+def test_federation_more_content(store: Store) -> None:
+    from sementa import federation_checklist, federation_export, federation_history
+
+    preparing = federation_checklist.checklist(store, "preparing")["steps"]
+    assert "inside the node scope" in preparing[0]["instruction"]  # type: ignore[index]
+    staleness = federation_checklist.checklist(store, "staleness")["steps"]
+    assert "stated cadence" in staleness[0]["instruction"]  # type: ignore[index]
+    assert federation_export.nodes_csv(store).count("\n") == 1
+    assert federation_history.portfolio_history(store)["total_nodes"] == 0
+    report = federation_history.annual_report(store, 2022, today=TODAY)
+    assert "Packages prepared in 2022: 0." in report
+
+
+def test_federation_export_content(store: Store) -> None:
+    from sementa import federation_export
+
+    node_id = make_node(store)
+    make_package(store, node_id)
+    assert "checksum" in federation_export.packages_csv(store).splitlines()[0]
+    assert "NODE-KE" in federation_export.nodes_csv(store)
+    assert "package_code,entity" in federation_export.conflicts_csv(store)
