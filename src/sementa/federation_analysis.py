@@ -4,6 +4,13 @@ Throughput reports count packages; analysis judges the
 federation -- which partners are reliable, whether trust levels
 match behaviour, whether exchange is reciprocal or one-way, and
 where schema drift threatens the next package.
+
+Reading the analysis:
+
+- Reliability ranks behaviour, not intentions or agreement age.
+- Exchange balance flags one-way flows before partners resent them.
+- Schema drift is discussed before it becomes refused packages.
+- Trust review recommendations need a season of evidence.
 """
 
 import statistics

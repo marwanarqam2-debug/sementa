@@ -612,3 +612,17 @@ def test_federation_depth_cli(db: str, capsys: pytest.CaptureFixture[str]) -> No
     assert "FEDERATION NODE CERTIFICATE" in str(payload)
     code, payload = run_json_line(db, capsys, "federation preview-retirement 1")
     assert payload["retireable"] is True  # type: ignore[index]
+
+
+def test_federation_content_spot_checks(store: Store) -> None:
+    from sementa import federation_checklist, federation_methods
+
+    onboarding = federation_checklist.checklist(store, "onboarding")["steps"]
+    assert "endpoint reference" in onboarding[0]["instruction"]  # type: ignore[index]
+    conflicts = federation_checklist.checklist(store, "conflicts")["steps"]
+    assert "oldest first" in conflicts[0]["instruction"]  # type: ignore[index]
+    notes = federation_methods.method_notes(store)
+    assert notes["staleness"]["stale_days"] == 30  # type: ignore[index]
+    assert notes["packages"]["checksum"].startswith("sha256")  # type: ignore[index]
+    scope = federation_checklist.scope_guidance(store, "full_collection")
+    assert any("every entity kind" in line for line in scope["instructions"])  # type: ignore[union-attr]

@@ -5,6 +5,13 @@ read before a partner call, the package manifest that travels
 with a sync package, and the conflict docket a curator works
 through. Trust, scope, and staleness are stated plainly because
 federation decisions are trust decisions.
+
+Reading briefings:
+
+- Node briefings open partner calls; stale and schema lines first.
+- Manifests travel with packages so partners verify before applying.
+- Dockets are worked oldest first, in the open, with resolvers named.
+- Provisional trust warnings appear wherever waivers are discussed.
 """
 
 import datetime
