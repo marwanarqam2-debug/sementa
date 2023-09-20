@@ -649,3 +649,24 @@ def test_federation_export_content(store: Store) -> None:
     assert "checksum" in federation_export.packages_csv(store).splitlines()[0]
     assert "NODE-KE" in federation_export.nodes_csv(store)
     assert "package_code,entity" in federation_export.conflicts_csv(store)
+
+
+def test_federation_scenario_content(store: Store) -> None:
+    from sementa import federation_scenarios
+
+    node_id = make_node(store, trust_level="provisional", scope="passport")
+    scope = federation_scenarios.scope_preview(store, node_id, "inventory")
+    assert "seed_lots" in scope["entities_gained"]  # type: ignore[operator]
+    assert "taxa" in scope["entities_lost"]  # type: ignore[operator]
+    promotion = federation_scenarios.promotion_preview(store, node_id, "standard")
+    assert promotion["earned"] is False
+    assert "does not yet earn" in str(promotion["reading"])
+
+
+def test_federation_methods_content(store: Store) -> None:
+    from sementa import federation_methods
+
+    notes = federation_methods.method_notes(store)
+    assert notes["scope"]["levels"][0] == "passport"  # type: ignore[index]
+    assert notes["conflicts"]["blocking"].startswith("unresolved")  # type: ignore[index]
+    assert notes["entities"][-1] == "characterization"  # type: ignore[index]

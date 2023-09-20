@@ -18,6 +18,11 @@ How to use these definitions in practice:
 - Teach conflict states to new curators before their first docket.
 - Keep schema versions in every package conversation; drift is
   cheaper to discuss than refused packages.
+- Review scope entities whenever a partner requests widening.
+- Keep trust decisions in node notes with dates and reasons.
+- Quote conflict states exactly in partner correspondence.
+- Treat heartbeat cadence as part of the exchange agreement.
+- Record endpoint changes as events, not silent edits.
 """
 
 from sementa import declarations
