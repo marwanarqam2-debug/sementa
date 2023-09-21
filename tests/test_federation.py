@@ -682,3 +682,13 @@ def test_federation_quality_content(store: Store) -> None:
     assert quality["findings"] == ["no audit hygiene findings"]
     portfolio = federation_quality.portfolio_quality(store, today=TODAY)
     assert portfolio[0]["score"] == 100.0
+
+
+def test_federation_analysis_content(store: Store) -> None:
+    from sementa import federation_analysis
+
+    assert federation_analysis.node_reliability(store) == []
+    assert federation_analysis.exchange_balance(store) == []
+    drift = federation_analysis.schema_drift(store)
+    assert drift["nodes_reporting"] == 0
+    assert "no partner is ahead" in str(drift["reading"])
