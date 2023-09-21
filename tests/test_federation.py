@@ -670,3 +670,15 @@ def test_federation_methods_content(store: Store) -> None:
     assert notes["scope"]["levels"][0] == "passport"  # type: ignore[index]
     assert notes["conflicts"]["blocking"].startswith("unresolved")  # type: ignore[index]
     assert notes["entities"][-1] == "characterization"  # type: ignore[index]
+
+
+def test_federation_quality_content(store: Store) -> None:
+    from sementa import federation_quality
+
+    node_id = make_node(store)
+    federation_conflicts.record_heartbeat(store, node_id, seen_date="2026-05-30")
+    quality = federation_quality.node_quality(store, node_id, today=TODAY)
+    assert quality["grade"] == "audit_ready"
+    assert quality["findings"] == ["no audit hygiene findings"]
+    portfolio = federation_quality.portfolio_quality(store, today=TODAY)
+    assert portfolio[0]["score"] == 100.0
