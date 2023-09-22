@@ -701,3 +701,13 @@ def test_federation_briefing_content(store: Store) -> None:
     briefing = federation_briefing.node_briefing(store, node_id, today=TODAY)
     assert "Provisional trust: conflicts must be resolved" in briefing
     assert "Endpoint sftp://ke.example/federation" in briefing
+
+
+def test_federation_last_asserts(store: Store) -> None:
+    from sementa import federation_checklist
+
+    terms = federation_checklist.glossary(store)["terms"]
+    assert len(terms) == 10  # type: ignore[arg-type]
+    questions = federation_checklist.frequently_asked(store)["questions"]
+    assert "ledger" in questions[0]["answer"]  # type: ignore[index]
+    assert "provisional" in questions[1]["question"]  # type: ignore[index]
