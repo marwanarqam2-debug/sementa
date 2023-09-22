@@ -692,3 +692,12 @@ def test_federation_analysis_content(store: Store) -> None:
     drift = federation_analysis.schema_drift(store)
     assert drift["nodes_reporting"] == 0
     assert "no partner is ahead" in str(drift["reading"])
+
+
+def test_federation_briefing_content(store: Store) -> None:
+    from sementa import federation_briefing
+
+    node_id = make_node(store, trust_level="provisional")
+    briefing = federation_briefing.node_briefing(store, node_id, today=TODAY)
+    assert "Provisional trust: conflicts must be resolved" in briefing
+    assert "Endpoint sftp://ke.example/federation" in briefing
