@@ -13,6 +13,12 @@ Reading the history:
 - Annual reports quote history figures, not memory.
 - Conflict clusters often mark schema or mapping changes.
 - Retired nodes remain in history; live exposure excludes them.
+- Heartbeat gaps in timelines explain stale findings at a glance.
+- Package clusters mark exchange campaigns, not steady flow.
+- Conflict years correlate with schema changes worth investigating.
+- Annual narrative figures come from the register, never memory.
+- New managers read node timelines before their first partner call.
+- Portfolio years inform whether to recruit more partners.
 """
 
 import datetime

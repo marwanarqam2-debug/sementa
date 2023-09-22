@@ -711,3 +711,15 @@ def test_federation_last_asserts(store: Store) -> None:
     questions = federation_checklist.frequently_asked(store)["questions"]
     assert "ledger" in questions[0]["answer"]  # type: ignore[index]
     assert "provisional" in questions[1]["question"]  # type: ignore[index]
+
+
+def test_federation_history_content(store: Store) -> None:
+    from sementa import federation_history
+
+    node_id = make_node(store)
+    federation_conflicts.record_heartbeat(
+        store, node_id, seen_date="2026-05-30", note="monthly check-in"
+    )
+    timeline = federation_history.node_timeline(store, node_id)
+    assert any(row["event"] == "heartbeat" for row in timeline)
+    assert any("monthly check-in" in str(row["detail"]) for row in timeline)
