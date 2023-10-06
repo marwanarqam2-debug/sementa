@@ -723,3 +723,14 @@ def test_federation_history_content(store: Store) -> None:
     timeline = federation_history.node_timeline(store, node_id)
     assert any(row["event"] == "heartbeat" for row in timeline)
     assert any("monthly check-in" in str(row["detail"]) for row in timeline)
+
+
+def test_federation_more_asserts(store: Store) -> None:
+    from sementa import federation_briefing, federation_export
+
+    node_id = make_node(store)
+    certificate = federation_export.node_certificate(store, node_id)
+    assert "Status: active; trust: standard" in certificate
+    assert "no payload itself" in certificate
+    docket = federation_briefing.conflict_docket(store, today=TODAY)
+    assert docket == "No unresolved federation conflicts."
