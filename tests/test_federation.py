@@ -734,3 +734,14 @@ def test_federation_more_asserts(store: Store) -> None:
     assert "no payload itself" in certificate
     docket = federation_briefing.conflict_docket(store, today=TODAY)
     assert docket == "No unresolved federation conflicts."
+
+
+def test_federation_final_asserts(store: Store) -> None:
+    from sementa import federation_analysis, federation_scenarios
+
+    node_id = make_node(store)
+    review = federation_analysis.trust_review(store)
+    assert review[0]["node_code"] == "NODE-KE"
+    scope = federation_scenarios.scope_preview(store, node_id, "full_collection")
+    assert scope["entities_gained"] == []
+    assert "lateral" in str(scope["reading"])
