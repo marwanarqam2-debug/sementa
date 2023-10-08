@@ -745,3 +745,12 @@ def test_federation_final_asserts(store: Store) -> None:
     scope = federation_scenarios.scope_preview(store, node_id, "full_collection")
     assert scope["entities_gained"] == []
     assert "lateral" in str(scope["reading"])
+
+
+def test_guidance_payload_shapes(store: Store) -> None:
+    from sementa import guidance
+
+    assert guidance.render_csv(["a", "b"], [{"a": 1, "b": 2}]) == "a,b\n1,2\n"
+    assert guidance.audit_grade(95.0) == "audit_ready"
+    assert guidance.audit_grade(10.0) == "audit_risk"
+    assert guidance.glossary_payload({"x": "y"})["terms"][0]["term"] == "x"  # type: ignore[index]

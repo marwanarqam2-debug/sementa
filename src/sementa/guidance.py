@@ -16,6 +16,13 @@ Domains keep their words; this module keeps the shapes:
   even though guidance itself needs no database.
 - New domains should reuse these payloads before inventing
   another checklist or glossary shape.
+- render_csv writes headers even for empty row sets, so partners
+  can template their imports against the export shape.
+- audit_grade bands are shared so quality scores read the same
+  across budget and federation reviews.
+- Guidance payloads are plain dicts for CLI JSON rendering.
+- Unknown topics refuse with the valid list, never a bare error.
+- Declaration order is teaching order; do not sort glossaries.
 """
 
 from sementa.errors import ValidationError
