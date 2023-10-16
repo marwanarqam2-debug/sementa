@@ -754,3 +754,13 @@ def test_guidance_payload_shapes(store: Store) -> None:
     assert guidance.audit_grade(95.0) == "audit_ready"
     assert guidance.audit_grade(10.0) == "audit_risk"
     assert guidance.glossary_payload({"x": "y"})["terms"][0]["term"] == "x"  # type: ignore[index]
+
+
+def test_guidance_more_shapes(store: Store) -> None:
+    from sementa import guidance
+
+    assert guidance.audit_grade(80.0) == "minor_cleanup"
+    assert guidance.audit_grade(60.0) == "needs_work"
+    assert guidance.faq_payload((("q", "a"),))["questions"][0]["answer"] == "a"  # type: ignore[index]
+    with pytest.raises(ValidationError, match="phase"):
+        guidance.checklist_payload("nope", {"setup": ("step",)})
