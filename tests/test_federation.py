@@ -774,3 +774,10 @@ def test_guidance_last_shapes(store: Store) -> None:
     assert payload["steps"][1]["instruction"] == "second"  # type: ignore[index]
     with pytest.raises(ValidationError, match="topic"):
         guidance.guidance_payload("topic", "nope", {"known": ("step",)})
+
+
+def test_guidance_final_shapes(store: Store) -> None:
+    from sementa import guidance
+
+    assert guidance.render_csv(["only"], []) == "only\n"
+    assert guidance.glossary_payload({})["terms"] == []
