@@ -764,3 +764,13 @@ def test_guidance_more_shapes(store: Store) -> None:
     assert guidance.faq_payload((("q", "a"),))["questions"][0]["answer"] == "a"  # type: ignore[index]
     with pytest.raises(ValidationError, match="phase"):
         guidance.checklist_payload("nope", {"setup": ("step",)})
+
+
+def test_guidance_last_shapes(store: Store) -> None:
+    from sementa import guidance
+
+    payload = guidance.checklist_payload("setup", {"setup": ("first", "second")})
+    assert payload["step_count"] == 2
+    assert payload["steps"][1]["instruction"] == "second"  # type: ignore[index]
+    with pytest.raises(ValidationError, match="topic"):
+        guidance.guidance_payload("topic", "nope", {"known": ("step",)})
