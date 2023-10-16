@@ -781,3 +781,10 @@ def test_guidance_final_shapes(store: Store) -> None:
 
     assert guidance.render_csv(["only"], []) == "only\n"
     assert guidance.glossary_payload({})["terms"] == []
+
+
+def test_guidance_csv_quoting(store: Store) -> None:
+    from sementa import guidance
+
+    rendered = guidance.render_csv(["name"], [{"name": "a,b"}])
+    assert rendered == 'name\n"a,b"\n'
