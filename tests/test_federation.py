@@ -788,3 +788,12 @@ def test_guidance_csv_quoting(store: Store) -> None:
 
     rendered = guidance.render_csv(["name"], [{"name": "a,b"}])
     assert rendered == 'name\n"a,b"\n'
+
+
+def test_guidance_grade_edges(store: Store) -> None:
+    from sementa import guidance
+
+    assert guidance.audit_grade(90.0) == "audit_ready"
+    assert guidance.audit_grade(75.0) == "minor_cleanup"
+    assert guidance.audit_grade(55.0) == "needs_work"
+    assert guidance.audit_grade(54.9) == "audit_risk"
