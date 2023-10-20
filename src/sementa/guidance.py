@@ -16,6 +16,13 @@ Domains keep their words; this module keeps the shapes:
   even though guidance itself needs no database.
 - New domains should reuse these payloads before inventing
   another checklist or glossary shape.
+- render_csv writes headers even for empty row sets, so partners
+  can template their imports against the export shape.
+- audit_grade bands are shared so quality scores read the same
+  across budget and federation reviews.
+- Guidance payloads are plain dicts for CLI JSON rendering.
+- Unknown topics refuse with the valid list, never a bare error.
+- Declaration order is teaching order; do not sort glossaries.
 """
 
 from sementa.errors import ValidationError
@@ -54,3 +61,29 @@ def faq_payload(questions: tuple[tuple[str, str], ...]) -> dict[str, object]:
     return {
         "questions": [{"question": question, "answer": answer} for question, answer in questions]
     }
+
+
+def render_csv(columns: list[str], rows: list[dict[str, object]] | list[dict[str, str]]) -> str:
+    """Flat CSV rendering shared by domain export modules."""
+    import csv
+    import io
+
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=columns, lineterminator="\n")
+    writer.writeheader()
+    for row in rows:
+        writer.writerow({column: row.get(column, "") for column in columns})
+    return buffer.getvalue()
+
+
+def audit_grade(score: float) -> str:
+    """Audit-readiness grade bands shared by quality modules."""
+    return (
+        "audit_ready"
+        if score >= 90.0
+        else "minor_cleanup"
+        if score >= 75.0
+        else "needs_work"
+        if score >= 55.0
+        else "audit_risk"
+    )

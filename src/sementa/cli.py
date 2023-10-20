@@ -28,6 +28,7 @@ from sementa import (
     cli_distribution,
     cli_environment,
     cli_equipment,
+    cli_federation,
     cli_feedback,
     cli_health,
     cli_herbarium,
@@ -109,6 +110,7 @@ GROUPS = (
     cli_population.GROUP,
     cli_climate.GROUP,
     cli_budget.GROUP,
+    cli_federation.GROUP,
 )
 
 HANDLERS: dict[str, Handler] = {

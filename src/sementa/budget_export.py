@@ -17,20 +17,8 @@ Export discipline:
   statement and the tables cannot be separated.
 """
 
-import csv
-import io
-
-from sementa import budget, budget_reports, budget_spend, validation
+from sementa import budget, budget_reports, budget_spend, guidance, validation
 from sementa.store import Store
-
-
-def _csv(columns: list[str], rows: list[dict[str, object]] | list[dict[str, str]]) -> str:
-    buffer = io.StringIO()
-    writer = csv.DictWriter(buffer, fieldnames=columns, lineterminator="\n")
-    writer.writeheader()
-    for row in rows:
-        writer.writerow({column: row.get(column, "") for column in columns})
-    return buffer.getvalue()
 
 
 def grants_csv(store: Store) -> str:
@@ -55,7 +43,7 @@ def grants_csv(store: Store) -> str:
                 "spent_percent": summary["spent_percent"],
             }
         )
-    return _csv(
+    return guidance.render_csv(
         [
             "code",
             "title",
@@ -94,7 +82,7 @@ def lines_csv(store: Store, grant_id: int) -> str:
                 "claimed_percent": balance["claimed_percent"],
             }
         )
-    return _csv(
+    return guidance.render_csv(
         [
             "grant_code",
             "category",
@@ -138,7 +126,7 @@ def expenditures_csv(store: Store, grant_id: int) -> str:
             }
         )
     rows.sort(key=lambda row: (str(row["spent_date"]), str(row["code"])))
-    return _csv(
+    return guidance.render_csv(
         [
             "grant_code",
             "code",
