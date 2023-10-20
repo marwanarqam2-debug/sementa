@@ -14,6 +14,9 @@ How to use the grades in practice:
 - Never let schema drift coexist with a new exchange agreement.
 - Re-grade after cleanup; the score should move visibly.
 - Attach the quality grade to internal federation reviews.
+- Grades are hygiene, not science; a ready node can still send
+  records that clash, and a risky node can be scientifically vital.
+- Score movement after cleanup is the management signal.
 """
 
 import datetime
