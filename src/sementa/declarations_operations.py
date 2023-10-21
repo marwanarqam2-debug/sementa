@@ -13,6 +13,15 @@ __all__ = [
     "BUDGET_CATEGORIES",
     "BURN_VARIANCE_POINTS",
     "CALIBRATION_RESULTS",
+    "CATALOGUE_AUDIENCES",
+    "CATALOGUE_AVAILABILITY_BANDS",
+    "CATALOGUE_DECISIONS",
+    "CATALOGUE_EDITION_STATUSES",
+    "CATALOGUE_EDITION_TRANSITIONS",
+    "CATALOGUE_LICENCES",
+    "CATALOGUE_RELEASE_CHANNELS",
+    "CATALOGUE_RELEASE_FORMATS",
+    "CATALOGUE_STALE_DAYS",
     "CENSUS_METHODS",
     "COMMITMENT_STATUSES",
     "COMMUNITY_BANK_STATUSES",
@@ -425,3 +434,44 @@ SYNC_RESOLUTIONS = ("keep_local", "accept_remote", "merge_manual")
 # package waiting longer than this to be applied is a blockage.
 FEDERATION_STALE_DAYS = 30
 FEDERATION_APPLY_STALE_DAYS = 14
+
+
+# Public catalogue publishing: curated editions of the collection for
+# a named audience under a named licence. Audience drives privacy --
+# public editions show availability bands, never exact counts -- and
+# licence pairing is enforced both ways (internal material cannot
+# carry a reuse licence, public material cannot hide behind
+# internal_only). A published edition is immutable; the only moves
+# out of published are supersession by a successor edition and
+# withdrawal with a reason.
+CATALOGUE_AUDIENCES = ("public", "researchers", "internal")
+CATALOGUE_LICENCES = (
+    "CC0_1.0",
+    "CC_BY_4.0",
+    "CC_BY_NC_4.0",
+    "all_rights_reserved",
+    "internal_only",
+)
+CATALOGUE_EDITION_STATUSES = (
+    "draft",
+    "in_review",
+    "published",
+    "withdrawn",
+    "superseded",
+)
+CATALOGUE_EDITION_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "draft": ("in_review", "withdrawn"),
+    "in_review": ("draft", "published", "withdrawn"),
+    "published": ("superseded", "withdrawn"),
+    "withdrawn": (),
+    "superseded": (),
+}
+CATALOGUE_DECISIONS = ("included", "excluded")
+# Availability bands for public rendering, least to most stock; the
+# ceilings live in catalogue.py beside the banding function.
+CATALOGUE_AVAILABILITY_BANDS = ("none", "very_low", "low", "moderate", "plentiful")
+CATALOGUE_RELEASE_FORMATS = ("csv", "html", "text")
+CATALOGUE_RELEASE_CHANNELS = ("web", "email", "print", "partner", "archive")
+# A published edition older than this is stale even if nothing in it
+# has visibly broken: its snapshot no longer describes the vault.
+CATALOGUE_STALE_DAYS = 365
