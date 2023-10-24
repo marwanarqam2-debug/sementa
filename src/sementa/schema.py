@@ -10,9 +10,9 @@ one assembly point the store reads.
 """
 
 from sementa.schema_current import CURRENT_MIGRATIONS
-from sementa.schema_latest import LATEST_MIGRATIONS
 from sementa.schema_expansion import EXPANSION_MIGRATIONS
 from sementa.schema_foundation import FOUNDATION_MIGRATIONS
+from sementa.schema_latest import LATEST_MIGRATIONS
 from sementa.schema_operations import OPERATIONS_MIGRATIONS
 from sementa.schema_recent import RECENT_MIGRATIONS
 from sementa.schema_types import Migration
