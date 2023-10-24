@@ -4,7 +4,7 @@ Split from schema_current.py when the current era filled; migrations
 stay append-only and assembled in order by schema.py.
 """
 
-from sementa.schema_foundation import Migration
+from sementa.schema_types import Migration
 
 LATEST_MIGRATIONS: tuple[Migration, ...] = (
     (
