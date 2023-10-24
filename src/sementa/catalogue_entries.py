@@ -209,9 +209,12 @@ def revise_entry(
         day=validation.resolve_today(today),
         entry_id=entry_id,
     )
+    assignments = ", ".join(f"{field} = ?" for field in values)
     with store.transaction():
-        for field, value in values.items():
-            store.update_field("catalogue_entries", field, value, entry_id)
+        store.execute(
+            f"UPDATE catalogue_entries SET {assignments} WHERE id = ?",  # noqa: S608
+            (*values.values(), entry_id),
+        )
         store.audit(
             "catalogue.revise_entry",
             "catalogue_entry",

@@ -31,7 +31,7 @@ def add_accession(
     store: Store, number: str, *, species: str = "durum", family: str = "Poaceae"
 ) -> int:
     taxon_id = make_taxon(store, species=species, family=family)
-    return make_accession(store, taxon_id, None, number=number)
+    return make_accession(store, taxon_id, None, number=number, acquisition_source="exchange")
 
 
 def publish(store: Store, edition_id: int, **kwargs: object) -> object:
