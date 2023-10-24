@@ -3,7 +3,19 @@
 import argparse
 import hashlib
 
-from sementa import catalogue, catalogue_entries, catalogue_export, catalogue_reports
+from sementa import (
+    catalogue,
+    catalogue_analysis,
+    catalogue_briefing,
+    catalogue_checklist,
+    catalogue_entries,
+    catalogue_export,
+    catalogue_history,
+    catalogue_methods,
+    catalogue_quality,
+    catalogue_reports,
+    catalogue_scenarios,
+)
 from sementa import cli_support as cli
 from sementa.errors import ValidationError
 from sementa.store import Store
@@ -66,6 +78,30 @@ _CATALOGUE_COMMANDS = (
     ("export-html", "published edition as a standalone HTML page", "edition_id:int"),
     ("export-text", "published edition as a plain-text summary", "edition_id:int"),
     ("dashboard", "catalogue publishing health (exit 1 if attention)"),
+    ("briefing", "one edition as an editor reads it", "edition_id:int"),
+    ("manifest", "issued renderings with checksums", "edition_id:int"),
+    ("docket", "exclusions and thin featured entries", "edition_id:int"),
+    ("reach", "published editions and releases per audience"),
+    ("bands", "availability band distribution with reading", "edition_id:int"),
+    ("balance", "featured balance against family breadth", "edition_id:int"),
+    ("licence-review", "editions needing editor attention"),
+    ("checklist", "ordered steps for one catalogue phase", "phase"),
+    ("audience-guidance", "what one audience may see", "audience@CATALOGUE_AUDIENCES"),
+    ("glossary", "catalogue terms in teaching order"),
+    ("faq", "questions new editors ask first"),
+    ("timeline", "one edition's life as dated events", "edition_id:int"),
+    ("history", "publishing cadence across years"),
+    ("annual", "the publishing year as narrative", "year:int"),
+    ("methods", "catalogue definitions and thresholds"),
+    ("quality", "audit-readiness grade for one edition", "edition_id:int"),
+    ("portfolio-quality", "every edition graded, worst first"),
+    ("preview-successor", "what a successor must re-decide", "edition_id:int"),
+    (
+        "preview-audience",
+        "what changing audience would expose",
+        "edition_id:int audience@CATALOGUE_AUDIENCES",
+    ),
+    ("preview-withdrawal", "what withdrawal would strand", "edition_id:int"),
 )
 
 
@@ -156,6 +192,28 @@ _CATALOGUE_HANDLERS: dict[str, cli.Handler] = {
     "export-html": _export_html,
     "export-text": _export_text,
     "dashboard": cli.dashboard(catalogue_reports.catalogue_dashboard),
+    "briefing": cli.answer(catalogue_briefing.edition_briefing, by="edition_id"),
+    "manifest": cli.answer(catalogue_briefing.release_manifest, by="edition_id"),
+    "docket": cli.answer(catalogue_briefing.curation_docket, by="edition_id"),
+    "reach": cli.answer(catalogue_analysis.audience_reach),
+    "bands": cli.answer(catalogue_analysis.band_distribution, by="edition_id"),
+    "balance": cli.answer(catalogue_analysis.featured_balance, by="edition_id"),
+    "licence-review": cli.answer(catalogue_analysis.licence_review),
+    "checklist": cli.answer(catalogue_checklist.checklist, "phase"),
+    "audience-guidance": cli.answer(catalogue_checklist.audience_guidance, "audience"),
+    "glossary": cli.answer(catalogue_checklist.glossary),
+    "faq": cli.answer(catalogue_checklist.frequently_asked),
+    "timeline": cli.answer(catalogue_history.edition_timeline, by="edition_id"),
+    "history": cli.answer(catalogue_history.portfolio_history),
+    "annual": cli.answer(catalogue_history.annual_report, "year"),
+    "methods": cli.answer(catalogue_methods.method_notes),
+    "quality": cli.answer(catalogue_quality.edition_quality, by="edition_id"),
+    "portfolio-quality": cli.answer(catalogue_quality.portfolio_quality),
+    "preview-successor": cli.answer(catalogue_scenarios.successor_preview, by="edition_id"),
+    "preview-audience": cli.answer(
+        catalogue_scenarios.audience_preview, "audience", by="edition_id"
+    ),
+    "preview-withdrawal": cli.answer(catalogue_scenarios.withdrawal_preview, by="edition_id"),
 }
 
 
