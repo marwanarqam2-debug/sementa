@@ -852,3 +852,34 @@ rate per node, `federation ageing` buckets unresolved conflicts,
 `federation coverage` shows which entity kinds the active
 federation actually shares, and `federation dashboard` exits 1
 while any of that needs attention.
+
+## Public catalogue editions
+
+`catalogue create --code CODE --title TITLE --version-label LABEL`
+opens a draft edition for an audience (`--audience
+public|researchers|internal`) under a licence; internal editions must
+use `--licence internal_only`, and public or researchers editions a
+reuse licence. `catalogue curate EDITION --accession-id ID` decides
+one active accession's place — included by default, with
+`--featured`, `--display-name`, `--public-note`, and
+`--display-order` shaping its listing, or `--decision excluded
+--exclusion-reason TEXT` recording why it is left out; every accession
+gets at most one decision per edition. `catalogue submit EDITION`
+sends the edition for review and `catalogue publish EDITION` freezes
+it: included accessions must still be active, featured entries must
+still have orderable seed, and the availability snapshot is refreshed
+at publication. Published editions are immutable — corrections are a
+new edition created with `--supersedes-id ID`, which supersedes the
+old one on publication — and `catalogue withdraw EDITION --reason
+TEXT` stops an edition circulating. An `--embargo-until DATE` on a
+public edition blocks rendering and release until that date, not
+publication. `catalogue export-csv EDITION`, `export-html`, and
+`export-text` render a published edition; public renderings show
+availability as a band (none to plentiful), never an exact seed
+count, and excluded entries never render, while researchers and
+internal editions carry the exact snapshot. `catalogue release
+EDITION --format csv|html|text` records an issued rendering with its
+checksum. `catalogue completeness EDITION`, `catalogue featured
+EDITION`, `catalogue stale`, `catalogue embargo`, and `catalogue
+dashboard` audit coverage, featuring balance, staleness, and embargo
+queues.
