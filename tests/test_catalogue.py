@@ -535,7 +535,7 @@ def test_catalogue_depth_history(store: Store, stocked: dict[str, int]) -> None:
 
     edition_id = published_edition(store, stocked["accession"])
     timeline = catalogue_history.edition_timeline(store, edition_id)
-    assert timeline[0]["event"] == "created"
+    assert {row["event"] for row in timeline} == {"created", "published"}
     history = catalogue_history.portfolio_history(store)
     assert history["total_editions"] == 1
     report = catalogue_history.annual_report(store, 2022, today=TODAY)
