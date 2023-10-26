@@ -474,3 +474,69 @@ def test_catalogue_cli_refusals_and_exit_codes(db: str) -> None:
         )
         == 2
     )  # licence/audience mismatch
+
+
+def test_catalogue_depth_briefings(store: Store, stocked: dict[str, int]) -> None:
+    from sementa import catalogue_briefing
+
+    edition_id = published_edition(store, stocked["accession"])
+    briefing = catalogue_briefing.edition_briefing(store, edition_id, today=TODAY)
+    assert "EDITION CAT-2026" in briefing
+    assert "never exact counts" in briefing
+    manifest = catalogue_briefing.release_manifest(store, edition_id)
+    assert "No rendering has been issued yet." in manifest
+    docket = catalogue_briefing.curation_docket(store, edition_id)
+    assert "No exclusions or thin featured entries." in docket
+
+
+def test_catalogue_depth_analysis(store: Store, stocked: dict[str, int]) -> None:
+    from sementa import catalogue_analysis
+
+    edition_id = published_edition(store, stocked["accession"])
+    reach = catalogue_analysis.audience_reach(store)
+    public = [row for row in reach if row["audience"] == "public"][0]
+    assert public["published"] == 1
+    bands = catalogue_analysis.band_distribution(store, edition_id)
+    assert bands["included"] == 1
+    balance = catalogue_analysis.featured_balance(store, edition_id)
+    assert balance["families"] == 1
+    assert catalogue_analysis.licence_review(store, today=TODAY) == []
+
+
+def test_catalogue_depth_guidance(store: Store) -> None:
+    from sementa import catalogue_checklist, catalogue_methods
+
+    steps = catalogue_checklist.checklist(store, "publishing")["steps"]
+    assert "supersede" in steps[-1]["instruction"]  # type: ignore[index]
+    guidance = catalogue_checklist.audience_guidance(store, "public")
+    assert "bands only" in guidance["instructions"][0]  # type: ignore[index]
+    assert len(catalogue_checklist.glossary(store)["terms"]) == 10  # type: ignore[arg-type]
+    notes = catalogue_methods.method_notes(store)
+    assert notes["staleness"]["stale_days"] == 365  # type: ignore[index]
+    assert notes["band_example"] == "low"
+
+
+def test_catalogue_depth_quality_scenarios(store: Store, stocked: dict[str, int]) -> None:
+    from sementa import catalogue_quality, catalogue_scenarios
+
+    edition_id = published_edition(store, stocked["accession"])
+    quality = catalogue_quality.edition_quality(store, edition_id, today=TODAY)
+    assert quality["grade"] in ("audit_ready", "minor_cleanup")
+    successor = catalogue_scenarios.successor_preview(store, edition_id)
+    assert successor["included"] == 1
+    audience = catalogue_scenarios.audience_preview(store, edition_id, "internal")
+    assert audience["widening"] is False
+    withdrawal = catalogue_scenarios.withdrawal_preview(store, edition_id)
+    assert withdrawal["releases_issued"] == 0
+
+
+def test_catalogue_depth_history(store: Store, stocked: dict[str, int]) -> None:
+    from sementa import catalogue_history
+
+    edition_id = published_edition(store, stocked["accession"])
+    timeline = catalogue_history.edition_timeline(store, edition_id)
+    assert timeline[0]["event"] == "created"
+    history = catalogue_history.portfolio_history(store)
+    assert history["total_editions"] == 1
+    report = catalogue_history.annual_report(store, 2022, today=TODAY)
+    assert "CATALOGUE ANNUAL REPORT 2022" in report
