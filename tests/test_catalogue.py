@@ -229,13 +229,7 @@ def test_publish_rechecks_accession_still_active(store: Store, stocked: dict[str
 
 def test_public_csv_bands_and_hides_exclusions(store: Store, stocked: dict[str, int]) -> None:
     edition_id = make_edition(store)
-    catalogue_entries.curate_entry(
-        store,
-        edition_id,
-        accession_id=stocked["accession"],
-        featured=True,
-        display_name="Bread wheat",
-    )
+    featured_entry(store, edition_id, stocked["accession"])
     hidden = add_accession(store, "ACC-SECRET", species="durum")
     catalogue_entries.curate_entry(
         store,
@@ -284,14 +278,7 @@ def test_html_escapes_curator_text_and_uses_no_assets(
 
 def test_text_summary_shape(store: Store, stocked: dict[str, int]) -> None:
     edition_id = make_edition(store, introduction="Our 2022 holdings.")
-    catalogue_entries.curate_entry(
-        store,
-        edition_id,
-        accession_id=stocked["accession"],
-        featured=True,
-        display_name="Bread wheat",
-        public_note="Highland landrace",
-    )
+    featured_entry(store, edition_id, stocked["accession"])
     publish(store, edition_id)
     text = catalogue_export.edition_text(store, edition_id)
     assert "Seed catalogue (2026.1)" in text and "Licence: CC_BY_4.0" in text
@@ -498,7 +485,7 @@ def test_catalogue_depth_analysis(store: Store, stocked: dict[str, int]) -> None
 
     edition_id = published_edition(store, stocked["accession"])
     reach = catalogue_analysis.audience_reach(store)
-    public = [row for row in reach if row["audience"] == "public"][0]
+    public = next(row for row in reach if row["audience"] == "public")
     assert public["published"] == 1
     bands = catalogue_analysis.band_distribution(store, edition_id)
     assert bands["included"] == 1
