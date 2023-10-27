@@ -531,3 +531,26 @@ def test_catalogue_depth_history(store: Store, stocked: dict[str, int]) -> None:
     assert history["total_editions"] == 1
     report = catalogue_history.annual_report(store, 2022, today=TODAY)
     assert "CATALOGUE ANNUAL REPORT 2022" in report
+
+
+def test_catalogue_depth_cli(db: str, capsys: pytest.CaptureFixture[str]) -> None:
+    from conftest import run_ok_line
+
+    seed_cli_accession(db)
+    run_ok_line(
+        db,
+        "catalogue create --code CAT-CLI --title Cli --version-label 1" " --editor Curator",
+    )
+    run_ok_line(db, "catalogue curate 1 --accession-id 1 --featured")
+    code, payload = run_json_line(db, capsys, "catalogue briefing 1")
+    assert "EDITION CAT-CLI" in str(payload)
+    code, payload = run_json_line(db, capsys, "catalogue methods")
+    assert payload["staleness"]["stale_days"] == 365  # type: ignore[index]
+    code, payload = run_json_line(db, capsys, "catalogue checklist curating")
+    assert payload["step_count"] == 5  # type: ignore[index]
+    code, payload = run_json_line(db, capsys, "catalogue quality 1")
+    assert payload["edition_code"] == "CAT-CLI"  # type: ignore[index]
+    code, payload = run_json_line(db, capsys, "catalogue annual 2022")
+    assert "CATALOGUE ANNUAL REPORT 2022" in str(payload)
+    code, payload = run_json_line(db, capsys, "catalogue preview-withdrawal 1")
+    assert payload["releases_issued"] == 0  # type: ignore[index]
