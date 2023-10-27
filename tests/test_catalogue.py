@@ -39,6 +39,17 @@ def publish(store: Store, edition_id: int, **kwargs: object) -> object:
     return catalogue.publish_edition(store, edition_id, **kwargs)  # type: ignore[arg-type]
 
 
+def featured_entry(store: Store, edition_id: int, accession_id: int) -> object:
+    return catalogue_entries.curate_entry(
+        store,
+        edition_id,
+        accession_id=accession_id,
+        featured=True,
+        display_name="Bread wheat",
+        public_note="Highland landrace",
+    )
+
+
 def published_edition(store: Store, accession_id: int, **overrides: object) -> int:
     edition_id = make_edition(store, **overrides)
     catalogue_entries.curate_entry(store, edition_id, accession_id=accession_id)
@@ -104,14 +115,7 @@ def test_revise_edition_only_in_draft(store: Store, stocked: dict[str, int]) -> 
 
 def test_curate_snapshot_featured_and_ordering(store: Store, stocked: dict[str, int]) -> None:
     edition_id = make_edition(store)
-    entry = catalogue_entries.curate_entry(
-        store,
-        edition_id,
-        accession_id=stocked["accession"],
-        featured=True,
-        display_name="Bread wheat",
-        public_note="Highland landrace",
-    )
+    entry = featured_entry(store, edition_id, stocked["accession"])
     # 5000 proven seeds snapshot exactly internally, banded for the public.
     assert entry.snapshot_seeds == 5000 and entry.snapshot_band == "plentiful"
     assert entry.snapshot_date == TODAY and entry.display_order == 1 and entry.featured == 1

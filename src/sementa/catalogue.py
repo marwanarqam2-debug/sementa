@@ -19,14 +19,8 @@ from sementa import declarations, ordering, validation
 from sementa.accessions import get_accession
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord, record_from_row
-from sementa.store import Store
-from sementa.store_factories import (
-    make_child_lister,
-    make_code_getter,
-    make_getter,
-    make_lister,
-    transactional,
-)
+from sementa.store import Store, transactional
+from sementa.store_factories import make_child_lister, make_code_getter, make_getter, make_lister
 
 # Band ceilings aligned with CATALOGUE_AVAILABILITY_BANDS minus its last
 # member: 0 none, 1-99 very_low, 100-999 low, 1000-4999 moderate, 5000+
