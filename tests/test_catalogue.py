@@ -567,3 +567,15 @@ def test_catalogue_content_spot_checks(store: Store) -> None:
     assert notes["bands"]["public_rule"].startswith("bands render")  # type: ignore[index]
     questions = catalogue_checklist.frequently_asked(store)["questions"]
     assert "successor" in questions[1]["answer"]  # type: ignore[index]
+
+
+def test_catalogue_more_content(store: Store, stocked: dict[str, int]) -> None:
+    from sementa import catalogue_analysis, catalogue_briefing
+
+    edition_id = make_edition(store, embargo_until="2026-09-01")
+    briefing = catalogue_briefing.edition_briefing(store, edition_id, today=TODAY)
+    assert "embargoed" in briefing
+    bands = catalogue_analysis.band_distribution(store, edition_id)
+    assert "nothing is being promised" in str(bands["reading"])
+    balance = catalogue_analysis.featured_balance(store, edition_id)
+    assert balance["featured"] == 0
