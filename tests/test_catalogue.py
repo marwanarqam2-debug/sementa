@@ -554,3 +554,16 @@ def test_catalogue_depth_cli(db: str, capsys: pytest.CaptureFixture[str]) -> Non
     assert "CATALOGUE ANNUAL REPORT 2022" in str(payload)
     code, payload = run_json_line(db, capsys, "catalogue preview-withdrawal 1")
     assert payload["releases_issued"] == 0  # type: ignore[index]
+
+
+def test_catalogue_content_spot_checks(store: Store) -> None:
+    from sementa import catalogue_checklist, catalogue_methods
+
+    releasing = catalogue_checklist.checklist(store, "releasing")["steps"]
+    assert "checksum" in releasing[1]["instruction"]  # type: ignore[index]
+    superseding = catalogue_checklist.checklist(store, "superseding")["steps"]
+    assert "supersedes" in superseding[0]["instruction"]  # type: ignore[index]
+    notes = catalogue_methods.method_notes(store)
+    assert notes["bands"]["public_rule"].startswith("bands render")  # type: ignore[index]
+    questions = catalogue_checklist.frequently_asked(store)["questions"]
+    assert "successor" in questions[1]["answer"]  # type: ignore[index]
