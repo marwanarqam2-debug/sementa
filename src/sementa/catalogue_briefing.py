@@ -13,6 +13,10 @@ Reading briefings:
 - Embargo state is stated with its lift date, never implied.
 - Exclusions appear in dockets, never in public renderings.
 - Featured entries with thinning bands are flagged early.
+- Manifests travel with partner correspondence so checksum and
+  edition cannot be separated in an inbox.
+- Dockets are worked before submission, while revision is cheap.
+- A briefing that surprises the editor means curation drifted.
 """
 
 import datetime
