@@ -119,3 +119,16 @@ def test_catalogue_more_content(store: Store, stocked: dict[str, int]) -> None:
     assert "nothing is being promised" in str(bands["reading"])
     balance = catalogue_analysis.featured_balance(store, edition_id)
     assert balance["featured"] == 0
+
+
+def test_catalogue_depth_final_asserts(store: Store, stocked: dict[str, int]) -> None:
+    from sementa import catalogue_analysis, catalogue_quality
+
+    edition_id = make_edition(store, code="CAT-EMPTY", editor="")
+    quality = catalogue_quality.edition_quality(store, edition_id, today=TODAY)
+    assert "no named editor" in quality["findings"]  # type: ignore[operator]
+    assert "no included entries" in quality["findings"]  # type: ignore[operator]
+    review = catalogue_analysis.licence_review(store, today=TODAY)
+    assert review == []
+    portfolio = catalogue_quality.portfolio_quality(store, today=TODAY)
+    assert portfolio[0]["edition_code"] == "CAT-EMPTY"

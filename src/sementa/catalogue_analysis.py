@@ -13,6 +13,9 @@ Reading the analysis:
 - Featured clustering misrepresents breadth however complete.
 - Licence drift is corrected by supersession, never silent edit.
 - Reach without releases is intention, not publication.
+- Band distribution is reviewed with regeneration planners present.
+- Featured balance is checked before photography is commissioned.
+- Licence review findings go to editors, not to web staff.
 """
 
 import datetime
