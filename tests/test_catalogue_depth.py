@@ -132,3 +132,15 @@ def test_catalogue_depth_final_asserts(store: Store, stocked: dict[str, int]) ->
     assert review == []
     portfolio = catalogue_quality.portfolio_quality(store, today=TODAY)
     assert portfolio[0]["edition_code"] == "CAT-EMPTY"
+
+
+def test_catalogue_depth_more_asserts(store: Store) -> None:
+    from sementa import catalogue_checklist, catalogue_scenarios
+
+    internal = catalogue_checklist.audience_guidance(store, "internal")
+    assert "internal_only" in internal["instructions"][1]  # type: ignore[index]
+    researchers = catalogue_checklist.audience_guidance(store, "researchers")
+    assert "Exact snapshot" in researchers["instructions"][0]  # type: ignore[index]
+    edition_id = make_edition(store, code="CAT-AUD")
+    preview = catalogue_scenarios.audience_preview(store, edition_id, "researchers")
+    assert preview["exact_counts_visible"] is True
