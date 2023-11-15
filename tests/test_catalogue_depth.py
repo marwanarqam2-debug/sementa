@@ -144,3 +144,11 @@ def test_catalogue_depth_more_asserts(store: Store) -> None:
     edition_id = make_edition(store, code="CAT-AUD")
     preview = catalogue_scenarios.audience_preview(store, edition_id, "researchers")
     assert preview["exact_counts_visible"] is True
+
+
+def test_catalogue_history_empty(store: Store) -> None:
+    from sementa import catalogue_history
+
+    assert catalogue_history.portfolio_history(store)["total_editions"] == 0
+    report = catalogue_history.annual_report(store, 2025)
+    assert "No edition was published this year." in report

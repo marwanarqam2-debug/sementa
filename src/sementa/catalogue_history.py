@@ -12,6 +12,10 @@ Reading history:
 - Release clusters mark campaigns, not steady publishing.
 - Embargo years correlate with external commitments worth naming.
 - Annual figures come from the register, never from memory.
+- New editors read the last three timelines before curating.
+- Withdrawal entries keep their reason in every rendering.
+- Portfolio gaps are planning inputs, not embarrassments.
+- Release channels show where readers actually are.
 """
 
 import datetime
