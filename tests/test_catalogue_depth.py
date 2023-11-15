@@ -152,3 +152,13 @@ def test_catalogue_history_empty(store: Store) -> None:
     assert catalogue_history.portfolio_history(store)["total_editions"] == 0
     report = catalogue_history.annual_report(store, 2025)
     assert "No edition was published this year." in report
+
+
+def test_catalogue_methods_edges(store: Store) -> None:
+    from sementa import catalogue, catalogue_methods
+
+    assert catalogue.availability_band(0) == "none"
+    assert catalogue.availability_band(5000) == "plentiful"
+    notes = catalogue_methods.method_notes(store)
+    assert notes["licences"][0] == "CC0_1.0"  # type: ignore[index]
+    assert notes["lifecycle"]["statuses"][-1] == "superseded"  # type: ignore[index]
