@@ -330,9 +330,8 @@ def search_batches(
     store: Store, *, text: str, limit: int = 100, offset: int = 0
 ) -> list[dict[str, object]]:
     """Free-text batch search over code, equipment, operator, notes."""
-    needle = validation.require_text("text", text, max_length=120)
+    pattern = validation.like_pattern("text", text, max_length=120)
     limit, offset = validation.require_pagination(limit, offset)
-    pattern = f"%{needle}%"
     return store.query_dicts(
         "SELECT batch.id AS batch_id, batch.code AS code, batch.step AS step,"
         " batch.status AS status, acc.number AS accession_number,"
@@ -340,9 +339,9 @@ def search_batches(
         " batch.planned_date AS planned_date"
         " FROM processing_batches AS batch"
         " JOIN accessions AS acc ON acc.id = batch.accession_id"
-        " WHERE batch.code LIKE ? OR batch.equipment LIKE ?"
-        " OR batch.operator LIKE ? OR batch.notes LIKE ?"
-        " OR acc.number LIKE ?"
+        " WHERE batch.code LIKE ? ESCAPE '\\' OR batch.equipment LIKE ? ESCAPE '\\'"
+        " OR batch.operator LIKE ? ESCAPE '\\' OR batch.notes LIKE ? ESCAPE '\\'"
+        " OR acc.number LIKE ? ESCAPE '\\'"
         " ORDER BY batch.planned_date DESC, batch.code LIMIT ? OFFSET ?",
         (pattern, pattern, pattern, pattern, pattern, limit, offset),
     )

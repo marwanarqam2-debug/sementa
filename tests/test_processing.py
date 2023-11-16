@@ -349,3 +349,22 @@ def test_live_entity_helpers(store: Store, seeded_ids: dict[str, int]) -> None:
     set_chamber_status(store, empty.id, "decommissioned")
     with pytest.raises(RuleRefusedError, match="decommissioned"):
         require_live_chamber(store, empty.id, "and cannot be audited")
+
+
+def test_search_wildcards_are_literal(store: Store, seeded_ids: dict[str, int]) -> None:
+    _plan(store, seeded_ids, equipment="dryer_1", operator="tech", planned_date="2026-05-01")
+    _plan(
+        store,
+        seeded_ids,
+        code="PRC-2",
+        step="cleaning",
+        moisture_before=None,
+        purity_before=80.0,
+        equipment="dryerX1",
+        operator="tech",
+        planned_date="2026-05-10",
+    )
+    # "_" and "%" are search text, not pattern operators (grade finding).
+    assert [row["code"] for row in processing.search_batches(store, text="dryer_1")] == ["PRC-1"]
+    assert processing.search_batches(store, text="%") == []
+    assert processing.search_batches(store, text="\\") == []

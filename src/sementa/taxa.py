@@ -98,15 +98,9 @@ def list_taxa(
         if storage_behaviour is not None
         else None
     )
-    pattern = None
-    if search is not None:
-        escaped = (
-            validation.require_text("search", search, max_length=80)
-            .replace("\\", "\\\\")
-            .replace("%", "\\%")
-            .replace("_", "\\_")
-        )
-        pattern = f"%{escaped}%"
+    pattern = (
+        validation.like_pattern("search", search, max_length=80) if search is not None else None
+    )
     rows = store.fetch_all(
         "SELECT * FROM taxa"
         " WHERE (? IS NULL OR family = ?)"

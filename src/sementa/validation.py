@@ -26,6 +26,19 @@ def require_text(field: str, value: str | None, *, max_length: int = 200) -> str
     return text
 
 
+def like_pattern(field: str, value: str | None, *, max_length: int = 120) -> str:
+    """A contains-pattern for LIKE with wildcards escaped, never stripped.
+
+    Pair with ``ESCAPE '\\'`` in the SQL. A user typing ``%`` or ``_``
+    searches for those characters literally; silently removing them
+    (or leaving them live) both answer a different question than the
+    one asked, and SECURITY.md promises the escaped behaviour.
+    """
+    needle = require_text(field, value, max_length=max_length)
+    escaped = needle.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
+
+
 def require_reason(value: str | None) -> str:
     """A recorded reason for a consequential decision; never blank."""
     return require_text("reason", value, max_length=300)

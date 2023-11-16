@@ -112,19 +112,20 @@ def name_history(store: Store, taxon_id: int) -> list[dict[str, object]]:
 
 def search_names(store: Store, text: str) -> list[dict[str, object]]:
     """Search accepted and synonym names together, one result shape."""
-    needle = validation.require_text("search", text, max_length=80)
-    pattern = f"%{needle.replace('%', '').replace('_', '')}%"
+    pattern = validation.like_pattern("search", text, max_length=80)
     accepted = store.query_dicts(
         "SELECT id AS taxon_id, genus, species, authority,"
         " 'accepted' AS role FROM taxa"
-        " WHERE genus LIKE ? OR species LIKE ? OR common_name LIKE ?"
+        " WHERE genus LIKE ? ESCAPE '\\' OR species LIKE ? ESCAPE '\\'"
+        " OR common_name LIKE ? ESCAPE '\\'"
         " ORDER BY genus, species",
         (pattern, pattern, pattern),
     )
     synonyms = store.query_dicts(
         "SELECT taxon_id, genus, species, authority,"
         " 'synonym (' || kind || ')' AS role FROM taxon_synonyms"
-        " WHERE genus LIKE ? OR species LIKE ? ORDER BY genus, species",
+        " WHERE genus LIKE ? ESCAPE '\\' OR species LIKE ? ESCAPE '\\'"
+        " ORDER BY genus, species",
         (pattern, pattern),
     )
     return accepted + synonyms

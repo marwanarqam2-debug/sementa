@@ -239,3 +239,9 @@ def test_taxonomy_export_cli(db: str, capsys: pytest.CaptureFixture[str]) -> Non
     assert run(db, "taxonomy", "consistency") == 0
     code, payload = run_json(db, capsys, "taxonomy", "gaps")
     assert code == 0 and payload == []
+
+
+def test_search_names_wildcards_are_literal(store: Store, seeded_ids: dict[str, int]) -> None:
+    assert taxonomy.search_names(store, "%") == []
+    assert taxonomy.search_names(store, "Tritic_m") == []
+    assert taxonomy.search_names(store, "Triticum")[0]["genus"] == "Triticum"
