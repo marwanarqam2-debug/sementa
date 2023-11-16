@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.39.0] - 2023-12-23
+
+### Added
+
+- Public catalogue publishing (migration 32): curated editions for public, researchers, or internal audiences under paired licences, one curation decision per accession with reasoned exclusions, featured entries requiring orderable seed, availability snapshots banded for public rendering (exact counts never render publicly), embargo blocking release rather than publication, immutable published editions corrected by supersession, release records with sha256 checksums, completeness and featured-coverage audits, briefings, analysis, guidance, quality grading, and publishing previews
+
+### Changed
+
+- Latest schema era split into schema_latest.py from migration 32
+
 ## [0.38.0] - 2023-12-23
 
 ### Added

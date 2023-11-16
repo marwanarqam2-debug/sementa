@@ -177,6 +177,10 @@ sementa --db collection.db --actor CUR-1 operator summary
   logging with curator resolution or reasoned waiver, and heartbeat
   staleness detection. No network code: packages travel by the
   channel the sites already trust, federation is the ledger.
+- Public catalogue: curated editions per audience under paired
+  licences, reasoned exclusions, featured entries with orderable
+  seed, banded public availability (exact counts never render),
+  embargoed releases, and supersession instead of silent edits.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 
