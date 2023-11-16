@@ -81,7 +81,7 @@ def test_catalogue_depth_cli(db: str, capsys: pytest.CaptureFixture[str]) -> Non
         db,
         "catalogue create --code CAT-CLI --title Cli --version-label 1" " --editor Curator",
     )
-    run_ok_line(db, "catalogue curate 1 --accession-id 1 --featured")
+    run_ok_line(db, "catalogue curate 1 --accession-id 1")
     code, payload = run_json_line(db, capsys, "catalogue briefing 1")
     assert "EDITION CAT-CLI" in str(payload)
     code, payload = run_json_line(db, capsys, "catalogue methods")
