@@ -10,6 +10,9 @@ Using quality well:
 - Grade before submission, not after publication.
 - Findings name the fix; scores only rank the work.
 - Attach the grade to editorial review minutes.
+- Grades are hygiene, not scholarship; a ready edition can still
+  feature the wrong accessions beautifully.
+- Score movement between editions is the management signal.
 """
 
 import datetime
