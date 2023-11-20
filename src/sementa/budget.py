@@ -261,15 +261,20 @@ def transition_grant(
     when = resolve_when("on_date", on_date, today)
     extra: dict[str, object] = {}
     detail = f"{grant.status} -> {checked}"
-    lines = "(SELECT id FROM budget_lines WHERE grant_id = ?)"
     if checked == "active" and _allocated_total(store, grant_id) <= 0:
         raise RuleRefusedError(f"grant {grant.code} has no funded lines; cannot activate")
     if checked == "closed":
+        # Literal WHERE fragments only: the store contract is that no
+        # caller assembles SQL from parts, even constant ones.
         pending = store.count(
-            "expenditures", f"status = 'pending' AND line_id IN {lines}", (grant_id,)
+            "expenditures",
+            "status = 'pending' AND line_id IN" " (SELECT id FROM budget_lines WHERE grant_id = ?)",
+            (grant_id,),
         )
         open_held = store.count(
-            "commitments", f"status = 'open' AND line_id IN {lines}", (grant_id,)
+            "commitments",
+            "status = 'open' AND line_id IN" " (SELECT id FROM budget_lines WHERE grant_id = ?)",
+            (grant_id,),
         )
         if pending or open_held:
             raise RuleRefusedError(
@@ -294,14 +299,16 @@ def transition_grant(
     )
     if checked == "terminated":
         store.execute(
-            "UPDATE expenditures SET status = 'rejected', decided_by = ?,"  # noqa: S608
+            "UPDATE expenditures SET status = 'rejected', decided_by = ?,"
             " decided_date = ?, decision_reason = ?"
-            f" WHERE status = 'pending' AND line_id IN {lines}",
+            " WHERE status = 'pending' AND line_id IN"
+            " (SELECT id FROM budget_lines WHERE grant_id = ?)",
             (store.actor, when.isoformat(), f"grant terminated: {detail}", grant_id),
         )
         store.execute(
-            "UPDATE commitments SET status = 'cancelled', cancellation_reason = ?"  # noqa: S608
-            f" WHERE status = 'open' AND line_id IN {lines}",
+            "UPDATE commitments SET status = 'cancelled', cancellation_reason = ?"
+            " WHERE status = 'open' AND line_id IN"
+            " (SELECT id FROM budget_lines WHERE grant_id = ?)",
             (f"grant terminated: {detail}", grant_id),
         )
     return get_grant(store, grant_id)
