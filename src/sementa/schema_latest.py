@@ -101,4 +101,72 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             " ON catalogue_releases(edition_id, released_date)",
         ),
     ),
+    (
+        33,
+        "molecular marker panels, genotype samples, and allele calls",
+        (
+            """
+            CREATE TABLE marker_panels (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                marker_type TEXT NOT NULL DEFAULT 'ssr'
+                    CHECK (marker_type IN ('ssr','snp','dart','isozyme',
+                        'rflp','sequencing')),
+                family TEXT NOT NULL DEFAULT '',
+                locus_count INTEGER NOT NULL CHECK (locus_count >= 1),
+                status TEXT NOT NULL DEFAULT 'draft'
+                    CHECK (status IN ('draft','active','retired')),
+                provider TEXT NOT NULL DEFAULT '',
+                retired_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK ((status = 'retired') = (retired_reason != ''))
+            )
+            """,
+            """
+            CREATE TABLE genotype_samples (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                accession_id INTEGER NOT NULL REFERENCES accessions(id),
+                panel_id INTEGER NOT NULL REFERENCES marker_panels(id),
+                tissue TEXT NOT NULL DEFAULT 'leaf'
+                    CHECK (tissue IN ('leaf','seed','seedling','root',
+                        'embryo','pollen')),
+                collected_date TEXT NOT NULL,
+                dna_concentration REAL
+                    CHECK (dna_concentration IS NULL
+                        OR dna_concentration >= 0),
+                purity_ratio REAL
+                    CHECK (purity_ratio IS NULL
+                        OR (purity_ratio >= 0 AND purity_ratio <= 3)),
+                status TEXT NOT NULL DEFAULT 'collected'
+                    CHECK (status IN ('collected','extracted','genotyped',
+                        'failed','discarded')),
+                failure_reason TEXT NOT NULL DEFAULT '',
+                genotyped_date TEXT,
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK ((status IN ('failed','discarded'))
+                    = (failure_reason != '')),
+                CHECK ((status = 'genotyped') = (genotyped_date IS NOT NULL)),
+                CHECK (status != 'extracted' OR dna_concentration IS NOT NULL)
+            )
+            """,
+            """
+            CREATE TABLE allele_calls (
+                id INTEGER PRIMARY KEY,
+                sample_id INTEGER NOT NULL REFERENCES genotype_samples(id),
+                locus TEXT NOT NULL,
+                allele_a TEXT NOT NULL DEFAULT '',
+                allele_b TEXT NOT NULL DEFAULT '',
+                call_quality REAL NOT NULL DEFAULT 1.0
+                    CHECK (call_quality >= 0 AND call_quality <= 1),
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                UNIQUE (sample_id, locus),
+                CHECK (allele_a != '' OR allele_b != '')
+            )
+            """,
+            "CREATE INDEX idx_samples_accession" " ON genotype_samples(accession_id, status)",
+            "CREATE INDEX idx_samples_panel" " ON genotype_samples(panel_id, status)",
+            "CREATE INDEX idx_calls_sample_locus" " ON allele_calls(sample_id, locus)",
+            "CREATE INDEX idx_panels_status" " ON marker_panels(status, marker_type)",
+        ),
+    ),
 )
