@@ -58,16 +58,9 @@ def node_quality(
     if failed:
         score -= min(10.0, 2.0 * len(failed))
         findings.append(f"{len(failed)} failed or rejected package(s) on record")
-    if not findings:
-        findings.append("no audit hygiene findings")
-    grade = guidance.audit_grade(score)
-    return {
-        "node_code": node.code,
-        "grade": grade,
-        "score": round(max(score, 0.0), 1),
-        "findings": findings,
-        "packages_checked": len(packages),
-    }
+    return guidance.quality_payload(
+        "node_code", node.code, score, findings, packages_checked=len(packages)
+    )
 
 
 def portfolio_quality(
@@ -79,5 +72,4 @@ def portfolio_quality(
         for node in federation.list_nodes(store, limit=10000)
         if node.status in {"invited", "active", "suspended"}
     ]
-    rows.sort(key=lambda row: float(str(row["score"])))
-    return rows
+    return guidance.worst_first(rows)

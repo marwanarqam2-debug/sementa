@@ -87,3 +87,28 @@ def audit_grade(score: float) -> str:
         if score >= 55.0
         else "audit_risk"
     )
+
+
+def quality_payload(
+    code_key: str, code: str, score: float, findings: list[str], **extra: object
+) -> dict[str, object]:
+    """The audit-readiness payload every quality module returns.
+
+    Score clamping, the empty-findings sentence, and grade banding
+    were restated per domain (budget, catalogue, federation,
+    molecular) and could drift; the shape lives here once and the
+    domains keep only their deductions and findings.
+    """
+    clamped = round(max(score, 0.0), 1)
+    return {
+        code_key: code,
+        "grade": audit_grade(clamped),
+        "score": clamped,
+        "findings": findings or ["no audit hygiene findings"],
+        **extra,
+    }
+
+
+def worst_first(rows: list[dict[str, object]]) -> list[dict[str, object]]:
+    """Quality rows ranked worst score first, the portfolio order."""
+    return sorted(rows, key=lambda row: float(str(row["score"])))

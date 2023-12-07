@@ -411,7 +411,7 @@ def fail_sample(
 def fingerprint(store: Store, sample_id: int) -> dict[str, object]:
     """One sample's allele profile with heterozygosity, locus by locus."""
     sample = get_sample(store, sample_id)
-    calls = list_calls(store, sample_id, limit=10000)
+    calls = list_calls(store, sample.id)
     heterozygous = sum(1 for call in calls if call.heterozygous)
     return {
         "sample_code": sample.code,

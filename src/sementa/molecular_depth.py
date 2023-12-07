@@ -178,15 +178,7 @@ def panel_quality(
     if stalled:
         score -= min(15.0, 5.0 * len(stalled))
         findings.append(f"{len(stalled)} sample(s) stalled before genotyping")
-    if not findings:
-        findings.append("no audit hygiene findings")
-    score = max(0.0, score)
-    return {
-        "panel_code": panel.code,
-        "score": round(score, 1),
-        "grade": guidance.audit_grade(score),
-        "findings": findings,
-    }
+    return guidance.quality_payload("panel_code", panel.code, score, findings)
 
 
 def portfolio_quality(
@@ -198,8 +190,7 @@ def portfolio_quality(
         for panel in molecular.list_panels(store, limit=10000)
         if panel.status != "retired"
     ]
-    rows.sort(key=lambda row: float(str(row["score"])))
-    return rows
+    return guidance.worst_first(rows)
 
 
 def retire_preview(store: Store, panel_id: int) -> dict[str, object]:

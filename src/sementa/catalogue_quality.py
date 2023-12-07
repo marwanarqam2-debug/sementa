@@ -44,15 +44,7 @@ def edition_quality(
     if not edition.editor:
         score -= 5.0
         findings.append("no named editor")
-    score = max(0.0, score)
-    if not findings:
-        findings.append("no audit hygiene findings")
-    return {
-        "edition_code": edition.code,
-        "score": score,
-        "grade": guidance.audit_grade(score),
-        "findings": findings,
-    }
+    return guidance.quality_payload("edition_code", edition.code, score, findings)
 
 
 def portfolio_quality(
@@ -63,4 +55,4 @@ def portfolio_quality(
         edition_quality(store, edition.id, today=today)
         for edition in catalogue.list_editions(store)
     ]
-    return sorted(rows, key=lambda row: float(str(row["score"])))
+    return guidance.worst_first(rows)
