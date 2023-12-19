@@ -883,3 +883,31 @@ checksum. `catalogue completeness EDITION`, `catalogue featured
 EDITION`, `catalogue stale`, `catalogue embargo`, and `catalogue
 dashboard` audit coverage, featuring balance, staleness, and embargo
 queues.
+
+## Molecular characterization
+
+`molecular panel-create --code CODE --name NAME --locus-count N`
+defines a draft marker panel (`--marker-type ssr|snp|dart|isozyme|
+rflp|sequencing`, `--family` naming the crop family it serves);
+`molecular panel-activate ID` opens it for sampling and
+`molecular panel-retire ID --reason TEXT` closes it without
+invalidating fingerprints already taken. `molecular sample-collect
+--code CODE --accession-id ID --panel-id ID --collected-date DATE`
+takes tissue (`--tissue leaf|seed|seedling|root|embryo|pollen`)
+from an active accession; `molecular sample-extract ID
+--dna-concentration X` records the extraction yield, and
+`molecular call ID --locus LOCUS --allele-a A --allele-b B` records
+or corrects one locus call. `molecular coverage ID` shows called
+loci against the 80% fingerprint minimum, and `molecular complete
+ID` refuses below it, so a mostly-empty plate never counts as a
+fingerprint. `molecular fail ID --reason TEXT` and `molecular
+discard ID --reason TEXT` keep the reason on the record.
+`molecular fingerprint ID` prints one sample's allele profile and
+heterozygosity; `molecular duplicates` exits 1 while two accessions
+share an identical fingerprint (duplicate suspects to resolve
+before distribution, never auto-merged), `molecular
+near-duplicates` shows near-identical pairs, `molecular diversity
+PANEL` reports allele counts and heterozygosity per locus,
+`molecular coverage-gap` counts active accessions still without a
+fingerprint by family, and `molecular dashboard` exits 1 while
+suspects or stalled samples need attention.
