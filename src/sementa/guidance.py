@@ -25,6 +25,8 @@ Domains keep their words; this module keeps the shapes:
 - Declaration order is teaching order; do not sort glossaries.
 """
 
+from collections.abc import Callable
+
 from sementa.errors import ValidationError
 
 
@@ -112,3 +114,33 @@ def quality_payload(
 def worst_first(rows: list[dict[str, object]]) -> list[dict[str, object]]:
     """Quality rows ranked worst score first, the portfolio order."""
     return sorted(rows, key=lambda row: float(str(row["score"])))
+
+
+def accessors(
+    checklists: dict[str, tuple[str, ...]],
+    glossary_terms: dict[str, str],
+    questions: tuple[tuple[str, str], ...],
+) -> tuple[
+    Callable[[object, str], dict[str, object]],
+    Callable[[object], dict[str, object]],
+    Callable[[object], dict[str, object]],
+]:
+    """The checklist/glossary/FAQ accessor trio every domain serves.
+
+    Five domains restated these three one-line wrappers with only
+    their words differing; the words stay in the domain modules as
+    data and the wrappers are built here once. The store argument
+    is accepted for CLI uniformity and ignored, as guidance needs
+    no database.
+    """
+
+    def checklist(store: object, phase: str) -> dict[str, object]:
+        return checklist_payload(phase, checklists)
+
+    def glossary(store: object) -> dict[str, object]:
+        return glossary_payload(glossary_terms)
+
+    def frequently_asked(store: object) -> dict[str, object]:
+        return faq_payload(questions)
+
+    return checklist, glossary, frequently_asked

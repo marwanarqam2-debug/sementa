@@ -162,24 +162,9 @@ _FAQ: tuple[tuple[str, str], ...] = (
 )
 
 
-def checklist(store: Store, phase: str) -> dict[str, object]:
-    """Ordered grant checklist for one phase of grant life."""
-    return guidance.checklist_payload(phase, _CHECKLISTS)
-
-
 def category_guidance(store: Store, category: str) -> dict[str, object]:
     """Spending guidance for one budget category."""
     return guidance.guidance_payload("category", category, _CATEGORY_GUIDANCE)
-
-
-def glossary(store: Store) -> dict[str, object]:
-    """Budget terms as used in this register."""
-    return guidance.glossary_payload(_GLOSSARY)
-
-
-def frequently_asked(store: Store) -> dict[str, object]:
-    """Questions every new grant manager asks, answered once."""
-    return guidance.faq_payload(_FAQ)
 
 
 _FAILURE_MODES: dict[str, tuple[str, ...]] = {
@@ -214,3 +199,6 @@ _FAILURE_MODES: dict[str, tuple[str, ...]] = {
 def failure_mode_guidance(store: Store, mode: str) -> dict[str, object]:
     """What to do when grant finance goes wrong, by failure mode."""
     return guidance.guidance_payload("mode", mode, _FAILURE_MODES)
+
+
+checklist, glossary, frequently_asked = guidance.accessors(_CHECKLISTS, _GLOSSARY, _FAQ)

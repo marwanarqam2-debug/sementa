@@ -78,11 +78,6 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
 )
 
 
-def checklist(store: Store, phase: str) -> dict[str, object]:
-    """Ordered steps for one catalogue phase."""
-    return guidance.checklist_payload(phase, _CHECKLISTS)
-
-
 def audience_guidance(store: Store, audience: str) -> dict[str, object]:
     """What one audience may see, in plain instructions."""
     notes: dict[str, tuple[str, ...]] = {
@@ -105,16 +100,9 @@ def audience_guidance(store: Store, audience: str) -> dict[str, object]:
     return guidance.guidance_payload("audience", audience, notes)
 
 
-def glossary(store: Store) -> dict[str, object]:
-    """Catalogue terms in teaching order."""
-    return guidance.glossary_payload(_GLOSSARY)
-
-
-def frequently_asked(store: Store) -> dict[str, object]:
-    """Questions new editors ask first."""
-    return guidance.faq_payload(_QUESTIONS)
-
-
 def audiences(store: Store) -> tuple[str, ...]:
     """The closed audience vocabulary."""
     return declarations.CATALOGUE_AUDIENCES
+
+
+checklist, glossary, frequently_asked = guidance.accessors(_CHECKLISTS, _GLOSSARY, _QUESTIONS)
