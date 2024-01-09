@@ -356,10 +356,10 @@ def test_search_wildcards_are_literal(store: Store, seeded_ids: dict[str, int]) 
     _plan(
         store,
         seeded_ids,
-        code="PRC-2",
+        code="PRC-9",
         step="cleaning",
         moisture_before=None,
-        purity_before=80.0,
+        purity_before=81.0,
         equipment="dryerX1",
         operator="tech",
         planned_date="2026-05-10",

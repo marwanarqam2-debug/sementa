@@ -12,26 +12,20 @@ from sementa import climate, climate_analysis, climate_scoring, site_environment
 from sementa.errors import ValidationError
 from sementa.store import Store
 from test_climate import (
+    accession_id,
     finish,
     growing_run,
     make_protocol,
     make_salinity_protocol,
     plan,
+    protocol_id,
     score_one,
     score_pair,
     scored_run,
     second_accession,
 )
 
-
-@pytest.fixture()
-def accession_id(seeded_ids: dict[str, int]) -> int:
-    return seeded_ids["accession"]
-
-
-@pytest.fixture()
-def protocol_id(store: Store) -> int:
-    return make_protocol(store)
+__all__ = ["accession_id", "protocol_id"]
 
 
 def test_dose_response_slope_and_crossing(

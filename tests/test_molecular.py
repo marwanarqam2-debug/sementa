@@ -1,4 +1,10 @@
-"""Molecular fingerprinting: panels, samples, calls, duplicates."""
+"""Molecular fingerprinting: panels, samples, calls, duplicates.
+
+The suite walks the bench sequence end to end and then the
+comparison reports, because the rules that matter -- active panel
+only, call minimum before completion, identical fingerprints
+surfacing as suspects -- are sequence rules, not field rules.
+"""
 
 import pytest
 
@@ -24,13 +30,7 @@ def add_accession(store: Store, number: str, *, species: str = "aestivum") -> in
     return make_accession(store, taxon_id, None, number=number, acquisition_source="exchange")
 
 
-def genotype(
-    store: Store,
-    code: str,
-    accession_id: int,
-    panel_id: int,
-    alleles: dict[str, tuple[str, str]],
-) -> int:
+def collect(store: Store, accession_id: int, panel_id: int, code: str = "SMP-1") -> int:
     sample = molecular.collect_sample(
         store,
         code=code,
@@ -38,11 +38,22 @@ def genotype(
         panel_id=panel_id,
         collected_date="2026-05-01",
     )
-    molecular.record_extraction(store, sample.id, dna_concentration=42.0, purity_ratio=1.8)
-    for locus, (first, second) in alleles.items():
-        molecular.record_call(store, sample.id, locus=locus, allele_a=first, allele_b=second)
-    molecular.complete_genotyping(store, sample.id, genotyped_date="2026-05-20")
     return sample.id
+
+
+def genotype(
+    store: Store,
+    code: str,
+    accession_id: int,
+    panel_id: int,
+    alleles: dict[str, tuple[str, str]],
+) -> int:
+    sample_id = collect(store, accession_id, panel_id, code)
+    molecular.record_extraction(store, sample_id, dna_concentration=42.0, purity_ratio=1.8)
+    for locus, (first, second) in alleles.items():
+        molecular.record_call(store, sample_id, locus=locus, allele_a=first, allele_b=second)
+    molecular.complete_genotyping(store, sample_id, genotyped_date="2026-05-20")
+    return sample_id
 
 
 def profile(*values: str) -> dict[str, tuple[str, str]]:
@@ -90,13 +101,7 @@ def test_sampling_refusals(store: Store) -> None:
 def test_sample_flow_and_call_minimum(store: Store) -> None:
     accession_id = add_accession(store, "ACC-0001")
     panel_id = make_panel(store)
-    sample = molecular.collect_sample(
-        store,
-        code="SMP-1",
-        accession_id=accession_id,
-        panel_id=panel_id,
-        collected_date="2026-05-01",
-    )
+    sample = molecular.get_sample(store, collect(store, accession_id, panel_id))
     with pytest.raises(RuleRefusedError, match="extracted"):
         molecular.record_call(store, sample.id, locus="RM212", allele_a="148")
     with pytest.raises(ValidationError, match="positive"):
@@ -120,13 +125,7 @@ def test_sample_flow_and_call_minimum(store: Store) -> None:
 def test_call_correction_and_panel_ceiling(store: Store) -> None:
     accession_id = add_accession(store, "ACC-0001")
     panel_id = make_panel(store, locus_count=2)
-    sample = molecular.collect_sample(
-        store,
-        code="SMP-1",
-        accession_id=accession_id,
-        panel_id=panel_id,
-        collected_date="2026-05-01",
-    )
+    sample = molecular.get_sample(store, collect(store, accession_id, panel_id))
     molecular.record_extraction(store, sample.id, dna_concentration=10.0)
     molecular.record_call(store, sample.id, locus="RM212", allele_a="148")
     corrected = molecular.record_call(store, sample.id, locus="RM212", allele_a="150")
