@@ -911,3 +911,12 @@ PANEL` reports allele counts and heterozygosity per locus,
 `molecular coverage-gap` counts active accessions still without a
 fingerprint by family, and `molecular dashboard` exits 1 while
 suspects or stalled samples need attention.
+`molecular similarity PANEL`, `molecular neighbours ACCESSION
+--panel-id ID`, `molecular distances PANEL`, and `molecular
+clusters PANEL` compare fingerprints within a panel; `molecular
+private-alleles PANEL` and `molecular core-subset PANEL` show
+irreplaceable variants and a greedy core suggestion with its
+coverage arithmetic. `molecular certificate SAMPLE` renders one
+fingerprint as citable text, `molecular timeline ACCESSION` and
+`molecular confirmation ACCESSION` read the sample ledger as
+history, and `molecular annual YEAR` reports a year of lab work.

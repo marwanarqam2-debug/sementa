@@ -1,9 +1,24 @@
-"""CLI handlers for molecular panels, samples, and fingerprints."""
+"""CLI handlers for molecular panels, samples, and fingerprints.
+
+Command groups follow the bench sequence: define and activate a
+panel, collect and extract a sample, record calls, complete the
+genotype, then read the comparison reports. Exit codes carry the
+attention semantics: duplicates and stalled samples exit 1 while
+they need a curator, and the dashboard aggregates both. Read-only
+commands never write, so reports are safe to run from cron or a
+partner-facing script against a copied database.
+"""
 
 import argparse
 
 from sementa import cli_support as cli
-from sementa import molecular, molecular_depth, molecular_reports
+from sementa import (
+    molecular,
+    molecular_analysis,
+    molecular_depth,
+    molecular_history,
+    molecular_reports,
+)
 from sementa.store import Store
 
 _MOLECULAR_COMMANDS = (
@@ -73,6 +88,33 @@ _MOLECULAR_COMMANDS = (
     ("preview-retire", "what retiring a panel would strand", "panel_id:int"),
     ("preview-regenotype", "whether re-genotyping adds evidence", "accession_id:int"),
     ("methods", "molecular definitions and thresholds"),
+    ("similarity", "pairwise fingerprint similarity on one panel", "panel_id:int"),
+    (
+        "neighbours",
+        "genetically closest accessions to one accession",
+        "accession_id:int --panel-id!:int --limit=5:int",
+    ),
+    ("private-alleles", "alleles only one accession carries", "panel_id:int"),
+    ("spectrum", "allele frequency bands across a panel", "panel_id:int"),
+    ("core-subset", "greedy core suggestion covering most alleles", "panel_id:int --size=10:int"),
+    ("certificate", "one fingerprint as citable text", "sample_id:int"),
+    ("timeline", "every sample taken from one accession", "accession_id:int"),
+    ("panel-timeline", "one panel's working life", "panel_id:int"),
+    ("annual", "one year of fingerprinting work", "year:int"),
+    ("cadence", "fingerprinting throughput by year"),
+    ("confirmation", "whether repeat fingerprints agree", "accession_id:int"),
+    ("tissue-history", "sample outcomes by tissue over the ledger"),
+    ("distances", "Rogers distances between fingerprints", "panel_id:int"),
+    (
+        "clusters",
+        "single-linkage fingerprint clusters",
+        "panel_id:int --maximum-distance=0.25:float",
+    ),
+    (
+        "panel-overlap",
+        "accessions fingerprinted on both panels",
+        "first_panel_id:int second_panel_id:int",
+    ),
 )
 
 
@@ -130,6 +172,27 @@ _MOLECULAR_HANDLERS: dict[str, cli.Handler] = {
     "preview-retire": cli.answer(molecular_depth.retire_preview, by="panel_id"),
     "preview-regenotype": cli.answer(molecular_depth.regenotype_preview, by="accession_id"),
     "methods": cli.answer(molecular_depth.method_notes),
+    "similarity": cli.answer(molecular_analysis.similarity_matrix, by="panel_id"),
+    "neighbours": cli.answer(
+        molecular_analysis.nearest_neighbours, "panel_id limit", by="accession_id"
+    ),
+    "private-alleles": cli.answer(molecular_analysis.private_alleles, by="panel_id"),
+    "spectrum": cli.answer(molecular_analysis.allele_spectrum, by="panel_id"),
+    "core-subset": cli.answer(molecular_analysis.core_subset, "size", by="panel_id"),
+    "certificate": cli.answer(molecular_analysis.identity_certificate, by="sample_id"),
+    "timeline": cli.answer(molecular_history.accession_timeline, by="accession_id"),
+    "panel-timeline": cli.answer(molecular_history.panel_timeline, by="panel_id"),
+    "annual": cli.answer(molecular_history.annual_report, "year"),
+    "cadence": cli.answer(molecular_history.cadence),
+    "confirmation": cli.answer(molecular_history.confirmation_history, by="accession_id"),
+    "tissue-history": cli.answer(molecular_history.tissue_history),
+    "distances": cli.answer(molecular_analysis.distance_table, by="panel_id"),
+    "clusters": cli.answer(
+        molecular_analysis.fingerprint_clusters, "maximum_distance", by="panel_id"
+    ),
+    "panel-overlap": cli.answer(
+        molecular_analysis.panel_overlap, by="first_panel_id", pos="second_panel_id"
+    ),
 }
 
 GROUP = cli.Group(

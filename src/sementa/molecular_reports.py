@@ -9,6 +9,25 @@ failure rates by tissue (where the lab loses material), and the
 coverage gap between accessions held and accessions fingerprinted.
 Nothing here merges or renames anything; identity decisions stay
 with curators, with this evidence in front of them.
+
+Interpreting the reports:
+
+- Identical fingerprints over five loci are a prompt to check
+  passport data, not proof that two accessions are one.
+- Near-duplicates often trace to a single mis-scored locus;
+  re-calling that locus is cheaper than re-sampling.
+- A panel whose informative loci shrink as accessions accumulate
+  is saturating; consider a second panel for the family.
+- Expected heterozygosity above observed suggests inbreeding or
+  population structure worth a curator's attention.
+- Coverage gaps by family show where identity still rests on
+  morphology and paperwork alone.
+- Failure rates by tissue should steer sampling protocol: if
+  seed tissue fails twice as often, grow plants for leaf tissue.
+- Stalled samples are usually a queue problem, not a science
+  problem; the dashboard names them so they get scheduled.
+- Duplicate suspects block distribution decisions, so resolving
+  them outranks fingerprinting new accessions.
 """
 
 import datetime
@@ -36,16 +55,16 @@ def _genotyped_profiles(store: Store) -> list[dict[str, object]]:
     return profiles
 
 
-def duplicate_suspects(store: Store, *, minimum_loci: int = 3) -> list[dict[str, object]]:
-    """Accession pairs whose fingerprints agree at every shared locus.
+def _comparable_pairs(
+    profiles: list[dict[str, object]], floor: int
+) -> list[tuple[dict[str, object], dict[str, object], list[str], list[str]]]:
+    """Same-panel, different-accession pairs with enough shared loci.
 
-    Agreement over few loci is weak evidence, so pairs sharing fewer
-    than ``minimum_loci`` called loci are not reported. Suspects are
-    ranked by shared loci, strongest evidence first.
+    Returns (left, right, shared loci, differing loci) so duplicate
+    and near-duplicate reports share the comparison walk instead of
+    restating it; they differ only in which agreement they keep.
     """
-    floor = validation.require_int("minimum_loci", minimum_loci, minimum=1, maximum=10000)
-    profiles = _genotyped_profiles(store)
-    suspects: list[dict[str, object]] = []
+    pairs = []
     for index, left in enumerate(profiles):
         for right in profiles[index + 1 :]:
             if left["accession_id"] == right["accession_id"]:
@@ -58,20 +77,34 @@ def duplicate_suspects(store: Store, *, minimum_loci: int = 3) -> list[dict[str,
             if len(shared) < floor:
                 continue
             differing = [locus for locus in shared if left_profile[locus] != right_profile[locus]]
-            if differing:
-                continue
-            suspects.append(
-                {
-                    "accession_ids": sorted(
-                        [int(str(left["accession_id"])), int(str(right["accession_id"]))]
-                    ),
-                    "sample_codes": [left["sample_code"], right["sample_code"]],
-                    "panel_id": left["panel_id"],
-                    "shared_loci": len(shared),
-                    "identical_loci": len(shared),
-                    "reading": "identical fingerprint; resolve identity before distribution",
-                }
-            )
+            pairs.append((left, right, shared, differing))
+    return pairs
+
+
+def duplicate_suspects(store: Store, *, minimum_loci: int = 3) -> list[dict[str, object]]:
+    """Accession pairs whose fingerprints agree at every shared locus.
+
+    Agreement over few loci is weak evidence, so pairs sharing fewer
+    than ``minimum_loci`` called loci are not reported. Suspects are
+    ranked by shared loci, strongest evidence first.
+    """
+    floor = validation.require_int("minimum_loci", minimum_loci, minimum=1, maximum=10000)
+    suspects: list[dict[str, object]] = []
+    for left, right, shared, differing in _comparable_pairs(_genotyped_profiles(store), floor):
+        if differing:
+            continue
+        suspects.append(
+            {
+                "accession_ids": sorted(
+                    [int(str(left["accession_id"])), int(str(right["accession_id"]))]
+                ),
+                "sample_codes": [left["sample_code"], right["sample_code"]],
+                "panel_id": left["panel_id"],
+                "shared_loci": len(shared),
+                "identical_loci": len(shared),
+                "reading": "identical fingerprint; resolve identity before distribution",
+            }
+        )
     suspects.sort(key=lambda row: -int(str(row["shared_loci"])))
     return suspects
 
@@ -84,37 +117,24 @@ def near_duplicates(
     threshold = validation.require_number(
         "minimum_agreement", minimum_agreement, minimum=0.0, maximum=100.0
     )
-    profiles = _genotyped_profiles(store)
     rows: list[dict[str, object]] = []
-    for index, left in enumerate(profiles):
-        for right in profiles[index + 1 :]:
-            if left["accession_id"] == right["accession_id"]:
-                continue
-            if left["panel_id"] != right["panel_id"]:
-                continue
-            left_profile = cast("dict[str, tuple[str, ...]]", left["profile"])
-            right_profile = cast("dict[str, tuple[str, ...]]", right["profile"])
-            shared = sorted(set(left_profile) & set(right_profile))
-            if len(shared) < floor:
-                continue
-            identical = sum(1 for locus in shared if left_profile[locus] == right_profile[locus])
-            agreement = round(100.0 * identical / len(shared), 1)
-            if agreement < threshold or identical == len(shared):
-                continue
-            rows.append(
-                {
-                    "accession_ids": sorted(
-                        [int(str(left["accession_id"])), int(str(right["accession_id"]))]
-                    ),
-                    "sample_codes": [left["sample_code"], right["sample_code"]],
-                    "shared_loci": len(shared),
-                    "identical_loci": identical,
-                    "agreement_percent": agreement,
-                    "differing_loci": [
-                        locus for locus in shared if left_profile[locus] != right_profile[locus]
-                    ],
-                }
-            )
+    for left, right, shared, differing in _comparable_pairs(_genotyped_profiles(store), floor):
+        identical = len(shared) - len(differing)
+        agreement = round(100.0 * identical / len(shared), 1)
+        if agreement < threshold or not differing:
+            continue
+        rows.append(
+            {
+                "accession_ids": sorted(
+                    [int(str(left["accession_id"])), int(str(right["accession_id"]))]
+                ),
+                "sample_codes": [left["sample_code"], right["sample_code"]],
+                "shared_loci": len(shared),
+                "identical_loci": identical,
+                "agreement_percent": agreement,
+                "differing_loci": differing,
+            }
+        )
     rows.sort(key=lambda row: -float(str(row["agreement_percent"])))
     return rows
 

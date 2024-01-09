@@ -6,6 +6,23 @@ still count -- served as data beside the records, plus quality
 grading for panels and previews for retiring a panel or
 re-genotyping an accession. Guidance wording matches the
 operations guide so training and tooling speak one vocabulary.
+
+Quality grading in practice:
+
+- Grade panels before the sampling season, not after it.
+- A draft panel with no samples is a plan, not a capability.
+- Failure share above a quarter points at tissue or protocol,
+  rarely at the accessions themselves.
+- Informative loci are the panel's real size; locus count alone
+  flatters panels whose markers are silent here.
+- Stalled samples drag the grade because evidence delayed is
+  distribution delayed.
+- Previews exist so retirement and re-genotyping are argued
+  with numbers before they are recorded.
+- Briefings translate counts into readings for managers who
+  will not open the allele table.
+- Guidance wording is reviewed with the lab, since bench staff
+  are the readers who must act on it.
 """
 
 import datetime
@@ -21,18 +38,51 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Label the sample code on the tube before leaving the plot.",
         "Record tissue and collection date the same day.",
         "Freeze or dry tissue within the lab's stated window.",
+        "Sample the same plants the passport data describes.",
+        "Avoid border plants where pollen contamination is likely.",
     ),
     "extraction": (
         "Record concentration and purity for every extract.",
         "A zero yield is a failed sample with a reason, not a retry in secret.",
         "Keep extract aliquots so a failed plate does not need new tissue.",
         "Note the protocol version in the sample notes.",
+        "Blank extractions travel with every batch as controls.",
+        "Purity outside 1.7 to 2.0 usually means re-extract, not proceed.",
     ),
     "calling": (
         "Call every locus the plate supports; blanks are missing data.",
         "Correct a call in place; the audit keeps both readings.",
         "Check call quality before completing the genotype.",
         "Complete only at or above the panel call minimum.",
+        "Second-read any locus that would create a duplicate suspect.",
+        "Record allele binning decisions in the sample notes.",
+    ),
+    "panel_design": (
+        "Choose loci polymorphic in this collection, not just in the literature.",
+        "Spread loci across chromosomes so linkage does not fake similarity.",
+        "Pilot the panel on known duplicates and known distinct accessions.",
+        "Record the provider and protocol version with the panel.",
+        "Retire a panel when its loci stop separating new material.",
+    ),
+    "quality_control": (
+        "Re-run one known fingerprint on every plate as a control.",
+        "Investigate call quality below 0.9 before completing a sample.",
+        "Check heterozygosity outliers for contamination or mixed tissue.",
+        "Compare new fingerprints against duplicate suspects immediately.",
+        "Audit a sample of calls against the raw plate readings quarterly.",
+    ),
+    "distribution_hold": (
+        "Check duplicate suspects before promising seed to a requester.",
+        "Hold distribution when repeat fingerprints disagree.",
+        "Tell the requester identity is being verified, with a date.",
+        "Release the hold only on a recorded resolution, not a phone call.",
+        "Note the hold and its release in the accession record.",
+    ),
+    "safety_verification": (
+        "Fingerprint safety duplicates on arrival at the partner site.",
+        "Compare against the home fingerprint before accepting the deposit.",
+        "Investigate mismatches as possible labelling errors in transit.",
+        "Re-verify a rotating sample of deposits every year.",
     ),
     "resolving_duplicates": (
         "Treat identical fingerprints as suspects, not proof of identity.",
@@ -52,6 +102,49 @@ _GLOSSARY: dict[str, str] = {
     "duplicate suspect": "Two accessions with identical fingerprints.",
     "call minimum": "Coverage share a sample needs to count as genotyped.",
     "monomorphic": "A locus showing one allele across the collection.",
+    "private allele": "A variant carried by exactly one fingerprinted accession.",
+    "core subset": "Few accessions chosen to cover most alleles in the collection.",
+    "Rogers distance": "Root-mean-square allele-frequency difference, 0 to 1.",
+    "bridge accession": "Material fingerprinted on two panels, linking their results.",
+    "call quality": "Confidence in one locus reading, recorded from 0 to 1.",
+    "extraction": "DNA isolation from tissue; yield and purity are recorded.",
+    "contamination": "Foreign DNA or tissue corrupting a sample's profile.",
+    "similarity": "Share of shared loci where two fingerprints agree exactly.",
+    "bulk sample": "Tissue pooled from several plants, averaging the accession.",
+    "single-plant sample": "Tissue from one plant; fingerprints that individual.",
+    "allele binning": "Grouping raw fragment sizes into named allele classes.",
+    "control sample": "Known material run on every plate to catch scoring drift.",
+    "plate": "The batch of samples genotyped together in one lab run.",
+    "locus dropout": "A locus failing to amplify in an otherwise good sample.",
+    "null allele": "A variant invisible to the assay, mimicking homozygosity.",
+    "identity confirmation": "Repeat fingerprint agreeing with the first profile.",
+    "distribution hold": "Pausing distribution while identity is unresolved.",
+    "safety duplicate": "A backup holding at another site, verified by fingerprint.",
+    "genetic drift": "Allele frequency change between regeneration cycles.",
+    "effective population": "Parents contributing genes, not just plants standing.",
+    "rogueing": "Removing off-type plants before they pollinate the plot.",
+    "isolation distance": "Separation keeping foreign pollen from a seed crop.",
+    "seed lot": "Seed harvested together and stored as one inventory unit.",
+    "viability": "Share of seed able to germinate under test conditions.",
+    "dormancy": "Viable seed refusing to germinate until conditions change.",
+    "recalcitrance": "Seed killed by drying or freezing, needing other storage.",
+    "orthodoxy": "Seed tolerating drying and cold storage for decades.",
+    "passport data": "Origin and identity records accompanying an accession.",
+    "core collection": "Subset representing most diversity of the whole holding.",
+    "allele capture": "Share of known alleles a sampling plan is expected to keep.",
+    "regeneration": "Growing seed out to refresh quantity and viability.",
+    "characterization": "Recording traits that describe an accession's material.",
+    "evaluation": "Testing performance under defined conditions or stresses.",
+    "quarantine": "Isolation and inspection before material joins the collection.",
+    "phytosanitary certificate": "Official statement that material is pest-free.",
+    "material transfer agreement": "Terms governing seed shared with a requester.",
+    "deaccession": "Formal removal of an accession from the active collection.",
+    "inventory audit": "Physical count reconciled against the register.",
+    "germination test": "Counted sprouting under controlled conditions.",
+    "moisture content": "Seed water share, governing safe storage life.",
+    "base collection": "Long-term storage, opened only for regeneration.",
+    "active collection": "Working stock drawn on for distribution and tests.",
+    "working sample": "Seed drawn for a test, not returned to the lot.",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (
@@ -71,26 +164,41 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "sample decide; the tool only surfaces the pair.",
     ),
     (
+        "How many loci does a panel need?",
+        "Enough polymorphic loci that unrelated accessions rarely match; "
+        "the diversity report shows how many loci actually inform.",
+    ),
+    (
+        "What does a private allele oblige?",
+        "Its carrier is irreplaceable for that variant: prioritise its "
+        "regeneration, safety duplication, and inclusion in any core set.",
+    ),
+    (
+        "Can fingerprints from two panels be compared?",
+        "Only through bridge accessions fingerprinted on both; loci and "
+        "allele labels do not translate between technologies.",
+    ),
+    (
+        "When should distribution wait for fingerprinting?",
+        "When a duplicate suspect is unresolved or the accession has no "
+        "fingerprint and its passport data is thin or contested.",
+    ),
+    (
+        "Bulk or single-plant tissue?",
+        "Bulk describes the accession as distributed; single-plant "
+        "describes an individual and suits purification work.",
+    ),
+    (
+        "What if repeat fingerprints disagree?",
+        "Treat the accession as mislabelled until re-sampling from the "
+        "original lot settles which profile belongs to it.",
+    ),
+    (
         "Why keep failed samples?",
         "Failure rates by tissue show where material is lost, and a "
         "failed extraction is evidence about the accession itself.",
     ),
 )
-
-
-def checklist(store: Store, phase: str) -> dict[str, object]:
-    """Ordered bench steps for one molecular phase."""
-    return guidance.checklist_payload(phase, _CHECKLISTS)
-
-
-def glossary(store: Store) -> dict[str, object]:
-    """Molecular terms in teaching order."""
-    return guidance.glossary_payload(_GLOSSARY)
-
-
-def frequently_asked(store: Store) -> dict[str, object]:
-    """Questions new lab staff ask first."""
-    return guidance.faq_payload(_QUESTIONS)
 
 
 def panel_briefing(store: Store, panel_id: int) -> dict[str, object]:
@@ -245,5 +353,18 @@ def method_notes(store: Store) -> dict[str, object]:
             "Allele labels are compared as recorded; binning is a lab decision.",
             "Heterozygosity is observed, not Hardy-Weinberg expected, unless labelled.",
             "Panels are never compared locus-by-locus across technologies.",
+            "Duplicate suspects need passport and morphology evidence before merging.",
+            "Core subsets are greedy suggestions; coverage arithmetic is shown.",
+            "Rogers distance uses shared loci only and says so when none are shared.",
+            "Private alleles are private among fingerprinted accessions, not worldwide.",
+            "A retired panel's fingerprints remain comparable within that panel.",
+            "Similarity percentages name their panel or they mean nothing.",
+            "Cluster ceilings are reported so groupings can be challenged.",
+            "Call quality is evidence about the reading, not the accession.",
+            "Extraction yield predicts plate success better than tissue mass.",
+            "Fingerprint coverage is reported by family to expose blind spots.",
         ],
     }
+
+
+checklist, glossary, frequently_asked = guidance.accessors(_CHECKLISTS, _GLOSSARY, _QUESTIONS)

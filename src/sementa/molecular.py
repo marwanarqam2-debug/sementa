@@ -12,6 +12,29 @@ as duplicate suspects in the reports rather than being merged by
 hand. Panels retire with a reason; samples fail or are discarded
 with a reason; nothing is deleted, because a failed extraction is
 still evidence about the accession's material.
+
+Reading a fingerprint well:
+
+- Allele labels are laboratory readings, not universal names; two
+  panels can label the same variant differently.
+- A heterozygous call proves two variants were seen, not that the
+  accession is genetically uniform across its seed lot.
+- Bulk tissue from several plants averages the accession; single
+  plant tissue fingerprints that plant, which may differ.
+- Call quality below 0.9 deserves a second look at the raw plate
+  before the sample completes, especially at distinguishing loci.
+- Correcting a call overwrites the reading but not the audit
+  trail, so a disputed fingerprint can be reconstructed.
+- A sample that fails extraction twice from seed tissue may need
+  leaf tissue from a grow-out rather than a third attempt.
+- Panel family matters: loci polymorphic in wheat may be silent
+  in barley, and silent loci cannot separate accessions.
+- Retiring a panel is a statement about future sampling, never a
+  retraction of fingerprints already taken on it.
+- The 80 percent call minimum is a floor for identity claims,
+  not a target; complete plates should be the norm.
+- Tissue choice follows the material: seed for dormant lots,
+  leaf for growing plants, embryo where seed is scarce.
 """
 
 import datetime
@@ -29,6 +52,13 @@ _ALLELE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$")
 
 
 class MarkerPanel(TimestampedRecord):
+    """A named locus set for one marker technology.
+
+    Panels are versioned by retirement rather than edited, because
+    fingerprints taken under one locus set must stay interpretable
+    after the lab moves to a better set.
+    """
+
     code: str
     name: str
     marker_type: str
@@ -47,6 +77,12 @@ class MarkerPanel(TimestampedRecord):
 
 
 class GenotypeSample(TimestampedRecord):
+    """One accession's tissue on its way to a fingerprint.
+
+    The sample, not the accession, carries status and failure
+    reasons, so repeat sampling never overwrites earlier evidence.
+    """
+
     code: str
     accession_id: int
     panel_id: int
@@ -67,6 +103,12 @@ class GenotypeSample(TimestampedRecord):
 
 
 class AlleleCall(TimestampedRecord):
+    """One locus reading on one sample, corrected in place.
+
+    Two rows for one locus would make the fingerprint ambiguous,
+    so correction updates the row and the audit keeps both values.
+    """
+
     sample_id: int
     locus: str
     allele_a: str
