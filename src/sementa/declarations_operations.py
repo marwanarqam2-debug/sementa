@@ -61,6 +61,13 @@ __all__ = [
     "LONGEVITY_METHODS",
     "LONGEVITY_THRESHOLD_FRACTION",
     "MINIMUM_ACCESSION_SEEDS",
+    "MOLECULAR_CALL_MINIMUM_PERCENT",
+    "MOLECULAR_MARKER_TYPES",
+    "MOLECULAR_PANEL_STATUSES",
+    "MOLECULAR_PANEL_TRANSITIONS",
+    "MOLECULAR_SAMPLE_STATUSES",
+    "MOLECULAR_SAMPLE_TRANSITIONS",
+    "MOLECULAR_TISSUES",
     "POPULATION_STATUSES",
     "PROCESSING_STATUSES",
     "PROCESSING_STEPS",
@@ -475,3 +482,35 @@ CATALOGUE_RELEASE_CHANNELS = ("web", "email", "print", "partner", "archive")
 # A published edition older than this is stale even if nothing in it
 # has visibly broken: its snapshot no longer describes the vault.
 CATALOGUE_STALE_DAYS = 365
+
+
+# Molecular characterization: marker panels fingerprint accessions so
+# duplicates, mislabelling, and diversity loss are visible in DNA
+# rather than guessed from morphology. A panel is a named locus set
+# for one marker technology; samples move tissue -> extract ->
+# genotype, and a sample only counts as genotyped when calls cover
+# at least MOLECULAR_CALL_MINIMUM_PERCENT of the panel loci, so a
+# mostly-empty plate cannot masquerade as a fingerprint.
+MOLECULAR_MARKER_TYPES = ("ssr", "snp", "dart", "isozyme", "rflp", "sequencing")
+MOLECULAR_PANEL_STATUSES = ("draft", "active", "retired")
+MOLECULAR_PANEL_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "draft": ("active", "retired"),
+    "active": ("retired",),
+    "retired": (),
+}
+MOLECULAR_TISSUES = ("leaf", "seed", "seedling", "root", "embryo", "pollen")
+MOLECULAR_SAMPLE_STATUSES = (
+    "collected",
+    "extracted",
+    "genotyped",
+    "failed",
+    "discarded",
+)
+MOLECULAR_SAMPLE_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "collected": ("extracted", "failed", "discarded"),
+    "extracted": ("genotyped", "failed", "discarded"),
+    "genotyped": (),
+    "failed": ("discarded",),
+    "discarded": (),
+}
+MOLECULAR_CALL_MINIMUM_PERCENT = 80.0

@@ -185,3 +185,14 @@ def test_generate_includes_risk_reviews(store: Store) -> None:
     result = scheduling.generate_tasks(store)
     titles = [task["title"] for task in result["created"]]
     assert any("Review risk RISK-1 (high, score 15)" in title for title in titles)
+
+
+def test_generated_codes_are_unique_and_sequential(
+    store: Store, seeded_ids: dict[str, int]
+) -> None:
+    manual = scheduling.create_task(store, title="Count packets", due_date="2026-06-10")
+    result = scheduling.generate_tasks(store)
+    codes = [manual.code] + [str(task["code"]) for task in result["created"]]
+    assert len(codes) == len(set(codes))
+    numbers = sorted(int(code.removeprefix("TASK-")) for code in codes)
+    assert numbers == list(range(numbers[0], numbers[0] + len(numbers)))

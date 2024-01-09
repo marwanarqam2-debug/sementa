@@ -181,6 +181,10 @@ sementa --db collection.db --actor CUR-1 operator summary
   licences, reasoned exclusions, featured entries with orderable
   seed, banded public availability (exact counts never render),
   embargoed releases, and supersession instead of silent edits.
+- Molecular characterization: marker panels, genotype samples,
+  and allele calls fingerprint accessions; identical profiles
+  surface as duplicate suspects, and a sample only counts as
+  genotyped at or above the 80% locus-call minimum.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

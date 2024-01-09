@@ -143,21 +143,9 @@ _FAQ: tuple[tuple[str, str], ...] = (
 )
 
 
-def checklist(store: Store, phase: str) -> dict[str, object]:
-    """Ordered exchange checklist for one federation phase."""
-    return guidance.checklist_payload(phase, _CHECKLISTS)
-
-
 def scope_guidance(store: Store, scope: str) -> dict[str, object]:
     """Sharing guidance for one federation scope."""
     return guidance.guidance_payload("scope", scope, _SCOPE_GUIDANCE)
 
 
-def glossary(store: Store) -> dict[str, object]:
-    """Federation terms as used in this register."""
-    return guidance.glossary_payload(_GLOSSARY)
-
-
-def frequently_asked(store: Store) -> dict[str, object]:
-    """Questions every new federation contact asks, answered once."""
-    return guidance.faq_payload(_FAQ)
+checklist, glossary, frequently_asked = guidance.accessors(_CHECKLISTS, _GLOSSARY, _FAQ)

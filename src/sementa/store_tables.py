@@ -88,6 +88,9 @@ KNOWN_TABLES: frozenset[str] = frozenset(
         "monitored_populations",
         "population_censuses",
         "allele_snapshots",
+        "marker_panels",
+        "genotype_samples",
+        "allele_calls",
     }
 )
 

@@ -87,11 +87,6 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
 }
 
 
-def checklist(store: Store, phase: str) -> dict[str, object]:
-    """Ordered bench checklist for one phase of a screening run."""
-    return guidance.checklist_payload(phase, _CHECKLISTS)
-
-
 def all_checklists(store: Store) -> dict[str, object]:
     """Every phase checklist, in run order, for training material."""
     return {
@@ -240,11 +235,6 @@ _GLOSSARY: dict[str, str] = {
 }
 
 
-def glossary(store: Store) -> dict[str, object]:
-    """Climate screening terms as used in this register."""
-    return guidance.glossary_payload(_GLOSSARY)
-
-
 _FAQ: tuple[tuple[str, str], ...] = (
     (
         "Why is 100 parity rather than zero?",
@@ -273,6 +263,4 @@ _FAQ: tuple[tuple[str, str], ...] = (
 )
 
 
-def frequently_asked(store: Store) -> dict[str, object]:
-    """Questions every new screening operator asks, answered once."""
-    return {"questions": [{"question": question, "answer": answer} for question, answer in _FAQ]}
+checklist, glossary, frequently_asked = guidance.accessors(_CHECKLISTS, _GLOSSARY, _FAQ)

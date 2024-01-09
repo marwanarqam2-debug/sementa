@@ -5,6 +5,20 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.40.0] - 2023-12-23
+
+### Added
+
+- Molecular characterization (migration 33): marker panels with draft/active/retired lifecycle, genotype samples from tissue through extraction to a fingerprint only at or above the 80% locus-call minimum, per-locus allele calls corrected in place with audit, duplicate and near-duplicate suspect detection across accessions, panel diversity (allele counts, observed and expected heterozygosity), coverage gap by family, failure rates by tissue, stalled samples, similarity and Rogers-distance analysis, private alleles, core-subset suggestions, identity certificates, history and cadence reports, briefings, guidance, quality grading, and previews
+
+### Changed
+
+- budget grant transitions use literal SQL fragments instead of an assembled subquery; quality modules share one audit payload shape and guidance accessors are built by one factory; climate analysis tests split from the screening suite
+
+### Fixed
+
+- scheduling task codes are now derived inside the write transaction and generate_tasks commits as one batch; LIKE wildcards are escaped in processing and taxonomy search via one shared validation helper (taxa listing adopts it too), matching SECURITY.md
+
 ## [0.39.0] - 2023-12-23
 
 ### Added

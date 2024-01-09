@@ -51,10 +51,14 @@ def priority_for(due_date: datetime.date, today: datetime.date) -> str:
 
 
 def _next_code(store: Store) -> str:
+    # Callers are @transactional, so this read sits inside the
+    # BEGIN IMMEDIATE write lock: no concurrent writer can claim
+    # the same code between the MAX(id) read and the insert.
     row = store.fetch_one("SELECT COALESCE(MAX(id), 0) AS n FROM work_tasks")
     return f"TASK-{int(row['n']) + 1:04d}" if row is not None else "TASK-0001"
 
 
+@transactional
 def create_task(
     store: Store,
     *,
@@ -115,10 +119,16 @@ list_tasks = make_lister(
 )
 
 
+@transactional
 def generate_tasks(
     store: Store, *, horizon_days: int = 90, today: datetime.date | None = None
 ) -> dict[str, object]:
-    """Materialise due work as tasks; idempotent per dedupe key."""
+    """Materialise due work as tasks; idempotent per dedupe key.
+
+    The whole batch is one transaction: a failure part-way leaves
+    no half-generated queue, and task codes are derived under the
+    write lock (see _next_code).
+    """
     horizon = validation.require_int("horizon_days", horizon_days, minimum=0, maximum=3650)
     as_of = validation.resolve_today(today)
     created: list[WorkTask] = []

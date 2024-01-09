@@ -76,17 +76,14 @@ def grant_quality(
     if int(str(summary["unallocated_cents"])) > 0 and grant.status == "active":
         score -= 5.0
         findings.append("part of the award is still unallocated to lines")
-    if not findings:
-        findings.append("no audit hygiene findings")
-    grade = guidance.audit_grade(score)
-    return {
-        "grant_code": grant.code,
-        "grade": grade,
-        "score": round(max(score, 0.0), 1),
-        "findings": findings,
-        "expenditures_checked": len(expenditures),
-        "commitments_checked": len(commitments),
-    }
+    return guidance.quality_payload(
+        "grant_code",
+        grant.code,
+        score,
+        findings,
+        expenditures_checked=len(expenditures),
+        commitments_checked=len(commitments),
+    )
 
 
 def portfolio_quality(
@@ -98,5 +95,4 @@ def portfolio_quality(
         for grant in budget.list_grants(store, limit=10000)
         if grant.is_live
     ]
-    rows.sort(key=lambda row: float(str(row["score"])))
-    return rows
+    return guidance.worst_first(rows)
