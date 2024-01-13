@@ -169,4 +169,86 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_panels_status" " ON marker_panels(status, marker_type)",
         ),
     ),
+    (
+        34,
+        "in-vitro culture lines, subculture events, acclimatisation",
+        (
+            """
+            CREATE TABLE culture_lines (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                accession_id INTEGER NOT NULL REFERENCES accessions(id),
+                explant TEXT NOT NULL DEFAULT 'shoot_tip'
+                    CHECK (explant IN ('shoot_tip','nodal_segment',
+                        'leaf_disc','embryo','meristem','callus','seed')),
+                medium TEXT NOT NULL DEFAULT 'ms'
+                    CHECK (medium IN ('ms','half_ms','woody_plant',
+                        'b5','n6','custom')),
+                status TEXT NOT NULL DEFAULT 'initiated'
+                    CHECK (status IN ('initiated','multiplying','rooting',
+                        'acclimatising','established','contaminated',
+                        'discarded')),
+                initiated_date TEXT NOT NULL,
+                vessel_count INTEGER NOT NULL DEFAULT 1
+                    CHECK (vessel_count >= 0),
+                subculture_interval_days INTEGER NOT NULL DEFAULT 28
+                    CHECK (subculture_interval_days BETWEEN 1 AND 365),
+                last_subculture_date TEXT,
+                established_date TEXT,
+                loss_reason TEXT NOT NULL DEFAULT '',
+                operator TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK ((status IN ('contaminated','discarded'))
+                    = (loss_reason != '')),
+                CHECK ((status = 'established')
+                    = (established_date IS NOT NULL)),
+                CHECK (status NOT IN ('multiplying','rooting')
+                    OR vessel_count >= 1)
+            )
+            """,
+            """
+            CREATE TABLE subculture_events (
+                id INTEGER PRIMARY KEY,
+                line_id INTEGER NOT NULL REFERENCES culture_lines(id),
+                event_date TEXT NOT NULL,
+                vessels_before INTEGER NOT NULL CHECK (vessels_before >= 1),
+                vessels_after INTEGER NOT NULL CHECK (vessels_after >= 0),
+                contaminated_vessels INTEGER NOT NULL DEFAULT 0
+                    CHECK (contaminated_vessels >= 0),
+                operator TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK (contaminated_vessels <= vessels_before)
+            )
+            """,
+            """
+            CREATE TABLE acclimatisation_batches (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                line_id INTEGER NOT NULL REFERENCES culture_lines(id),
+                started_date TEXT NOT NULL,
+                plantlets_moved INTEGER NOT NULL
+                    CHECK (plantlets_moved >= 1),
+                plantlets_survived INTEGER
+                    CHECK (plantlets_survived IS NULL
+                        OR plantlets_survived >= 0),
+                status TEXT NOT NULL DEFAULT 'in_progress'
+                    CHECK (status IN ('in_progress','completed','failed')),
+                location TEXT NOT NULL DEFAULT '',
+                completed_date TEXT,
+                failure_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK (plantlets_survived IS NULL
+                    OR plantlets_survived <= plantlets_moved),
+                CHECK ((status != 'in_progress')
+                    = (completed_date IS NOT NULL)),
+                CHECK ((status = 'failed') = (failure_reason != '')),
+                CHECK (status != 'completed'
+                    OR plantlets_survived IS NOT NULL)
+            )
+            """,
+            "CREATE INDEX idx_culture_lines_accession" " ON culture_lines(accession_id, status)",
+            "CREATE INDEX idx_culture_lines_status"
+            " ON culture_lines(status, last_subculture_date)",
+            "CREATE INDEX idx_subculture_line" " ON subculture_events(line_id, event_date)",
+            "CREATE INDEX idx_acclimatisation_line" " ON acclimatisation_batches(line_id, status)",
+        ),
+    ),
 )

@@ -91,6 +91,9 @@ KNOWN_TABLES: frozenset[str] = frozenset(
         "marker_panels",
         "genotype_samples",
         "allele_calls",
+        "culture_lines",
+        "subculture_events",
+        "acclimatisation_batches",
     }
 )
 

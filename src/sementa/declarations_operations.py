@@ -56,6 +56,13 @@ __all__ = [
     "GRANT_STATUSES",
     "GRANT_TRANSITIONS",
     "LAND_USES",
+    "INVITRO_ACCLIMATISATION_STATUSES",
+    "INVITRO_ACCLIMATISATION_TRANSITIONS",
+    "INVITRO_EXPLANTS",
+    "INVITRO_LINE_STATUSES",
+    "INVITRO_LINE_TRANSITIONS",
+    "INVITRO_MEDIA",
+    "INVITRO_SUBCULTURE_OVERDUE_DAYS",
     "LONGEVITY_CONFIDENCE_LEVELS",
     "LONGEVITY_MAX_MONITORING_YEARS",
     "LONGEVITY_METHODS",
@@ -514,3 +521,47 @@ MOLECULAR_SAMPLE_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "discarded": (),
 }
 MOLECULAR_CALL_MINIMUM_PERCENT = 80.0
+
+
+# In-vitro culture: recalcitrant and intermediate material that
+# cannot be dried into a vault is kept alive as sterile culture
+# lines. A line moves explant -> multiplication -> rooting ->
+# acclimatisation -> established plants, or dies honestly as
+# contaminated or discarded with the reason kept. Subculture is
+# the heartbeat: a line not transferred within its interval plus
+# INVITRO_SUBCULTURE_OVERDUE_DAYS is overdue and losing vigour.
+INVITRO_EXPLANTS = (
+    "shoot_tip",
+    "nodal_segment",
+    "leaf_disc",
+    "embryo",
+    "meristem",
+    "callus",
+    "seed",
+)
+INVITRO_MEDIA = ("ms", "half_ms", "woody_plant", "b5", "n6", "custom")
+INVITRO_LINE_STATUSES = (
+    "initiated",
+    "multiplying",
+    "rooting",
+    "acclimatising",
+    "established",
+    "contaminated",
+    "discarded",
+)
+INVITRO_LINE_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "initiated": ("multiplying", "contaminated", "discarded"),
+    "multiplying": ("rooting", "contaminated", "discarded"),
+    "rooting": ("acclimatising", "multiplying", "contaminated", "discarded"),
+    "acclimatising": ("established", "discarded"),
+    "established": (),
+    "contaminated": ("discarded",),
+    "discarded": (),
+}
+INVITRO_ACCLIMATISATION_STATUSES = ("in_progress", "completed", "failed")
+INVITRO_ACCLIMATISATION_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "in_progress": ("completed", "failed"),
+    "completed": (),
+    "failed": (),
+}
+INVITRO_SUBCULTURE_OVERDUE_DAYS = 14
