@@ -51,8 +51,4 @@ def portfolio_quality(
     store: Store, *, today: datetime.date | None = None
 ) -> list[dict[str, object]]:
     """Every edition graded, worst first."""
-    rows = [
-        edition_quality(store, edition.id, today=today)
-        for edition in catalogue.list_editions(store)
-    ]
-    return guidance.worst_first(rows)
+    return guidance.portfolio(store, catalogue.list_editions(store), edition_quality, today)

@@ -90,9 +90,5 @@ def portfolio_quality(
     store: Store, *, today: datetime.date | None = None
 ) -> list[dict[str, object]]:
     """Every live grant graded, worst audit readiness first."""
-    rows = [
-        grant_quality(store, grant.id, today=today)
-        for grant in budget.list_grants(store, limit=10000)
-        if grant.is_live
-    ]
-    return guidance.worst_first(rows)
+    live = (grant for grant in budget.list_grants(store, limit=10000) if grant.is_live)
+    return guidance.portfolio(store, live, grant_quality, today)
