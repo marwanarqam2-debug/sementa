@@ -920,3 +920,23 @@ coverage arithmetic. `molecular certificate SAMPLE` renders one
 fingerprint as citable text, `molecular timeline ACCESSION` and
 `molecular confirmation ACCESSION` read the sample ledger as
 history, and `molecular annual YEAR` reports a year of lab work.
+
+## In-vitro culture
+
+`invitro initiate --code CODE --accession-id ID --initiated-date
+DATE` starts a sterile culture line for recalcitrant material
+(`--explant`, `--medium`, `--vessel-count`, and
+`--subculture-interval-days` shape the line); `invitro multiply
+ID` and `invitro root ID` move it through growth stages, and
+`invitro subculture ID --event-date DATE --vessels-after N`
+records a transfer with `--contaminated-vessels` counted where
+seen -- a line whose vessels all contaminate is marked
+contaminated with the reason kept. `invitro acclimatise ID --code
+CODE --started-date DATE --plantlets-moved N` moves rooted
+plantlets to soil, and `invitro complete-batch ID
+--plantlets-survived N` establishes the line only on counted
+survival. `invitro overdue`, `invitro uncovered`, and `invitro
+dashboard` exit 1 while transfers slip or recalcitrant accessions
+lack a living line; `invitro coverage`, `invitro contamination`,
+`invitro forecast`, and `invitro survival` audit living insurance,
+protocol losses, vessel demand, and hardening outcomes.

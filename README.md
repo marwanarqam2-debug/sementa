@@ -185,6 +185,10 @@ sementa --db collection.db --actor CUR-1 operator summary
   and allele calls fingerprint accessions; identical profiles
   surface as duplicate suspects, and a sample only counts as
   genotyped at or above the 80% locus-call minimum.
+- In-vitro culture: sterile lines for recalcitrant material,
+  subculture transfers with contamination counted where seen,
+  acclimatisation established only on counted survival, and
+  living-coverage audits naming uncovered accessions.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 
