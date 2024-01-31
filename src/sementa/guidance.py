@@ -25,7 +25,8 @@ Domains keep their words; this module keeps the shapes:
 - Declaration order is teaching order; do not sort glossaries.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
+from typing import Protocol
 
 from sementa.errors import ValidationError
 
@@ -144,3 +145,24 @@ def accessors(
         return faq_payload(questions)
 
     return checklist, glossary, frequently_asked
+
+
+class _Identified(Protocol):
+    @property
+    def id(self) -> int: ...
+
+
+def portfolio(
+    store: object,
+    records: Iterable[_Identified],
+    quality: Callable[..., dict[str, object]],
+    today: object = None,
+) -> list[dict[str, object]]:
+    """Grade every record in a portfolio, worst first.
+
+    Each domain lists its live records its own way; grading them
+    and ranking worst-first is the shared shape, stated once here
+    instead of as a list comprehension per quality module.
+    """
+    rows = [quality(store, record.id, today=today) for record in records]
+    return worst_first(rows)

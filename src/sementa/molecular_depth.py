@@ -293,12 +293,10 @@ def portfolio_quality(
     store: Store, *, today: datetime.date | None = None
 ) -> list[dict[str, object]]:
     """Every non-retired panel graded, worst first."""
-    rows = [
-        panel_quality(store, panel.id, today=today)
-        for panel in molecular.list_panels(store, limit=10000)
-        if panel.status != "retired"
-    ]
-    return guidance.worst_first(rows)
+    live = (
+        panel for panel in molecular.list_panels(store, limit=10000) if panel.status != "retired"
+    )
+    return guidance.portfolio(store, live, panel_quality, today)
 
 
 def retire_preview(store: Store, panel_id: int) -> dict[str, object]:

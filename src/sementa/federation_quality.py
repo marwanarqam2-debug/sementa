@@ -67,9 +67,9 @@ def portfolio_quality(
     store: Store, *, today: datetime.date | None = None
 ) -> list[dict[str, object]]:
     """Every live node graded, worst audit readiness first."""
-    rows = [
-        node_quality(store, node.id, today=today)
+    live = (
+        node
         for node in federation.list_nodes(store, limit=10000)
         if node.status in {"invited", "active", "suspended"}
-    ]
-    return guidance.worst_first(rows)
+    )
+    return guidance.portfolio(store, live, node_quality, today)

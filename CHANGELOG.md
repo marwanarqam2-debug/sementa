@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.41.0] - 2023-12-23
+
+### Added
+
+- In-vitro culture (migration 34): sterile culture lines for recalcitrant material from explant through multiplication, rooting, and acclimatisation to established plants, subculture transfers with contamination counted where seen and total loss marking the line, overdue transfer and living-coverage audits naming uncovered recalcitrant accessions, contamination by medium and explant, multiplication forecasts, survival by location, briefings, bench guidance, quality grading, and previews
+
+### Changed
+
+- quality portfolio grading is one shared guidance helper across budget, catalogue, federation, molecular, and in-vitro modules; herbarium export tests split from the voucher suite
+
 ## [0.40.0] - 2023-12-23
 
 ### Added
