@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.42.0] - 2023-12-23
+
+### Added
+
+- Seed orchards (migration 35): laid-out blocks from planned through planted and bearing to retired or removed, one standing tree per grid position with clone, rootstock, and health inspection history, harvest pickings tested and banked only at or above the germination floor as named lots or rejected with reasons, capacity, health census, yield, isolation, ageing, and attention audits, briefings, field guidance, quality grading, retirement previews, and harvest forecasts
+
+### Changed
+
+- budget reporting, CLI, and depth tests split from the grant lifecycle suite
+
 ## [0.41.0] - 2023-12-23
 
 ### Added
