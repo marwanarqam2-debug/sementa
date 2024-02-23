@@ -40,6 +40,7 @@ from sementa import (
     cli_molecular,
     cli_monitoring,
     cli_operations,
+    cli_orchard,
     cli_ordering,
     cli_permits,
     cli_population,
@@ -117,6 +118,7 @@ GROUPS = (
     cli_federation.GROUP,
     cli_molecular.GROUP,
     cli_invitro.GROUP,
+    cli_orchard.GROUP,
 )
 
 HANDLERS: dict[str, Handler] = {

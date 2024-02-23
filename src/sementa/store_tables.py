@@ -94,6 +94,9 @@ KNOWN_TABLES: frozenset[str] = frozenset(
         "culture_lines",
         "subculture_events",
         "acclimatisation_batches",
+        "orchard_blocks",
+        "orchard_trees",
+        "orchard_harvests",
     }
 )
 

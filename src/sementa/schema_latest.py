@@ -251,4 +251,104 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_acclimatisation_line" " ON acclimatisation_batches(line_id, status)",
         ),
     ),
+    (
+        35,
+        "seed orchard blocks, trees, and harvests",
+        (
+            """
+        CREATE TABLE orchard_blocks (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL, site TEXT NOT NULL,
+            purpose TEXT NOT NULL DEFAULT 'seed_production'
+                CHECK (purpose IN ('seed_production','field_genebank',
+                    'breeding','conservation','research')),
+            focus_accession_id INTEGER REFERENCES accessions(id),
+            planting_year INTEGER NOT NULL
+                CHECK (planting_year BETWEEN 1900 AND 2100),
+            row_count INTEGER NOT NULL CHECK (row_count BETWEEN 1 AND 200),
+            trees_per_row INTEGER NOT NULL
+                CHECK (trees_per_row BETWEEN 1 AND 500),
+            spacing_m REAL NOT NULL CHECK (spacing_m BETWEEN 0.5 AND 50),
+            row_spacing_m REAL NOT NULL
+                CHECK (row_spacing_m BETWEEN 0.5 AND 50),
+            isolation_distance_m REAL
+                CHECK (isolation_distance_m BETWEEN 0 AND 100000),
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned','planted','bearing',
+                    'retired','removed')),
+            first_bearing_year INTEGER
+                CHECK (first_bearing_year BETWEEN 1900 AND 2100),
+            status_reason TEXT NOT NULL DEFAULT '',
+            manager TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (status != 'bearing' OR first_bearing_year IS NOT NULL),
+            CHECK (status NOT IN ('planned','planted')
+                OR first_bearing_year IS NULL),
+            CHECK (first_bearing_year IS NULL
+                OR first_bearing_year >= planting_year),
+            CHECK ((status IN ('retired','removed'))
+                = (status_reason != ''))
+        )
+        """,
+            """
+        CREATE TABLE orchard_trees (
+            id INTEGER PRIMARY KEY,
+            block_id INTEGER NOT NULL REFERENCES orchard_blocks(id),
+            accession_id INTEGER NOT NULL REFERENCES accessions(id),
+            row_number INTEGER NOT NULL CHECK (row_number >= 1),
+            position INTEGER NOT NULL CHECK (position >= 1),
+            clone_code TEXT NOT NULL DEFAULT '',
+            rootstock TEXT NOT NULL DEFAULT '',
+            planted_date TEXT NOT NULL,
+            health_status TEXT NOT NULL DEFAULT 'healthy'
+                CHECK (health_status IN ('healthy','stressed',
+                    'diseased','dead','missing')),
+            removed_date TEXT,
+            removal_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((removed_date IS NULL) = (removal_reason = '')),
+            CHECK (removed_date IS NULL OR removed_date >= planted_date)
+        )
+        """,
+            """
+        CREATE TABLE orchard_harvests (
+            id INTEGER PRIMARY KEY,
+            block_id INTEGER NOT NULL REFERENCES orchard_blocks(id),
+            season_year INTEGER NOT NULL
+                CHECK (season_year BETWEEN 1900 AND 2100),
+            harvest_date TEXT NOT NULL,
+            quantity_kg REAL NOT NULL
+                CHECK (quantity_kg > 0 AND quantity_kg <= 100000),
+            seeds_collected INTEGER NOT NULL DEFAULT 0
+                CHECK (seeds_collected >= 0),
+            germination_percent REAL
+                CHECK (germination_percent BETWEEN 0 AND 100),
+            destination_lot_code TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded','tested','banked','rejected')),
+            rejection_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (status NOT IN ('tested','banked')
+                OR germination_percent IS NOT NULL),
+            CHECK (status != 'banked'
+                OR (germination_percent >= 85
+                    AND destination_lot_code != '')),
+            CHECK ((status = 'rejected') = (rejection_reason != ''))
+        )
+        """,
+            # One standing tree per position; a removed tree keeps its
+            # history row and frees the spot for a replacement planting.
+            "CREATE UNIQUE INDEX idx_orchard_tree_position"
+            " ON orchard_trees(block_id, row_number, position)"
+            " WHERE removed_date IS NULL",
+            "CREATE INDEX idx_orchard_trees_accession" " ON orchard_trees(accession_id, block_id)",
+            "CREATE INDEX idx_orchard_trees_block_health"
+            " ON orchard_trees(block_id, health_status, removed_date)",
+            "CREATE INDEX idx_orchard_blocks_status"
+            " ON orchard_blocks(status, site, planting_year)",
+            "CREATE INDEX idx_orchard_harvests_block"
+            " ON orchard_harvests(block_id, season_year, status)",
+            "CREATE INDEX idx_orchard_harvests_status" " ON orchard_harvests(status, harvest_date)",
+        ),
+    ),
 )

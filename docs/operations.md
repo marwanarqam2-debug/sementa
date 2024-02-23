@@ -940,3 +940,33 @@ dashboard` exit 1 while transfers slip or recalcitrant accessions
 lack a living line; `invitro coverage`, `invitro contamination`,
 `invitro forecast`, and `invitro survival` audit living insurance,
 protocol losses, vessel demand, and hardening outcomes.
+
+## Seed orchards
+
+`orchard create --code CODE --name NAME --site SITE
+--planting-year YEAR --row-count N --trees-per-row N --spacing-m M`
+lays out a planned block (`--purpose`, `--focus-accession-id`,
+`--row-spacing-m`, `--isolation-distance-m`, and `--manager` shape
+the record); `orchard plant-tree ID --accession-id ID
+--row-number N --position N --planted-date DATE` plants one tree
+into one grid position (`--clone-code`, `--rootstock`, and
+`--health-status` travel with the tree), and `orchard transition
+ID planted` then `orchard transition ID bearing
+--first-bearing-year YEAR` move the stand through its life.
+`orchard tree-health ID --health-status STATUS` records an
+inspection and `orchard remove-tree ID --reason TEXT` frees a
+position with its history closed. `orchard record-harvest ID
+--season-year YEAR --harvest-date DATE --quantity-kg KG` records
+one picking from a bearing block, and `orchard harvest-transition
+ID tested --germination-percent PCT` then `orchard
+harvest-transition ID banked --destination-lot-code CODE` bank
+only tested crops at or above the germination floor, while
+`orchard harvest-transition ID rejected --reason TEXT` keeps
+failures on record. `orchard capacity`, `orchard health`, and
+`orchard yield` audit occupancy, standing-tree health, and crop
+by season; `orchard isolation`, `orchard ageing`, `orchard
+attention`, and `orchard dashboard` exit 1 while blocks sit inside
+the isolation floor, pass their retirement-review age, or need
+work. `orchard briefing ID`, `orchard quality ID`, `orchard
+preview-retire ID`, and `orchard forecast ID` read one block as
+its manager does before expensive decisions.

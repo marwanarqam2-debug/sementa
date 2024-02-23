@@ -75,6 +75,17 @@ __all__ = [
     "MOLECULAR_SAMPLE_STATUSES",
     "MOLECULAR_SAMPLE_TRANSITIONS",
     "MOLECULAR_TISSUES",
+    "ORCHARD_AGEING_REVIEW_YEARS",
+    "ORCHARD_BANKING_GERMINATION_FLOOR",
+    "ORCHARD_BLOCK_STATUSES",
+    "ORCHARD_BLOCK_TRANSITIONS",
+    "ORCHARD_HARVEST_STATUSES",
+    "ORCHARD_HARVEST_TRANSITIONS",
+    "ORCHARD_ISOLATION_FLOOR_M",
+    "ORCHARD_LOW_OCCUPANCY_PERCENT",
+    "ORCHARD_PURPOSES",
+    "ORCHARD_TREE_HEALTH_STATUSES",
+    "ORCHARD_UNTESTED_HARVEST_DAYS",
     "POPULATION_STATUSES",
     "PROCESSING_STATUSES",
     "PROCESSING_STEPS",
@@ -565,3 +576,60 @@ INVITRO_ACCLIMATISATION_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "failed": (),
 }
 INVITRO_SUBCULTURE_OVERDUE_DAYS = 14
+
+# Seed orchards and field genebank blocks: long-lived plantings whose
+# crop is seed (or whose trees are themselves the conserved material).
+# A block is planned on paper, planted tree by tree, comes into
+# bearing, and eventually is retired (standing, no longer harvested)
+# or removed (grubbed up, ground released). Planned blocks may be
+# abandoned straight to removed; a planted block that fails before
+# bearing retires without ever cropping. Nothing moves backwards:
+# a retired block that is wanted again is a new block, so the history
+# of the old stand is never rewritten.
+ORCHARD_PURPOSES = (
+    "seed_production",
+    "field_genebank",
+    "breeding",
+    "conservation",
+    "research",
+)
+ORCHARD_BLOCK_STATUSES = ("planned", "planted", "bearing", "retired", "removed")
+ORCHARD_BLOCK_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "planned": ("planted", "removed"),
+    "planted": ("bearing", "retired", "removed"),
+    "bearing": ("retired", "removed"),
+    "retired": ("removed",),
+    "removed": (),
+}
+# Standing-tree health at last inspection. Dead and missing trees
+# still occupy their position until formally removed, because the
+# gap in the row is exactly what a replanting decision needs to see.
+ORCHARD_TREE_HEALTH_STATUSES = ("healthy", "stressed", "diseased", "dead", "missing")
+# One season's crop from one block: recorded at picking, tested for
+# germination, then banked as a named lot or rejected with a reason.
+ORCHARD_HARVEST_STATUSES = ("recorded", "tested", "banked", "rejected")
+ORCHARD_HARVEST_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "recorded": ("tested", "rejected"),
+    "tested": ("banked", "rejected"),
+    "banked": (),
+    "rejected": (),
+}
+# A harvest banks only at or above this germination percentage, the
+# same floor distribution applies to lots; the schema CHECK mirrors
+# the number, so change both together.
+ORCHARD_BANKING_GERMINATION_FLOOR = 85.0
+# Isolation distance (metres to the nearest compatible pollen source)
+# below which a bearing block's seed is treated as contamination-
+# prone in audits. A flag, not a creation refusal: temporal
+# isolation or a shelter belt may compensate, but the shortfall must
+# be visible rather than assumed away.
+ORCHARD_ISOLATION_FLOOR_M = 200.0
+# Bearing/planted occupancy under this share of positions is a
+# thinning stand: gaps cost pollination and invite rogue seedlings.
+ORCHARD_LOW_OCCUPANCY_PERCENT = 50.0
+# Age from planting year at which a standing block is due a
+# retirement review, whatever its current yield.
+ORCHARD_AGEING_REVIEW_YEARS = 30
+# A recorded harvest still untested after this many days is seed
+# losing viability in a sack instead of a decision being made.
+ORCHARD_UNTESTED_HARVEST_DAYS = 90

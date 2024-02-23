@@ -189,6 +189,10 @@ sementa --db collection.db --actor CUR-1 operator summary
   subculture transfers with contamination counted where seen,
   acclimatisation established only on counted survival, and
   living-coverage audits naming uncovered accessions.
+- Seed orchards: laid-out blocks with one standing tree per
+  grid position, health censuses and isolation audits, harvest
+  pickings banked only above the germination floor as named
+  lots, and retirement previews before ground is released.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 
