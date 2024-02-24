@@ -97,6 +97,9 @@ KNOWN_TABLES: frozenset[str] = frozenset(
         "orchard_blocks",
         "orchard_trees",
         "orchard_harvests",
+        "exchange_packages",
+        "interchange_records",
+        "interchange_issues",
     }
 )
 
