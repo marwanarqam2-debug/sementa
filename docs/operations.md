@@ -970,3 +970,32 @@ the isolation floor, pass their retirement-review age, or need
 work. `orchard briefing ID`, `orchard quality ID`, `orchard
 preview-retire ID`, and `orchard forecast ID` read one block as
 its manager does before expensive decisions.
+
+## Passport-data interchange
+
+`interchange create --code CODE --partner-name NAME` registers a
+draft exchange package (`--direction`, `--standard`,
+`--record-count`, `--checksum`, and `--contact` declare the
+manifest); `interchange add-record ID --accession-number NUMBER`
+loads one passport record as prepared or received
+(`--institute-code`, `--taxon-name`, `--country-of-origin`,
+`--biological-status`, `--acquisition-date`, and
+`--collecting-number` carry the MCPD core, malformed values
+included). `interchange validate ID` scores completeness over
+the seven scored fields and materialises findings as issues;
+open errors hold the package in draft, warnings may travel.
+`interchange issues ID`, `interchange resolve-issue ID`, and
+`interchange waive-issue ID --reason TEXT` work the findings,
+and `interchange add-issue ID --field-name FIELD --message TEXT`
+raises a curator finding validation cannot see. `interchange
+dispatch ID --checksum DIGEST` sends an outbound or receives an
+inbound validated package only with the checksum of the exact
+bytes exchanged; `interchange accept ID` and `interchange reject
+ID --reason TEXT` record the verdict, and `interchange archive
+ID` files the decided package. `interchange match ID`
+reconciles inbound records against local accessions by number
+without importing anything; `interchange distribution`,
+`interchange partners`, `interchange ageing`, and `interchange
+standards` audit completeness bands, partner history, open-issue
+age, and claimed standards, while `interchange attention` and
+`interchange dashboard` exit 1 while packages await action.

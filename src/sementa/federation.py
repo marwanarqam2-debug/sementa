@@ -14,7 +14,6 @@ and storing seed are different promises.
 """
 
 import datetime
-import re
 
 from sementa import declarations, validation
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
@@ -22,15 +21,10 @@ from sementa.records import TimestampedRecord
 from sementa.store import Store, transactional
 from sementa.store_factories import make_child_lister, make_code_getter, make_getter, make_lister
 
-_CHECKSUM = re.compile(r"^(?:sha256:)?([0-9a-f]{64})$")
-
 
 def normalise_checksum(value: str) -> str:
     """A package checksum is a sha256 hex digest, prefix optional."""
-    match = _CHECKSUM.match(validation.require_text("checksum", value, max_length=80).lower())
-    if match is None:
-        raise ValidationError(f"checksum must be a sha256 hex digest: {value!r}")
-    return match.group(1)
+    return validation.checked_checksum(value, required=True, allow_prefix=True)
 
 
 class FederationNode(TimestampedRecord):

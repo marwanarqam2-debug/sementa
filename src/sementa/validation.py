@@ -7,6 +7,7 @@ fails loudly with :class:`ValidationError` naming the field.
 
 import datetime
 import decimal
+import hashlib
 import re
 
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
@@ -14,6 +15,40 @@ from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 _CODE_PATTERN = re.compile(r"^[A-Z0-9][A-Z0-9._-]{0,63}$")
 _COUNTRY_PATTERN = re.compile(r"^[A-Z]{2}$")
 _NAME_PATTERN = re.compile(r"^[A-Z][a-z]+(?:-[a-z]+)?$")
+_CHECKSUM_PATTERN = re.compile(r"^(?:sha256:)?([0-9a-f]{64})$")
+
+
+def checksum_digest(data: bytes) -> str:
+    """The sha256 hex digest package checksums carry, defined once.
+
+    Federation sync packages and interchange passport packages both
+    bind their register entry to the artefact exchanged; one digest
+    definition keeps dispatch, receipt, and audit re-checks from
+    drifting into different hash spellings.
+    """
+    return hashlib.sha256(data).hexdigest()
+
+
+def checked_checksum(
+    value: str | None, *, required: bool = False, allow_prefix: bool = False
+) -> str:
+    """A package checksum as stored: lowercase sha256 hex, or blank.
+
+    Federation historically accepts an optional ``sha256:`` prefix
+    and normalises it away; interchange requires the bare digest.
+    Both refuse anything else loudly rather than storing a checksum
+    no audit could ever reproduce.
+    """
+    if required:
+        text = require_text("checksum", value, max_length=80).lower()
+    else:
+        text = optional_text("checksum", value, max_length=80).lower()
+        if not text:
+            return ""
+    match = _CHECKSUM_PATTERN.match(text)
+    if match is None or (text.startswith("sha256:") and not allow_prefix):
+        raise ValidationError("checksum must be a lowercase sha256 hex digest")
+    return match.group(1)
 
 
 def require_text(field: str, value: str | None, *, max_length: int = 200) -> str:

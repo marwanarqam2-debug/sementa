@@ -351,4 +351,99 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_orchard_harvests_status" " ON orchard_harvests(status, harvest_date)",
         ),
     ),
+    (
+        36,
+        "passport-data interchange packages, records, and issues",
+        (
+            """
+        CREATE TABLE exchange_packages (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            partner_name TEXT NOT NULL,
+            direction TEXT NOT NULL DEFAULT 'outbound'
+                CHECK (direction IN ('inbound','outbound')),
+            standard TEXT NOT NULL DEFAULT 'MCPD_v2_1'
+                CHECK (standard IN ('MCPD_v2_1','Genesys','EURISCO',
+                    'DarwinCore')),
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft','validated','sent','received',
+                    'accepted','rejected','archived')),
+            record_count INTEGER NOT NULL DEFAULT 0
+                CHECK (record_count >= 0),
+            checksum TEXT NOT NULL DEFAULT ''
+                CHECK (checksum = '' OR (length(checksum) = 64
+                    AND checksum NOT GLOB '*[^0-9a-f]*')),
+            contact TEXT NOT NULL DEFAULT '',
+            validated_date TEXT, sent_date TEXT, received_date TEXT,
+            decided_date TEXT,
+            decision_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (status != 'sent' OR direction = 'outbound'),
+            CHECK (status != 'received' OR direction = 'inbound'),
+            CHECK (sent_date IS NULL OR direction = 'outbound'),
+            CHECK (received_date IS NULL OR direction = 'inbound'),
+            CHECK (status != 'draft' OR validated_date IS NULL),
+            CHECK (status NOT IN ('validated','sent','received',
+                    'accepted','rejected')
+                OR validated_date IS NOT NULL),
+            CHECK (status != 'rejected' OR decision_reason != ''),
+            CHECK (status NOT IN ('accepted','rejected')
+                OR decided_date IS NOT NULL)
+        )
+        """,
+            """
+        CREATE TABLE interchange_records (
+            id INTEGER PRIMARY KEY,
+            package_id INTEGER NOT NULL
+                REFERENCES exchange_packages(id),
+            accession_number TEXT NOT NULL,
+            institute_code TEXT NOT NULL DEFAULT '',
+            taxon_name TEXT NOT NULL DEFAULT '',
+            country_of_origin TEXT NOT NULL DEFAULT '',
+            biological_status TEXT NOT NULL DEFAULT '',
+            acquisition_date TEXT NOT NULL DEFAULT '',
+            collecting_number TEXT NOT NULL DEFAULT '',
+            completeness_score REAL NOT NULL DEFAULT 0
+                CHECK (completeness_score BETWEEN 0 AND 100),
+            validation_status TEXT NOT NULL DEFAULT 'unchecked'
+                CHECK (validation_status IN
+                    ('unchecked','valid','warning','error')),
+            issue_text TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (package_id, accession_number)
+        )
+        """,
+            """
+        CREATE TABLE interchange_issues (
+            id INTEGER PRIMARY KEY,
+            package_id INTEGER NOT NULL
+                REFERENCES exchange_packages(id),
+            record_id INTEGER REFERENCES interchange_records(id),
+            severity TEXT NOT NULL DEFAULT 'warning'
+                CHECK (severity IN ('error','warning','info')),
+            field_name TEXT NOT NULL,
+            message TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open','resolved','waived')),
+            origin TEXT NOT NULL DEFAULT 'manual'
+                CHECK (origin IN ('auto','manual')),
+            resolution_reason TEXT NOT NULL DEFAULT '',
+            detected_date TEXT NOT NULL,
+            resolved_date TEXT,
+            created_at TEXT NOT NULL,
+            CHECK (status != 'waived' OR resolution_reason != ''),
+            CHECK ((status = 'open') = (resolved_date IS NULL))
+        )
+        """,
+            "CREATE INDEX idx_exchange_packages_status"
+            " ON exchange_packages(status, direction, standard)",
+            "CREATE INDEX idx_exchange_packages_partner"
+            " ON exchange_packages(partner_name, status)",
+            "CREATE INDEX idx_interchange_records_package"
+            " ON interchange_records(package_id, validation_status)",
+            "CREATE INDEX idx_interchange_issues_package"
+            " ON interchange_issues(package_id, status, severity)",
+            "CREATE INDEX idx_interchange_issues_record"
+            " ON interchange_issues(record_id, status)",
+        ),
+    ),
 )

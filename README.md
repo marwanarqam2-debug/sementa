@@ -193,6 +193,11 @@ sementa --db collection.db --actor CUR-1 operator summary
   grid position, health censuses and isolation audits, harvest
   pickings banked only above the germination floor as named
   lots, and retirement previews before ground is released.
+- Passport-data interchange: MCPD-shaped packages judged
+  before they move, completeness scored over the seven core
+  fields, findings kept as issues until fixed or waived,
+  checksums binding register to artefact, and inbound matching
+  that reconciles without importing.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.43.0] - 2023-12-23
+
+### Added
+
+- Passport-data interchange (migration 36): MCPD-shaped exchange packages with partner, direction, standard, declared record count, and checksum, passport records loaded as prepared or received with malformed values preserved for judgement, completeness scoring over the seven MCPD core fields, validation findings materialised as issues that block dispatch and acceptance until fixed or waived with reasons, direction-aware dispatch and verdicts, inbound matching by accession number without importing, completeness bands, partner history, issue ageing, standard coverage, briefings, curator guidance, quality grading, and accept/reject previews
+
+### Changed
+
+- package checksum digest and checking are one shared validation helper for federation and interchange; population planning and federation reporting tests split from their lifecycle suites
+
 ## [0.42.0] - 2023-12-23
 
 ### Added
