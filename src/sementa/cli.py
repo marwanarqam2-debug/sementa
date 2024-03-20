@@ -25,6 +25,7 @@ from sementa import (
     cli_community,
     cli_competency,
     cli_compliance,
+    cli_crossing,
     cli_cryo,
     cli_distribution,
     cli_environment,
@@ -121,6 +122,7 @@ GROUPS = (
     cli_invitro.GROUP,
     cli_orchard.GROUP,
     cli_interchange.GROUP,
+    cli_crossing.GROUP,
 )
 
 HANDLERS: dict[str, Handler] = {
