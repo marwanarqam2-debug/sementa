@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.44.0] - 2023-12-23
+
+### Added
+
+- Controlled crossing (migration 37): isolated crossing blocks linked optionally to regeneration cycles, named parent lines with roles, plant counts, and flowering windows judged against the mating-system population floor with recorded waivers, isolation entered before pollination can begin, bench events gated by block state and method prerequisites, seed set counted later per mother x father combination capped by flowers pollinated, parent adequacy, flowering synchrony, seed-set, season workload, and attention audits, briefings, bench guidance, quality grading, and cancellation and shortfall previews
+
+### Changed
+
+- bench events and block summary split from the crossing lifecycle module; climate history and inventory CLI tests split from their analysis and audit suites
+
 ## [0.43.0] - 2023-12-23
 
 ### Added
