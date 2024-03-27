@@ -999,3 +999,31 @@ without importing anything; `interchange distribution`,
 standards` audit completeness bands, partner history, open-issue
 age, and claimed standards, while `interchange attention` and
 `interchange dashboard` exit 1 while packages await action.
+
+## Controlled crossing
+
+`crossing create --code CODE --accession-id ID --season SEASON
+--planned-parents N` plans a crossing block (`--isolation-method`,
+`--regeneration-cycle-id`, and `--pollinator` shape the unit);
+`crossing add-parent ID --label LABEL` names one parent line
+(`--role`, `--plant-count`, `--accession-id`, `--flowering-start`,
+and `--flowering-end` travel with the line), and `crossing
+set-flowering ID --flowering-start DATE --flowering-end DATE`
+corrects a window as plants declare themselves. `crossing isolate
+ID` stands the isolation up and `crossing begin-pollination ID`
+opens pollination only at or above the mating-system parent
+floor, or with `--waiver-reason` on record. `crossing
+record-event ID --kind KIND --event-date DATE` records bench work
+(`--mother-label`, `--father-label`, `--flowers-treated`,
+`--seed-set-count`, and `--operator` name the combination);
+pollination requires both parents in flower that day, and seed
+set is counted later on the mother, capped by flowers pollinated.
+`crossing harvest ID` and `crossing close ID` finish a block,
+while `crossing cancel ID --reason TEXT` ends one before harvest
+with its history kept. `crossing adequacy ID`, `crossing
+synchrony ID`, `crossing overlap ID`, and `crossing seed-set`
+audit parent numbers, flowering overlap, and combinations;
+`crossing attention` and `crossing dashboard` exit 1 while blocks
+need decisions. `crossing briefing ID`, `crossing quality ID`,
+`crossing preview-cancel ID`, and `crossing preview-shortfall ID`
+read one block before expensive commitments.
