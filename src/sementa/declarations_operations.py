@@ -117,6 +117,17 @@ __all__ = [
     "RISK_CATEGORIES",
     "RISK_SCOPES",
     "RISK_STATUSES",
+    "SAFETY_VERIFICATION_CASE_STATUSES",
+    "SAFETY_VERIFICATION_CASE_TRANSITIONS",
+    "SAFETY_VERIFICATION_CONDITIONS",
+    "SAFETY_VERIFICATION_CRITICAL_DEVIATION_PERCENT",
+    "SAFETY_VERIFICATION_MAJOR_DEVIATION_PERCENT",
+    "SAFETY_VERIFICATION_METHODS",
+    "SAFETY_VERIFICATION_ROUND_STATUSES",
+    "SAFETY_VERIFICATION_ROUND_TRANSITIONS",
+    "SAFETY_VERIFICATION_SEVERITIES",
+    "SAFETY_VERIFICATION_TOLERANCE_PERCENT",
+    "SAFETY_VERIFICATION_VERDICTS",
     "SCREENING_ENVIRONMENTS",
     "SCREENING_OVERDUE_GRACE_DAYS",
     "SCREENING_PROTOCOL_STATUSES",
@@ -766,3 +777,56 @@ CROSSING_FLOWERING_ENDING_DAYS = 7
 # Seed set below this share of assessed flowers is flagged: the cross
 # may still be worth harvesting, but the combination is not working.
 CROSSING_LOW_SEED_SET_PERCENT = 20.0
+
+# Safety-duplication verification: black-box rounds against deposits
+# already held at partner sites. A round samples deposits oldest-
+# unverified first, the verifier records what is actually on the
+# shelf, and any shortfall beyond SAFETY_VERIFICATION_TOLERANCE_PERCENT
+# of the expected count -- or any condition worse than intact --
+# opens a discrepancy case automatically. Critical cases (a missing
+# packet, or a count collapsed past the critical band) block round
+# completion until resolved or written off with a reason; minor and
+# major cases may outlive the round as follow-up work, because the
+# round's job is to surface them, not to wait for every recount.
+SAFETY_VERIFICATION_ROUND_STATUSES = (
+    "planned",
+    "dispatched",
+    "in_progress",
+    "completed",
+    "cancelled",
+)
+SAFETY_VERIFICATION_ROUND_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "planned": ("dispatched", "cancelled"),
+    "dispatched": ("in_progress", "cancelled"),
+    "in_progress": ("completed", "cancelled"),
+    "completed": (),
+    "cancelled": (),
+}
+# Visual rounds inspect seals and labels without opening packets;
+# count rounds open and tally; germination rounds draw a test sample
+# from the packet; mixed rounds combine seal inspection with counts
+# on a subset, recorded item by item in the observation notes.
+SAFETY_VERIFICATION_METHODS = ("visual", "germination", "count", "mixed")
+SAFETY_VERIFICATION_CONDITIONS = ("intact", "damaged", "missing", "mouldy")
+SAFETY_VERIFICATION_VERDICTS = ("pending", "confirmed", "discrepancy")
+SAFETY_VERIFICATION_SEVERITIES = ("minor", "major", "critical")
+SAFETY_VERIFICATION_CASE_STATUSES = (
+    "open",
+    "investigating",
+    "resolved",
+    "written_off",
+)
+SAFETY_VERIFICATION_CASE_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "open": ("investigating", "resolved", "written_off"),
+    "investigating": ("resolved", "written_off"),
+    "resolved": (),
+    "written_off": (),
+}
+# Observed counts within this share of expected confirm the deposit;
+# exactly at the boundary still confirms, beyond it a case opens.
+SAFETY_VERIFICATION_TOLERANCE_PERCENT = 5.0
+# Deviation bands for count-driven severity. Condition can raise the
+# band (mouldy is at least major, missing is always critical) but a
+# tidy packet never lowers a count collapse back to minor.
+SAFETY_VERIFICATION_MAJOR_DEVIATION_PERCENT = 10.0
+SAFETY_VERIFICATION_CRITICAL_DEVIATION_PERCENT = 25.0
