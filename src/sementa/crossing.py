@@ -21,10 +21,11 @@ abandoned all remain evidence for the next attempt. Parent lines
 are named rather than counted anonymously because combinations,
 not block totals, are what seed set and parentage are judged on.
 Roles are explicit, and flowering windows belong to lines,
-because synchrony is a property of pairs. The waiver exists because crossing below the floor with a reason
-beats losing the accession while waiting for numbers. Linking to a regeneration cycle is optional, and wide-cross
-parents may differ from the block accession, provided every
-parent is active and named.
+because synchrony is a property of pairs. The waiver exists
+because crossing below the floor with a reason beats losing
+the accession while waiting for numbers. Linking to a cycle
+is optional, and wide-cross parents may differ from the block
+accession, provided every parent is active and named.
 """
 
 import datetime
