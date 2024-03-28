@@ -29,6 +29,14 @@ __all__ = [
     "COMPETENCY_LEVELS",
     "COMPETENCY_STATUSES",
     "COMPLIANCE_STANDARDS",
+    "CROSSING_EVENT_KINDS",
+    "CROSSING_FLOWERING_ENDING_DAYS",
+    "CROSSING_ISOLATION_METHODS",
+    "CROSSING_LOW_SEED_SET_PERCENT",
+    "CROSSING_PARENT_ROLES",
+    "CROSSING_STALE_EVENT_DAYS",
+    "CROSSING_STATUSES",
+    "CROSSING_TRANSITIONS",
     "CRYO_EVENT_KINDS",
     "CRYO_MATERIAL_TYPES",
     "CRYO_UNIT_STATUSES",
@@ -710,3 +718,51 @@ INTERCHANGE_SCORED_FIELDS = INTERCHANGE_REQUIRED_FIELDS + INTERCHANGE_RECOMMENDE
 INTERCHANGE_STALE_DAYS = 14
 INTERCHANGE_VERDICT_STALE_DAYS = 30
 INTERCHANGE_ISSUE_STALE_DAYS = 30
+
+# Controlled crossing / pollination planning for regeneration: a block
+# is one isolated crossing unit (cage, bags, distance plot, or hand
+# pollination) whose parents are named lines, not anonymous stand
+# plants. Isolation is a state the block enters before any pollen
+# moves, so planned -> isolated -> pollinating is never skipped;
+# harvested seed closes the block, and cancellation is the only exit
+# before harvest, always with a reason on record.
+CROSSING_ISOLATION_METHODS = ("cage", "bagging", "distance", "hand")
+CROSSING_STATUSES = (
+    "planned",
+    "isolated",
+    "pollinating",
+    "harvested",
+    "closed",
+    "cancelled",
+)
+CROSSING_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "planned": ("isolated", "cancelled"),
+    "isolated": ("pollinating", "cancelled"),
+    "pollinating": ("harvested", "cancelled"),
+    "harvested": ("closed",),
+    "closed": (),
+    "cancelled": (),
+}
+# A parent line may supply pollen, receive it, or do both (the usual
+# case in a polycross cage, and the only case in a controlled self).
+CROSSING_PARENT_ROLES = ("mother", "father", "both")
+# Bench events in the order a season produces them. Seed set is its
+# own follow-up kind, counted on the mother after pollination, so a
+# pollination record never carries a result nobody could know yet.
+CROSSING_EVENT_KINDS = (
+    "emasculation",
+    "bagging",
+    "pollination",
+    "unbagging",
+    "seed_set",
+    "inspection",
+)
+# A pollinating block with no recorded event for this long has either
+# finished flowering unrecorded or been forgotten; both need a visit.
+CROSSING_STALE_EVENT_DAYS = 14
+# An isolated block whose last parent stops flowering within this
+# window must start pollinating now or lose the season.
+CROSSING_FLOWERING_ENDING_DAYS = 7
+# Seed set below this share of assessed flowers is flagged: the cross
+# may still be worth harvesting, but the combination is not working.
+CROSSING_LOW_SEED_SET_PERCENT = 20.0

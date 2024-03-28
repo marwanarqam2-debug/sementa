@@ -446,4 +446,105 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             " ON interchange_issues(record_id, status)",
         ),
     ),
+    (
+        37,
+        "controlled crossing blocks, parents, and pollination events",
+        (
+            """
+        CREATE TABLE crossing_blocks (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            accession_id INTEGER NOT NULL REFERENCES accessions(id),
+            regeneration_cycle_id INTEGER
+                REFERENCES regeneration_cycles(id),
+            season TEXT NOT NULL,
+            isolation_method TEXT NOT NULL DEFAULT 'cage'
+                CHECK (isolation_method IN
+                    ('cage','bagging','distance','hand')),
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned','isolated','pollinating',
+                    'harvested','closed','cancelled')),
+            planned_parents INTEGER NOT NULL
+                CHECK (planned_parents >= 2),
+            pollinator TEXT NOT NULL DEFAULT '',
+            isolated_date TEXT,
+            harvested_date TEXT,
+            waiver_reason TEXT NOT NULL DEFAULT '',
+            closure_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (status NOT IN ('isolated','pollinating','harvested',
+                    'closed')
+                OR isolated_date IS NOT NULL),
+            CHECK ((status IN ('harvested','closed'))
+                = (harvested_date IS NOT NULL)),
+            CHECK (harvested_date IS NULL OR isolated_date IS NULL
+                OR harvested_date >= isolated_date),
+            CHECK (status != 'cancelled' OR closure_reason != ''),
+            CHECK (closure_reason = ''
+                OR status IN ('closed','cancelled'))
+        )
+        """,
+            """
+        CREATE TABLE crossing_parents (
+            id INTEGER PRIMARY KEY,
+            block_id INTEGER NOT NULL REFERENCES crossing_blocks(id),
+            label TEXT NOT NULL,
+            accession_id INTEGER REFERENCES accessions(id),
+            role TEXT NOT NULL DEFAULT 'both'
+                CHECK (role IN ('mother','father','both')),
+            plant_count INTEGER NOT NULL DEFAULT 1
+                CHECK (plant_count >= 1),
+            flowering_start TEXT,
+            flowering_end TEXT,
+            removed_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            UNIQUE (block_id, label),
+            CHECK ((flowering_start IS NULL)
+                = (flowering_end IS NULL)),
+            CHECK (flowering_end IS NULL
+                OR flowering_end >= flowering_start)
+        )
+        """,
+            """
+        CREATE TABLE crossing_events (
+            id INTEGER PRIMARY KEY,
+            block_id INTEGER NOT NULL REFERENCES crossing_blocks(id),
+            event_date TEXT NOT NULL,
+            kind TEXT NOT NULL
+                CHECK (kind IN ('emasculation','bagging','pollination',
+                    'unbagging','seed_set','inspection')),
+            mother_label TEXT,
+            father_label TEXT,
+            flowers_treated INTEGER NOT NULL DEFAULT 0
+                CHECK (flowers_treated >= 0),
+            seed_set_count INTEGER CHECK (seed_set_count >= 0),
+            operator TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            FOREIGN KEY (block_id, mother_label)
+                REFERENCES crossing_parents(block_id, label),
+            FOREIGN KEY (block_id, father_label)
+                REFERENCES crossing_parents(block_id, label),
+            CHECK ((kind = 'seed_set') = (seed_set_count IS NOT NULL)),
+            CHECK (seed_set_count IS NULL
+                OR seed_set_count <= flowers_treated),
+            CHECK (kind = 'inspection' OR flowers_treated >= 1),
+            CHECK (kind != 'inspection' OR flowers_treated = 0),
+            CHECK (kind NOT IN ('pollination','seed_set')
+                OR (mother_label IS NOT NULL
+                    AND father_label IS NOT NULL)),
+            CHECK (kind NOT IN ('emasculation','bagging','unbagging')
+                OR (mother_label IS NOT NULL AND father_label IS NULL)),
+            CHECK (kind != 'inspection' OR father_label IS NULL)
+        )
+        """,
+            "CREATE INDEX idx_crossing_blocks_accession"
+            " ON crossing_blocks(accession_id, status)",
+            "CREATE INDEX idx_crossing_blocks_season" " ON crossing_blocks(season, status)",
+            "CREATE INDEX idx_crossing_blocks_cycle" " ON crossing_blocks(regeneration_cycle_id)",
+            "CREATE INDEX idx_crossing_parents_accession" " ON crossing_parents(accession_id)",
+            "CREATE INDEX idx_crossing_events_block"
+            " ON crossing_events(block_id, event_date, kind)",
+            "CREATE INDEX idx_crossing_events_combination"
+            " ON crossing_events(block_id, mother_label, father_label, kind)",
+        ),
+    ),
 )

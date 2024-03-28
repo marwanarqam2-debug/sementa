@@ -198,6 +198,11 @@ sementa --db collection.db --actor CUR-1 operator summary
   fields, findings kept as issues until fixed or waived,
   checksums binding register to artefact, and inbound matching
   that reconciles without importing.
+- Controlled crossing: isolated blocks with named parent
+  lines counted against the mating-system floor, flowering
+  synchrony gating pollination events, seed set counted per
+  combination on the mother, and cancellation previews before
+  a season is abandoned.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 
