@@ -53,6 +53,7 @@ from sementa import (
     cli_registry,
     cli_risk,
     cli_safety,
+    cli_safety_verification,
     cli_scheduling,
     cli_taxonomy,
     cli_transfer,
@@ -123,6 +124,7 @@ GROUPS = (
     cli_orchard.GROUP,
     cli_interchange.GROUP,
     cli_crossing.GROUP,
+    cli_safety_verification.GROUP,
 )
 
 HANDLERS: dict[str, Handler] = {
