@@ -1027,3 +1027,26 @@ audit parent numbers, flowering overlap, and combinations;
 need decisions. `crossing briefing ID`, `crossing quality ID`,
 `crossing preview-cancel ID`, and `crossing preview-shortfall ID`
 read one block before expensive commitments.
+
+## Safety verification
+
+`verify plan --code CODE --partner-site-id ID --scheduled-date
+DATE --sample-size N` draws a black-box sample oldest-unverified
+first (`--method` and `--verifier` shape the round); `verify
+dispatch ID` sends the request without expected counts and
+`verify start ID` marks shelf work begun. `verify observe ID
+--condition CONDITION` records what the verifier found
+(`--observed-seeds` and `--observed-date` carry the count);
+intact packets inside tolerance confirm and refresh the deposit,
+anything worse opens a graded discrepancy case automatically.
+`verify investigate ID`, `verify resolve ID --reason TEXT`, and
+`verify write-off ID --reason TEXT` work cases to evidenced
+answers or accepted losses, while `verify complete ID` refuses
+pending items and unresolved critical cases. `verify coverage
+ID` and `verify coverage-by-site` report confirmed share inside
+the interval, separating never-confirmed from stale; `verify
+overdue`, `verify discrepancies`, and `verify dashboard` exit 1
+while rounds slip or cases stand open. `verify briefing ID`,
+`verify site-briefing ID`, `verify quality ID`, `verify
+preview-plan ID --sample-size N`, and `verify preview-complete
+ID` read rounds and sites before commitments are recorded.
