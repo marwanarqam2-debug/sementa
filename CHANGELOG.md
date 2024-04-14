@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.45.0] - 2023-12-23
+
+### Added
+
+- Safety-duplication verification (migration 38): black-box rounds sampling partner deposits oldest-unverified first with expected counts frozen at planning, observations recorded once with condition outranking arithmetic and verdicts derived against tolerance, discrepancy cases opened automatically and graded minor, major, or critical with critical cases blocking round completion, investigation, resolution, and write-off with reasons, confirmation refreshing deposits through the safety lifecycle, coverage by site separating never-confirmed from stale, overdue and discrepancy audits, briefings, shelf guidance, quality grading, and sampling and completion previews
+
+### Changed
+
+- observations and discrepancy cases split from the verification round lifecycle; climate reporting, seed-health reporting, and CLI workflow tests split from their core suites
+
 ## [0.44.0] - 2023-12-23
 
 ### Added
