@@ -88,7 +88,7 @@ def round_summary(store: Store, round_id: int) -> dict[str, object]:
     verdicts = {verdict: 0 for verdict in declarations.SAFETY_VERIFICATION_VERDICTS}
     for item in items:
         verdicts[item.verdict] += 1
-    cases = [case for item in items if (case := cases.case_for_item(store, item.id)) is not None]
+    found = [case for item in items if (case := cases.case_for_item(store, item.id)) is not None]
     observed = [item for item in items if item.observed_seeds is not None]
     return {
         **round_row.as_dict(),
@@ -99,12 +99,12 @@ def round_summary(store: Store, round_id: int) -> dict[str, object]:
         "expected_seeds": sum(item.expected_seeds for item in items),
         "observed_seeds": sum(item.observed_seeds or 0 for item in observed),
         "counted_items": len(observed),
-        "cases": len(cases),
+        "cases": len(found),
         "cases_by_severity": {
-            severity: sum(1 for case in cases if case.severity == severity)
+            severity: sum(1 for case in found if case.severity == severity)
             for severity in declarations.SAFETY_VERIFICATION_SEVERITIES
         },
-        "unresolved_cases": sum(1 for case in cases if case.unresolved),
+        "unresolved_cases": sum(1 for case in found if case.unresolved),
         "blockers": verify.round_blockers(store, round_id),
     }
 
