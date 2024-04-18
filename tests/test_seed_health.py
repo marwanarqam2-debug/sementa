@@ -1,4 +1,3 @@
-
 import pytest
 
 from conftest import make_lot, make_viability_test, maker
