@@ -547,4 +547,103 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             " ON crossing_events(block_id, mother_label, father_label, kind)",
         ),
     ),
+    (
+        38,
+        "safety verification rounds, items, and discrepancy cases",
+        (
+            """
+        CREATE TABLE verification_rounds (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            partner_site_id INTEGER NOT NULL
+                REFERENCES partner_sites(id),
+            scheduled_date TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned','dispatched','in_progress',
+                    'completed','cancelled')),
+            sample_size INTEGER NOT NULL CHECK (sample_size >= 1),
+            method TEXT NOT NULL DEFAULT 'visual'
+                CHECK (method IN ('visual','germination','count',
+                    'mixed')),
+            verifier TEXT NOT NULL DEFAULT '',
+            dispatched_date TEXT,
+            started_date TEXT,
+            completed_date TEXT,
+            cancelled_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((status = 'completed')
+                = (completed_date IS NOT NULL)),
+            CHECK ((status = 'cancelled')
+                = (cancelled_reason != '')),
+            CHECK (status NOT IN ('dispatched','in_progress',
+                    'completed')
+                OR dispatched_date IS NOT NULL),
+            CHECK (status NOT IN ('in_progress','completed')
+                OR started_date IS NOT NULL),
+            CHECK (dispatched_date IS NULL OR started_date IS NULL
+                OR started_date >= dispatched_date),
+            CHECK (started_date IS NULL OR completed_date IS NULL
+                OR completed_date >= started_date)
+        )
+        """,
+            """
+        CREATE TABLE verification_items (
+            id INTEGER PRIMARY KEY,
+            round_id INTEGER NOT NULL
+                REFERENCES verification_rounds(id),
+            safety_deposit_id INTEGER NOT NULL
+                REFERENCES safety_deposits(id),
+            expected_seeds INTEGER NOT NULL
+                CHECK (expected_seeds >= 1),
+            observed_seeds INTEGER
+                CHECK (observed_seeds IS NULL
+                    OR observed_seeds >= 0),
+            condition TEXT
+                CHECK (condition IS NULL OR condition IN
+                    ('intact','damaged','missing','mouldy')),
+            verdict TEXT NOT NULL DEFAULT 'pending'
+                CHECK (verdict IN ('pending','confirmed',
+                    'discrepancy')),
+            observed_date TEXT,
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            UNIQUE (round_id, safety_deposit_id),
+            CHECK ((verdict = 'pending') = (condition IS NULL)),
+            CHECK ((verdict = 'pending') = (observed_date IS NULL)),
+            CHECK (verdict != 'pending' OR observed_seeds IS NULL),
+            CHECK (condition != 'missing'
+                OR observed_seeds IS NULL OR observed_seeds = 0)
+        )
+        """,
+            """
+        CREATE TABLE discrepancy_cases (
+            id INTEGER PRIMARY KEY,
+            item_id INTEGER NOT NULL UNIQUE
+                REFERENCES verification_items(id),
+            severity TEXT NOT NULL
+                CHECK (severity IN ('minor','major','critical')),
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open','investigating','resolved',
+                    'written_off')),
+            resolution_reason TEXT NOT NULL DEFAULT '',
+            opened_date TEXT NOT NULL,
+            resolved_date TEXT,
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((status IN ('resolved','written_off'))
+                = (resolved_date IS NOT NULL)),
+            CHECK ((status IN ('resolved','written_off'))
+                = (resolution_reason != '')),
+            CHECK (resolved_date IS NULL
+                OR resolved_date >= opened_date)
+        )
+        """,
+            "CREATE INDEX idx_verification_rounds_site"
+            " ON verification_rounds(partner_site_id, status, scheduled_date)",
+            "CREATE INDEX idx_verification_rounds_status"
+            " ON verification_rounds(status, scheduled_date)",
+            "CREATE INDEX idx_verification_items_round" " ON verification_items(round_id, verdict)",
+            "CREATE INDEX idx_verification_items_deposit"
+            " ON verification_items(safety_deposit_id, verdict, observed_date)",
+            "CREATE INDEX idx_discrepancy_cases_status"
+            " ON discrepancy_cases(status, severity, opened_date)",
+        ),
+    ),
 )

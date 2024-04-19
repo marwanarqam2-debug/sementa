@@ -103,6 +103,9 @@ KNOWN_TABLES: frozenset[str] = frozenset(
         "crossing_blocks",
         "crossing_parents",
         "crossing_events",
+        "verification_rounds",
+        "verification_items",
+        "discrepancy_cases",
     }
 )
 

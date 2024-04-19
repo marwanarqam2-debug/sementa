@@ -203,6 +203,11 @@ sementa --db collection.db --actor CUR-1 operator summary
   synchrony gating pollination events, seed set counted per
   combination on the mother, and cancellation previews before
   a season is abandoned.
+- Safety verification: black-box rounds sampling partner
+  deposits oldest-unverified first, condition recorded before
+  arithmetic, discrepancy cases graded and blocking completion
+  while critical, and coverage separating never-confirmed
+  deposits from stale confirmations.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 
