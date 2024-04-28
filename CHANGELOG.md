@@ -5,6 +5,20 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.46.0] - 2023-12-23
+
+### Added
+
+- Fulfilment: backorders for unallocated request lines queued needed-by then age with one open wait per line, fills merging into distribution items through seed-health and viability gates (allocating pre-approval, deducting post-approval), stock reservations fencing free seed while paperwork settles with holder-excluded caps, expiry sweep closing lapsed holds and overdue waits, queue/overdue/ageing/rates/demand/recipient/cohort/pressure reports, briefings, wait quality, previews, and guidance (18 checklists, glossary, FAQ).
+
+### Changed
+
+- catalogue, herbarium, and orchard test suites split into reporting files importing shared helpers.
+
+### Fixed
+
+- nothing outstanding; fulfilment core split so reservations and sweep live in fulfilment_reservations.
+
 ## [0.45.0] - 2023-12-23
 
 ### Added

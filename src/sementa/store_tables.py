@@ -106,6 +106,8 @@ KNOWN_TABLES: frozenset[str] = frozenset(
         "verification_rounds",
         "verification_items",
         "discrepancy_cases",
+        "backorders",
+        "stock_reservations",
     }
 )
 

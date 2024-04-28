@@ -208,6 +208,11 @@ sementa --db collection.db --actor CUR-1 operator summary
   arithmetic, discrepancy cases graded and blocking completion
   while critical, and coverage separating never-confirmed
   deposits from stale confirmations.
+- Fulfilment: backorders for unallocated request lines queued
+  needed-by then age, fills merging into distribution items
+  through seed-health and viability gates, stock reservations
+  fencing free seed while paperwork settles, and an expiry sweep
+  closing lapsed holds and overdue waits with reasons kept.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

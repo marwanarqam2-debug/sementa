@@ -57,6 +57,15 @@ __all__ = [
     "FEEDBACK_CONDITIONS",
     "FEEDBACK_OUTCOMES",
     "FEEDBACK_STAGES",
+    "FULFILMENT_BACKORDER_STATUSES",
+    "FULFILMENT_BACKORDER_TRANSITIONS",
+    "FULFILMENT_EXPIRY_WARNING_DAYS",
+    "FULFILMENT_OPEN_BACKORDER_STATUSES",
+    "FULFILMENT_PRIORITIES",
+    "FULFILMENT_RESERVATION_DEFAULT_DAYS",
+    "FULFILMENT_RESERVATION_STATUSES",
+    "FULFILMENT_RESERVATION_TRANSITIONS",
+    "FULFILMENT_STALE_DAYS",
     "GRANT_CURRENCIES",
     "GRANT_EXPIRY_WARNING_DAYS",
     "GRANT_REPORT_KINDS",
@@ -830,3 +839,59 @@ SAFETY_VERIFICATION_TOLERANCE_PERCENT = 5.0
 # tidy packet never lowers a count collapse back to minor.
 SAFETY_VERIFICATION_MAJOR_DEVIATION_PERCENT = 10.0
 SAFETY_VERIFICATION_CRITICAL_DEVIATION_PERCENT = 25.0
+
+# Distribution fulfilment depth: what happens when an order line
+# cannot be filled from orderable stock today, and how seed that
+# does exist is held for one requester against every other claim.
+# A backorder is the unfilled remainder of one request line (one
+# accession on one request); partial fills accumulate against it
+# until it is filled, cancelled with a reason, or expires past its
+# needed-by date in a sweep. A stock reservation is a time-boxed
+# hold on one lot for one request: held seed is spoken for, so
+# later reservations and backorder fills may only draw on what the
+# holds leave free. Holds end by release, by consumption when the
+# request ships, or by expiry in the same sweep that expires
+# backorders -- never by quietly lingering past their date.
+FULFILMENT_BACKORDER_STATUSES = (
+    "waiting",
+    "partially_filled",
+    "filled",
+    "cancelled",
+    "expired",
+)
+FULFILMENT_BACKORDER_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "waiting": ("partially_filled", "filled", "cancelled", "expired"),
+    "partially_filled": ("filled", "cancelled", "expired"),
+    "filled": (),
+    "cancelled": (),
+    "expired": (),
+}
+# The two statuses that still owe a requester seed; queue, ageing,
+# and demand reports all read this one definition of "open".
+FULFILMENT_OPEN_BACKORDER_STATUSES = ("waiting", "partially_filled")
+FULFILMENT_RESERVATION_STATUSES = ("held", "released", "consumed", "expired")
+FULFILMENT_RESERVATION_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "held": ("released", "consumed", "expired"),
+    "released": (),
+    "consumed": (),
+    "expired": (),
+}
+# Priority is the escalation label staff attach when a planting
+# season, a treaty obligation, or a partner's trial window makes
+# one wait costlier than another. Queue order itself is needed-by
+# date then age (see fulfilment_reports.backorder_queue); priority
+# colours reports and quality grading rather than jumping the line
+# silently, so two curators reading the queue see the same order.
+FULFILMENT_PRIORITIES = ("low", "normal", "high", "critical")
+# A hold placed without an explicit expiry lasts this long: long
+# enough for MTA paperwork and payment to settle, short enough
+# that forgotten holds return seed to the pool within a season.
+FULFILMENT_RESERVATION_DEFAULT_DAYS = 30
+# Holds expiring inside this window are named in the dashboard so
+# staff can ship, extend by re-reserving, or release deliberately
+# instead of discovering the lapse after promising the seed.
+FULFILMENT_EXPIRY_WARNING_DAYS = 7
+# An open backorder older than this with no fill at all is stale:
+# either regeneration should have produced seed by now or the
+# requester deserves a conversation about substitutes.
+FULFILMENT_STALE_DAYS = 90

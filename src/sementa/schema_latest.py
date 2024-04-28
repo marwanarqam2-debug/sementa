@@ -646,4 +646,76 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             " ON discrepancy_cases(status, severity, opened_date)",
         ),
     ),
+    (
+        39,
+        "distribution backorders and stock reservations",
+        (
+            """
+        CREATE TABLE backorders (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            request_id INTEGER NOT NULL
+                REFERENCES distribution_requests(id),
+            accession_id INTEGER NOT NULL REFERENCES accessions(id),
+            distribution_item_id INTEGER
+                REFERENCES distribution_items(id),
+            quantity_wanted INTEGER NOT NULL
+                CHECK (quantity_wanted >= 1),
+            quantity_filled INTEGER NOT NULL DEFAULT 0
+                CHECK (quantity_filled >= 0
+                    AND quantity_filled <= quantity_wanted),
+            status TEXT NOT NULL DEFAULT 'waiting'
+                CHECK (status IN ('waiting','partially_filled',
+                    'filled','cancelled','expired')),
+            priority TEXT NOT NULL DEFAULT 'normal'
+                CHECK (priority IN ('low','normal','high','critical')),
+            requested_date TEXT NOT NULL,
+            needed_by TEXT,
+            closed_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (needed_by IS NULL OR needed_by >= requested_date),
+            CHECK ((status = 'waiting') = (quantity_filled = 0)
+                OR status IN ('cancelled','expired')),
+            CHECK (status != 'partially_filled'
+                OR (quantity_filled > 0
+                    AND quantity_filled < quantity_wanted)),
+            CHECK ((status = 'filled')
+                = (quantity_filled = quantity_wanted)),
+            CHECK ((status IN ('cancelled','expired'))
+                = (closed_reason != ''))
+        )
+        """,
+            """
+        CREATE TABLE stock_reservations (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            lot_id INTEGER NOT NULL REFERENCES seed_lots(id),
+            request_id INTEGER NOT NULL
+                REFERENCES distribution_requests(id),
+            quantity_reserved INTEGER NOT NULL
+                CHECK (quantity_reserved >= 1),
+            status TEXT NOT NULL DEFAULT 'held'
+                CHECK (status IN ('held','released','consumed',
+                    'expired')),
+            held_date TEXT NOT NULL,
+            expires_date TEXT NOT NULL,
+            reason TEXT NOT NULL,
+            closed_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (expires_date > held_date),
+            CHECK (status != 'held' OR closed_reason = '')
+        )
+        """,
+            "CREATE UNIQUE INDEX idx_backorders_open_line"
+            " ON backorders(request_id, accession_id)"
+            " WHERE status IN ('waiting','partially_filled')",
+            "CREATE INDEX idx_backorders_queue" " ON backorders(status, needed_by, requested_date)",
+            "CREATE INDEX idx_backorders_request" " ON backorders(request_id, status)",
+            "CREATE INDEX idx_backorders_accession" " ON backorders(accession_id, status)",
+            "CREATE UNIQUE INDEX idx_reservations_live_hold"
+            " ON stock_reservations(lot_id, request_id)"
+            " WHERE status = 'held'",
+            "CREATE INDEX idx_reservations_lot" " ON stock_reservations(lot_id, status)",
+            "CREATE INDEX idx_reservations_request" " ON stock_reservations(request_id, status)",
+            "CREATE INDEX idx_reservations_expiry" " ON stock_reservations(status, expires_date)",
+        ),
+    ),
 )

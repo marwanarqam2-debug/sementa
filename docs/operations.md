@@ -1050,3 +1050,49 @@ while rounds slip or cases stand open. `verify briefing ID`,
 `verify site-briefing ID`, `verify quality ID`, `verify
 preview-plan ID --sample-size N`, and `verify preview-complete
 ID` read rounds and sites before commitments are recorded.
+
+## Fulfilment
+
+`fulfilment shortfall --request-id ID --accession-id ID
+--quantity-wanted N` states the unpromised gap on one request
+line, and `fulfilment allocation-shortfall --accession-id ID
+--quantity-seeds N` states what today's orderable stock cannot
+cover (`--allow-untested` widens the pool). `fulfilment
+backorder-open --code CODE --request-id ID --accession-id ID
+--line-quantity N` opens a wait for exactly that shortfall
+(`--priority`, `--needed-by`, and `--notes` shape the promise);
+`fulfilment backorder-create --code CODE --request-id ID
+--accession-id ID --quantity-wanted N` opens one directly
+(`--requested-date` backdates honestly). One open wait per
+request line is enforced. `fulfilment fill ID --lot-id ID
+--quantity-seeds N` fills from a live lot of the accession,
+passing seed-health blockers and the viability floor
+(`--waiver-reason` excuses viability only, on record); fills
+merge into distribution items, allocating before approval and
+deducting after it. `fulfilment cancel ID --reason TEXT` closes
+a remainder with its reason kept. `fulfilment queue` lists open
+waits needed-by then age (`--limit` caps the page); `fulfilment
+overdue`, `fulfilment ageing`, `fulfilment rates`, `fulfilment
+demand`, `fulfilment recipients`, and `fulfilment cohorts`
+audit broken dates, stale remainders, promise-keeping by
+recipient and cohort, and demand beside orderable seed, while
+`fulfilment request ID` reads one request's items, waits, and
+holds together. `fulfilment reserve --code CODE --lot-id ID
+--request-id ID --quantity-seeds N --reason TEXT` fences lot
+seed for one request against free seed (`--held-date` and
+`--expires-date` set the window, `--notes` carry detail); the
+holder is never blocked by its own hold. `fulfilment release
+ID` returns held seed to the pool (`--reason` teaches sizing),
+`fulfilment consume ID` closes a hold as its seed ships, and
+`fulfilment consume-request ID` consumes every live hold on a
+request at dispatch. `fulfilment pressure`, `fulfilment
+expiring`, and `fulfilment lot ID` read held beside free seed;
+`fulfilment sweep` expires lapsed holds and overdue waits, and
+`fulfilment preview-sweep` names what it would close first.
+`fulfilment overdue`, `fulfilment expiring`, and `fulfilment
+dashboard` exit 1 while promises need a curator. `fulfilment
+briefing`, `fulfilment request-briefing ID`, `fulfilment quality
+ID`, `fulfilment portfolio-quality`, `fulfilment preview-fill ID
+--lot-id ID --quantity-seeds N`, and `fulfilment preview-reserve
+--lot-id ID --quantity-seeds N` read waits and rehearse moves
+before recording them.
