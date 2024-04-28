@@ -117,6 +117,18 @@ __all__ = [
     "ORCHARD_PURPOSES",
     "ORCHARD_TREE_HEALTH_STATUSES",
     "ORCHARD_UNTESTED_HARVEST_DAYS",
+    "PACKAGING_CONTAINER_TYPES",
+    "PACKAGING_INSPECTION_ACTIONS",
+    "PACKAGING_INSPECTION_INTERVAL_DAYS",
+    "PACKAGING_LIVE_PACKET_STATUSES",
+    "PACKAGING_MAX_SEAL_MOISTURE_PERCENT",
+    "PACKAGING_OPEN_STALE_DAYS",
+    "PACKAGING_PACKET_STATUSES",
+    "PACKAGING_PACKET_TRANSITIONS",
+    "PACKAGING_SEALED_PACKET_STATUSES",
+    "PACKAGING_SEAL_CONDITIONS",
+    "PACKAGING_SEAL_METHODS",
+    "PACKAGING_WEIGHT_DRIFT_PERCENT",
     "POPULATION_STATUSES",
     "PROCESSING_STATUSES",
     "PROCESSING_STEPS",
@@ -895,3 +907,90 @@ FULFILMENT_EXPIRY_WARNING_DAYS = 7
 # either regeneration should have produced seed by now or the
 # requester deserves a conversation about substitutes.
 FULFILMENT_STALE_DAYS = 90
+
+# Seed packaging and container sealing: the physical packets a lot
+# is subdivided into. A lot states how much seed exists; packets
+# state where that seed actually sits, in what, and whether the
+# seal that was supposed to keep chamber air out is still doing
+# its job. Packet quantities subdivide the lot quantity -- they
+# never deduct from it -- so the live packets of a lot may sum to
+# at most the lot quantity, and the remainder is seed still loose
+# or not yet packeted. Container words here are deliberately not
+# the lot-level CONTAINER_TYPES: a lot's container is a coarse
+# storage note (foil_pouch, can), while a packet is one sealed
+# unit whose closure can be inspected, so the vocabularies differ
+# on purpose and must not be merged for tidiness.
+PACKAGING_CONTAINER_TYPES = (
+    "foil_packet",
+    "glass_jar",
+    "plastic_tub",
+    "paper_envelope",
+    "vial",
+)
+# How the closure was made. The method matters at inspection time:
+# a heat seal fails by channel leaks along the seam, a crimp by
+# loosening, cap torque by gasket creep, adhesive by embrittlement
+# in the cold, wax by cracking when knocked. Recording the method
+# lets a compromised-seal cluster point at a sealer setting or a
+# consumable batch instead of at "packaging" in general.
+PACKAGING_SEAL_METHODS = ("heat_seal", "crimp", "cap_torque", "adhesive", "wax")
+# Packet lifecycle. "sealed" is only ever the first seal: once a
+# packet has been opened and closed again it is "resealed" for
+# life, because a reseal is bench work on seed that has breathed
+# room air and the register should never pretend otherwise.
+# "quarantined" is a protective hold for a suspect seal, not a
+# verdict; it leaves only by resealing after inspection or by
+# discard with a reason. An opened packet cannot be quarantined
+# -- its seal is already broken by hand, so there is nothing left
+# to protect; it is resealed or discarded.
+PACKAGING_PACKET_STATUSES = ("sealed", "opened", "resealed", "quarantined", "discarded")
+PACKAGING_PACKET_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "sealed": ("opened", "quarantined", "discarded"),
+    "opened": ("resealed", "discarded"),
+    "resealed": ("opened", "quarantined", "discarded"),
+    "quarantined": ("resealed", "discarded"),
+    "discarded": (),
+}
+# The statuses whose seed still counts against the lot quantity.
+# Discarded packets free their share of the lot total, because
+# their seed has left the collection and the space in the
+# arithmetic belongs to whatever replaces it.
+PACKAGING_LIVE_PACKET_STATUSES = ("sealed", "opened", "resealed", "quarantined")
+# The statuses where a seal is expected to be holding chamber air
+# out right now; inspection-due and seal-age reports read these.
+PACKAGING_SEALED_PACKET_STATUSES = ("sealed", "resealed")
+# What an inspector found the closure doing. "compromised" means
+# the barrier is doubtful (pinched seam, loose cap, cracked wax)
+# but seed has not obviously exchanged air for long; "failed"
+# means it plainly has. Both quarantine a sealed packet on the
+# spot -- the distinction is kept for the reseal-versus-discard
+# decision and for spotting a failing sealer early.
+PACKAGING_SEAL_CONDITIONS = ("intact", "compromised", "failed")
+# What the inspector decided. "reseal" and "relabel" are recorded
+# intent: the work happens at the bench and is recorded by its
+# own command when done. "quarantine" and "discard" act at once,
+# because leaving a suspect packet in circulation while paperwork
+# catches up is how one bad seal becomes a shelf of them.
+PACKAGING_INSPECTION_ACTIONS = ("none", "reseal", "relabel", "quarantine", "discard")
+# Orthodox seed sealed above roughly this moisture content keeps
+# respiring and ageing inside its own packet however good the
+# chamber is; the seal then preserves the problem instead of the
+# seed. Sealing wetter than this needs a recorded waiver (a
+# recalcitrant accession, a rescue packet sealed in the field),
+# never a silent exception.
+PACKAGING_MAX_SEAL_MOISTURE_PERCENT = 8.0
+# A sealed packet is looked at at least this often even when
+# nothing is suspected: seams creep, labels fade, and a packet
+# nobody has touched in years is a packet whose loss would be
+# discovered by the person who needed the seed.
+PACKAGING_INSPECTION_INTERVAL_DAYS = 365
+# Packet weight is a cheap leak detector: a sealed packet gaining
+# or losing more than this share of its recorded weight between
+# inspections has exchanged something with the room, or the label
+# and the packet have parted company. Either way it gets opened
+# and counted rather than argued about.
+PACKAGING_WEIGHT_DRIFT_PERCENT = 2.0
+# An opened packet left unresealed longer than this is bench
+# clutter, not work in progress; quality grading docks it and the
+# briefing names it, because open seed equilibrates to room air.
+PACKAGING_OPEN_STALE_DAYS = 30

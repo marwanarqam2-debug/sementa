@@ -108,6 +108,8 @@ KNOWN_TABLES: frozenset[str] = frozenset(
         "discrepancy_cases",
         "backorders",
         "stock_reservations",
+        "seed_packets",
+        "packet_inspections",
     }
 )
 
