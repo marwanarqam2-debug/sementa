@@ -140,43 +140,45 @@ def site_quality(
     """Audit-readiness grade for one site's verification hygiene."""
     briefing = site_briefing(store, partner_site_id, today=today)
     coverage = cast("dict[str, object]", briefing["coverage"])
-    score = 100.0
-    findings: list[str] = []
+    grade = guidance.Deductions()
     eligible = int(str(coverage["eligible_deposits"]))
-    if eligible == 0:
-        score -= 40.0
-        findings.append("site holds no eligible deposits to verify")
     percent = coverage["coverage_percent"]
-    if percent is not None and float(str(percent)) < 100.0:
-        shortfall = 100.0 - float(str(percent))
-        score -= round(shortfall * 0.4, 1)
-        findings.append(f"verification coverage is {percent}% inside the interval")
     never = cast("list[str]", coverage["never_confirmed"])
-    if never:
-        score -= min(20.0, 4.0 * len(never))
-        findings.append(f"{len(never)} deposit(s) never confirmed since storage")
     overdue = cast("list[dict[str, object]]", briefing["overdue_rounds"])
-    if overdue:
-        score -= min(15.0, 5.0 * len(overdue))
-        findings.append(f"{len(overdue)} round(s) overdue at this site")
+    grade.deduct(40.0, "site holds no eligible deposits to verify", when=eligible == 0)
+    grade.deduct(
+        round((100.0 - float(str(percent))) * 0.4, 1) if percent is not None else 0.0,
+        f"verification coverage is {percent}% inside the interval",
+        when=percent is not None and float(str(percent)) < 100.0,
+    )
+    grade.deduct(
+        min(20.0, 4.0 * len(never)),
+        f"{len(never)} deposit(s) never confirmed since storage",
+        when=bool(never),
+    )
+    grade.deduct(
+        min(15.0, 5.0 * len(overdue)),
+        f"{len(overdue)} round(s) overdue at this site",
+        when=bool(overdue),
+    )
     for row in cast("list[dict[str, object]]", briefing["open_cases"]):
         age = int(str(row["age_days"]))
-        if row["severity"] == "critical":
-            score -= 15.0 if age > 30 else 10.0
-            findings.append(f"critical case on {row['deposit_code']} open {age} day(s)")
-        elif row["severity"] == "major" and age > 90:
-            score -= 5.0
-            findings.append(f"major case on {row['deposit_code']} ageing past 90 days")
-    if coverage["agreement_status"] != "signed":
-        score -= 10.0
-        findings.append(f"site agreement is {coverage['agreement_status']}, not signed")
-    return guidance.quality_payload(
-        "site_code",
-        str(coverage["site_code"]),
-        score,
-        findings,
-        coverage_percent=percent,
+        grade.deduct(
+            15.0 if age > 30 else 10.0,
+            f"critical case on {row['deposit_code']} open {age} day(s)",
+            when=row["severity"] == "critical",
+        )
+        grade.deduct(
+            5.0,
+            f"major case on {row['deposit_code']} ageing past 90 days",
+            when=row["severity"] == "major" and age > 90,
+        )
+    grade.deduct(
+        10.0,
+        f"site agreement is {coverage['agreement_status']}, not signed",
+        when=coverage["agreement_status"] != "signed",
     )
+    return grade.payload("site_code", str(coverage["site_code"]), coverage_percent=percent)
 
 
 def portfolio_quality(

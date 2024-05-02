@@ -166,3 +166,40 @@ def portfolio(
     """
     rows = [quality(store, record.id, today=today) for record in records]
     return worst_first(rows)
+
+
+class Deductions:
+    """One quality grade's deduction ladder, stated as data rows.
+
+    Every quality module used to restate the same three-line step
+    per finding -- test, subtract, append -- so a grade with six
+    findings carried eighteen lines of plumbing around six
+    decisions. Here each decision is one ``deduct`` row: points,
+    the finding wording, and the condition that earns it. The
+    score starts at 100 unless the domain starts from evidence
+    (interchange starts from mean completeness); ``note`` records
+    a finding that costs nothing, and ``payload`` renders through
+    quality_payload so clamping and grade bands stay shared.
+    Finding strings are built eagerly by the caller, so rows must
+    only name values already computed -- which is also what keeps
+    each deduction's evidence visible beside its points.
+    """
+
+    def __init__(self, start: float = 100.0) -> None:
+        self.score = start
+        self.findings: list[str] = []
+
+    def deduct(self, points: float, finding: str, *, when: bool = True) -> None:
+        """Subtract points and record the finding, when it applies."""
+        if when:
+            self.score -= points
+            self.findings.append(finding)
+
+    def note(self, finding: str, *, when: bool = True) -> None:
+        """Record a finding that carries no deduction."""
+        if when:
+            self.findings.append(finding)
+
+    def payload(self, code_key: str, code: str, **extra: object) -> dict[str, object]:
+        """The shared quality payload for this ladder."""
+        return quality_payload(code_key, code, self.score, self.findings, **extra)

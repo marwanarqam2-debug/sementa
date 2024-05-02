@@ -119,37 +119,45 @@ def block_quality(
     adequacy = crossing_reports.parent_adequacy(store, block_id)
     synchrony = crossing_reports.flowering_synchrony(store, block_id)
     totals = crossing_events.seed_set_totals(store, block_id)
-    findings: list[str] = []
-    score = 100.0
+    grade = guidance.Deductions()
     shortfall = int(str(adequacy["shortfall_vs_minimum"]))
-    if shortfall and not block.waiver_reason:
-        score -= min(35.0, 5.0 + shortfall)
-        findings.append(f"{shortfall} parent plants below the mating-system floor")
-    if synchrony["parents_without_window"]:
-        missing = synchrony["parents_without_window"]
-        missing = cast(list[str], missing)
-        score -= min(20.0, 5.0 * len(missing))
-        findings.append(f"no flowering window for {', '.join(missing)}")
-    if block.status in ("isolated", "pollinating") and not synchrony["synchrony_possible"]:
-        score -= 25.0
-        findings.append("no mother/father pair shares a flowering day")
-    if block.isolation_method == "cage" and not block.pollinator:
-        score -= 10.0
-        findings.append("cage block with no pollinator named")
-    if block.status in ("harvested", "closed") and not totals["flowers_assessed"]:
-        score -= 20.0
-        findings.append("harvested with no seed-set assessment")
+    missing = cast(list[str], synchrony["parents_without_window"])
+    grade.deduct(
+        min(35.0, 5.0 + shortfall),
+        f"{shortfall} parent plants below the mating-system floor",
+        when=bool(shortfall and not block.waiver_reason),
+    )
+    grade.deduct(
+        min(20.0, 5.0 * len(missing)),
+        f"no flowering window for {', '.join(missing)}",
+        when=bool(missing),
+    )
+    grade.deduct(
+        25.0,
+        "no mother/father pair shares a flowering day",
+        when=block.status in ("isolated", "pollinating") and not synchrony["synchrony_possible"],
+    )
+    grade.deduct(
+        10.0,
+        "cage block with no pollinator named",
+        when=block.isolation_method == "cage" and not block.pollinator,
+    )
+    grade.deduct(
+        20.0,
+        "harvested with no seed-set assessment",
+        when=block.status in ("harvested", "closed") and not totals["flowers_assessed"],
+    )
     attention = [
         row
         for row in crossing_reports.attention_list(store, today=day)
         if row["block_id"] == block_id and row["severity"] == "high"
     ]
-    if attention:
-        score -= min(20.0, 10.0 * len(attention))
-        findings.append(f"{len(attention)} high-severity attention item(s) open")
-    return guidance.quality_payload(
-        "block_code", block.code, score, findings, block_status=block.status
+    grade.deduct(
+        min(20.0, 10.0 * len(attention)),
+        f"{len(attention)} high-severity attention item(s) open",
+        when=bool(attention),
     )
+    return grade.payload("block_code", block.code, block_status=block.status)
 
 
 def portfolio_quality(

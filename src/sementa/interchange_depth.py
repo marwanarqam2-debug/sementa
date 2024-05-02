@@ -155,46 +155,47 @@ def package_quality(
     """
     package = interchange.get_package(store, package_id)
     summary = interchange_reports.package_summary(store, package_id)
-    findings: list[str] = []
     mean = summary["mean_completeness"]
-    score = float(str(mean)) if mean is not None else 0.0
-    if not summary["records"]:
-        findings.append("no records loaded")
+    grade = guidance.Deductions(float(str(mean)) if mean is not None else 0.0)
     by_status = typing.cast(dict[str, object], summary["records_by_status"])
-    if by_status["unchecked"]:
-        score -= min(20.0, int(str(by_status["unchecked"])) * 2.0)
-        findings.append(f"{by_status['unchecked']} record(s) never validated")
-    if by_status["error"]:
-        findings.append(f"{by_status['error']} record(s) with error verdicts")
     open_issues = typing.cast(dict[str, object], summary["open_issues"])
-    if open_issues["error"]:
-        score -= min(30.0, int(str(open_issues["error"])) * 10.0)
-        findings.append(f"{open_issues['error']} open error issue(s)")
-    if open_issues["warning"]:
-        score -= min(10.0, int(str(open_issues["warning"])) * 2.0)
-        findings.append(f"{open_issues['warning']} open warning issue(s)")
-    if summary["records"] and not summary["count_matches"]:
-        score -= 15.0
-        findings.append("declared record_count does not match records loaded")
-    if package.status != "draft" and not package.checksum:
-        score -= 10.0
-        findings.append("no checksum binding the exchanged bytes")
-    if not package.contact:
-        score -= 5.0
-        findings.append("no named contact for the partner exchange")
-    score = round(max(0.0, min(100.0, score)), 1)
-    if not findings:
-        findings.append("no audit hygiene findings")
-    return {
-        "package_code": package.code,
-        "partner_name": package.partner_name,
-        "direction": package.direction,
-        "status": package.status,
-        "score": score,
-        "grade": guidance.audit_grade(score),
-        "mean_completeness": mean,
-        "findings": findings,
-    }
+    grade.note("no records loaded", when=not summary["records"])
+    grade.deduct(
+        min(20.0, int(str(by_status["unchecked"])) * 2.0),
+        f"{by_status['unchecked']} record(s) never validated",
+        when=bool(by_status["unchecked"]),
+    )
+    grade.note(f"{by_status['error']} record(s) with error verdicts", when=bool(by_status["error"]))
+    grade.deduct(
+        min(30.0, int(str(open_issues["error"])) * 10.0),
+        f"{open_issues['error']} open error issue(s)",
+        when=bool(open_issues["error"]),
+    )
+    grade.deduct(
+        min(10.0, int(str(open_issues["warning"])) * 2.0),
+        f"{open_issues['warning']} open warning issue(s)",
+        when=bool(open_issues["warning"]),
+    )
+    grade.deduct(
+        15.0,
+        "declared record_count does not match records loaded",
+        when=bool(summary["records"] and not summary["count_matches"]),
+    )
+    grade.deduct(
+        10.0,
+        "no checksum binding the exchanged bytes",
+        when=package.status != "draft" and not package.checksum,
+    )
+    grade.deduct(5.0, "no named contact for the partner exchange", when=not package.contact)
+    grade.score = min(100.0, grade.score)
+    return grade.payload(
+        "package_code",
+        package.code,
+        partner_name=package.partner_name,
+        direction=package.direction,
+        status=package.status,
+        mean_completeness=mean,
+    )
 
 
 def portfolio_quality(

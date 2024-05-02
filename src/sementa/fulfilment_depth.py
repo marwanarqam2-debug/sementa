@@ -219,36 +219,44 @@ def wait_quality(
     """Audit-readiness grade for one open wait, with reasons."""
     as_of = validation.resolve_today(today)
     backorder = fulfilment.get_backorder(store, backorder_id)
-    score = 100.0
-    findings: list[str] = []
+    grade = guidance.Deductions()
     age = (as_of - backorder.requested_date).days
     if not backorder.is_open:
-        return guidance.quality_payload(
-            "backorder_code", backorder.code, score, findings, status=backorder.status
-        )
-    if backorder.needed_by is None:
-        score -= 15.0
-        findings.append("no needed-by date; the wait cannot be overdue, so it drifts")
-    elif backorder.needed_by < as_of:
-        score -= 30.0
-        findings.append(f"needed-by {backorder.needed_by} passed unswept")
-    if age > declarations.FULFILMENT_STALE_DAYS and backorder.quantity_filled == 0:
-        score -= 25.0
-        findings.append(f"{age} days waiting with no fill at all")
-    elif age > declarations.FULFILMENT_STALE_DAYS:
-        score -= 10.0
-        findings.append(f"remainder ageing at {age} days despite partial fills")
-    if backorder.priority == "critical" and backorder.quantity_filled == 0:
-        score -= 15.0
-        findings.append("critical priority with nothing filled")
-    if not backorder.notes:
-        score -= 5.0
-        findings.append("no notes; substitutes and update promises unrecorded")
-    return guidance.quality_payload(
+        return grade.payload("backorder_code", backorder.code, status=backorder.status)
+    stale = age > declarations.FULFILMENT_STALE_DAYS
+    grade.deduct(
+        15.0,
+        "no needed-by date; the wait cannot be overdue, so it drifts",
+        when=backorder.needed_by is None,
+    )
+    grade.deduct(
+        30.0,
+        f"needed-by {backorder.needed_by} passed unswept",
+        when=backorder.needed_by is not None and backorder.needed_by < as_of,
+    )
+    grade.deduct(
+        25.0,
+        f"{age} days waiting with no fill at all",
+        when=stale and backorder.quantity_filled == 0,
+    )
+    grade.deduct(
+        10.0,
+        f"remainder ageing at {age} days despite partial fills",
+        when=stale and backorder.quantity_filled > 0,
+    )
+    grade.deduct(
+        15.0,
+        "critical priority with nothing filled",
+        when=backorder.priority == "critical" and backorder.quantity_filled == 0,
+    )
+    grade.deduct(
+        5.0,
+        "no notes; substitutes and update promises unrecorded",
+        when=not backorder.notes,
+    )
+    return grade.payload(
         "backorder_code",
         backorder.code,
-        score,
-        findings,
         status=backorder.status,
         age_days=age,
         remaining_seeds=backorder.remaining_seeds,

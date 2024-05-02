@@ -32,18 +32,19 @@ def node_quality(
     node = federation.get_node(store, node_id)
     as_of = validation.resolve_today(today)
     summary = federation_reports.node_summary(store, node_id, today=as_of)
-    score = 100.0
-    findings: list[str] = []
-    if summary["stale"]:
-        score -= 30.0
-        findings.append("active node is stale or never heard from")
+    grade = guidance.Deductions()
     unresolved = int(str(summary["unresolved_conflicts"]))
-    if unresolved:
-        score -= min(25.0, 5.0 * unresolved)
-        findings.append(f"{unresolved} unresolved conflict(s) block application")
-    if summary["schema_ahead"]:
-        score -= 20.0
-        findings.append("node schema ahead of local; packages may be refused")
+    grade.deduct(30.0, "active node is stale or never heard from", when=bool(summary["stale"]))
+    grade.deduct(
+        min(25.0, 5.0 * unresolved),
+        f"{unresolved} unresolved conflict(s) block application",
+        when=bool(unresolved),
+    )
+    grade.deduct(
+        20.0,
+        "node schema ahead of local; packages may be refused",
+        when=bool(summary["schema_ahead"]),
+    )
     packages = federation.list_packages(store, node_id=node_id, limit=10000)
     stuck = [
         row
@@ -51,16 +52,18 @@ def node_quality(
         if row.status in {"prepared", "sent"}
         and (as_of - row.prepared_date).days > declarations.FEDERATION_APPLY_STALE_DAYS
     ]
-    if stuck:
-        score -= min(15.0, 5.0 * len(stuck))
-        findings.append(f"{len(stuck)} package(s) in flight past threshold")
     failed = [row for row in packages if row.status in {"failed", "rejected"}]
-    if failed:
-        score -= min(10.0, 2.0 * len(failed))
-        findings.append(f"{len(failed)} failed or rejected package(s) on record")
-    return guidance.quality_payload(
-        "node_code", node.code, score, findings, packages_checked=len(packages)
+    grade.deduct(
+        min(15.0, 5.0 * len(stuck)),
+        f"{len(stuck)} package(s) in flight past threshold",
+        when=bool(stuck),
     )
+    grade.deduct(
+        min(10.0, 2.0 * len(failed)),
+        f"{len(failed)} failed or rejected package(s) on record",
+        when=bool(failed),
+    )
+    return grade.payload("node_code", node.code, packages_checked=len(packages))
 
 
 def portfolio_quality(

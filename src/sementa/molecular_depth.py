@@ -261,32 +261,33 @@ def panel_quality(
     panel = molecular.get_panel(store, panel_id)
     summary = molecular.panel_summary(store, panel_id)
     diversity = molecular_reports.panel_diversity(store, panel_id)
-    score = 100.0
-    findings: list[str] = []
-    if panel.status == "draft":
-        score -= 20.0
-        findings.append("panel still in draft")
+    grade = guidance.Deductions()
     samples = int(str(summary["samples"]))
-    if samples == 0:
-        score -= 30.0
-        findings.append("no samples taken on this panel")
     by_status = cast("dict[str, int]", summary["samples_by_status"])
     failed = by_status.get("failed", 0)
-    if samples and failed / samples > 0.25:
-        score -= 15.0
-        findings.append(f"{failed} of {samples} samples failed")
-    if samples and int(str(diversity["informative_loci"])) == 0:
-        score -= 25.0
-        findings.append("no informative loci observed")
+    grade.deduct(20.0, "panel still in draft", when=panel.status == "draft")
+    grade.deduct(30.0, "no samples taken on this panel", when=samples == 0)
+    grade.deduct(
+        15.0,
+        f"{failed} of {samples} samples failed",
+        when=bool(samples and failed / samples > 0.25),
+    )
+    grade.deduct(
+        25.0,
+        "no informative loci observed",
+        when=bool(samples and int(str(diversity["informative_loci"])) == 0),
+    )
     stalled = [
         row
         for row in molecular_reports.stalled_samples(store, today=today)
         if row["panel_code"] == panel.code
     ]
-    if stalled:
-        score -= min(15.0, 5.0 * len(stalled))
-        findings.append(f"{len(stalled)} sample(s) stalled before genotyping")
-    return guidance.quality_payload("panel_code", panel.code, score, findings)
+    grade.deduct(
+        min(15.0, 5.0 * len(stalled)),
+        f"{len(stalled)} sample(s) stalled before genotyping",
+        when=bool(stalled),
+    )
+    return grade.payload("panel_code", panel.code)
 
 
 def portfolio_quality(
