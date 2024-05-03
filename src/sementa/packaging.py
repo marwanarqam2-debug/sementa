@@ -256,6 +256,28 @@ def create_packet(
     return get_packet(store, packet_id)
 
 
+def _move_packet(
+    store: Store,
+    packet: SeedPacket,
+    target: str,
+    action: str,
+    detail: str,
+    extra: dict[str, object] | None = None,
+) -> None:
+    """One packet lifecycle move with its audit action named."""
+    store.transition_record(
+        "seed_packets",
+        packet,
+        target,
+        declarations.PACKAGING_PACKET_TRANSITIONS,
+        label="seed packet",
+        action=action,
+        entity="seed_packet",
+        detail=detail,
+        extra=extra or {},
+    )
+
+
 @transactional
 def open_packet(
     store: Store,
@@ -274,16 +296,13 @@ def open_packet(
     )
     validation.require_date_order("sealed_date", packet.sealed_date, "opened_date", opened)
     note = validation.optional_text("purpose", purpose, max_length=300)
-    store.transition_record(
-        "seed_packets",
+    _move_packet(
+        store,
         packet,
         "opened",
-        declarations.PACKAGING_PACKET_TRANSITIONS,
-        label="seed packet",
-        action="packaging.open",
-        entity="seed_packet",
-        detail=f"opened {opened.isoformat()}" + (f": {note}" if note else ""),
-        extra={"opened_date": opened.isoformat()},
+        "packaging.open",
+        f"opened {opened.isoformat()}" + (f": {note}" if note else ""),
+        {"opened_date": opened.isoformat()},
     )
     return get_packet(store, packet_id)
 
@@ -334,17 +353,14 @@ def reseal_packet(
     }
     if chamber_id is not None:
         extra["chamber_id"] = chamber_id
-    store.transition_record(
-        "seed_packets",
+    _move_packet(
+        store,
         packet,
         "resealed",
-        declarations.PACKAGING_PACKET_TRANSITIONS,
-        label="seed packet",
-        action="packaging.reseal",
-        entity="seed_packet",
-        detail=f"resealed {resealed.isoformat()} by {method}"
+        "packaging.reseal",
+        f"resealed {resealed.isoformat()} by {method}"
         + (f"; moisture waiver: {waiver}" if waiver and _over(moisture) else ""),
-        extra=extra,
+        extra,
     )
     return get_packet(store, packet_id)
 
@@ -354,15 +370,12 @@ def quarantine_packet(store: Store, packet_id: int, *, reason: str = "") -> Seed
     """Pull a sealed packet out of circulation pending a decision."""
     packet = get_packet(store, packet_id)
     note = validation.optional_text("reason", reason, max_length=300)
-    store.transition_record(
-        "seed_packets",
+    _move_packet(
+        store,
         packet,
         "quarantined",
-        declarations.PACKAGING_PACKET_TRANSITIONS,
-        label="seed packet",
-        action="packaging.quarantine",
-        entity="seed_packet",
-        detail=note or "quarantined without a stated reason",
+        "packaging.quarantine",
+        note or "quarantined without a stated reason",
     )
     return get_packet(store, packet_id)
 
@@ -372,17 +385,7 @@ def discard_packet(store: Store, packet_id: int, *, reason: str) -> SeedPacket:
     """End a packet's life with the reason kept on the row."""
     packet = get_packet(store, packet_id)
     closed = validation.require_reason(reason)
-    store.transition_record(
-        "seed_packets",
-        packet,
-        "discarded",
-        declarations.PACKAGING_PACKET_TRANSITIONS,
-        label="seed packet",
-        action="packaging.discard",
-        entity="seed_packet",
-        detail=closed,
-        extra={"closed_reason": closed},
-    )
+    _move_packet(store, packet, "discarded", "packaging.discard", closed, {"closed_reason": closed})
     return get_packet(store, packet_id)
 
 
@@ -446,29 +449,18 @@ def record_inspection(
     )
     bad_seal = seal_condition in ("compromised", "failed")
     if action == "discard":
-        store.transition_record(
-            "seed_packets",
-            packet,
-            "discarded",
-            declarations.PACKAGING_PACKET_TRANSITIONS,
-            label="seed packet",
-            action="packaging.discard",
-            entity="seed_packet",
-            detail=closed,
-            extra={"closed_reason": closed},
+        _move_packet(
+            store, packet, "discarded", "packaging.discard", closed, {"closed_reason": closed}
         )
     elif (action == "quarantine" or (bad_seal and packet.seal_expected)) and (
         packet.status != "quarantined"
     ):
-        store.transition_record(
-            "seed_packets",
+        _move_packet(
+            store,
             packet,
             "quarantined",
-            declarations.PACKAGING_PACKET_TRANSITIONS,
-            label="seed packet",
-            action="packaging.quarantine",
-            entity="seed_packet",
-            detail=f"inspection {inspection_id}: seal {seal_condition}",
+            "packaging.quarantine",
+            f"inspection {inspection_id}: seal {seal_condition}",
         )
     return get_inspection(store, inspection_id)
 

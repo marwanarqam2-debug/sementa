@@ -20,7 +20,7 @@ finite and the worst packet is where it belongs.
 """
 
 import datetime
-import typing
+from typing import cast
 
 from sementa import (
     declarations,
@@ -76,7 +76,7 @@ def lot_briefing(
     """One lot's shelf standing: coverage beside its worst packet."""
     as_of = validation.resolve_today(today)
     coverage = packaging_reports.lot_coverage(store, lot_id)
-    packet_rows = typing.cast(list[dict[str, object]], coverage["packets"])
+    packet_rows = cast("list[dict[str, object]]", coverage["packets"])
     grades = [
         packet_quality(store, int(str(packet["id"])), today=as_of)
         for packet in packet_rows
