@@ -203,3 +203,52 @@ class Deductions:
     def payload(self, code_key: str, code: str, **extra: object) -> dict[str, object]:
         """The shared quality payload for this ladder."""
         return quality_payload(code_key, code, self.score, self.findings, **extra)
+
+
+def timeline_event(when: object, event: str, detail: str) -> dict[str, object]:
+    """One dated history event: date, kind, and the human detail.
+
+    History modules (budget, catalogue, federation) each built
+    this dict five lines at a time per event; the shape is stated
+    once here so a timeline row reads the same in every register.
+    Dates arrive as date objects or ISO strings and render ISO.
+    """
+    rendered = when.isoformat() if hasattr(when, "isoformat") else str(when)
+    return {"date": rendered, "event": event, "detail": detail}
+
+
+def chronological(
+    events: list[dict[str, object]], *, stamp_key: str = "", stamp: str = ""
+) -> list[dict[str, object]]:
+    """Timeline events sorted by date then kind, optionally stamped.
+
+    Budget and federation timelines stamp every row with the
+    owning record's code so a merged printout stays attributable;
+    catalogue rows stand alone. Sorting and stamping live here so
+    no history module restates the key lambda.
+    """
+    events.sort(key=lambda row: (str(row["date"]), str(row["event"])))
+    if stamp_key:
+        for event in events:
+            event[stamp_key] = stamp
+    return events
+
+
+def yearly_counts(
+    *series: tuple[str, Iterable[int]],
+) -> list[dict[str, object]]:
+    """Per-year tallies for named series of years, oldest first.
+
+    Portfolio histories count several dated series into one
+    by-year table (grants started/closed, nodes/packages/
+    conflicts); the defaultdict scaffolding was restated per
+    domain. Each series is a field name and the years its records
+    fall in; years with no events in any series are absent, as
+    before, because a gap year is read from its absence.
+    """
+    by_year: dict[int, dict[str, int]] = {}
+    for field, years in series:
+        for year in years:
+            row = by_year.setdefault(year, {name: 0 for name, _ in series})
+            row[field] += 1
+    return [{"year": year, **by_year[year]} for year in sorted(by_year)]

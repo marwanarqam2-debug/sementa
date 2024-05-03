@@ -16,80 +16,72 @@ Reading the history:
 """
 
 import datetime
-from collections import defaultdict
 
-from sementa import budget, budget_reports, validation
+from sementa import budget, budget_reports, guidance, validation
 from sementa.store import Store
 
 
 def grant_timeline(store: Store, grant_id: int) -> list[dict[str, object]]:
     """Every dated event on one grant, chronological."""
     grant = budget.get_grant(store, grant_id)
-    events: list[dict[str, object]] = [
-        {
-            "date": grant.start_date.isoformat(),
-            "event": "period_start",
-            "detail": f"award {validation.format_money(grant.award_cents)} from {grant.funder}",
-        },
-        {
-            "date": grant.end_date.isoformat(),
-            "event": "period_end",
-            "detail": f"status {grant.status}",
-        },
+    events = [
+        guidance.timeline_event(
+            grant.start_date,
+            "period_start",
+            f"award {validation.format_money(grant.award_cents)} from {grant.funder}",
+        ),
+        guidance.timeline_event(grant.end_date, "period_end", f"status {grant.status}"),
     ]
     for deadline in budget.list_deadlines(store, grant_id):
+        submitted = (
+            f", submitted {deadline.submitted_date.isoformat()}" if deadline.submitted_date else ""
+        )
         events.append(
-            {
-                "date": deadline.due_date.isoformat(),
-                "event": f"report_{deadline.kind}",
-                "detail": deadline.status
-                + (
-                    f", submitted {deadline.submitted_date.isoformat()}"
-                    if deadline.submitted_date
-                    else ""
-                ),
-            }
+            guidance.timeline_event(
+                deadline.due_date, f"report_{deadline.kind}", deadline.status + submitted
+            )
         )
     for move in budget.list_reallocations(store, grant_id):
         events.append(
-            {
-                "date": move.moved_date.isoformat(),
-                "event": "reallocation",
-                "detail": f"{validation.format_money(move.amount_cents)} moved: {move.reason}",
-            }
+            guidance.timeline_event(
+                move.moved_date,
+                "reallocation",
+                f"{validation.format_money(move.amount_cents)} moved: {move.reason}",
+            )
         )
     if grant.closed_date is not None:
         events.append(
-            {
-                "date": grant.closed_date.isoformat(),
-                "event": grant.status,
-                "detail": grant.termination_reason or "books settled",
-            }
+            guidance.timeline_event(
+                grant.closed_date,
+                grant.status,
+                grant.termination_reason or "books settled",
+            )
         )
-    events.sort(key=lambda row: (str(row["date"]), str(row["event"])))
-    for event in events:
-        event["grant_code"] = grant.code
-    return events
+    return guidance.chronological(events, stamp_key="grant_code", stamp=grant.code)
 
 
 def portfolio_history(store: Store) -> dict[str, object]:
     """Grant portfolio by year: awards, closures, and live exposure."""
     grants = budget.list_grants(store, limit=10000)
-    by_year: dict[int, dict[str, int]] = defaultdict(
-        lambda: {"grants_started": 0, "award_cents": 0, "grants_closed": 0}
+    yearly = guidance.yearly_counts(
+        ("grants_started", [grant.start_date.year for grant in grants]),
+        (
+            "grants_closed",
+            [grant.closed_date.year for grant in grants if grant.closed_date is not None],
+        ),
     )
+    awards: dict[int, int] = {}
     for grant in grants:
-        by_year[grant.start_date.year]["grants_started"] += 1
-        by_year[grant.start_date.year]["award_cents"] += grant.award_cents
-        if grant.closed_date is not None:
-            by_year[grant.closed_date.year]["grants_closed"] += 1
+        awards[grant.start_date.year] = awards.get(grant.start_date.year, 0) + grant.award_cents
+    for row in yearly:
+        row["award_cents"] = awards.get(int(str(row["year"])), 0)
     live = [grant for grant in grants if grant.is_live]
     return {
         "total_grants": len(grants),
         "live_grants": len(live),
         "live_award_cents": sum(grant.award_cents for grant in live),
         "funders": sorted({grant.funder for grant in grants}),
-        "yearly": [{"year": year, **counts} for year, counts in sorted(by_year.items())],
+        "yearly": yearly,
     }
 
 
