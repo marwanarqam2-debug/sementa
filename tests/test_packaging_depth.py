@@ -62,7 +62,7 @@ def test_quality_quarantine_and_label(store: Store, seeded_ids: dict[str, int]) 
 
 def test_quality_opened_stale_and_discarded(store: Store, seeded_ids: dict[str, int]) -> None:
     packet_id = make_packet(store, seeded_ids)
-    packaging.open_packet(store, packet_id, opened_date="2026-04-01")
+    packaging.open_packet(store, packet_id, opened_date="2026-05-01")
     quality = packaging_depth.packet_quality(store, packet_id, today=TODAY)
     assert quality["score"] == 85.0  # opened stale 15
     packaging.discard_packet(store, packet_id, reason="seed exhausted")
