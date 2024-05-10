@@ -1096,3 +1096,39 @@ ID`, `fulfilment portfolio-quality`, `fulfilment preview-fill ID
 --lot-id ID --quantity-seeds N`, and `fulfilment preview-reserve
 --lot-id ID --quantity-seeds N` read waits and rehearse moves
 before recording them.
+
+## Packaging
+
+`packaging create --code CODE --lot-id ID --quantity-seeds N`
+seals one packet from a live lot (`--container-type`,
+`--seal-method`, `--chamber-id`, `--sealed-date`,
+`--moisture-percent`, `--position-label` refine it). Packet
+quantities subdivide the lot total and never deduct from it;
+live packets may not sum past the lot quantity. Sealing above
+8% moisture is refused unless `--waiver-reason TEXT` records
+why, and unmeasured moisture stays absent rather than zero.
+`packaging list`, `packaging show ID`, `packaging open ID`
+(`--purpose` recorded), `packaging reseal ID` (moisture
+re-measured or cleared, never carried forward),
+`packaging quarantine ID`, and `packaging discard ID --reason
+TEXT` work the lifecycle; a resealed packet keeps that status
+and its opened date as history. `packaging inspect ID
+--inspector NAME` records seal condition, label legibility,
+and weight; a compromised or failed seal quarantines a sealed
+packet in the same transaction, while reseal/relabel actions
+record intent for bench work. `packaging coverage` and
+`packaging lot ID` compare packaged against loose seed per lot
+(over-packaged lots named first), `packaging census` counts
+live packets per chamber including unassigned, `packaging mix`
+shows containers and seal methods with trouble rates, and
+`packaging seal-age` bands closure ages. `packaging due`,
+`packaging compromised`, `packaging moisture`, `packaging
+drift`, and `packaging dashboard` exit 1 while inspection,
+seal-verdict, moisture-risk, or weight-drift findings stand.
+`packaging outcomes` aggregates what inspections have been
+finding (condition and action tallies, label failures, bad-seal
+share). `packaging briefing`, `packaging lot-briefing ID`,
+`packaging quality ID`, `packaging portfolio`, `packaging preview-pack`, `packaging preview-open`,
+`packaging checklist PHASE`, `packaging glossary`, `packaging
+faq`, and `packaging methods` grade packets and rehearse
+sealing and opening before hands touch film.
