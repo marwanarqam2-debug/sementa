@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.47.0] - 2023-12-23
+
+### Added
+
+- Packaging (migration 40): seed packets subdividing lot quantities across five container types and five seal methods, moisture-ceiling gate with audited waivers, open/reseal/quarantine/discard lifecycle keeping opened-date history, packet inspections that quarantine bad seals in the same transaction, coverage/census/container-mix/seal-age reports, inspection-due, compromised-seal, moisture-risk, and weight-drift queues, shelf briefing, packet quality grading, sealing and opening previews, and bench guidance (8 checklists, glossary, FAQ).
+
+### Changed
+
+- Quality deduction ladders in ten depth/quality modules unified behind guidance.Deductions; budget/catalogue/federation timelines and yearly portfolio counts share guidance timeline builders; packet transitions share one helper. Safety-verification, crossing, fulfilment, and interchange test suites split into reporting files importing shared helpers.
+
 ## [0.46.0] - 2023-12-23
 
 ### Added
