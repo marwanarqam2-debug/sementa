@@ -29,22 +29,21 @@ def edition_quality(
     day = validation.resolve_today(today)
     completeness = catalogue_reports.completeness(store, edition_id)
     summary = catalogue.edition_summary(store, edition_id)
-    findings: list[str] = []
-    score = 100.0
+    grade = guidance.Deductions()
     undecided = int(str(completeness["undecided"]))
-    if undecided:
-        score -= min(40.0, undecided * 2.0)
-        findings.append(f"{undecided} active accessions undecided")
-    if int(str(summary["included"])) == 0:
-        score -= 30.0
-        findings.append("no included entries")
-    if edition.embargoed_on(day) and edition.status == "published":
-        score -= 10.0
-        findings.append("published under embargo; release blocked")
-    if not edition.editor:
-        score -= 5.0
-        findings.append("no named editor")
-    return guidance.quality_payload("edition_code", edition.code, score, findings)
+    grade.deduct(
+        min(40.0, undecided * 2.0),
+        f"{undecided} active accessions undecided",
+        when=bool(undecided),
+    )
+    grade.deduct(30.0, "no included entries", when=int(str(summary["included"])) == 0)
+    grade.deduct(
+        10.0,
+        "published under embargo; release blocked",
+        when=edition.embargoed_on(day) and edition.status == "published",
+    )
+    grade.deduct(5.0, "no named editor", when=not edition.editor)
+    return grade.payload("edition_code", edition.code)
 
 
 def portfolio_quality(

@@ -213,6 +213,11 @@ sementa --db collection.db --actor CUR-1 operator summary
   through seed-health and viability gates, stock reservations
   fencing free seed while paperwork settles, and an expiry sweep
   closing lapsed holds and overdue waits with reasons kept.
+- Packaging: packets subdivide lot quantities without deducting
+  from them; sealing over the moisture ceiling needs a recorded
+  waiver, compromised seals quarantine on inspection, and
+  coverage, inspection-due, moisture-risk, and weight-drift
+  reports keep the shelf honest.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

@@ -103,61 +103,64 @@ def block_quality(
     block = orchard.get_block(store, block_id)
     summary = orchard_reports.block_summary(store, block_id, today=day)
     living = int(str(summary["living_trees"]))
-    findings: list[str] = []
-    score = 100.0
+    grade = guidance.Deductions()
     floor = declarations.ORCHARD_ISOLATION_FLOOR_M
-    if block.status in ("planted", "bearing") and (
-        block.isolation_distance_m is None or block.isolation_distance_m < floor
-    ):
-        score -= 20.0 if block.status == "bearing" else 10.0
-        findings.append("isolation missing or inside the floor")
     occupancy = summary["occupancy_percent"]
-    if block.status in ("planted", "bearing") and occupancy is not None:
-        if float(str(occupancy)) < declarations.ORCHARD_LOW_OCCUPANCY_PERCENT:
-            score -= 20.0
-            findings.append(f"occupancy {occupancy}% under the floor")
-        elif float(str(occupancy)) < 75.0:
-            score -= 10.0
-            findings.append(f"occupancy {occupancy}% thinning")
     health = cast(dict[str, int], summary["health_counts"])
     unwell = sum(health.get(key, 0) for key in ("diseased", "dead", "missing"))
-    if living and unwell:
-        share = 100.0 * unwell / living
-        score -= 15.0 if share > 10.0 else 5.0
-        findings.append(f"{unwell} unwell tree(s) standing ({share:.1f}%)")
-    if not block.manager:
-        score -= 5.0
-        findings.append("no named manager")
+    share = 100.0 * unwell / living if living else 0.0
+    standing = block.status in ("planted", "bearing")
+    grade.deduct(
+        20.0 if block.status == "bearing" else 10.0,
+        "isolation missing or inside the floor",
+        when=standing
+        and (block.isolation_distance_m is None or block.isolation_distance_m < floor),
+    )
+    grade.deduct(
+        20.0,
+        f"occupancy {occupancy}% under the floor",
+        when=standing
+        and occupancy is not None
+        and float(str(occupancy)) < declarations.ORCHARD_LOW_OCCUPANCY_PERCENT,
+    )
+    grade.deduct(
+        10.0,
+        f"occupancy {occupancy}% thinning",
+        when=standing
+        and occupancy is not None
+        and declarations.ORCHARD_LOW_OCCUPANCY_PERCENT <= float(str(occupancy)) < 75.0,
+    )
+    grade.deduct(
+        15.0 if share > 10.0 else 5.0,
+        f"{unwell} unwell tree(s) standing ({share:.1f}%)",
+        when=bool(living and unwell),
+    )
+    grade.deduct(5.0, "no named manager", when=not block.manager)
     cutoff = day - datetime.timedelta(days=declarations.ORCHARD_UNTESTED_HARVEST_DAYS)
     stale = store.count(
         "orchard_harvests",
         "block_id = ? AND status = 'recorded' AND harvest_date < ?",
         (block_id, cutoff.isoformat()),
     )
-    if stale:
-        score -= min(20.0, stale * 10.0)
-        findings.append(f"{stale} stale untested harvest(s)")
-    if (
-        block.status == "bearing"
+    grade.deduct(
+        min(20.0, stale * 10.0),
+        f"{stale} stale untested harvest(s)",
+        when=bool(stale),
+    )
+    grade.deduct(
+        10.0,
+        "bearing two seasons with nothing banked",
+        when=block.status == "bearing"
         and block.first_bearing_year is not None
         and day.year - block.first_bearing_year >= 2
-        and not float(str(summary["banked_kg"]))
-    ):
-        score -= 10.0
-        findings.append("bearing two seasons with nothing banked")
-    if block.status == "planned" and block.planting_year < day.year:
-        score -= 10.0
-        findings.append("past its planting year, still planned")
-    score = max(0.0, round(score, 1))
-    if not findings:
-        findings.append("no audit hygiene findings")
-    return {
-        "block_code": block.code,
-        "status": block.status,
-        "score": score,
-        "grade": guidance.audit_grade(score),
-        "findings": findings,
-    }
+        and not float(str(summary["banked_kg"])),
+    )
+    grade.deduct(
+        10.0,
+        "past its planting year, still planned",
+        when=block.status == "planned" and block.planting_year < day.year,
+    )
+    return grade.payload("block_code", block.code, status=block.status)
 
 
 def portfolio_quality(

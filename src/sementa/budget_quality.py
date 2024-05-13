@@ -37,50 +37,55 @@ def grant_quality(
     commitments = [
         row for row in budget_spend.list_commitments(store, limit=10000) if row.line_id in line_ids
     ]
-    score = 100.0
-    findings: list[str] = []
+    grade = guidance.Deductions()
     missing_references = [
         row for row in expenditures if row.status == "approved" and not row.reference
     ]
-    if missing_references:
-        score -= min(25.0, 5.0 * len(missing_references))
-        findings.append(
-            f"{len(missing_references)} approved expenditure(s) lack invoice references"
-        )
+    grade.deduct(
+        min(25.0, 5.0 * len(missing_references)),
+        f"{len(missing_references)} approved expenditure(s) lack invoice references",
+        when=bool(missing_references),
+    )
     stale_pending = [
         row
         for row in expenditures
         if row.status == "pending"
         and (as_of - row.spent_date).days > declarations.EXPENDITURE_STALE_DAYS
     ]
-    if stale_pending:
-        score -= min(20.0, 4.0 * len(stale_pending))
-        findings.append(f"{len(stale_pending)} pending expenditure(s) are stale")
+    grade.deduct(
+        min(20.0, 4.0 * len(stale_pending)),
+        f"{len(stale_pending)} pending expenditure(s) are stale",
+        when=bool(stale_pending),
+    )
     stale_commitments = [
         row
         for row in commitments
         if row.status == "open" and row.expected_date is not None and row.expected_date < as_of
     ]
-    if stale_commitments:
-        score -= min(15.0, 5.0 * len(stale_commitments))
-        findings.append(f"{len(stale_commitments)} commitment(s) past expected date")
+    grade.deduct(
+        min(15.0, 5.0 * len(stale_commitments)),
+        f"{len(stale_commitments)} commitment(s) past expected date",
+        when=bool(stale_commitments),
+    )
     overdue_reports = [
         row
         for row in budget.list_deadlines(store, grant_id)
         if row.status == "pending" and row.due_date < as_of
     ]
-    if overdue_reports:
-        score -= min(25.0, 10.0 * len(overdue_reports))
-        findings.append(f"{len(overdue_reports)} funder report(s) overdue")
+    grade.deduct(
+        min(25.0, 10.0 * len(overdue_reports)),
+        f"{len(overdue_reports)} funder report(s) overdue",
+        when=bool(overdue_reports),
+    )
     summary = budget_reports.grant_summary(store, grant_id)
-    if int(str(summary["unallocated_cents"])) > 0 and grant.status == "active":
-        score -= 5.0
-        findings.append("part of the award is still unallocated to lines")
-    return guidance.quality_payload(
+    grade.deduct(
+        5.0,
+        "part of the award is still unallocated to lines",
+        when=int(str(summary["unallocated_cents"])) > 0 and grant.status == "active",
+    )
+    return grade.payload(
         "grant_code",
         grant.code,
-        score,
-        findings,
         expenditures_checked=len(expenditures),
         commitments_checked=len(commitments),
     )

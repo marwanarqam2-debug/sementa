@@ -20,39 +20,35 @@ Reading history:
 
 import datetime
 
-from sementa import catalogue, validation
+from sementa import catalogue, guidance, validation
 from sementa.store import Store
 
 
 def edition_timeline(store: Store, edition_id: int) -> list[dict[str, object]]:
     """One edition's life as dated events."""
     edition = catalogue.get_edition(store, edition_id)
-    events: list[dict[str, object]] = [
-        {
-            "date": str(edition.created_at)[:10],
-            "event": "created",
-            "detail": f"{edition.code} opened for {edition.audience}",
-        }
+    events = [
+        guidance.timeline_event(
+            str(edition.created_at)[:10],
+            "created",
+            f"{edition.code} opened for {edition.audience}",
+        )
     ]
     if edition.published_date is not None:
         events.append(
-            {
-                "date": edition.published_date.isoformat(),
-                "event": "published",
-                "detail": f"licence {edition.licence}",
-            }
+            guidance.timeline_event(
+                edition.published_date, "published", f"licence {edition.licence}"
+            )
         )
     for release in catalogue.list_releases(store, edition_id):
         events.append(
-            {
-                "date": release.released_date.isoformat(),
-                "event": "released",
-                "detail": f"{release.format} via {release.channel}",
-            }
+            guidance.timeline_event(
+                release.released_date, "released", f"{release.format} via {release.channel}"
+            )
         )
     if edition.status == "withdrawn":
-        events.append({"date": "", "event": "withdrawn", "detail": edition.withdrawn_reason})
-    return sorted(events, key=lambda row: str(row["date"]))
+        events.append(guidance.timeline_event("", "withdrawn", edition.withdrawn_reason))
+    return guidance.chronological(events)
 
 
 def portfolio_history(store: Store) -> dict[str, object]:

@@ -718,4 +718,67 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_reservations_expiry" " ON stock_reservations(status, expires_date)",
         ),
     ),
+    (
+        40,
+        "seed packaging and packet inspections",
+        (
+            """
+        CREATE TABLE seed_packets (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            lot_id INTEGER NOT NULL REFERENCES seed_lots(id),
+            chamber_id INTEGER REFERENCES chambers(id),
+            container_type TEXT NOT NULL
+                CHECK (container_type IN ('foil_packet','glass_jar',
+                    'plastic_tub','paper_envelope','vial')),
+            quantity_seeds INTEGER NOT NULL
+                CHECK (quantity_seeds >= 1),
+            sealed_date TEXT NOT NULL,
+            seal_method TEXT NOT NULL
+                CHECK (seal_method IN ('heat_seal','crimp',
+                    'cap_torque','adhesive','wax')),
+            moisture_percent REAL
+                CHECK (moisture_percent IS NULL
+                    OR (moisture_percent >= 0
+                        AND moisture_percent <= 30)),
+            status TEXT NOT NULL DEFAULT 'sealed'
+                CHECK (status IN ('sealed','opened','resealed',
+                    'quarantined','discarded')),
+            position_label TEXT NOT NULL DEFAULT '',
+            opened_date TEXT,
+            closed_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (status != 'sealed' OR opened_date IS NULL),
+            CHECK (status != 'opened' OR opened_date IS NOT NULL),
+            CHECK ((status = 'discarded') = (closed_reason != ''))
+        )
+        """,
+            """
+        CREATE TABLE packet_inspections (
+            id INTEGER PRIMARY KEY,
+            packet_id INTEGER NOT NULL
+                REFERENCES seed_packets(id),
+            inspected_date TEXT NOT NULL,
+            inspector TEXT NOT NULL,
+            seal_condition TEXT NOT NULL
+                CHECK (seal_condition IN
+                    ('intact','compromised','failed')),
+            label_legible INTEGER NOT NULL DEFAULT 1
+                CHECK (label_legible IN (0, 1)),
+            weight_grams REAL
+                CHECK (weight_grams IS NULL OR weight_grams > 0),
+            action TEXT NOT NULL DEFAULT 'none'
+                CHECK (action IN ('none','reseal','relabel',
+                    'quarantine','discard')),
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
+        )
+        """,
+            "CREATE INDEX idx_seed_packets_lot" " ON seed_packets(lot_id, status)",
+            "CREATE INDEX idx_seed_packets_chamber" " ON seed_packets(chamber_id, status)",
+            "CREATE INDEX idx_seed_packets_status" " ON seed_packets(status, sealed_date)",
+            "CREATE INDEX idx_packet_inspections_packet"
+            " ON packet_inspections(packet_id, inspected_date, id)",
+            "CREATE INDEX idx_packet_inspections_condition"
+            " ON packet_inspections(seal_condition, inspected_date)",
+        ),
+    ),
 )

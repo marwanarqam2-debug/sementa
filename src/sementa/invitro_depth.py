@@ -78,29 +78,34 @@ def line_quality(
     """Audit-readiness grade for one culture line, with reasons."""
     line = invitro.get_line(store, line_id)
     summary = invitro.line_summary(store, line_id, today=today)
-    score = 100.0
-    findings: list[str] = []
+    grade = guidance.Deductions()
     overdue = int(str(summary["days_overdue"]))
-    if overdue > declarations.INVITRO_SUBCULTURE_OVERDUE_DAYS:
-        score -= 30.0
-        findings.append(f"subculture {overdue} days overdue")
-    elif overdue > 0:
-        score -= 15.0
-        findings.append(f"subculture {overdue} days overdue")
     contaminated = int(str(summary["contaminated_vessels_total"]))
-    if contaminated:
-        score -= min(20.0, 4.0 * contaminated)
-        findings.append(f"{contaminated} contaminated vessel(s) recorded")
-    if line.alive and int(str(summary["subcultures"])) == 0 and line.status != "initiated":
-        score -= 10.0
-        findings.append("no subculture recorded for a growing line")
-    if line.status in ("contaminated", "discarded"):
-        score -= 40.0
-        findings.append(f"line lost: {line.loss_reason}")
-    if not line.operator:
-        score -= 5.0
-        findings.append("no operator named on the line")
-    return guidance.quality_payload("line_code", line.code, score, findings)
+    grade.deduct(
+        30.0,
+        f"subculture {overdue} days overdue",
+        when=overdue > declarations.INVITRO_SUBCULTURE_OVERDUE_DAYS,
+    )
+    grade.deduct(
+        15.0,
+        f"subculture {overdue} days overdue",
+        when=0 < overdue <= declarations.INVITRO_SUBCULTURE_OVERDUE_DAYS,
+    )
+    grade.deduct(
+        min(20.0, 4.0 * contaminated),
+        f"{contaminated} contaminated vessel(s) recorded",
+        when=bool(contaminated),
+    )
+    grade.deduct(
+        10.0,
+        "no subculture recorded for a growing line",
+        when=line.alive and int(str(summary["subcultures"])) == 0 and line.status != "initiated",
+    )
+    grade.deduct(
+        40.0, f"line lost: {line.loss_reason}", when=line.status in ("contaminated", "discarded")
+    )
+    grade.deduct(5.0, "no operator named on the line", when=not line.operator)
+    return grade.payload("line_code", line.code)
 
 
 def portfolio_quality(

@@ -22,51 +22,44 @@ Reading the history:
 """
 
 import datetime
-from collections import defaultdict
 
-from sementa import federation, federation_reports, validation
+from sementa import federation, federation_reports, guidance, validation
 from sementa.store import Store
 
 
 def node_timeline(store: Store, node_id: int) -> list[dict[str, object]]:
     """Every dated event for one node, chronological."""
     node = federation.get_node(store, node_id)
-    events: list[dict[str, object]] = [
-        {
-            "date": node.invited_date.isoformat(),
-            "event": "invited",
-            "detail": f"trust {node.trust_level}, scope {node.scope}",
-        }
+    events = [
+        guidance.timeline_event(
+            node.invited_date, "invited", f"trust {node.trust_level}, scope {node.scope}"
+        )
     ]
     for package in federation.list_packages(store, node_id=node_id, limit=10000):
         events.append(
-            {
-                "date": package.prepared_date.isoformat(),
-                "event": f"package_{package.direction}",
-                "detail": f"{package.code} declared {package.declared_total},"
-                f" status {package.status}",
-            }
+            guidance.timeline_event(
+                package.prepared_date,
+                f"package_{package.direction}",
+                f"{package.code} declared {package.declared_total}, status {package.status}",
+            )
         )
         if package.applied_date is not None:
             events.append(
-                {
-                    "date": package.applied_date.isoformat(),
-                    "event": "package_applied",
-                    "detail": f"{package.code} applied {package.applied_total}",
-                }
+                guidance.timeline_event(
+                    package.applied_date,
+                    "package_applied",
+                    f"{package.code} applied {package.applied_total}",
+                )
             )
     for beat in federation.list_heartbeats(store, node_id):
         events.append(
-            {
-                "date": beat.seen_date.isoformat(),
-                "event": "heartbeat",
-                "detail": beat.note or f"schema {beat.reported_schema_version}",
-            }
+            guidance.timeline_event(
+                beat.seen_date,
+                "heartbeat",
+                beat.note or f"schema {beat.reported_schema_version}",
+            )
         )
-    events.sort(key=lambda row: (str(row["date"]), str(row["event"])))
-    for event in events:
-        event["node_code"] = node.code
-    return events
+    return guidance.chronological(events, stamp_key="node_code", stamp=node.code)
 
 
 def portfolio_history(store: Store) -> dict[str, object]:
@@ -74,21 +67,16 @@ def portfolio_history(store: Store) -> dict[str, object]:
     nodes = federation.list_nodes(store, limit=10000)
     packages = federation.list_packages(store, limit=10000)
     conflicts = federation.list_conflicts(store, limit=10000)
-    by_year: dict[int, dict[str, int]] = defaultdict(
-        lambda: {"nodes_invited": 0, "packages": 0, "conflicts": 0}
-    )
-    for node in nodes:
-        by_year[node.invited_date.year]["nodes_invited"] += 1
-    for package in packages:
-        by_year[package.prepared_date.year]["packages"] += 1
-    for conflict in conflicts:
-        by_year[conflict.detected_date.year]["conflicts"] += 1
     return {
         "total_nodes": len(nodes),
         "active_nodes": sum(1 for node in nodes if node.status == "active"),
         "total_packages": len(packages),
         "total_conflicts": len(conflicts),
-        "yearly": [{"year": year, **counts} for year, counts in sorted(by_year.items())],
+        "yearly": guidance.yearly_counts(
+            ("nodes_invited", [node.invited_date.year for node in nodes]),
+            ("packages", [package.prepared_date.year for package in packages]),
+            ("conflicts", [conflict.detected_date.year for conflict in conflicts]),
+        ),
     }
 
 
