@@ -781,4 +781,90 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             " ON packet_inspections(seal_condition, inspected_date)",
         ),
     ),
+    (
+        41,
+        "storage pest traps checks and treatments",
+        (
+            """
+        CREATE TABLE pest_traps (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            chamber_id INTEGER NOT NULL REFERENCES chambers(id),
+            trap_type TEXT NOT NULL
+                CHECK (trap_type IN ('pheromone','sticky','light',
+                    'pitfall')),
+            target_pest TEXT NOT NULL,
+            position_label TEXT NOT NULL,
+            installed_date TEXT NOT NULL,
+            lure_expires_date TEXT,
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active','retired','lost')),
+            closed_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (lure_expires_date IS NULL
+                OR lure_expires_date > installed_date),
+            CHECK ((status = 'active') = (closed_reason = ''))
+        )
+        """,
+            """
+        CREATE TABLE trap_checks (
+            id INTEGER PRIMARY KEY,
+            trap_id INTEGER NOT NULL REFERENCES pest_traps(id),
+            checked_date TEXT NOT NULL,
+            checker TEXT NOT NULL,
+            catch_count INTEGER NOT NULL CHECK (catch_count >= 0),
+            species_identified TEXT NOT NULL DEFAULT '',
+            action TEXT NOT NULL DEFAULT 'none'
+                CHECK (action IN ('none','replace_lure','escalate',
+                    'retire_trap')),
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
+        )
+        """,
+            """
+        CREATE TABLE pest_treatments (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            chamber_id INTEGER NOT NULL REFERENCES chambers(id),
+            treatment_type TEXT NOT NULL
+                CHECK (treatment_type IN ('freezing','fumigation',
+                    'heat','anoxia','cleaning')),
+            target_pest TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned','in_progress',
+                    'completed','cancelled')),
+            planned_date TEXT NOT NULL,
+            started_date TEXT,
+            completed_date TEXT,
+            clearance_date TEXT,
+            operator TEXT NOT NULL DEFAULT '',
+            reason TEXT NOT NULL,
+            closed_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (treatment_type NOT IN ('fumigation','anoxia')
+                OR operator != ''),
+            CHECK (started_date IS NULL
+                OR started_date >= planned_date),
+            CHECK (completed_date IS NULL OR started_date IS NULL
+                OR completed_date >= started_date),
+            CHECK (clearance_date IS NULL OR completed_date IS NULL
+                OR clearance_date >= completed_date),
+            CHECK ((status = 'planned') = (started_date IS NULL)
+                OR status = 'cancelled'),
+            CHECK ((status = 'completed')
+                = (completed_date IS NOT NULL)),
+            CHECK ((status = 'completed')
+                = (clearance_date IS NOT NULL)),
+            CHECK ((status = 'cancelled') = (closed_reason != ''))
+        )
+        """,
+            "CREATE INDEX idx_pest_traps_chamber" " ON pest_traps(chamber_id, status)",
+            "CREATE INDEX idx_pest_traps_lure" " ON pest_traps(status, lure_expires_date)",
+            "CREATE INDEX idx_trap_checks_trap" " ON trap_checks(trap_id, checked_date, id)",
+            "CREATE INDEX idx_trap_checks_date" " ON trap_checks(checked_date, catch_count)",
+            "CREATE UNIQUE INDEX idx_pest_treatments_running"
+            " ON pest_treatments(chamber_id)"
+            " WHERE status = 'in_progress'",
+            "CREATE INDEX idx_pest_treatments_chamber"
+            " ON pest_treatments(chamber_id, status, planned_date)",
+            "CREATE INDEX idx_pest_treatments_status" " ON pest_treatments(status, planned_date)",
+        ),
+    ),
 )

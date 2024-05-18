@@ -129,6 +129,18 @@ __all__ = [
     "PACKAGING_SEAL_CONDITIONS",
     "PACKAGING_SEAL_METHODS",
     "PACKAGING_WEIGHT_DRIFT_PERCENT",
+    "PEST_CHECK_ACTIONS",
+    "PEST_CHECK_INTERVAL_DAYS",
+    "PEST_ESCALATION_CATCH",
+    "PEST_LURE_WARNING_DAYS",
+    "PEST_OPERATOR_REQUIRED_TYPES",
+    "PEST_TRAP_STATUSES",
+    "PEST_TRAP_TRANSITIONS",
+    "PEST_TRAP_TYPES",
+    "PEST_TREATMENT_STATUSES",
+    "PEST_TREATMENT_TRANSITIONS",
+    "PEST_TREATMENT_TYPES",
+    "PEST_WATCH_CATCH",
     "POPULATION_STATUSES",
     "PROCESSING_STATUSES",
     "PROCESSING_STEPS",
@@ -994,3 +1006,80 @@ PACKAGING_WEIGHT_DRIFT_PERCENT = 2.0
 # clutter, not work in progress; quality grading docks it and the
 # briefing names it, because open seed equilibrates to room air.
 PACKAGING_OPEN_STALE_DAYS = 30
+
+# Storage pest management: the traps that watch a chamber, the
+# checks that read them, and the treatments that answer a bad
+# reading. Stored-seed insects (bruchids, moths, beetles) work
+# quietly inside packets, so the register treats trap evidence as
+# the early-warning system and a treatment as a chamber-level
+# event with a clearance date before seed returns. A trap is a
+# placed device with a position a checker can find again; a check
+# is one reading of it; a treatment is one intervention against
+# one chamber. Keeping the three apart means a high catch can be
+# traced to a device, a place, and a response without any of the
+# three records pretending to be the others.
+# Pheromone traps draw a named species to a lure with a finite
+# life; sticky cards and light traps sample whatever flies or
+# walks past; pitfall traps catch floor-wandering beetles near
+# doors and drains. The type decides what a zero means: a blank
+# pheromone trap with a live lure is evidence, a blank one with a
+# dead lure is silence.
+PEST_TRAP_TYPES = ("pheromone", "sticky", "light", "pitfall")
+# Active traps are checked on the interval below. Retired traps
+# were taken out deliberately (damaged, replaced, no longer
+# needed); lost traps could not be found at their position, which
+# is a different audit story and keeps its own status. Both
+# closings carry a reason, and neither reopens: a replacement
+# device is a new trap with its own installed date, so catch
+# history never spans two physical devices under one code.
+PEST_TRAP_STATUSES = ("active", "retired", "lost")
+PEST_TRAP_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "active": ("retired", "lost"),
+    "retired": (),
+    "lost": (),
+}
+# What the checker decided at the trap. "none" is a reading that
+# needed nothing; "replace_lure" swaps the attractant and moves
+# the expiry; "escalate" hands the reading to whoever owns pest
+# response; "retire_trap" ends the device on the spot, reason
+# recorded with the check that condemned it.
+PEST_CHECK_ACTIONS = ("none", "replace_lure", "escalate", "retire_trap")
+# Interventions a chamber can undergo. Freezing and heat are
+# temperature treatments, fumigation and anoxia change the air
+# seed sits in, cleaning removes the harbourage (spilled seed,
+# dust, webbing) that lets insects persist between packets.
+PEST_TREATMENT_TYPES = ("freezing", "fumigation", "heat", "anoxia", "cleaning")
+PEST_TREATMENT_STATUSES = ("planned", "in_progress", "completed", "cancelled")
+# A treatment is planned before it starts so seed movements can
+# be arranged around it; completion stamps both the day the work
+# ended and the later clearance day seed may return. Cancelling
+# is possible from either live state, always with a reason --
+# a planned fumigation quietly abandoned is how a chamber ends
+# up believed treated when it never was.
+PEST_TREATMENT_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "planned": ("in_progress", "cancelled"),
+    "in_progress": ("completed", "cancelled"),
+    "completed": (),
+    "cancelled": (),
+}
+# Gas and low-oxygen work needs a named, accountable operator on
+# the plan before it starts, not a signature reconstructed after.
+PEST_OPERATOR_REQUIRED_TYPES = ("fumigation", "anoxia")
+# A single check catching this many insects stops being routine
+# monitoring: the reading is flagged wherever traps are reported
+# until a later check on that trap reads lower. The check itself
+# is still recorded -- refusing the number would lose the very
+# evidence the response depends on.
+PEST_ESCALATION_CATCH = 10
+# Half the escalation count: a chamber whose best trap reading
+# reaches this is watched, not yet treated. Two bands keep one
+# unlucky moth from reading the same as an established infestation.
+PEST_WATCH_CATCH = 5
+# Active traps are read at least this often. Monthly reading
+# catches a breeding cycle before it compounds; a trap unread
+# past the interval is overdue, and its silence proves nothing.
+PEST_CHECK_INTERVAL_DAYS = 30
+# Lures expiring inside this window are queued for replacement
+# while the trap is still attracting, so the swap happens before
+# the device goes deaf rather than after a blank check.
+PEST_LURE_WARNING_DAYS = 14
