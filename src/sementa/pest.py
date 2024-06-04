@@ -369,6 +369,22 @@ def plan_treatment(
     return get_treatment(store, treatment_id)
 
 
+def _require_treatment_move(treatment: PestTreatment, target: str) -> None:
+    """Refuse an impossible lifecycle move before any date checks.
+
+    A cancelled treatment started late is first of all cancelled;
+    reporting the date order instead would send the operator to
+    fix the wrong thing.
+    """
+    validation.require_transition(
+        "pest treatment",
+        treatment.code,
+        treatment.status,
+        target,
+        declarations.PEST_TREATMENT_TRANSITIONS,
+    )
+
+
 @transactional
 def start_treatment(
     store: Store,
@@ -379,6 +395,7 @@ def start_treatment(
 ) -> PestTreatment:
     """Begin a planned treatment; one running treatment per chamber."""
     treatment = get_treatment(store, treatment_id)
+    _require_treatment_move(treatment, "in_progress")
     chamber = require_live_chamber(
         store, treatment.chamber_id, "and its planned treatments cannot start"
     )
@@ -428,6 +445,7 @@ def complete_treatment(
 ) -> PestTreatment:
     """Finish a running treatment and stamp when seed may return."""
     treatment = get_treatment(store, treatment_id)
+    _require_treatment_move(treatment, "completed")
     completed = (
         validation.parse_past_date("completed_date", completed_date, today)
         if completed_date is not None
@@ -457,6 +475,7 @@ def complete_treatment(
 def cancel_treatment(store: Store, treatment_id: int, *, reason: str) -> PestTreatment:
     """Call off a planned or running treatment, reason kept."""
     treatment = get_treatment(store, treatment_id)
+    _require_treatment_move(treatment, "cancelled")
     cleaned = validation.require_reason(reason)
     store.transition_record(
         "pest_treatments",

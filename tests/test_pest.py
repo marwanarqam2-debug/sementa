@@ -285,7 +285,7 @@ def test_overdue_and_lure_queues(store: Store, seeded_ids: dict[str, int]) -> No
 
 def test_hotspots_trend_and_species(store: Store, seeded_ids: dict[str, int]) -> None:
     chamber_id = seeded_ids["chamber"]
-    trap_id = make_trap(store, chamber_id)
+    trap_id = make_trap(store, chamber_id, installed_date="2026-04-01")
     other_chamber = make_chamber(
         store, code="ACT-1", chamber_type="active", temperature_c=5.0, relative_humidity=30.0
     )
