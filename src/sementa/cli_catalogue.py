@@ -157,20 +157,17 @@ def _export_text(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
 _CATALOGUE_HANDLERS: dict[str, cli.Handler] = {
     "create": cli.record(
         catalogue.create_edition,
-        "code title version_label audience licence embargo_until editor"
-        " introduction supersedes_id notes",
     ),
-    "list": cli.listing(catalogue.list_editions, "status audience licence limit offset"),
+    "list": cli.listing(
+        catalogue.list_editions,
+    ),
     "show": cli.answer(catalogue.edition_summary, by="edition_id"),
     "revise": cli.record(
         catalogue.revise_edition,
-        "title version_label licence embargo_until clear_embargo editor" " introduction notes",
         by="edition_id",
     ),
     "curate": cli.record(
         catalogue_entries.curate_entry,
-        "accession_id decision exclusion_reason featured display_name"
-        " public_note display_order notes",
         by="edition_id",
     ),
     "entries": cli.listing(catalogue.list_entries, by="edition_id"),
@@ -178,14 +175,16 @@ _CATALOGUE_HANDLERS: dict[str, cli.Handler] = {
     "remove-entry": cli.record(catalogue_entries.remove_entry, by="entry_id"),
     "refresh": cli.record(catalogue_entries.refresh_snapshots, by="edition_id"),
     "submit": cli.record(catalogue.submit_edition, by="edition_id"),
-    "return": cli.record(catalogue.return_edition, "reason", by="edition_id"),
+    "return": cli.record(catalogue.return_edition, by="edition_id"),
     "publish": cli.record(catalogue.publish_edition, by="edition_id"),
-    "withdraw": cli.record(catalogue.withdraw_edition, "reason", by="edition_id"),
+    "withdraw": cli.record(catalogue.withdraw_edition, by="edition_id"),
     "release": _release,
     "releases": cli.listing(catalogue.list_releases, by="edition_id"),
     "completeness": cli.answer(catalogue_reports.completeness, by="edition_id"),
     "featured": cli.answer(catalogue_reports.featured_coverage, by="edition_id"),
-    "stale": cli.flagged_answer(catalogue_reports.stale_editions, "stale_days"),
+    "stale": cli.flagged_answer(
+        catalogue_reports.stale_editions,
+    ),
     "embargo": cli.answer(catalogue_reports.embargo_queue),
     "audiences": cli.answer(catalogue_reports.audience_overview),
     "export-csv": _export_csv,
@@ -199,20 +198,24 @@ _CATALOGUE_HANDLERS: dict[str, cli.Handler] = {
     "bands": cli.answer(catalogue_analysis.band_distribution, by="edition_id"),
     "balance": cli.answer(catalogue_analysis.featured_balance, by="edition_id"),
     "licence-review": cli.answer(catalogue_analysis.licence_review),
-    "checklist": cli.answer(catalogue_checklist.checklist, "phase"),
-    "audience-guidance": cli.answer(catalogue_checklist.audience_guidance, "audience"),
+    "checklist": cli.answer(
+        catalogue_checklist.checklist,
+    ),
+    "audience-guidance": cli.answer(
+        catalogue_checklist.audience_guidance,
+    ),
     "glossary": cli.answer(catalogue_checklist.glossary),
     "faq": cli.answer(catalogue_checklist.frequently_asked),
     "timeline": cli.answer(catalogue_history.edition_timeline, by="edition_id"),
     "history": cli.answer(catalogue_history.portfolio_history),
-    "annual": cli.answer(catalogue_history.annual_report, "year"),
+    "annual": cli.answer(
+        catalogue_history.annual_report,
+    ),
     "methods": cli.answer(catalogue_methods.method_notes),
     "quality": cli.answer(catalogue_quality.edition_quality, by="edition_id"),
     "portfolio-quality": cli.answer(catalogue_quality.portfolio_quality),
     "preview-successor": cli.answer(catalogue_scenarios.successor_preview, by="edition_id"),
-    "preview-audience": cli.answer(
-        catalogue_scenarios.audience_preview, "audience", by="edition_id"
-    ),
+    "preview-audience": cli.answer(catalogue_scenarios.audience_preview, by="edition_id"),
     "preview-withdrawal": cli.answer(catalogue_scenarios.withdrawal_preview, by="edition_id"),
 }
 

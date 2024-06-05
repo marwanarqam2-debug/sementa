@@ -111,27 +111,25 @@ _FULFILMENT_COMMANDS = (
 _FULFILMENT_HANDLERS: dict[str, cli.Handler] = {
     "backorder-create": cli.record(
         fulfilment.create_backorder,
-        "code request_id accession_id quantity_wanted priority requested_date needed_by notes",
     ),
     "backorder-open": cli.record(
         fulfilment.open_backorder_for_shortfall,
-        "code request_id accession_id line_quantity priority needed_by notes",
     ),
     "backorder-list": cli.listing(
-        fulfilment.list_backorders, "status priority request_id accession_id limit offset"
+        fulfilment.list_backorders,
     ),
     "backorder-show": cli.record(fulfilment.get_backorder, by="backorder_id"),
     "shortfall": cli.answer(
-        fulfilment.request_line_shortfall, "request_id accession_id quantity_wanted"
+        fulfilment.request_line_shortfall,
     ),
     "allocation-shortfall": cli.answer(
-        fulfilment.allocation_shortfall, "accession_id quantity_seeds allow_untested"
+        fulfilment.allocation_shortfall,
     ),
-    "fill": cli.record(
-        fulfilment.fill_backorder, "lot_id quantity_seeds waiver_reason", by="backorder_id"
+    "fill": cli.record(fulfilment.fill_backorder, by="backorder_id"),
+    "cancel": cli.record(fulfilment.cancel_backorder, by="backorder_id"),
+    "queue": cli.answer(
+        fulfilment_reports.backorder_queue,
     ),
-    "cancel": cli.record(fulfilment.cancel_backorder, "reason", by="backorder_id"),
-    "queue": cli.answer(fulfilment_reports.backorder_queue, "limit"),
     "overdue": cli.flagged_answer(fulfilment_reports.overdue_backorders),
     "ageing": cli.answer(fulfilment_reports.ageing_report),
     "rates": cli.answer(fulfilment_reports.fulfilment_rates),
@@ -141,31 +139,34 @@ _FULFILMENT_HANDLERS: dict[str, cli.Handler] = {
     "cohorts": cli.answer(fulfilment_reports.monthly_cohorts),
     "reserve": cli.record(
         reservations.reserve_stock,
-        "code lot_id request_id quantity_seeds reason held_date expires_date notes",
     ),
     "reservation-list": cli.listing(
-        fulfilment.list_reservations, "status lot_id request_id limit offset"
+        fulfilment.list_reservations,
     ),
     "reservation-show": cli.record(fulfilment.get_reservation, by="reservation_id"),
-    "release": cli.record(reservations.release_reservation, "reason", by="reservation_id"),
+    "release": cli.record(reservations.release_reservation, by="reservation_id"),
     "consume": cli.record(reservations.consume_reservation, by="reservation_id"),
     "consume-request": cli.answer(reservations.consume_request_reservations, by="request_id"),
     "pressure": cli.answer(fulfilment_reports.reservation_pressure),
-    "expiring": cli.flagged_answer(fulfilment_reports.expiring_reservations, "within_days"),
+    "expiring": cli.flagged_answer(
+        fulfilment_reports.expiring_reservations,
+    ),
     "lot": cli.answer(fulfilment_reports.lot_availability, by="lot_id"),
     "sweep": cli.answer(reservations.sweep_expired),
     "dashboard": cli.dashboard(fulfilment_reports.fulfilment_dashboard),
     "briefing": cli.answer(fulfilment_depth.queue_briefing),
     "request-briefing": cli.answer(fulfilment_depth.request_briefing, by="request_id"),
-    "checklist": cli.answer(fulfilment_depth.checklist, "phase"),
+    "checklist": cli.answer(
+        fulfilment_depth.checklist,
+    ),
     "glossary": cli.answer(fulfilment_depth.glossary),
     "faq": cli.answer(fulfilment_depth.frequently_asked),
     "quality": cli.answer(fulfilment_depth.wait_quality, by="backorder_id"),
     "portfolio-quality": cli.answer(fulfilment_depth.portfolio_quality),
-    "preview-fill": cli.answer(
-        fulfilment_depth.fill_preview, "lot_id quantity_seeds", by="backorder_id"
+    "preview-fill": cli.answer(fulfilment_depth.fill_preview, by="backorder_id"),
+    "preview-reserve": cli.answer(
+        fulfilment_depth.reserve_preview,
     ),
-    "preview-reserve": cli.answer(fulfilment_depth.reserve_preview, "lot_id quantity_seeds"),
     "preview-sweep": cli.answer(fulfilment_depth.sweep_preview),
     "methods": cli.answer(fulfilment_depth.method_notes),
 }

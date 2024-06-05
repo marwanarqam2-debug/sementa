@@ -46,8 +46,12 @@ def _check(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
 
 
 _OPERATOR_HANDLERS: dict[str, cli.Handler] = {
-    "add": cli.record(access_control.create_operator, "code name role"),
-    "list": cli.listing(access_control.list_operators, "role status limit offset"),
+    "add": cli.record(
+        access_control.create_operator,
+    ),
+    "list": cli.listing(
+        access_control.list_operators,
+    ),
     "show": cli.record(access_control.get_operator_by_code, by="code"),
     "status": _status,
     "whoami": cli.answer(access_control.whoami),

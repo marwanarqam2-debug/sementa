@@ -49,24 +49,26 @@ def _due(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
 _EQUIPMENT_HANDLERS: dict[str, cli.Handler] = {
     "register": cli.record(
         equipment.register_equipment,
-        "code name kind location chamber_id acquired_date" " calibration_interval_days notes",
     ),
-    "list": cli.listing(equipment.list_equipment, "status kind chamber_id limit offset"),
+    "list": cli.listing(
+        equipment.list_equipment,
+    ),
     "show": cli.record(equipment.get_equipment, by="equipment_id"),
-    "status": cli.record(equipment.set_equipment_status, "status reason", by="equipment_id"),
+    "status": cli.record(equipment.set_equipment_status, by="equipment_id"),
     "calibrate": cli.record(
         equipment.record_calibration,
-        "calibrated_date result performed_by certificate_reference notes",
         by="equipment_id",
     ),
-    "calibrations": cli.listing(equipment.list_calibrations, "limit offset", by="equipment_id"),
+    "calibrations": cli.listing(equipment.list_calibrations, by="equipment_id"),
     "calibration-status": cli.answer(equipment.calibration_status, by="equipment_id"),
     "due": _due,
     "dashboard": cli.dashboard(equipment.equipment_dashboard),
     "history": cli.answer(equipment.equipment_history, by="equipment_id"),
     "processing-match": cli.answer(equipment.processing_equipment_match),
     "sensors": cli.answer(equipment.chamber_sensor_coverage),
-    "forecast": cli.answer(equipment.calibration_forecast, "months"),
+    "forecast": cli.answer(
+        equipment.calibration_forecast,
+    ),
 }
 
 GROUP = cli.Group(

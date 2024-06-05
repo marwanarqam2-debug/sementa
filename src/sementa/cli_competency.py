@@ -49,15 +49,16 @@ def _enforce(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
 _COMPETENCY_HANDLERS: dict[str, cli.Handler] = {
     "grant": cli.record(
         competency.grant_competency,
-        "operator_id competency level assessed_date expires_date assessor evidence notes",
     ),
-    "list": cli.listing(competency.list_competencies, "operator_id competency status limit offset"),
-    "status": cli.record(
-        competency.set_competency_status, "reason", by="competency_id", pos="status"
+    "list": cli.listing(
+        competency.list_competencies,
     ),
+    "status": cli.record(competency.set_competency_status, by="competency_id", pos="status"),
     "operator": cli.answer(competency.operator_profile, by="operator_code"),
     "check": _check,
-    "expiring": cli.flagged_answer(competency.expiring_competencies, "within_days"),
+    "expiring": cli.flagged_answer(
+        competency.expiring_competencies,
+    ),
     "coverage": cli.answer(competency.competency_coverage),
     "dashboard": cli.dashboard(competency.competency_dashboard),
     "enforce": _enforce,

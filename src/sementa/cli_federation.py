@@ -197,47 +197,50 @@ def _close(outcome: str) -> cli.Handler:
 _FEDERATION_HANDLERS: dict[str, cli.Handler] = {
     "invite": cli.record(
         federation.invite_node,
-        "code name country endpoint_reference contact_email trust_level scope"
-        " scope_detail partner_site_id invited_date notes",
     ),
-    "nodes": cli.listing(federation.list_nodes, "status trust_level scope country limit offset"),
+    "nodes": cli.listing(
+        federation.list_nodes,
+    ),
     "node": cli.answer(federation_reports.node_summary, by="node_id"),
-    "node-status": cli.record(federation.set_node_status, "status reason", by="node_id"),
+    "node-status": cli.record(federation.set_node_status, by="node_id"),
     "heartbeat": cli.record(
         federation_conflicts.record_heartbeat,
-        "seen_date reported_schema_version note",
         by="node_id",
     ),
     "heartbeats": cli.listing(federation.list_heartbeats, by="node_id"),
     "prepare": _prepare,
-    "packages": cli.listing(federation.list_packages, "node_id direction status limit offset"),
-    "package": cli.answer(federation_reports.package_summary, by="package_id"),
-    "send": cli.record(federation.send_package, "sent_date", by="package_id"),
-    "acknowledge": cli.record(
-        federation.acknowledge_package, "applied_count acknowledged_date", by="package_id"
+    "packages": cli.listing(
+        federation.list_packages,
     ),
+    "package": cli.answer(federation_reports.package_summary, by="package_id"),
+    "send": cli.record(federation.send_package, by="package_id"),
+    "acknowledge": cli.record(federation.acknowledge_package, by="package_id"),
     "apply": _apply,
     "reject": _close("rejected"),
     "fail": _close("failed"),
     "conflict": cli.record(
         federation_conflicts.log_conflict,
-        "entity record_key local_summary remote_summary detected_date notes",
         by="package_id",
     ),
-    "conflicts": cli.listing(federation.list_conflicts, "package_id state entity limit offset"),
+    "conflicts": cli.listing(
+        federation.list_conflicts,
+    ),
     "resolve": cli.record(
         federation_conflicts.resolve_conflict,
-        "resolution resolved_by resolved_date",
         by="conflict_id",
     ),
-    "waive": cli.record(
-        federation_conflicts.waive_conflict, "reason waived_by waived_date", by="conflict_id"
+    "waive": cli.record(federation_conflicts.waive_conflict, by="conflict_id"),
+    "health": cli.answer(
+        federation_reports.node_health,
     ),
-    "health": cli.answer(federation_reports.node_health, "stale_days"),
-    "stale": cli.flagged_answer(federation_reports.stale_nodes, "stale_days"),
+    "stale": cli.flagged_answer(
+        federation_reports.stale_nodes,
+    ),
     "performance": cli.answer(federation_reports.sync_performance),
     "throughput": cli.answer(federation_reports.throughput_by_entity),
-    "unresolved": cli.flagged_answer(federation_reports.unresolved_conflicts, "limit"),
+    "unresolved": cli.flagged_answer(
+        federation_reports.unresolved_conflicts,
+    ),
     "ageing": cli.answer(federation_reports.conflict_ageing),
     "coverage": cli.answer(federation_reports.scope_coverage),
     "pipeline": cli.answer(federation_reports.package_pipeline),
@@ -262,10 +265,8 @@ _FEDERATION_HANDLERS: dict[str, cli.Handler] = {
     "methods": cli.answer(federation_methods.method_notes),
     "quality": cli.answer(federation_quality.node_quality, by="node_id"),
     "portfolio-quality": cli.answer(federation_quality.portfolio_quality),
-    "preview-promotion": cli.answer(
-        federation_scenarios.promotion_preview, "target_trust", by="node_id"
-    ),
-    "preview-scope": cli.answer(federation_scenarios.scope_preview, "target_scope", by="node_id"),
+    "preview-promotion": cli.answer(federation_scenarios.promotion_preview, by="node_id"),
+    "preview-scope": cli.answer(federation_scenarios.scope_preview, by="node_id"),
     "preview-retirement": cli.answer(federation_scenarios.retirement_preview, by="node_id"),
     "dashboard": cli.dashboard(federation_reports.federation_dashboard),
 }

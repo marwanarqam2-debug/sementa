@@ -147,35 +147,37 @@ _CLIMATE_COMMANDS = (
 _CLIMATE_HANDLERS: dict[str, cli.Handler] = {
     "protocol-add": cli.record(
         climate.create_protocol,
-        "code name stress_type intensity_value intensity_min intensity_max"
-        " intensity_unit scale_min scale_max scale_direction"
-        " replicates_expected duration_days notes",
     ),
-    "protocols": cli.listing(climate.list_protocols, "stress_type status limit offset"),
-    "protocol-retire": cli.record(climate.retire_protocol, "reason", by="protocol_id"),
+    "protocols": cli.listing(
+        climate.list_protocols,
+    ),
+    "protocol-retire": cli.record(climate.retire_protocol, by="protocol_id"),
     "plan": cli.record(
         climate.plan_run,
-        "code protocol_id accession_id planned_date lot_id control_accession_id"
-        " applied_intensity replicate_count environment operator notes",
     ),
-    "runs": cli.listing(climate.list_runs, "accession_id protocol_id status limit offset"),
+    "runs": cli.listing(
+        climate.list_runs,
+    ),
     "show": cli.answer(climate_reports.run_summary, by="run_id"),
-    "start": cli.record(climate.start_run, "started_date", by="run_id"),
+    "start": cli.record(climate.start_run, by="run_id"),
     "score": cli.record(
         climate_scoring.record_score,
-        "replicate_no trait score_value control_value scored_date scorer notes",
         by="run_id",
     ),
     "scores": cli.listing(climate.list_scores, by="run_id"),
-    "discard-score": cli.record(climate_scoring.discard_score, "reason", by="score_id"),
-    "complete": cli.record(climate_scoring.complete_run, "finished_date", by="run_id"),
-    "fail": cli.record(climate_scoring.fail_run, "reason finished_date", by="run_id"),
-    "cancel": cli.record(climate_scoring.cancel_run, "reason finished_date", by="run_id"),
+    "discard-score": cli.record(climate_scoring.discard_score, by="score_id"),
+    "complete": cli.record(climate_scoring.complete_run, by="run_id"),
+    "fail": cli.record(climate_scoring.fail_run, by="run_id"),
+    "cancel": cli.record(climate_scoring.cancel_run, by="run_id"),
     "accession": cli.answer(climate_reports.accession_screening, by="accession_id"),
     "coverage": cli.answer(climate_reports.screening_coverage),
-    "ranking": cli.answer(climate_reports.tolerance_ranking, "limit", pos="stress_type"),
-    "repeatability": cli.answer(climate_reports.repeatability, "stress_type"),
-    "gaps": cli.flagged_answer(climate_reports.coverage_gaps, "stress_type limit"),
+    "ranking": cli.answer(climate_reports.tolerance_ranking, pos="stress_type"),
+    "repeatability": cli.answer(
+        climate_reports.repeatability,
+    ),
+    "gaps": cli.flagged_answer(
+        climate_reports.coverage_gaps,
+    ),
     "overdue": cli.flagged_answer(climate_reports.overdue_runs),
     "incomplete": cli.flagged_answer(climate_reports.incomplete_runs),
     "usage": cli.answer(climate_reports.protocol_usage),
@@ -185,23 +187,35 @@ _CLIMATE_HANDLERS: dict[str, cli.Handler] = {
     "profile": cli.answer(climate_analysis.accession_climate_profile, by="accession_id"),
     "discrimination": cli.answer(climate_analysis.protocol_discrimination),
     "traits": cli.answer(climate_analysis.trait_contributions, by="run_id"),
-    "priorities": cli.answer(climate_analysis.screening_priorities, "limit"),
-    "breadth": cli.answer(climate_analysis.stress_breadth_leaderboard, "minimum_stresses limit"),
+    "priorities": cli.answer(
+        climate_analysis.screening_priorities,
+    ),
+    "breadth": cli.answer(
+        climate_analysis.stress_breadth_leaderboard,
+    ),
     "target-match": cli.answer(
-        climate_analysis.target_environment_match, "limit", pos="stress_type intensity"
+        climate_analysis.target_environment_match, pos="stress_type intensity"
     ),
     "protocol-card": cli.answer(climate_briefing.protocol_card, by="protocol_id"),
     "briefing": cli.answer(climate_briefing.run_briefing, by="run_id"),
     "summary": cli.answer(climate_briefing.accession_briefing, by="accession_id"),
-    "analogues": cli.answer(climate_analogue.climate_analogues, "limit", by="accession_id"),
+    "analogues": cli.answer(climate_analogue.climate_analogues, by="accession_id"),
     "inferred": cli.answer(
         climate_analogue.inferred_tolerance, pos="stress_type", by="accession_id"
     ),
-    "calendar": cli.answer(climate_planning.bench_calendar, "weeks"),
-    "capacity": cli.answer(climate_planning.capacity_check, "bench_capacity weeks"),
+    "calendar": cli.answer(
+        climate_planning.bench_calendar,
+    ),
+    "capacity": cli.answer(
+        climate_planning.capacity_check,
+    ),
     "season": cli.answer(climate_planning.season_summary),
-    "sowing": cli.answer(climate_planning.sowing_recommendations, "bench_capacity"),
-    "export-runs": cli.answer(climate_export.scored_runs_csv, "stress_type"),
+    "sowing": cli.answer(
+        climate_planning.sowing_recommendations,
+    ),
+    "export-runs": cli.answer(
+        climate_export.scored_runs_csv,
+    ),
     "export-summary": cli.answer(climate_export.accession_summary_csv),
     "certificate": cli.answer(climate_export.screening_certificate, by="run_id"),
     "methods": cli.answer(climate_methods.method_notes),

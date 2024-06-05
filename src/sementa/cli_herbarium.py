@@ -88,32 +88,31 @@ def _label(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
 _VOUCHER_HANDLERS: dict[str, cli.Handler] = {
     "register": cli.record(
         herbarium.register_voucher,
-        "code accession_id collector collection_number collected_date country"
-        " locality latitude longitude herbarium_code sheet_count type_status"
-        " image_reference notes",
     ),
     "list": cli.listing(
-        herbarium.list_vouchers, "accession_id status type_status country limit offset"
+        herbarium.list_vouchers,
     ),
     "show": cli.answer(herbarium.voucher_summary, by="voucher_id"),
     "mount": cli.record(herbarium.mount_voucher, by="voucher_id"),
-    "condition": cli.record(herbarium.mark_voucher_condition, "condition reason", by="voucher_id"),
-    "digitise": cli.record(herbarium.digitise_voucher, "image_reference", by="voucher_id"),
+    "condition": cli.record(herbarium.mark_voucher_condition, by="voucher_id"),
+    "digitise": cli.record(herbarium.digitise_voucher, by="voucher_id"),
     "determine": cli.record(
         herbarium.record_determination,
-        "determined_by determination_date genus species authority confidence notes",
         by="voucher_id",
     ),
     "determinations": cli.listing(herbarium.list_determinations, by="voucher_id"),
     "accession": cli.answer(herbarium.accession_vouchers, by="accession_id"),
     "lend": cli.record(
         herbarium.lend_voucher,
-        "code voucher_id borrower_institution borrower_name loan_date due_date" " purpose notes",
     ),
-    "return": cli.record(herbarium.return_voucher, "returned_date condition notes", by="loan_id"),
-    "loans": cli.listing(herbarium.list_loans, "voucher_id status limit offset"),
+    "return": cli.record(herbarium.return_voucher, by="loan_id"),
+    "loans": cli.listing(
+        herbarium.list_loans,
+    ),
     "coverage": cli.answer(herbarium_reports.coverage),
-    "unvouchered": cli.flagged_answer(herbarium_reports.unvouchered_accessions, "limit"),
+    "unvouchered": cli.flagged_answer(
+        herbarium_reports.unvouchered_accessions,
+    ),
     "types": cli.answer(herbarium_reports.type_specimens),
     "backlog": cli.answer(herbarium_reports.digitisation_backlog),
     "overdue": cli.flagged_answer(herbarium_reports.overdue_loans),
@@ -121,7 +120,9 @@ _VOUCHER_HANDLERS: dict[str, cli.Handler] = {
     "borrowers": cli.answer(herbarium_reports.borrower_performance),
     "mismatches": cli.flagged_answer(herbarium_reports.name_mismatches),
     "undetermined": cli.flagged_answer(herbarium_reports.undetermined_vouchers),
-    "stale": cli.flagged_answer(herbarium_reports.stale_determinations, "stale_years"),
+    "stale": cli.flagged_answer(
+        herbarium_reports.stale_determinations,
+    ),
     "export-dwc": _export_dwc,
     "label": _label,
     "slips": cli.answer(
@@ -144,7 +145,6 @@ _VOUCHER_HANDLERS: dict[str, cli.Handler] = {
                 licence=licence.replace("_", " "),
             )
         ),
-        "title creator contact_email abstract licence",
     ),
     "dashboard": cli.dashboard(herbarium_reports.herbarium_dashboard),
 }

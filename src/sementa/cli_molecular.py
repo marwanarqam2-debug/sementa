@@ -126,45 +126,47 @@ def _discard(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
 _MOLECULAR_HANDLERS: dict[str, cli.Handler] = {
     "panel-create": cli.record(
         molecular.create_panel,
-        "code name marker_type family locus_count provider notes",
     ),
-    "panel-list": cli.listing(molecular.list_panels, "status marker_type family limit offset"),
+    "panel-list": cli.listing(
+        molecular.list_panels,
+    ),
     "panel-show": cli.answer(molecular.panel_summary, by="panel_id"),
     "panel-activate": cli.record(molecular.activate_panel, by="panel_id"),
-    "panel-retire": cli.record(molecular.retire_panel, "reason", by="panel_id"),
+    "panel-retire": cli.record(molecular.retire_panel, by="panel_id"),
     "sample-collect": cli.record(
         molecular.collect_sample,
-        "code accession_id panel_id tissue collected_date notes",
     ),
     "sample-list": cli.listing(
-        molecular.list_samples, "status panel_id accession_id tissue limit offset"
+        molecular.list_samples,
     ),
     "sample-show": cli.answer(molecular.call_coverage, by="sample_id"),
-    "sample-extract": cli.record(
-        molecular.record_extraction, "dna_concentration purity_ratio", by="sample_id"
-    ),
-    "call": cli.record(
-        molecular.record_call, "locus allele_a allele_b call_quality notes", by="sample_id"
-    ),
+    "sample-extract": cli.record(molecular.record_extraction, by="sample_id"),
+    "call": cli.record(molecular.record_call, by="sample_id"),
     "calls": cli.listing(molecular.list_calls, by="sample_id"),
     "coverage": cli.answer(molecular.call_coverage, by="sample_id"),
-    "complete": cli.record(molecular.complete_genotyping, "genotyped_date", by="sample_id"),
-    "fail": cli.record(molecular.fail_sample, "reason", by="sample_id"),
+    "complete": cli.record(molecular.complete_genotyping, by="sample_id"),
+    "fail": cli.record(molecular.fail_sample, by="sample_id"),
     "discard": _discard,
     "fingerprint": cli.answer(molecular.fingerprint, by="sample_id"),
     "accession": cli.answer(molecular.accession_fingerprints, by="accession_id"),
-    "duplicates": cli.flagged_answer(molecular_reports.duplicate_suspects, "minimum_loci"),
+    "duplicates": cli.flagged_answer(
+        molecular_reports.duplicate_suspects,
+    ),
     "near-duplicates": cli.answer(
-        molecular_reports.near_duplicates, "minimum_loci minimum_agreement"
+        molecular_reports.near_duplicates,
     ),
     "diversity": cli.answer(molecular_reports.panel_diversity, by="panel_id"),
     "coverage-gap": cli.answer(molecular_reports.coverage_gap),
     "failures": cli.answer(molecular_reports.failure_rates),
-    "stalled": cli.flagged_answer(molecular_reports.stalled_samples, "stalled_days"),
+    "stalled": cli.flagged_answer(
+        molecular_reports.stalled_samples,
+    ),
     "dashboard": cli.dashboard(molecular_reports.molecular_dashboard),
     "briefing": cli.answer(molecular_depth.panel_briefing, by="panel_id"),
     "accession-briefing": cli.answer(molecular_depth.accession_briefing, by="accession_id"),
-    "checklist": cli.answer(molecular_depth.checklist, "phase"),
+    "checklist": cli.answer(
+        molecular_depth.checklist,
+    ),
     "glossary": cli.answer(molecular_depth.glossary),
     "faq": cli.answer(molecular_depth.frequently_asked),
     "quality": cli.answer(molecular_depth.panel_quality, by="panel_id"),
@@ -173,23 +175,21 @@ _MOLECULAR_HANDLERS: dict[str, cli.Handler] = {
     "preview-regenotype": cli.answer(molecular_depth.regenotype_preview, by="accession_id"),
     "methods": cli.answer(molecular_depth.method_notes),
     "similarity": cli.answer(molecular_analysis.similarity_matrix, by="panel_id"),
-    "neighbours": cli.answer(
-        molecular_analysis.nearest_neighbours, "panel_id limit", by="accession_id"
-    ),
+    "neighbours": cli.answer(molecular_analysis.nearest_neighbours, by="accession_id"),
     "private-alleles": cli.answer(molecular_analysis.private_alleles, by="panel_id"),
     "spectrum": cli.answer(molecular_analysis.allele_spectrum, by="panel_id"),
-    "core-subset": cli.answer(molecular_analysis.core_subset, "size", by="panel_id"),
+    "core-subset": cli.answer(molecular_analysis.core_subset, by="panel_id"),
     "certificate": cli.answer(molecular_analysis.identity_certificate, by="sample_id"),
     "timeline": cli.answer(molecular_history.accession_timeline, by="accession_id"),
     "panel-timeline": cli.answer(molecular_history.panel_timeline, by="panel_id"),
-    "annual": cli.answer(molecular_history.annual_report, "year"),
+    "annual": cli.answer(
+        molecular_history.annual_report,
+    ),
     "cadence": cli.answer(molecular_history.cadence),
     "confirmation": cli.answer(molecular_history.confirmation_history, by="accession_id"),
     "tissue-history": cli.answer(molecular_history.tissue_history),
     "distances": cli.answer(molecular_analysis.distance_table, by="panel_id"),
-    "clusters": cli.answer(
-        molecular_analysis.fingerprint_clusters, "maximum_distance", by="panel_id"
-    ),
+    "clusters": cli.answer(molecular_analysis.fingerprint_clusters, by="panel_id"),
     "panel-overlap": cli.answer(
         molecular_analysis.panel_overlap, by="first_panel_id", pos="second_panel_id"
     ),

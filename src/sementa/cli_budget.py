@@ -132,64 +132,74 @@ _BUDGET_COMMANDS = (
 _BUDGET_HANDLERS: dict[str, cli.Handler] = {
     "add-grant": cli.record(
         budget.create_grant,
-        "code title funder funder_reference award start_date end_date" " final_report_due notes",
     ),
-    "grants": cli.listing(budget.list_grants, "status funder limit offset"),
+    "grants": cli.listing(
+        budget.list_grants,
+    ),
     "grant": cli.answer(budget_reports.grant_summary, by="grant_id"),
-    "transition": cli.record(
-        budget.transition_grant, "reason on_date", by="grant_id", pos="target"
-    ),
-    "amend": cli.record(budget.amend_award, "new_award reason", by="grant_id"),
-    "extend": cli.record(budget.extend_grant, "new_end_date reason", by="grant_id"),
-    "add-deadline": cli.record(budget.add_report_deadline, "kind due_date notes", by="grant_id"),
+    "transition": cli.record(budget.transition_grant, by="grant_id", pos="target"),
+    "amend": cli.record(budget.amend_award, by="grant_id"),
+    "extend": cli.record(budget.extend_grant, by="grant_id"),
+    "add-deadline": cli.record(budget.add_report_deadline, by="grant_id"),
     "deadlines": cli.listing(budget.list_deadlines, by="grant_id"),
     "settle-deadline": cli.record(
         budget.settle_report_deadline,
-        "submitted_date reason",
         by="deadline_id",
         pos="outcome",
     ),
-    "add-line": cli.record(
-        budget_lines.add_budget_line, "category allocated label notes", by="grant_id"
+    "add-line": cli.record(budget_lines.add_budget_line, by="grant_id"),
+    "lines": cli.listing(
+        budget.list_lines,
     ),
-    "lines": cli.listing(budget.list_lines, "grant_id category limit offset"),
     "line": cli.answer(budget.line_balance, by="line_id"),
     "reallocate": cli.record(
-        budget_lines.reallocate, "from_line_id to_line_id amount reason moved_date"
+        budget_lines.reallocate,
     ),
     "reallocations": cli.listing(budget.list_reallocations, by="grant_id"),
     "commit": cli.record(
         budget_spend.create_commitment,
-        "code line_id committed_date supplier amount expected_date description notes",
     ),
-    "commitments": cli.listing(budget_spend.list_commitments, "line_id status limit offset"),
-    "cancel-commitment": cli.record(budget_spend.cancel_commitment, "reason", by="commitment_id"),
+    "commitments": cli.listing(
+        budget_spend.list_commitments,
+    ),
+    "cancel-commitment": cli.record(budget_spend.cancel_commitment, by="commitment_id"),
     "spend": cli.record(
         budget_spend.record_expenditure,
-        "code line_id spent_date payee amount commitment_id description reference notes",
     ),
-    "expenditures": cli.listing(budget_spend.list_expenditures, "line_id status limit offset"),
-    "approve": cli.record(
-        budget_spend.approve_expenditure, "approved_by on_date", by="expenditure_id"
+    "expenditures": cli.listing(
+        budget_spend.list_expenditures,
     ),
-    "reject": cli.record(budget_spend.reject_expenditure, "reason on_date", by="expenditure_id"),
-    "burn": cli.answer(budget_reports.burn_rate, "grant_id"),
-    "categories": cli.answer(budget_reports.remaining_by_category, "grant_id"),
-    "expiring": cli.flagged_answer(budget_reports.expiring_soon, "days"),
-    "reporting": cli.flagged_answer(budget_reports.reporting_due, "days"),
+    "approve": cli.record(budget_spend.approve_expenditure, by="expenditure_id"),
+    "reject": cli.record(budget_spend.reject_expenditure, by="expenditure_id"),
+    "burn": cli.answer(
+        budget_reports.burn_rate,
+    ),
+    "categories": cli.answer(
+        budget_reports.remaining_by_category,
+    ),
+    "expiring": cli.flagged_answer(
+        budget_reports.expiring_soon,
+    ),
+    "reporting": cli.flagged_answer(
+        budget_reports.reporting_due,
+    ),
     "unspent": cli.answer(budget_reports.unspent_balances),
     "queue": cli.flagged_answer(budget_reports.unapproved_queue),
     "ageing": cli.answer(budget_reports.expenditure_ageing),
     "stale-commitments": cli.flagged_answer(budget_reports.stale_commitments),
     "monthly": cli.answer(budget_reports.spend_by_month, by="grant_id"),
     "funders": cli.answer(budget_reports.funder_totals),
-    "exhausted": cli.flagged_answer(budget_reports.exhausted_lines, "threshold_percent"),
+    "exhausted": cli.flagged_answer(
+        budget_reports.exhausted_lines,
+    ),
     "briefing": cli.answer(budget_briefing.grant_briefing, by="grant_id"),
     "funder-letter": cli.answer(budget_briefing.funder_letter, by="grant_id"),
     "line-card": cli.answer(budget_briefing.line_card, by="line_id"),
     "forecast": cli.answer(budget_analysis.exhaustion_forecast, by="grant_id"),
     "concentration": cli.answer(budget_analysis.funder_concentration),
-    "category-risk": cli.answer(budget_analysis.category_risk, "grant_id"),
+    "category-risk": cli.answer(
+        budget_analysis.category_risk,
+    ),
     "throughput": cli.answer(budget_analysis.approval_throughput),
     "export-grants": cli.answer(budget_export.grants_csv),
     "export-lines": cli.answer(budget_export.lines_csv, by="grant_id"),
@@ -205,10 +215,10 @@ _BUDGET_HANDLERS: dict[str, cli.Handler] = {
     "methods": cli.answer(budget_methods.method_notes),
     "category-notes": cli.answer(budget_methods.category_notes),
     "preview-reallocate": cli.answer(
-        budget_scenarios.reallocation_preview, "from_line_id to_line_id amount"
+        budget_scenarios.reallocation_preview,
     ),
-    "preview-extend": cli.answer(budget_scenarios.extension_preview, "new_end_date", by="grant_id"),
-    "preview-amend": cli.answer(budget_scenarios.amendment_preview, "new_award", by="grant_id"),
+    "preview-extend": cli.answer(budget_scenarios.extension_preview, by="grant_id"),
+    "preview-amend": cli.answer(budget_scenarios.amendment_preview, by="grant_id"),
     "quality": cli.answer(budget_quality.grant_quality, by="grant_id"),
     "portfolio-quality": cli.answer(budget_quality.portfolio_quality),
     "failure-mode": cli.answer(budget_checklist.failure_mode_guidance, pos="mode"),

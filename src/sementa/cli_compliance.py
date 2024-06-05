@@ -17,7 +17,9 @@ _COMPLIANCE_COMMANDS = (
 _COMPLIANCE_HANDLERS: dict[str, cli.Handler] = {
     "scorecard": cli.answer(compliance.accession_scorecard, by="accession_id"),
     "report": cli.answer(compliance.compliance_report),
-    "gaps": cli.flagged_answer(compliance.compliance_gaps, "standard"),
+    "gaps": cli.flagged_answer(
+        compliance.compliance_gaps,
+    ),
     "dashboard": cli.dashboard(compliance.compliance_dashboard),
 }
 

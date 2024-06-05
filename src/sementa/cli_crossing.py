@@ -100,56 +100,54 @@ _CROSSING_COMMANDS = (
 _CROSSING_HANDLERS: dict[str, cli.Handler] = {
     "create": cli.record(
         crossing.create_block,
-        "code accession_id season planned_parents isolation_method"
-        " regeneration_cycle_id pollinator notes",
     ),
     "list": cli.listing(
         crossing.list_blocks,
-        "status isolation_method season accession_id regeneration_cycle_id" " limit offset",
     ),
     "show": cli.answer(crossing_reports.block_summary, by="block_id"),
     "add-parent": cli.record(
         crossing.add_parent,
-        "label role plant_count accession_id flowering_start flowering_end notes",
         by="block_id",
     ),
     "parents": cli.listing(crossing.list_parents, by="block_id"),
     "parent": cli.record(crossing.get_parent, by="parent_id"),
-    "set-flowering": cli.record(
-        crossing.set_flowering, "flowering_start flowering_end", by="parent_id"
-    ),
-    "remove-parent": cli.record(crossing.remove_parent, "reason", by="parent_id"),
-    "isolate": cli.record(crossing.isolate_block, "isolated_date", by="block_id"),
-    "begin-pollination": cli.record(crossing.begin_pollination, "waiver_reason", by="block_id"),
-    "harvest": cli.record(crossing.harvest_block, "harvested_date", by="block_id"),
-    "close": cli.record(crossing.close_block, "reason", by="block_id"),
-    "cancel": cli.record(crossing.cancel_block, "reason", by="block_id"),
+    "set-flowering": cli.record(crossing.set_flowering, by="parent_id"),
+    "remove-parent": cli.record(crossing.remove_parent, by="parent_id"),
+    "isolate": cli.record(crossing.isolate_block, by="block_id"),
+    "begin-pollination": cli.record(crossing.begin_pollination, by="block_id"),
+    "harvest": cli.record(crossing.harvest_block, by="block_id"),
+    "close": cli.record(crossing.close_block, by="block_id"),
+    "cancel": cli.record(crossing.cancel_block, by="block_id"),
     "record-event": cli.record(
         crossing_events.record_event,
-        "kind event_date mother_label father_label flowers_treated"
-        " seed_set_count operator notes",
         by="block_id",
     ),
     "events": cli.listing(crossing.list_events, by="block_id"),
     "overlap": cli.answer(crossing_reports.overlap_pairs, by="block_id"),
     "adequacy": cli.answer(crossing_reports.parent_adequacy, by="block_id"),
     "synchrony": cli.answer(crossing_reports.flowering_synchrony, by="block_id"),
-    "seed-set": cli.answer(crossing_reports.seed_set_by_combination, "block_id"),
-    "season": cli.answer(crossing_reports.season_workload, "season"),
+    "seed-set": cli.answer(
+        crossing_reports.seed_set_by_combination,
+    ),
+    "season": cli.answer(
+        crossing_reports.season_workload,
+    ),
     "attention": cli.flagged_answer(crossing_reports.attention_list),
     "dashboard": cli.dashboard(crossing_reports.crossing_dashboard),
     "briefing": cli.answer(crossing_depth.block_briefing, by="block_id"),
-    "checklist": cli.answer(crossing_depth.checklist, "phase"),
-    "method-guidance": cli.answer(crossing_depth.method_guidance, "method"),
+    "checklist": cli.answer(
+        crossing_depth.checklist,
+    ),
+    "method-guidance": cli.answer(
+        crossing_depth.method_guidance,
+    ),
     "glossary": cli.answer(crossing_depth.glossary),
     "faq": cli.answer(crossing_depth.frequently_asked),
     "methods": cli.answer(crossing_depth.method_notes),
     "quality": cli.answer(crossing_depth.block_quality, by="block_id"),
     "portfolio-quality": cli.answer(crossing_depth.portfolio_quality),
     "preview-cancel": cli.answer(crossing_depth.cancel_preview, by="block_id"),
-    "preview-shortfall": cli.answer(
-        crossing_depth.parent_shortfall_preview, "additional_plants", by="block_id"
-    ),
+    "preview-shortfall": cli.answer(crossing_depth.parent_shortfall_preview, by="block_id"),
 }
 
 

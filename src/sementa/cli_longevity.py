@@ -30,17 +30,18 @@ _LONGEVITY_COMMANDS = (
 _LONGEVITY_HANDLERS: dict[str, cli.Handler] = {
     "assess": cli.record(
         longevity.assess_lot,
-        "lot_id assessed_date initial_viability_percent sigma_years method"
-        " threshold_percent storage_temperature_c seed_moisture_percent"
-        " confidence assessor notes",
     ),
-    "fit": cli.record(longevity.fit_lot, "assessor", by="lot_id"),
-    "list": cli.listing(longevity.list_assessments, "lot_id method limit offset"),
+    "fit": cli.record(longevity.fit_lot, by="lot_id"),
+    "list": cli.listing(
+        longevity.list_assessments,
+    ),
     "latest": cli.record(longevity.latest_assessment, by="lot_id"),
-    "forecast": cli.flagged_answer(longevity_reports.threshold_forecast, "within_years"),
+    "forecast": cli.flagged_answer(
+        longevity_reports.threshold_forecast,
+    ),
     "monitoring-due": cli.flagged_answer(longevity_reports.monitoring_due),
     "unassessed": cli.flagged_answer(longevity_reports.unassessed_lots),
-    "project": cli.answer(longevity_reports.project_lot, "years", by="lot_id"),
+    "project": cli.answer(longevity_reports.project_lot, by="lot_id"),
     "dashboard": cli.dashboard(longevity_reports.longevity_dashboard),
 }
 

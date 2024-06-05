@@ -112,33 +112,29 @@ def _waive_issue(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
 _INTERCHANGE_HANDLERS: dict[str, cli.Handler] = {
     "create": cli.record(
         interchange.create_package,
-        "code partner_name direction standard record_count checksum contact notes",
     ),
-    "list": cli.listing(interchange.list_packages, "status direction standard limit offset"),
+    "list": cli.listing(
+        interchange.list_packages,
+    ),
     "show": cli.answer(interchange_reports.package_summary, by="package_id"),
     "revise": cli.record(
         interchange.revise_package,
-        "partner_name standard record_count checksum clear_checksum contact notes",
         by="package_id",
     ),
     "add-record": cli.record(
         interchange.add_record,
-        "accession_number institute_code taxon_name country_of_origin"
-        " biological_status acquisition_date collecting_number",
         by="package_id",
     ),
     "records": cli.listing(interchange.list_records, by="package_id"),
     "remove-record": cli.record(interchange.remove_record, by="record_id"),
     "validate": cli.answer(interchange.validate_package, by="package_id"),
     "return": _return,
-    "dispatch": cli.record(interchange.dispatch_package, "checksum event_date", by="package_id"),
+    "dispatch": cli.record(interchange.dispatch_package, by="package_id"),
     "accept": _accept,
     "reject": _reject,
     "archive": _archive,
     "issues": cli.listing(interchange.list_issues, by="package_id"),
-    "add-issue": cli.record(
-        interchange.add_issue, "severity field_name message record_id", by="package_id"
-    ),
+    "add-issue": cli.record(interchange.add_issue, by="package_id"),
     "resolve-issue": _resolve_issue,
     "waive-issue": _waive_issue,
     "match": cli.answer(interchange.match_report, by="package_id"),
@@ -152,7 +148,9 @@ _INTERCHANGE_HANDLERS: dict[str, cli.Handler] = {
     "standards": cli.answer(interchange_reports.standard_coverage),
     "attention": cli.flagged_answer(interchange_reports.attention_list),
     "briefing": cli.answer(interchange_depth.package_briefing, by="package_id"),
-    "checklist": cli.answer(interchange_depth.checklist, "phase"),
+    "checklist": cli.answer(
+        interchange_depth.checklist,
+    ),
     "glossary": cli.answer(interchange_depth.glossary),
     "faq": cli.answer(interchange_depth.frequently_asked),
     "quality": cli.answer(interchange_depth.package_quality, by="package_id"),

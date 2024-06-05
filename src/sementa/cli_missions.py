@@ -68,24 +68,20 @@ def _readiness(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
 _MISSION_HANDLERS: dict[str, cli.Handler] = {
     "add": cli.record(
         missions.create_mission,
-        "code title lead_collector start_date end_date region country permit_reference",
     ),
     "show": _show,
-    "list": cli.listing(missions.list_missions, "status limit offset"),
+    "list": cli.listing(
+        missions.list_missions,
+    ),
     "transition": cli.record(missions.transition_mission, by="mission_id", pos="status"),
     "site-add": cli.record(
         mission_sites.add_site,
-        "code name planned_date latitude longitude habitat target_taxon_id notes",
         by="mission_id",
     ),
     "sites": cli.listing(mission_sites.list_sites, by="mission_id"),
-    "site-visit": cli.record(
-        mission_sites.visit_site, "visited_date collections_made notes", by="site_id"
-    ),
-    "site-skip": cli.record(mission_sites.skip_site, "reason", by="site_id"),
-    "participant-add": cli.record(
-        mission_sites.add_participant, "name role organisation contact_email", by="mission_id"
-    ),
+    "site-visit": cli.record(mission_sites.visit_site, by="site_id"),
+    "site-skip": cli.record(mission_sites.skip_site, by="site_id"),
+    "participant-add": cli.record(mission_sites.add_participant, by="mission_id"),
     "participants": cli.listing(mission_sites.list_participants, by="mission_id"),
     "participant-remove": _remove_participant,
     "readiness": _readiness,
