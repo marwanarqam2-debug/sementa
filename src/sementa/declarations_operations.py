@@ -26,15 +26,8 @@ DRYING_TARGET_MOISTURE = 8.0
 # equipment by name; the registry gives that name a status and a
 # calibration clock, so a dryer running past its calibration due
 # date is visible before its moisture readings are trusted.
-EQUIPMENT_KINDS = (
-    "dryer",
-    "cleaner",
-    "sorter",
-    "balance",
-    "germinator",
-    "chamber_sensor",
-    "freezer",
-    "other",
+EQUIPMENT_KINDS = tuple(
+    ("dryer cleaner sorter balance germinator chamber_sensor freezer other").split()
 )
 EQUIPMENT_STATUSES = ("active", "maintenance", "retired")
 CALIBRATION_RESULTS = ("pass", "adjusted", "fail")
@@ -46,19 +39,11 @@ SYNONYM_KINDS = ("homotypic", "heterotypic", "misapplied")
 
 # Risk register vocabularies: hazards a seed bank actually plans
 # against, the scope a risk attaches to, and its lifecycle.
-RISK_CATEGORIES = (
-    "equipment_failure",
-    "power_loss",
-    "fire",
-    "flood",
-    "pest",
-    "disease",
-    "funding",
-    "staffing",
-    "permit_lapse",
-    "genetic_erosion",
-    "data_loss",
-    "supply_chain",
+RISK_CATEGORIES = tuple(
+    (
+        "equipment_failure power_loss fire flood pest disease funding staffing "
+        "permit_lapse genetic_erosion data_loss supply_chain"
+    ).split()
 )
 RISK_SCOPES = ("collection", "chamber", "accession", "partner_site", "equipment")
 RISK_STATUSES = ("open", "mitigating", "monitored", "closed")
@@ -67,54 +52,25 @@ RISK_ACTION_STATUSES = ("open", "done", "dropped")
 # Origin-environment vocabularies for site profiles. Soil and land
 # use are closed so envelope and coverage reports group cleanly;
 # free-text detail belongs in profile notes.
-SOIL_TYPES = (
-    "clay",
-    "silt",
-    "sand",
-    "loam",
-    "clay_loam",
-    "sandy_loam",
-    "peat",
-    "chalk",
-    "volcanic",
-    "saline",
-    "unknown",
+SOIL_TYPES = tuple(
+    ("clay silt sand loam clay_loam sandy_loam peat chalk volcanic saline unknown").split()
 )
-LAND_USES = (
-    "cropland",
-    "grassland",
-    "forest",
-    "shrubland",
-    "wetland",
-    "desert",
-    "urban",
-    "protected",
-    "fallow",
-    "unknown",
+LAND_USES = tuple(
+    ("cropland grassland forest shrubland wetland desert urban protected fallow " "unknown").split()
 )
-PROFILE_SOURCES = (
-    "field_observation",
-    "climate_database",
-    "soil_survey",
-    "literature",
-    "estimated",
+PROFILE_SOURCES = tuple(
+    ("field_observation climate_database soil_survey literature estimated").split()
 )
 
 # Operator competencies: assessed skills tied to operations. Level
 # order matters -- an assessor may sign off others, a trainee may
 # only work supervised, and expired assessments stop counting.
-COMPETENCIES = (
-    "viability_testing",
-    "seed_health_testing",
-    "seed_processing",
-    "quarantine_inspection",
-    "distribution_approval",
-    "shipment_dispatch",
-    "chamber_monitoring",
-    "inventory_audit",
-    "regeneration",
-    "equipment_calibration",
-    "data_import",
+COMPETENCIES = tuple(
+    (
+        "viability_testing seed_health_testing seed_processing quarantine_inspection "
+        "distribution_approval shipment_dispatch chamber_monitoring inventory_audit "
+        "regeneration equipment_calibration data_import"
+    ).split()
 )
 COMPETENCY_LEVELS = ("trainee", "competent", "assessor")
 COMPETENCY_STATUSES = ("active", "suspended", "revoked")
@@ -160,15 +116,11 @@ TRIAL_TRANSITIONS = REGENERATION_TRANSITIONS
 # Genebank standards compliance (FAO operationalisation): the
 # checks each active accession is judged against, the base-storage
 # moisture ceiling, and the minimum live seed quantity.
-COMPLIANCE_STANDARDS = (
-    "base_storage",
-    "cryo_backup",
-    "seed_moisture",
-    "viability",
-    "safety_duplication",
-    "minimum_quantity",
-    "documentation",
-    "regeneration_population",
+COMPLIANCE_STANDARDS = tuple(
+    (
+        "base_storage cryo_backup seed_moisture viability safety_duplication "
+        "minimum_quantity documentation regeneration_population"
+    ).split()
 )
 BASE_MOISTURE_CEILING = 8.0
 MINIMUM_ACCESSION_SEEDS = 1500
@@ -177,14 +129,8 @@ MINIMUM_ACCESSION_SEEDS = 1500
 # shipment -- arrival condition, growing performance, final use.
 FEEDBACK_STAGES = ("arrival", "growing", "final")
 FEEDBACK_CONDITIONS = ("good", "damaged", "poor", "not_received")
-FEEDBACK_OUTCOMES = (
-    "not_yet_used",
-    "research",
-    "breeding",
-    "conservation",
-    "education",
-    "commercial",
-    "failed",
+FEEDBACK_OUTCOMES = tuple(
+    ("not_yet_used research breeding conservation education commercial failed").split()
 )
 
 # Herbarium vouchers: the pressed specimens that anchor an
@@ -192,15 +138,7 @@ FEEDBACK_OUTCOMES = (
 # a voucher on loan is physically absent, so loan state and voucher
 # status move together and neither is edited independently.
 VOUCHER_STATUSES = ("unmounted", "mounted", "on_loan", "damaged", "lost", "deaccessioned")
-VOUCHER_TYPE_STATUSES = (
-    "none",
-    "holotype",
-    "isotype",
-    "paratype",
-    "lectotype",
-    "neotype",
-    "topotype",
-)
+VOUCHER_TYPE_STATUSES = tuple("none holotype isotype paratype lectotype neotype topotype".split())
 DETERMINATION_CONFIDENCES = ("certain", "probable", "possible")
 VOUCHER_LOAN_STATUSES = ("out", "returned", "lost")
 VOUCHER_LOAN_PURPOSES = ("identification", "research", "exhibition", "imaging", "exchange")
@@ -234,17 +172,11 @@ SCREENING_RUN_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "cancelled": (),
 }
 SCREENING_ENVIRONMENTS = ("growth_chamber", "greenhouse", "field", "laboratory")
-SCREENING_TRAITS = (
-    "survival",
-    "biomass",
-    "height",
-    "leaf_damage",
-    "chlorophyll",
-    "germination",
-    "yield",
-    "root_length",
-    "wilting",
-    "flowering_delay",
+SCREENING_TRAITS = tuple(
+    (
+        "survival biomass height leaf_damage chlorophyll germination yield root_length "
+        "wilting flowering_delay"
+    ).split()
 )
 # Index at or above this reads "tolerant"; below the sensitive
 # line the accession bore the stress worse than its control.
@@ -271,15 +203,7 @@ GRANT_TRANSITIONS: dict[str, tuple[str, ...]] = {
 GRANT_CURRENCIES = ("USD",)
 GRANT_REPORT_KINDS = ("interim", "final", "financial", "technical")
 GRANT_REPORT_STATUSES = ("pending", "submitted", "waived")
-BUDGET_CATEGORIES = (
-    "staff",
-    "fieldwork",
-    "equipment",
-    "consumables",
-    "travel",
-    "overhead",
-    "other",
-)
+BUDGET_CATEGORIES = tuple("staff fieldwork equipment consumables travel overhead other".split())
 EXPENDITURE_STATUSES = ("pending", "approved", "rejected")
 COMMITMENT_STATUSES = ("open", "settled", "cancelled")
 # Burn-rate pace band, in percentage points of spend vs elapsed
@@ -303,13 +227,8 @@ FEDERATION_NODE_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "retired": (),
 }
 FEDERATION_TRUST_LEVELS = ("provisional", "standard", "full")
-SYNC_ENTITY_KINDS = (
-    "accessions",
-    "taxa",
-    "seed_lots",
-    "viability_tests",
-    "vouchers",
-    "characterization",
+SYNC_ENTITY_KINDS = tuple(
+    ("accessions taxa seed_lots viability_tests vouchers characterization").split()
 )
 FEDERATION_SCOPES = ("passport", "inventory", "identity", "full_collection")
 FEDERATION_SCOPE_ENTITIES: dict[str, tuple[str, ...]] = {
@@ -319,14 +238,7 @@ FEDERATION_SCOPE_ENTITIES: dict[str, tuple[str, ...]] = {
     "full_collection": SYNC_ENTITY_KINDS,
 }
 SYNC_DIRECTIONS = ("outbound", "inbound")
-SYNC_PACKAGE_STATUSES = (
-    "prepared",
-    "sent",
-    "acknowledged",
-    "applied",
-    "rejected",
-    "failed",
-)
+SYNC_PACKAGE_STATUSES = tuple("prepared sent acknowledged applied rejected failed".split())
 SYNC_PACKAGE_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "prepared": ("sent", "applied", "rejected", "failed"),
     "sent": ("acknowledged", "rejected", "failed"),
@@ -352,20 +264,10 @@ FEDERATION_APPLY_STALE_DAYS = 14
 # out of published are supersession by a successor edition and
 # withdrawal with a reason.
 CATALOGUE_AUDIENCES = ("public", "researchers", "internal")
-CATALOGUE_LICENCES = (
-    "CC0_1.0",
-    "CC_BY_4.0",
-    "CC_BY_NC_4.0",
-    "all_rights_reserved",
-    "internal_only",
+CATALOGUE_LICENCES = tuple(
+    ("CC0_1.0 CC_BY_4.0 CC_BY_NC_4.0 all_rights_reserved internal_only").split()
 )
-CATALOGUE_EDITION_STATUSES = (
-    "draft",
-    "in_review",
-    "published",
-    "withdrawn",
-    "superseded",
-)
+CATALOGUE_EDITION_STATUSES = tuple("draft in_review published withdrawn superseded".split())
 CATALOGUE_EDITION_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "draft": ("in_review", "withdrawn"),
     "in_review": ("draft", "published", "withdrawn"),
@@ -399,13 +301,7 @@ MOLECULAR_PANEL_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "retired": (),
 }
 MOLECULAR_TISSUES = ("leaf", "seed", "seedling", "root", "embryo", "pollen")
-MOLECULAR_SAMPLE_STATUSES = (
-    "collected",
-    "extracted",
-    "genotyped",
-    "failed",
-    "discarded",
-)
+MOLECULAR_SAMPLE_STATUSES = tuple("collected extracted genotyped failed discarded".split())
 MOLECULAR_SAMPLE_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "collected": ("extracted", "failed", "discarded"),
     "extracted": ("genotyped", "failed", "discarded"),
@@ -423,24 +319,10 @@ MOLECULAR_CALL_MINIMUM_PERCENT = 80.0
 # contaminated or discarded with the reason kept. Subculture is
 # the heartbeat: a line not transferred within its interval plus
 # INVITRO_SUBCULTURE_OVERDUE_DAYS is overdue and losing vigour.
-INVITRO_EXPLANTS = (
-    "shoot_tip",
-    "nodal_segment",
-    "leaf_disc",
-    "embryo",
-    "meristem",
-    "callus",
-    "seed",
-)
+INVITRO_EXPLANTS = tuple("shoot_tip nodal_segment leaf_disc embryo meristem callus seed".split())
 INVITRO_MEDIA = ("ms", "half_ms", "woody_plant", "b5", "n6", "custom")
-INVITRO_LINE_STATUSES = (
-    "initiated",
-    "multiplying",
-    "rooting",
-    "acclimatising",
-    "established",
-    "contaminated",
-    "discarded",
+INVITRO_LINE_STATUSES = tuple(
+    ("initiated multiplying rooting acclimatising established contaminated discarded").split()
 )
 INVITRO_LINE_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "initiated": ("multiplying", "contaminated", "discarded"),
@@ -468,13 +350,7 @@ INVITRO_SUBCULTURE_OVERDUE_DAYS = 14
 # bearing retires without ever cropping. Nothing moves backwards:
 # a retired block that is wanted again is a new block, so the history
 # of the old stand is never rewritten.
-ORCHARD_PURPOSES = (
-    "seed_production",
-    "field_genebank",
-    "breeding",
-    "conservation",
-    "research",
-)
+ORCHARD_PURPOSES = tuple("seed_production field_genebank breeding conservation research".split())
 ORCHARD_BLOCK_STATUSES = ("planned", "planted", "bearing", "retired", "removed")
 ORCHARD_BLOCK_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "planned": ("planted", "removed"),
@@ -530,14 +406,8 @@ ORCHARD_UNTESTED_HARVEST_DAYS = 90
 # direction-specific ones.
 INTERCHANGE_DIRECTIONS = ("inbound", "outbound")
 INTERCHANGE_STANDARDS = ("MCPD_v2_1", "Genesys", "EURISCO", "DarwinCore")
-INTERCHANGE_PACKAGE_STATUSES = (
-    "draft",
-    "validated",
-    "sent",
-    "received",
-    "accepted",
-    "rejected",
-    "archived",
+INTERCHANGE_PACKAGE_STATUSES = tuple(
+    ("draft validated sent received accepted rejected archived").split()
 )
 INTERCHANGE_PACKAGE_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "draft": ("validated", "archived"),
@@ -561,13 +431,11 @@ INTERCHANGE_ISSUE_ORIGINS = ("auto", "manual")
 # a warning. Completeness is the share of scored fields present and
 # free of error findings, so the two tuples together are the score's
 # denominator and must change only with the scoring rule.
-INTERCHANGE_REQUIRED_FIELDS = (
-    "institute_code",
-    "accession_number",
-    "taxon_name",
-    "country_of_origin",
-    "biological_status",
-    "acquisition_date",
+INTERCHANGE_REQUIRED_FIELDS = tuple(
+    (
+        "institute_code accession_number taxon_name country_of_origin biological_status "
+        "acquisition_date"
+    ).split()
 )
 INTERCHANGE_RECOMMENDED_FIELDS = ("collecting_number",)
 INTERCHANGE_SCORED_FIELDS = INTERCHANGE_REQUIRED_FIELDS + INTERCHANGE_RECOMMENDED_FIELDS
@@ -587,14 +455,7 @@ INTERCHANGE_ISSUE_STALE_DAYS = 30
 # harvested seed closes the block, and cancellation is the only exit
 # before harvest, always with a reason on record.
 CROSSING_ISOLATION_METHODS = ("cage", "bagging", "distance", "hand")
-CROSSING_STATUSES = (
-    "planned",
-    "isolated",
-    "pollinating",
-    "harvested",
-    "closed",
-    "cancelled",
-)
+CROSSING_STATUSES = tuple("planned isolated pollinating harvested closed cancelled".split())
 CROSSING_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "planned": ("isolated", "cancelled"),
     "isolated": ("pollinating", "cancelled"),
@@ -609,13 +470,8 @@ CROSSING_PARENT_ROLES = ("mother", "father", "both")
 # Bench events in the order a season produces them. Seed set is its
 # own follow-up kind, counted on the mother after pollination, so a
 # pollination record never carries a result nobody could know yet.
-CROSSING_EVENT_KINDS = (
-    "emasculation",
-    "bagging",
-    "pollination",
-    "unbagging",
-    "seed_set",
-    "inspection",
+CROSSING_EVENT_KINDS = tuple(
+    ("emasculation bagging pollination unbagging seed_set inspection").split()
 )
 # A pollinating block with no recorded event for this long has either
 # finished flowering unrecorded or been forgotten; both need a visit.
@@ -637,12 +493,8 @@ CROSSING_LOW_SEED_SET_PERCENT = 20.0
 # completion until resolved or written off with a reason; minor and
 # major cases may outlive the round as follow-up work, because the
 # round's job is to surface them, not to wait for every recount.
-SAFETY_VERIFICATION_ROUND_STATUSES = (
-    "planned",
-    "dispatched",
-    "in_progress",
-    "completed",
-    "cancelled",
+SAFETY_VERIFICATION_ROUND_STATUSES = tuple(
+    ("planned dispatched in_progress completed cancelled").split()
 )
 SAFETY_VERIFICATION_ROUND_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "planned": ("dispatched", "cancelled"),
@@ -659,12 +511,7 @@ SAFETY_VERIFICATION_METHODS = ("visual", "germination", "count", "mixed")
 SAFETY_VERIFICATION_CONDITIONS = ("intact", "damaged", "missing", "mouldy")
 SAFETY_VERIFICATION_VERDICTS = ("pending", "confirmed", "discrepancy")
 SAFETY_VERIFICATION_SEVERITIES = ("minor", "major", "critical")
-SAFETY_VERIFICATION_CASE_STATUSES = (
-    "open",
-    "investigating",
-    "resolved",
-    "written_off",
-)
+SAFETY_VERIFICATION_CASE_STATUSES = tuple("open investigating resolved written_off".split())
 SAFETY_VERIFICATION_CASE_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "open": ("investigating", "resolved", "written_off"),
     "investigating": ("resolved", "written_off"),
@@ -692,13 +539,7 @@ SAFETY_VERIFICATION_CRITICAL_DEVIATION_PERCENT = 25.0
 # holds leave free. Holds end by release, by consumption when the
 # request ships, or by expiry in the same sweep that expires
 # backorders -- never by quietly lingering past their date.
-FULFILMENT_BACKORDER_STATUSES = (
-    "waiting",
-    "partially_filled",
-    "filled",
-    "cancelled",
-    "expired",
-)
+FULFILMENT_BACKORDER_STATUSES = tuple("waiting partially_filled filled cancelled expired".split())
 FULFILMENT_BACKORDER_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "waiting": ("partially_filled", "filled", "cancelled", "expired"),
     "partially_filled": ("filled", "cancelled", "expired"),
@@ -748,13 +589,7 @@ FULFILMENT_STALE_DAYS = 90
 # storage note (foil_pouch, can), while a packet is one sealed
 # unit whose closure can be inspected, so the vocabularies differ
 # on purpose and must not be merged for tidiness.
-PACKAGING_CONTAINER_TYPES = (
-    "foil_packet",
-    "glass_jar",
-    "plastic_tub",
-    "paper_envelope",
-    "vial",
-)
+PACKAGING_CONTAINER_TYPES = tuple("foil_packet glass_jar plastic_tub paper_envelope vial".split())
 # How the closure was made. The method matters at inspection time:
 # a heat seal fails by channel leaks along the seam, a crimp by
 # loosening, cap torque by gasket creep, adhesive by embrittlement
