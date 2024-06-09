@@ -24,7 +24,7 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ### Changed
 
-- Handler field lists in half the CLI groups are derived from command specs instead of restated; the table allowlist is derived from the migrations; long vocabularies are stated as spec strings.
+- The table allowlist is derived from the migrations; long vocabularies are stated as spec strings; CLI handler fields can be derived from command specs; packaging and pest quality ladders adopt guidance.Deductions.
 
 ## [0.47.0] - 2023-12-23
 

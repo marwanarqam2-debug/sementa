@@ -1162,7 +1162,8 @@ return; `pest treatment-cancel ID --reason TEXT` calls a plan
 or a running treatment off with the reason kept. `pest overdue`,
 `pest lures`, and `pest escalated` exit 1 while traps go unread
 past thirty days, lures die inside fourteen, or a latest catch
-stands at escalation; `pest hotspots`, `pest trend`,
+stands at escalation; `pest coverage` ranks chamber types by monitored share,
+`pest hotspots`, `pest trend`,
 `pest species`, `pest history ID`, and `pest risk` read catch
 concentration, monthly movement, identified species, one
 chamber's interventions, and risk ranking that counts
