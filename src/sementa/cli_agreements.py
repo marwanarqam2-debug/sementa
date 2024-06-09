@@ -60,24 +60,20 @@ def _coverage(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
 
 _AGREEMENT_HANDLERS: dict[str, cli.Handler] = {
     "add": _add,
-    "list": cli.listing(
-        agreements.list_agreements,
-    ),
+    "list": cli.listing(agreements.list_agreements, "status party_kind kind limit offset"),
     "show": cli.record(agreements.get_agreement, by="agreement_id"),
-    "sign": cli.record(agreements.sign_agreement, by="agreement_id"),
-    "terminate": cli.record(agreements.terminate_agreement, by="agreement_id"),
-    "renew": cli.record(agreements.renew_agreement, by="agreement_id"),
-    "party": cli.listing(agreements.party_agreements, by="party_kind"),
-    "expiring": cli.flagged_answer(
-        agreements.expiring_agreements,
+    "sign": cli.record(agreements.sign_agreement, "signed_date expiry_date", by="agreement_id"),
+    "terminate": cli.record(agreements.terminate_agreement, "reason", by="agreement_id"),
+    "renew": cli.record(
+        agreements.renew_agreement, "code signed_date expiry_date reference", by="agreement_id"
     ),
+    "party": cli.listing(agreements.party_agreements, "party_id", by="party_kind"),
+    "expiring": cli.flagged_answer(agreements.expiring_agreements, "within_days"),
     "expire-overdue": lambda s, a: cli.flagged(
         [agreement.as_dict() for agreement in agreements.expire_overdue(s)]
     ),
     "coverage": _coverage,
-    "dashboard": cli.dashboard(
-        agreements.agreement_dashboard,
-    ),
+    "dashboard": cli.dashboard(agreements.agreement_dashboard, "within_days"),
 }
 
 

@@ -36,6 +36,7 @@ Reading the numbers honestly:
 """
 
 import datetime
+import typing
 
 from sementa import declarations, pest, validation
 from sementa.chambers import get_chamber, list_chambers
@@ -381,10 +382,75 @@ def pest_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[
     )
 
 
+def coverage_by_chamber_type(
+    store: Store, *, today: datetime.date | None = None
+) -> list[dict[str, object]]:
+    """Monitoring density per chamber type: where watching is thin.
+
+    A chamber counts as monitored only when an active trap in it
+    has been read inside the check interval; a trap installed and
+    forgotten is furniture, not surveillance. Grouping by chamber
+    type shows whether blindness concentrates where seed sleeps
+    longest (base vaults) or where it merely passes through
+    (drying rooms), which decides where the next traps are bought
+    and which storekeeper round gets lengthened first.
+    """
+    as_of = validation.resolve_today(today)
+    horizon = as_of - datetime.timedelta(days=declarations.PEST_CHECK_INTERVAL_DAYS)
+    fresh = {
+        int(str(row["chamber_id"]))
+        for row in _trap_rows(store)
+        if row["last_checked_date"] is not None
+        and str(row["last_checked_date"]) >= horizon.isoformat()
+    }
+    active = pest.list_traps(store, status="active", limit=10000)
+    traps_per_chamber: dict[int, int] = {}
+    for trap in active:
+        traps_per_chamber[trap.chamber_id] = traps_per_chamber.get(trap.chamber_id, 0) + 1
+    by_type: dict[str, dict[str, object]] = {}
+    for chamber in list_chambers(store, limit=10000):
+        if chamber.status == "decommissioned":
+            continue
+        bucket = by_type.setdefault(
+            chamber.chamber_type,
+            {
+                "chamber_type": chamber.chamber_type,
+                "chambers": 0,
+                "monitored_chambers": 0,
+                "active_traps": 0,
+                "unmonitored_codes": [],
+            },
+        )
+        bucket["chambers"] = int(str(bucket["chambers"])) + 1
+        bucket["active_traps"] = int(str(bucket["active_traps"])) + traps_per_chamber.get(
+            chamber.id, 0
+        )
+        if chamber.id in fresh:
+            bucket["monitored_chambers"] = int(str(bucket["monitored_chambers"])) + 1
+        else:
+            typing.cast(list[str], bucket["unmonitored_codes"]).append(chamber.code)
+    rows: list[dict[str, object]] = []
+    for bucket in by_type.values():
+        chambers = int(str(bucket["chambers"]))
+        monitored = int(str(bucket["monitored_chambers"]))
+        bucket["monitored_share_percent"] = (
+            round(100.0 * monitored / chambers, 1) if chambers else 0.0
+        )
+        bucket["traps_per_chamber"] = (
+            round(int(str(bucket["active_traps"])) / chambers, 2) if chambers else 0.0
+        )
+        rows.append(bucket)
+    rows.sort(
+        key=lambda row: (float(str(row["monitored_share_percent"])), str(row["chamber_type"]))
+    )
+    return rows
+
+
 __all__ = [
     "catch_hotspots",
     "catch_trend",
     "chamber_risk_ranking",
+    "coverage_by_chamber_type",
     "escalated_traps",
     "lure_expiry_queue",
     "overdue_checks",

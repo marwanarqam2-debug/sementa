@@ -45,15 +45,15 @@ def _define_trait(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
 
 _CHARACTERIZATION_HANDLERS: dict[str, cli.Handler] = {
     "define-trait": _define_trait,
-    "traits": cli.listing(
-        characterization.list_traits,
-    ),
+    "traits": cli.listing(characterization.list_traits, "trait_type limit offset"),
     "trait": cli.answer(characterization.trait_summary, by="trait_id"),
     "observe": cli.record(
         characterization.record_observation,
+        "accession_id trait_id observed_date numeric_value text_value"
+        " sample_size observer method cycle_id",
     ),
     "observations": cli.listing(
-        characterization.list_observations,
+        characterization.list_observations, "accession_id trait_id limit offset"
     ),
     "summary": cli.answer(characterization.accession_characterization, by="accession_id"),
     "stats": cli.answer(characterization.trait_statistics, by="trait_id"),

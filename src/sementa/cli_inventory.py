@@ -76,26 +76,26 @@ def _lot_history(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
 
 
 _INVENTORY_HANDLERS: dict[str, cli.Handler] = {
-    "plan": cli.record(
-        inventory.plan_audit,
-    ),
-    "list": cli.listing(
-        inventory.list_audits,
-    ),
+    "plan": cli.record(inventory.plan_audit, "code planned_date auditor chamber_id notes"),
+    "list": cli.listing(inventory.list_audits, "status chamber_id limit offset"),
     "show": cli.record(inventory.get_audit, by="audit_id"),
-    "start": cli.record(inventory.start_audit, by="audit_id"),
-    "count": cli.record(inventory_counts.record_count, by="audit_id"),
+    "start": cli.record(inventory.start_audit, "started_date", by="audit_id"),
+    "count": cli.record(
+        inventory_counts.record_count, "lot_id counted_seeds counted_by counted_date", by="audit_id"
+    ),
     "progress": _flagged_when("uncounted_lots", inventory.audit_progress),
     "counts": cli.listing(inventory_counts.counts_for_audit, by="audit_id"),
-    "complete": cli.record(inventory_counts.complete_audit, by="audit_id"),
-    "cancel": cli.record(inventory.cancel_audit, by="audit_id"),
+    "complete": cli.record(
+        inventory_counts.complete_audit, "completed_date waiver_reason", by="audit_id"
+    ),
+    "cancel": cli.record(inventory.cancel_audit, "reason", by="audit_id"),
     "variance": _flagged_when("open_variances", inventory_variance.variance_report),
-    "resolve": cli.record(inventory_variance.resolve_variance, by="audit_id"),
+    "resolve": cli.record(
+        inventory_variance.resolve_variance, "lot_id resolution note", by="audit_id"
+    ),
     "lot-history": _lot_history,
     "shrinkage": _shrinkage,
-    "overdue": cli.flagged_answer(
-        inventory_variance.overdue_audits,
-    ),
+    "overdue": cli.flagged_answer(inventory_variance.overdue_audits, "grace_days"),
     "coverage": _coverage,
 }
 

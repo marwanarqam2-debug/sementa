@@ -66,28 +66,25 @@ def _effectiveness(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
 _SEED_HEALTH_HANDLERS: dict[str, cli.Handler] = {
     "record-test": cli.record(
         seed_health.record_health_test,
+        "lot_id test_date organism method seeds_tested infected_seeds result analyst notes",
     ),
-    "tests": cli.listing(
-        seed_health.list_health_tests,
-    ),
+    "tests": cli.listing(seed_health.list_health_tests, "lot_id method result limit offset"),
     "show-test": cli.record(seed_health.get_health_test, by="test_id"),
     "summary": _summary,
     "positive": cli.flagged_answer(health_reports.positive_lots),
     "inconclusive": cli.flagged_answer(health_reports.inconclusive_lots),
     "record-treatment": cli.record(
         dormancy.record_dormancy_treatment,
+        "lot_id treatment_date method duration_days temperature_c"
+        " applied_by viability_test_id notes",
     ),
-    "treatments": cli.listing(
-        dormancy.list_dormancy_treatments,
-    ),
+    "treatments": cli.listing(dormancy.list_dormancy_treatments, "lot_id method limit offset"),
     "link-test": cli.record(
         dormancy.link_treatment_test, by="treatment_id", pos="viability_test_id"
     ),
     "organisms": cli.answer(health_reports.organism_summary),
     "quarantine-suggestions": cli.flagged_answer(health_reports.quarantine_suggestions),
-    "stale": cli.flagged_answer(
-        health_reports.stale_health_evidence,
-    ),
+    "stale": cli.flagged_answer(health_reports.stale_health_evidence, "max_age_days"),
     "coverage": cli.answer(health_reports.coverage_summary),
     "retest-queue": cli.flagged_answer(health_reports.retest_queue),
     "methods": cli.answer(dormancy_reports.method_summary),

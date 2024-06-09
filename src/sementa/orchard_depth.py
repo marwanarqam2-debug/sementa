@@ -142,11 +142,7 @@ def block_quality(
         "block_id = ? AND status = 'recorded' AND harvest_date < ?",
         (block_id, cutoff.isoformat()),
     )
-    grade.deduct(
-        min(20.0, stale * 10.0),
-        f"{stale} stale untested harvest(s)",
-        when=bool(stale),
-    )
+    grade.deduct(min(20.0, stale * 10.0), f"{stale} stale untested harvest(s)", when=bool(stale))
     grade.deduct(
         10.0,
         "bearing two seasons with nothing banked",

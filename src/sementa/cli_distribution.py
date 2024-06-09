@@ -83,24 +83,18 @@ def _payment(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
 
 
 _RECIPIENT_HANDLERS: dict[str, cli.Handler] = {
-    "add": cli.record(
-        parties.create_recipient,
-    ),
-    "list": cli.listing(
-        parties.list_recipients,
-    ),
+    "add": cli.record(parties.create_recipient, "code name recipient_type country contact_email"),
+    "list": cli.listing(parties.list_recipients, "status limit offset"),
     "status": cli.record(parties.set_recipient_status, by="recipient_id", pos="status"),
 }
 _DISTRIBUTION_HANDLERS: dict[str, cli.Handler] = {
     "add": _add_request,
-    "list": cli.listing(
-        distribution.list_requests,
-    ),
+    "list": cli.listing(distribution.list_requests, "status recipient_id limit offset"),
     "show": _show_request,
-    "add-item": cli.record(distribution.add_item, by="request_id"),
+    "add-item": cli.record(distribution.add_item, "lot_id quantity_seeds", by="request_id"),
     "remove-item": _remove_item,
     "transition": _transition,
-    "mta": cli.record(distribution.set_mta, by="request_id"),
+    "mta": cli.record(distribution.set_mta, "reference status", by="request_id"),
     "payment": _payment,
 }
 

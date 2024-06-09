@@ -360,3 +360,24 @@ def test_dashboard_flags_late_plan(store: Store, seeded_ids: dict[str, int]) -> 
     lines = dashboard["attention"]
     assert any("past their planned date" in line for line in lines)  # type: ignore[union-attr]
     assert dashboard["treatments_by_status"] == {"planned": 1}
+
+
+def test_coverage_by_chamber_type(store: Store, seeded_ids: dict[str, int]) -> None:
+    """Monitored means read inside the interval, grouped by type."""
+    base_id = seeded_ids["chamber"]
+    trap_id = make_trap(store, base_id)
+    check(store, trap_id, catch_count=1, checked_date="2026-05-28")
+    drying_id = make_chamber(
+        store, code="DRY-1", chamber_type="drying", temperature_c=20.0, relative_humidity=40.0
+    )
+    make_trap(store, drying_id, code="TRAP-2", trap_type="sticky", lure_expires_date=None)
+    rows = pest_reports.coverage_by_chamber_type(store)
+    by_type = {str(row["chamber_type"]): row for row in rows}
+    assert by_type["base"]["monitored_chambers"] == 1
+    assert by_type["base"]["monitored_share_percent"] == 100.0
+    assert by_type["base"]["traps_per_chamber"] == 1.0
+    assert by_type["base"]["unmonitored_codes"] == []
+    # Installed but never read: furniture, not surveillance.
+    assert by_type["drying"]["monitored_chambers"] == 0
+    assert by_type["drying"]["unmonitored_codes"] == ["DRY-1"]
+    assert rows[0]["chamber_type"] == "drying"  # thinnest coverage first

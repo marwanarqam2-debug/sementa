@@ -23,11 +23,11 @@ _FEEDBACK_COMMANDS = (
 _FEEDBACK_HANDLERS: dict[str, cli.Handler] = {
     "record": cli.record(
         feedback.record_feedback,
+        "reported_date stage condition germination_percent plants_established"
+        " use_outcome satisfaction reporter notes",
         by="request_id",
     ),
-    "list": cli.listing(
-        feedback.list_feedback,
-    ),
+    "list": cli.listing(feedback.list_feedback, "request_id stage limit offset"),
     "request": cli.answer(feedback.request_feedback_summary, by="request_id"),
     "follow-up": cli.flagged_answer(feedback_reports.follow_up_due),
     "recipients": cli.answer(feedback_reports.recipient_performance),

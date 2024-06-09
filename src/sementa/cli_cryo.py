@@ -34,20 +34,19 @@ _CRYO_COMMANDS = (
 _CRYO_HANDLERS: dict[str, cli.Handler] = {
     "store": cli.record(
         cryo.store_unit,
+        "code accession_id material_type protocol vessel position stored_date vials"
+        " propagules_per_vial check_interval_years notes",
     ),
-    "list": cli.listing(
-        cryo.list_units,
-    ),
+    "list": cli.listing(cryo.list_units, "accession_id material_type status limit offset"),
     "show": cli.answer(cryo.unit_summary, by="unit_id"),
     "event": cli.answer(
         cryo.record_event,
+        "kind event_date vials_used counted_vials viability_percent performed_by notes",
         by="unit_id",
     ),
-    "close": cli.record(cryo.close_unit, by="unit_id", pos="status"),
+    "close": cli.record(cryo.close_unit, "reason", by="unit_id", pos="status"),
     "candidates": cli.flagged_answer(cryo_reports.cryo_candidates),
-    "due": cli.flagged_answer(
-        cryo_reports.checks_due,
-    ),
+    "due": cli.flagged_answer(cryo_reports.checks_due, "within_days"),
     "vessels": cli.answer(cryo_reports.vessel_contents),
     "dashboard": cli.dashboard(cryo_reports.cryo_dashboard),
 }

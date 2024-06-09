@@ -41,19 +41,18 @@ _COMMUNITY_COMMANDS = (
 _COMMUNITY_HANDLERS: dict[str, cli.Handler] = {
     "register": cli.record(
         community.register_bank,
+        "code name country region contact_name contact_email founded_year"
+        " member_households notes",
     ),
-    "list": cli.listing(
-        community.list_banks,
-    ),
-    "status": cli.record(community.set_bank_status, by="bank_id", pos="status"),
+    "list": cli.listing(community.list_banks, "status limit offset"),
+    "status": cli.record(community.set_bank_status, "reason", by="bank_id", pos="status"),
     "lend": cli.record(
         community.lend_seed,
+        "code bank_id accession_id lot_id quantity_seeds loan_date due_date purpose notes",
     ),
-    "loans": cli.listing(
-        community.list_loans,
-    ),
-    "return": cli.record(community.return_seed, by="loan_id"),
-    "write-off": cli.record(community.write_off_loan, by="loan_id"),
+    "loans": cli.listing(community.list_loans, "bank_id status limit offset"),
+    "return": cli.record(community.return_seed, "quantity_seeds return_date", by="loan_id"),
+    "write-off": cli.record(community.write_off_loan, "reason", by="loan_id"),
     "profile": cli.answer(community_reports.bank_profile, by="bank_id"),
     "overdue": cli.flagged_answer(community_reports.overdue_loans),
     "performance": cli.answer(community_reports.bank_performance),

@@ -54,20 +54,17 @@ def _show(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
 
 _ENVIRONMENT_HANDLERS: dict[str, cli.Handler] = {
     "record": _record,
-    "list": cli.listing(
-        site_environment.list_profiles,
-    ),
+    "list": cli.listing(site_environment.list_profiles, "soil_type land_use limit offset"),
     "show": _show,
     "envelope": cli.answer(site_environment.taxon_envelope, by="taxon_id"),
-    "similar": cli.answer(site_environment.similar_accessions, by="accession_id"),
+    "similar": cli.answer(site_environment.similar_accessions, "limit", by="accession_id"),
     "match": cli.answer(
         site_environment.climate_match,
+        "annual_rainfall_mm mean_temp_c elevation_m",
         by="accession_id",
     ),
     "coverage": cli.answer(site_environment.environment_coverage),
-    "unprofiled": cli.flagged_answer(
-        site_environment.unprofiled_accessions,
-    ),
+    "unprofiled": cli.flagged_answer(site_environment.unprofiled_accessions, "limit"),
     "dashboard": cli.dashboard(site_environment.environment_dashboard),
 }
 
