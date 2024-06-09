@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import run, run_json, run_ok
+from conftest import run, run_json, run_json_line, run_line, run_ok_line
 from sementa import pest, pest_depth
 from sementa.errors import ValidationError
 from sementa.store import Store
@@ -136,110 +136,49 @@ def test_method_notes(store: Store) -> None:
 
 
 def seed_chamber_cli(db: str) -> None:
-    run_ok(
+    run_ok_line(
         db,
-        "chamber",
-        "add",
-        "--code",
-        "BASE-1",
-        "--name",
-        "Base vault",
-        "--type",
-        "base",
-        "--temperature-c",
-        "-18",
-        "--relative-humidity",
-        "15",
-        "--capacity-lots",
-        "100",
+        "chamber add --code BASE-1 --name 'Base vault' --type base"
+        " --temperature-c -18 --relative-humidity 15 --capacity-lots 100",
     )
 
 
 def test_pest_cli_end_to_end(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     seed_chamber_cli(db)
-    run_ok(
+    run_ok_line(
         db,
-        "pest",
-        "trap-install",
-        "--code",
-        "TRAP-1",
-        "--chamber-id",
-        "1",
-        "--trap-type",
-        "pheromone",
-        "--target-pest",
-        "Sitophilus oryzae",
-        "--position-label",
-        "door left",
-        "--installed-date",
-        "2026-05-01",
-        "--lure-expires-date",
-        "2026-08-01",
+        "pest trap-install --code TRAP-1 --chamber-id 1 --trap-type pheromone"
+        " --target-pest 'Sitophilus oryzae' --position-label 'door left'"
+        " --installed-date 2022-05-01 --lure-expires-date 2022-08-01",
     )
-    code, payload = run_json(
+    code, payload = run_json_line(
         db,
         capsys,
-        "pest",
-        "check",
-        "1",
-        "--checker",
-        "storekeeper",
-        "--catch-count",
-        "12",
-        "--checked-date",
-        "2026-05-30",
-        "--species-identified",
-        "Sitophilus oryzae",
-        "--action",
-        "escalate",
+        "pest check 1 --checker storekeeper --catch-count 12"
+        " --checked-date 2022-05-30 --species-identified 'Sitophilus oryzae'"
+        " --action escalate",
     )
     assert code == 0 and payload["escalates"] is True  # type: ignore[index]
     assert run(db, "pest", "escalated") == 1
     assert run(db, "pest", "dashboard") == 1
-    run_ok(
+    run_ok_line(
         db,
-        "pest",
-        "treatment-plan",
-        "--code",
-        "TRT-1",
-        "--chamber-id",
-        "1",
-        "--treatment-type",
-        "freezing",
-        "--target-pest",
-        "Sitophilus oryzae",
-        "--planned-date",
-        "2026-05-31",
-        "--reason",
-        "escalated catch",
+        "pest treatment-plan --code TRT-1 --chamber-id 1"
+        " --treatment-type freezing --target-pest 'Sitophilus oryzae'"
+        " --planned-date 2022-05-31 --reason 'escalated catch'",
     )
-    run_ok(db, "pest", "treatment-start", "1", "--started-date", "2026-06-01")
+    run_ok_line(db, "pest treatment-start 1 --started-date 2022-06-01")
     code, payload = run_json(db, capsys, "pest", "dashboard")
     assert code == 1
     assert payload["chambers_under_treatment"][0]["chamber_code"] == "BASE-1"  # type: ignore[index]
-    run_ok(
-        db,
-        "pest",
-        "treatment-complete",
-        "1",
-        "--completed-date",
-        "2026-06-01",
-        "--clearance-date",
-        "2026-06-04",
+    run_ok_line(
+        db, "pest treatment-complete 1 --completed-date 2022-06-01 --clearance-date 2022-06-04"
     )
     code, payload = run_json(db, capsys, "pest", "history", "1")
     assert code == 0 and payload["clearance_pending_until"] == "2026-06-04"  # type: ignore[index]
-    run_ok(
+    run_ok_line(
         db,
-        "pest",
-        "check",
-        "1",
-        "--checker",
-        "storekeeper",
-        "--catch-count",
-        "0",
-        "--checked-date",
-        "2026-06-01",
+        "pest check 1 --checker storekeeper --catch-count 0 --checked-date 2022-06-01",
     )
     assert run(db, "pest", "escalated") == 0
     assert run(db, "pest", "dashboard") == 0
@@ -252,15 +191,8 @@ def test_pest_cli_guidance_and_previews(db: str, capsys: pytest.CaptureFixture[s
     assert run(db, "pest", "glossary") == 0
     assert run(db, "pest", "faq") == 0
     assert run(db, "pest", "methods") == 0
-    code, payload = run_json(
-        db,
-        capsys,
-        "pest",
-        "preview-treatment",
-        "--chamber-id",
-        "1",
-        "--treatment-type",
-        "anoxia",
+    code, payload = run_json_line(
+        db, capsys, "pest preview-treatment --chamber-id 1 --treatment-type anoxia"
     )
     assert code == 0 and payload["would_overlap"] is False  # type: ignore[index]
     assert "named operator" in str(payload["blockers"])  # type: ignore[index]
@@ -272,54 +204,20 @@ def test_pest_cli_guidance_and_previews(db: str, capsys: pytest.CaptureFixture[s
 def test_pest_cli_refusals(db: str) -> None:
     seed_chamber_cli(db)
     assert (
-        run(
+        run_line(
             db,
-            "pest",
-            "treatment-plan",
-            "--code",
-            "TRT-1",
-            "--chamber-id",
-            "1",
-            "--treatment-type",
-            "fumigation",
-            "--target-pest",
-            "moths",
-            "--planned-date",
-            "2026-06-05",
-            "--reason",
-            "catch rising",
+            "pest treatment-plan --code TRT-1 --chamber-id 1"
+            " --treatment-type fumigation --target-pest moths"
+            " --planned-date 2022-06-05 --reason 'catch rising'",
         )
         != 0
     )
-    run_ok(
+    run_ok_line(
         db,
-        "pest",
-        "trap-install",
-        "--code",
-        "TRAP-1",
-        "--chamber-id",
-        "1",
-        "--trap-type",
-        "sticky",
-        "--target-pest",
-        "moths",
-        "--position-label",
-        "shelf end",
-        "--installed-date",
-        "2026-05-01",
+        "pest trap-install --code TRAP-1 --chamber-id 1 --trap-type sticky"
+        " --target-pest moths --position-label 'shelf end'"
+        " --installed-date 2022-05-01",
     )
     assert run(db, "pest", "trap-retire", "1", "--reason", "") != 0
-    run_ok(db, "pest", "trap-retire", "1", "--reason", "card spent")
-    assert (
-        run(
-            db,
-            "pest",
-            "check",
-            "1",
-            "--checker",
-            "storekeeper",
-            "--catch-count",
-            "0",
-        )
-        != 0
-    )
+    run_ok_line(db, "pest trap-retire 1 --reason 'card spent'")
+    assert run_line(db, "pest check 1 --checker storekeeper --catch-count 0") != 0
