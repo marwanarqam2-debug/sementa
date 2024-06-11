@@ -368,7 +368,7 @@ def test_coverage_by_chamber_type(store: Store, seeded_ids: dict[str, int]) -> N
     trap_id = make_trap(store, base_id)
     check(store, trap_id, catch_count=1, checked_date="2026-05-28")
     drying_id = make_chamber(
-        store, code="DRY-1", chamber_type="drying", temperature_c=20.0, relative_humidity=40.0
+        store, code="DRY-1", chamber_type="drying", temperature_c=20.0, relative_humidity=20.0
     )
     make_trap(store, drying_id, code="TRAP-2", trap_type="sticky", lure_expires_date=None)
     rows = pest_reports.coverage_by_chamber_type(store)
