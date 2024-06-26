@@ -173,6 +173,16 @@ __all__ = [
     "SCREENING_TRAITS",
     "SEED_LOAN_PURPOSES",
     "SEED_LOAN_STATUSES",
+    "SEED_TREATMENT_ACTIVE_STATUSES",
+    "SEED_TREATMENT_CONTAMINATION_LIMIT_PERCENT",
+    "SEED_TREATMENT_GERMINATION_REQUIRED_TYPES",
+    "SEED_TREATMENT_OBSERVATION_KINDS",
+    "SEED_TREATMENT_RELEASE_FLOOR_PERCENT",
+    "SEED_TREATMENT_STALE_DAYS",
+    "SEED_TREATMENT_STATUSES",
+    "SEED_TREATMENT_TERMINAL_STATUSES",
+    "SEED_TREATMENT_TRANSITIONS",
+    "SEED_TREATMENT_TYPES",
     "SOIL_TYPES",
     "STRESS_TYPES",
     "SYNC_CONFLICT_STATES",
@@ -918,3 +928,114 @@ PEST_CHECK_INTERVAL_DAYS = 30
 # while the trap is still attracting, so the swap happens before
 # the device goes deaf rather than after a blank check.
 PEST_LURE_WARNING_DAYS = 14
+
+# Seed treatment and priming: work done to a drawn aliquot of one lot
+# shortly before sowing or distribution, to wake, protect, or make
+# seed handleable. This is deliberately not processing: processing
+# turns intake seed into storable seed (cleaning, drying, sorting,
+# packaging) and is judged on yield and moisture, whereas treatment
+# starts from an already-stored lot and is judged on what the seed
+# does afterwards -- germination first, contamination second. A
+# batch therefore names a protocol and an aliquot size, never an
+# input/output pair, and its quantity is not deducted from the lot:
+# the lot ledger moves when seed is distributed or sown, and
+# deducting at planning would strand seed behind every cancelled
+# batch and double-count seed that is treated then dispatched.
+#
+# The six types split by purpose. Priming, coating, and pelleting
+# exist to change germination behaviour, so completion without a
+# post-treatment germination figure would be an unjudged claim and
+# the domain refuses it. Disinfection, scarification, and
+# stratification may legitimately finish on other evidence (a clean
+# plate, a breached coat, a cold period served), so their
+# germination figure is optional -- but recorded whenever measured,
+# because release and uplift reporting read it when present.
+SEED_TREATMENT_TYPES = (
+    "priming",
+    "coating",
+    "pelleting",
+    "disinfection",
+    "scarification",
+    "stratification",
+)
+# Types whose whole point is germination response; completion
+# requires post_germination_percent for these and only these.
+SEED_TREATMENT_GERMINATION_REQUIRED_TYPES = ("priming", "coating", "pelleting")
+# Lifecycle: planned work is started at the bench, completed when
+# the protocol ends, then judged -- released for sowing or
+# distribution, or rejected with the reason on record. Cancellation
+# is the exit before judgement, from planned or in-progress only;
+# a completed batch must be judged, not quietly cancelled away.
+SEED_TREATMENT_STATUSES = (
+    "planned",
+    "in_progress",
+    "completed",
+    "released",
+    "rejected",
+    "cancelled",
+)
+SEED_TREATMENT_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "planned": ("in_progress", "cancelled"),
+    "in_progress": ("completed", "cancelled"),
+    "completed": ("released", "rejected"),
+    "released": (),
+    "rejected": (),
+    "cancelled": (),
+}
+# Batches still consuming bench attention: not yet started, or
+# running. Completed batches await a decision instead, which the
+# dashboard counts separately because the remedy differs.
+SEED_TREATMENT_ACTIVE_STATUSES = ("planned", "in_progress")
+# Judged or abandoned batches; observations and transitions stop.
+SEED_TREATMENT_TERMINAL_STATUSES = ("released", "rejected", "cancelled")
+# Bench readings taken while a batch runs (and, for a final
+# germination count, just after it completes). Moisture,
+# germination, and contamination values are percents; temperature
+# is degrees Celsius; visual is a written note with no number, so
+# a stray figure cannot masquerade as a measurement.
+SEED_TREATMENT_OBSERVATION_KINDS = (
+    "moisture",
+    "temperature",
+    "germination",
+    "contamination",
+    "visual",
+)
+# Release floor for post-treatment germination. Deliberately below
+# the 85% distribution viability floor: treatment is often applied
+# precisely because a lot is struggling, and an aliquot that
+# reaches 80% after priming has earned release even though the
+# parent lot would still need a waiver to distribute untreated.
+# Below the floor, release needs a waiver reason on the record.
+SEED_TREATMENT_RELEASE_FLOOR_PERCENT = 80.0
+# A contamination reading strictly above this percent flags the
+# batch in reports and blocks release without a waiver, however
+# good the germination looks: mouldy seed that germinates in the
+# lab still seeds disease in the field. Exactly at the limit does
+# not flag; the boundary is stated here so reports, previews, and
+# the release gate cannot disagree about it.
+SEED_TREATMENT_CONTAMINATION_LIMIT_PERCENT = 5.0
+# An in-progress batch older than this is stale. One ceiling for
+# every type, even though stratification legitimately runs for
+# weeks: 45 days covers the longest cold protocol the bench runs,
+# so anything beyond it has been forgotten, lost its label, or
+# finished unrecorded -- all three need a visit, not patience.
+SEED_TREATMENT_STALE_DAYS = 45
+
+# --- Add to __all__ in declarations_operations.py (alphabetical) -----
+#     "SEED_TREATMENT_ACTIVE_STATUSES",
+#     "SEED_TREATMENT_CONTAMINATION_LIMIT_PERCENT",
+#     "SEED_TREATMENT_GERMINATION_REQUIRED_TYPES",
+#     "SEED_TREATMENT_OBSERVATION_KINDS",
+#     "SEED_TREATMENT_RELEASE_FLOOR_PERCENT",
+#     "SEED_TREATMENT_STALE_DAYS",
+#     "SEED_TREATMENT_STATUSES",
+#     "SEED_TREATMENT_TERMINAL_STATUSES",
+#     "SEED_TREATMENT_TRANSITIONS",
+#     "SEED_TREATMENT_TYPES",
+#
+# Integration notes (not declarations): declarations.py must re-export
+# the SEED_TREATMENT_* names the way it re-exports the FULFILMENT_* ones,
+# because validation.field_values and cli_support resolve vocabularies
+# as attributes of sementa.declarations. store_tables.KNOWN_TABLES
+# gains "treatment_batches" and "treatment_observations" (both carry
+# created_at, so TIMESTAMPED_TABLES needs no exception entry).
