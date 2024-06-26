@@ -5,6 +5,27 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.48.0] - 2023-12-23
+
+### Added
+
+- Storage pest management (migration 41): pheromone, sticky,
+  light, and pitfall traps placed by chamber position with lure
+  expiry and retire/lost closings, monthly checks that record
+  escalated catches instead of refusing them and carry lure
+  replacement or retirement on the reading itself, chamber
+  treatments (freezing, fumigation, heat, anoxia, cleaning)
+  running one per chamber from plan to a clearance date with
+  named operators for gas work, overdue/lure/escalation queues,
+  hotspot, trend, species, history, and risk reports counting
+  unmonitored chambers as risk, briefings, trap and chamber
+  quality, treatment and check previews, and guidance
+  (8 checklists, glossary, FAQ).
+
+### Changed
+
+- The table allowlist is derived from the migrations; long vocabularies are stated as spec strings; CLI handler fields can be derived from command specs; packaging and pest quality ladders adopt guidance.Deductions.
+
 ## [0.47.0] - 2023-12-23
 
 ### Added

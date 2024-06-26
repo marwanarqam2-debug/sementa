@@ -151,3 +151,61 @@ def test_group_rejects_duplicate_or_unmatched_commands() -> None:
         cli.Group("dup", "duplicates", (("ping", "ping"), ("ping", "again")), {"ping": handler})
     with pytest.raises(ValueError, match="do not match"):
         cli.Group("dead", "dead handler", (("ping", "ping"),), {"ping": handler, "pong": handler})
+
+
+def test_group_derives_handler_fields_from_spec(store: Store) -> None:
+    """Omitted field lists come from the spec, positionals excluded.
+
+    The spec already names every argument once; the handler row
+    restating the same names as a field list only drifted. Binding
+    derives keyword fields from the command's arguments, drops the
+    ``by``/``pos`` positionals (passed positionally instead), and
+    honours dest overrides and shared expansions like ``...page``.
+    """
+    seen: dict[str, object] = {}
+
+    def capture(_store: Store, thing_id: int, **kwargs: object) -> dict[str, object]:
+        seen.update(kwargs)
+        return {"id": thing_id}
+
+    group = cli.Group(
+        "derive",
+        "derivation",
+        (
+            ("make", "make one", "thing_id:int --code! --type>thing_type --force+ ...notes"),
+            ("list", "list them", "--status@CHAMBER_STATUSES ...page"),
+        ),
+        {
+            "make": cli.answer(capture, by="thing_id"),
+            "list": cli.answer(lambda _s, **kw: seen.update(kw) or []),
+        },
+    )
+    parser = argparse.ArgumentParser()
+    group.register(parser.add_subparsers(dest="group", required=True))
+    args = parser.parse_args(
+        ["derive", "make", "9", "--code", "T-9", "--type", "z", "--force", "--notes", "hi"]
+    )
+    assert group.handle(store, args) == ({"id": 9}, 0)
+    assert seen == {"code": "T-9", "thing_type": "z", "force": True, "notes": "hi"}
+    seen.clear()
+    args = parser.parse_args(["derive", "list", "--status", "operational", "--limit", "5"])
+    assert group.handle(store, args) == ([], 0)
+    assert seen == {"status": "operational", "limit": 5, "offset": 0}
+
+
+def test_explicit_handler_fields_still_win(store: Store) -> None:
+    """A stated field list forwards exactly that subset, unbound too."""
+    group = cli.Group(
+        "subset",
+        "subset forwarding",
+        (("make", "make one", "--code! --count!:int"),),
+        {"make": cli.answer(lambda _s, **kw: kw, "code")},
+    )
+    parser = argparse.ArgumentParser()
+    group.register(parser.add_subparsers(dest="group", required=True))
+    args = parser.parse_args(["subset", "make", "--code", "T-1", "--count", "3"])
+    assert group.handle(store, args) == ({"code": "T-1"}, 0)
+    unbound = cli.answer(lambda _s, **kw: kw, "code")
+    assert unbound(store, argparse.Namespace(code="T-2", count=4)) == ({"code": "T-2"}, 0)
+    bare = cli.answer(lambda _s: "pong")
+    assert bare(store, argparse.Namespace()) == ("pong", 0)

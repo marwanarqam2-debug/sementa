@@ -325,7 +325,17 @@ class Group:
         self.commands = tuple(
             command if isinstance(command, Command) else cmd(*command) for command in commands
         )
-        self.handlers = handlers
+        self.handlers = {
+            command.name: (handler.bind(command) if isinstance(handler, _RowHandler) else handler)
+            for command in self.commands
+            for handler in [handlers[command.name]]
+            if command.name in handlers
+        }
+        # Handlers with no command stay visible for the mismatch
+        # check below instead of being silently dropped.
+        self.handlers.update(
+            {name: handler for name, handler in handlers.items() if name not in self.handlers}
+        )
         names = [command.name for command in self.commands]
         if len(names) != len(set(names)):
             raise ValueError(f"duplicate commands in group {name}: {names}")
@@ -376,27 +386,74 @@ def flagged(rows: object, *, when: bool | None = None) -> HandlerResult:
 
 # Handler-row factories: most rows are "call the domain function with
 # these namespace fields, format the answer this way". Declaring the
-# row as data (function, field list, optional positional id field)
-# replaces a copied lambda per command. ``by`` names a positional id
-# argument; ``pos`` names further positional fields in order.
+# row as data (function, optional positional id field) replaces a
+# copied lambda per command. ``by`` names a positional id argument;
+# ``pos`` names further positional fields in order. The keyword
+# fields are derived from the command spec when the group binds the
+# row -- every argument the spec declares, minus the positional
+# ones -- because the spec already names them once and a restated
+# list only ever drifted from it. Pass ``fields`` explicitly only
+# when a handler forwards a subset or a renamed field.
+
+
+class _RowHandler:
+    """A handler row awaiting its command spec for field derivation."""
+
+    def __init__(
+        self,
+        func: typing.Callable[..., object],
+        fields: str | None,
+        by: str,
+        pos: str,
+        wrap: typing.Callable[[typing.Any], HandlerResult],
+    ) -> None:
+        self.func = func
+        self.fields = fields
+        self.by = by
+        self.pos = pos
+        self.wrap = wrap
+
+    def bind(self, command: Command) -> Handler:
+        """The handler with fields derived from ``command``'s spec."""
+        positional = [name for name in (self.by, *self.pos.split()) if name]
+        if self.fields is None:
+            derived = [
+                arg.dest or arg.name.lstrip("-").replace("-", "_")
+                for arg in command.args
+                if (arg.dest or arg.name.lstrip("-").replace("-", "_")) not in positional
+            ]
+            fields = " ".join(derived)
+        else:
+            fields = self.fields
+        func, wrap = self.func, self.wrap
+
+        def handle(store: Store, args: argparse.Namespace) -> HandlerResult:
+            values = [getattr(args, name) for name in positional]
+            return wrap(func(store, *values, **pick(args, fields)))
+
+        return handle
+
+    def __call__(self, store: Store, args: argparse.Namespace) -> HandlerResult:
+        # Unbound (no group spec): only the explicit fields, if any.
+        return self.bind(Command("", ""))(store, args)
 
 
 def _row(
     func: typing.Callable[..., object],
-    fields: str,
+    fields: str | None,
     by: str,
     pos: str,
     wrap: typing.Callable[[typing.Any], HandlerResult],
 ) -> Handler:
-    def handle(store: Store, args: argparse.Namespace) -> HandlerResult:
-        positional = [getattr(args, name) for name in (by, *pos.split()) if name]
-        return wrap(func(store, *positional, **pick(args, fields)))
-
-    return handle
+    return typing.cast(Handler, _RowHandler(func, fields, by, pos, wrap))
 
 
 def record(
-    func: typing.Callable[..., RecordLike], fields: str = "", *, by: str = "", pos: str = ""
+    func: typing.Callable[..., RecordLike],
+    fields: str | None = None,
+    *,
+    by: str = "",
+    pos: str = "",
 ) -> Handler:
     """Row answering with one record."""
     return _row(func, fields, by, pos, record_result)
@@ -404,7 +461,7 @@ def record(
 
 def listing(
     func: typing.Callable[..., typing.Sequence[RecordLike]],
-    fields: str = "",
+    fields: str | None = None,
     *,
     by: str = "",
     pos: str = "",
@@ -414,21 +471,24 @@ def listing(
 
 
 def answer(
-    func: typing.Callable[..., object], fields: str = "", *, by: str = "", pos: str = ""
+    func: typing.Callable[..., object], fields: str | None = None, *, by: str = "", pos: str = ""
 ) -> Handler:
     """Row answering with a report payload, exit 0."""
     return _row(func, fields, by, pos, lambda payload: (payload, 0))
 
 
 def dashboard(
-    func: typing.Callable[..., dict[str, object]], fields: str = "", *, key: str = "healthy"
+    func: typing.Callable[..., dict[str, object]],
+    fields: str | None = None,
+    *,
+    key: str = "healthy",
 ) -> Handler:
     """Row answering with a dashboard dict, exit 1 while unhealthy."""
     return _row(func, fields, "", "", lambda payload: flagged(payload, when=not payload[key]))
 
 
 def flagged_answer(
-    func: typing.Callable[..., object], fields: str = "", *, by: str = "", pos: str = ""
+    func: typing.Callable[..., object], fields: str | None = None, *, by: str = "", pos: str = ""
 ) -> Handler:
     """Row answering with a report payload, exit 1 when it flags."""
     return _row(func, fields, by, pos, flagged)

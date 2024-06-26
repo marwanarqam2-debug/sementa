@@ -32,9 +32,7 @@ def edition_quality(
     grade = guidance.Deductions()
     undecided = int(str(completeness["undecided"]))
     grade.deduct(
-        min(40.0, undecided * 2.0),
-        f"{undecided} active accessions undecided",
-        when=bool(undecided),
+        min(40.0, undecided * 2.0), f"{undecided} active accessions undecided", when=bool(undecided)
     )
     grade.deduct(30.0, "no included entries", when=int(str(summary["included"])) == 0)
     grade.deduct(

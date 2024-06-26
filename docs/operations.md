@@ -1132,3 +1132,45 @@ share). `packaging briefing`, `packaging lot-briefing ID`,
 `packaging checklist PHASE`, `packaging glossary`, `packaging
 faq`, and `packaging methods` grade packets and rehearse
 sealing and opening before hands touch film.
+
+## Storage pests
+
+`pest trap-install --code CODE --chamber-id ID --trap-type TYPE
+--target-pest NAME --position-label TEXT` places a pheromone,
+sticky, light, or pitfall trap in a live chamber
+(`--installed-date` backdates honestly, `--lure-expires-date`
+starts the replacement clock, `--notes` carry siting reasoning);
+decommissioned chambers take no traps, maintenance chambers do.
+`pest check ID --checker NAME --catch-count N` reads an active
+trap (`--checked-date`, `--species-identified`, and `--notes`
+shape the record); a catch of ten or more is recorded and
+flagged at escalation, never refused. `--action replace_lure`
+needs `--lure-expires-date` and moves the expiry onto the trap;
+`--action retire_trap` closes it with `--reason` (or the notes);
+`--action escalate` hands the reading to pest response.
+`pest trap-retire ID --reason TEXT` and `pest trap-lose ID
+--reason TEXT` close devices deliberately or as not found, and
+`pest checks ID` reads one trap's history newest first.
+`pest treatment-plan --code CODE --chamber-id ID
+--treatment-type TYPE --target-pest NAME --planned-date DATE
+--reason TEXT` plans freezing, fumigation, heat, anoxia, or
+cleaning (fumigation and anoxia also need `--operator`);
+`pest treatment-start ID` begins it, refusing a second running
+treatment in the same chamber; `pest treatment-complete ID
+--clearance-date DATE` stamps completion and the day seed may
+return; `pest treatment-cancel ID --reason TEXT` calls a plan
+or a running treatment off with the reason kept. `pest overdue`,
+`pest lures`, and `pest escalated` exit 1 while traps go unread
+past thirty days, lures die inside fourteen, or a latest catch
+stands at escalation; `pest coverage` ranks chamber types by monitored share,
+`pest hotspots`, `pest trend`,
+`pest species`, `pest history ID`, and `pest risk` read catch
+concentration, monthly movement, identified species, one
+chamber's interventions, and risk ranking that counts
+unmonitored chambers as risk. `pest dashboard` names chambers
+under treatment and exits 1 while anything needs a storekeeper;
+`pest briefing`, `pest chamber-briefing ID`, `pest quality ID`,
+`pest chamber-quality ID`, `pest portfolio-quality`,
+`pest preview-treatment --chamber-id ID --treatment-type TYPE`,
+and `pest preview-check ID --catch-count N` read standing and
+rehearse moves before recording them.

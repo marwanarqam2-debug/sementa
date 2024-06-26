@@ -250,9 +250,7 @@ def wait_quality(
         when=backorder.priority == "critical" and backorder.quantity_filled == 0,
     )
     grade.deduct(
-        5.0,
-        "no notes; substitutes and update promises unrecorded",
-        when=not backorder.notes,
+        5.0, "no notes; substitutes and update promises unrecorded", when=not backorder.notes
     )
     return grade.payload(
         "backorder_code",

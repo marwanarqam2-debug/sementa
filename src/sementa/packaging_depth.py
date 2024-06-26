@@ -100,63 +100,59 @@ def packet_quality(
     """Audit-readiness grade for one packet, findings dated."""
     as_of = validation.resolve_today(today)
     packet = packaging.get_packet(store, packet_id)
+    grade = guidance.Deductions()
     if packet.status == "discarded":
-        return guidance.quality_payload("packet_code", packet.code, 100.0, [], status=packet.status)
-    score = 100.0
-    findings: list[str] = []
-    if packet.status == "quarantined":
-        score -= 40.0
-        findings.append("quarantined awaiting a seal verdict")
+        return grade.payload("packet_code", packet.code, status=packet.status)
+    grade.deduct(40.0, "quarantined awaiting a seal verdict", when=packet.status == "quarantined")
     inspections = packaging.list_packet_inspections(store, packet_id)
     latest = inspections[-1] if inspections else None
-    if (
-        latest is not None
-        and latest.seal_bad
-        and latest.inspected_date >= packet.sealed_date
-        and packet.status != "quarantined"
-    ):
-        score -= 30.0
-        findings.append(
-            f"latest inspection {latest.inspected_date} found seal"
-            f" {latest.seal_condition} without quarantine following"
-        )
-    if latest is not None and not latest.label_ok:
-        score -= 15.0
-        findings.append(f"label illegible at {latest.inspected_date}; relabel pending")
+    grade.deduct(
+        30.0,
+        f"latest inspection {latest.inspected_date if latest else ''} found seal"
+        f" {latest.seal_condition if latest else ''} without quarantine following",
+        when=(
+            latest is not None
+            and latest.seal_bad
+            and latest.inspected_date >= packet.sealed_date
+            and packet.status != "quarantined"
+        ),
+    )
+    grade.deduct(
+        15.0,
+        f"label illegible at {latest.inspected_date if latest else ''}; relabel pending",
+        when=latest is not None and not latest.label_ok,
+    )
     if packet.seal_expected:
         base = max(
             packet.sealed_date,
             latest.inspected_date if latest is not None else packet.sealed_date,
         )
         overdue = (as_of - base).days - declarations.PACKAGING_INSPECTION_INTERVAL_DAYS
-        if overdue > 0:
-            score -= 20.0
-            findings.append(f"inspection {overdue} day(s) overdue")
-    if packet.moisture_state == "over_ceiling":
-        score -= 20.0
-        findings.append(
-            f"sealed at {packet.moisture_percent}% moisture, over the"
-            f" {declarations.PACKAGING_MAX_SEAL_MOISTURE_PERCENT}% ceiling"
-        )
-    elif packet.moisture_state == "unmeasured" and packet.seal_expected:
-        score -= 10.0
-        findings.append("moisture never measured at sealing")
-    if packet.status == "opened" and packet.opened_date is not None:
-        open_days = (as_of - packet.opened_date).days
-        if open_days > declarations.PACKAGING_OPEN_STALE_DAYS:
-            score -= 15.0
-            findings.append(f"opened {open_days} days ago and still unresealed")
-    if not packet.position_label:
-        score -= 5.0
-        findings.append("no position label; the shelf address is unrecorded")
-    if packet.chamber_id is None:
-        score -= 5.0
-        findings.append("not assigned to a chamber")
-    return guidance.quality_payload(
+        grade.deduct(20.0, f"inspection {overdue} day(s) overdue", when=overdue > 0)
+    grade.deduct(
+        20.0,
+        f"sealed at {packet.moisture_percent}% moisture, over the"
+        f" {declarations.PACKAGING_MAX_SEAL_MOISTURE_PERCENT}% ceiling",
+        when=packet.moisture_state == "over_ceiling",
+    )
+    grade.deduct(
+        10.0,
+        "moisture never measured at sealing",
+        when=packet.moisture_state == "unmeasured" and packet.seal_expected,
+    )
+    open_days = (as_of - packet.opened_date).days if packet.opened_date is not None else 0
+    grade.deduct(
+        15.0,
+        f"opened {open_days} days ago and still unresealed",
+        when=packet.status == "opened" and open_days > declarations.PACKAGING_OPEN_STALE_DAYS,
+    )
+    grade.deduct(
+        5.0, "no position label; the shelf address is unrecorded", when=not packet.position_label
+    )
+    grade.deduct(5.0, "not assigned to a chamber", when=packet.chamber_id is None)
+    return grade.payload(
         "packet_code",
         packet.code,
-        score,
-        findings,
         status=packet.status,
         seal_age_days=(as_of - packet.sealed_date).days,
         inspections=len(inspections),

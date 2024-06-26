@@ -218,6 +218,13 @@ sementa --db collection.db --actor CUR-1 operator summary
   waiver, compromised seals quarantine on inspection, and
   coverage, inspection-due, moisture-risk, and weight-drift
   reports keep the shelf honest.
+- Storage pests: traps watch chambers by position and target
+  pest with lure expiry tracked, monthly checks record catches
+  that flag at escalation instead of being refused, lure
+  replacement and retirement ride on the check itself, and
+  chamber treatments run one at a time from plan through a
+  clearance date seed must wait for, with fumigation and anoxia
+  naming their operator before they start.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 
