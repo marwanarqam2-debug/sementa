@@ -33,7 +33,7 @@ Reading the numbers honestly:
 
 import datetime
 
-from sementa import declarations, treatment, validation
+from sementa import declarations, guidance, treatment, validation
 from sementa.accessions import get_accession
 from sementa.lots import get_lot
 from sementa.store import Store
@@ -331,11 +331,7 @@ def lot_treatment_history(store: Store, lot_id: int) -> dict[str, object]:
             }
         )
     return {
-        "lot_id": lot.id,
-        "lot_code": lot.code,
-        "lot_status": lot.status,
-        "accession_number": accession.number,
-        "quantity_seeds": lot.quantity_seeds,
+        **guidance.lot_facts(lot, accession),
         "latest_germination_percent": (
             round(baseline.germination_percent, 1) if baseline is not None else None
         ),

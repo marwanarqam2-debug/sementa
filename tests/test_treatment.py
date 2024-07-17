@@ -45,6 +45,18 @@ def completed_batch(
     return batch_id
 
 
+def observe_contamination(store: Store, batch_id: int, value: float) -> None:
+    """One contamination reading on the standard bench date."""
+    treatment.record_observation(
+        store,
+        batch_id,
+        observed_date="2026-05-24",
+        kind="contamination",
+        value=value,
+        observer="bench-a",
+    )
+
+
 def test_plan_records_aliquot_without_deducting_lot(store: Store, stocked: dict[str, int]) -> None:
     batch_id = make_batch(store, stocked)
     batch = treatment.get_batch_by_code(store, "TRT-1")
@@ -320,14 +332,7 @@ def test_observation_value_rules(store: Store, stocked: dict[str, int]) -> None:
 def test_contamination_breach_blocks_release(store: Store, stocked: dict[str, int]) -> None:
     batch_id = make_batch(store, stocked)
     treatment.start_batch(store, batch_id, started_date="2026-05-21")
-    treatment.record_observation(
-        store,
-        batch_id,
-        observed_date="2026-05-24",
-        kind="contamination",
-        value=8.0,
-        observer="bench-a",
-    )
+    observe_contamination(store, batch_id, 8.0)
     treatment.complete_batch(
         store, batch_id, completed_date="2026-05-28", post_germination_percent=95.0
     )
@@ -344,14 +349,7 @@ def test_contamination_breach_blocks_release(store: Store, stocked: dict[str, in
 def test_contamination_at_limit_does_not_flag(store: Store, stocked: dict[str, int]) -> None:
     batch_id = make_batch(store, stocked)
     treatment.start_batch(store, batch_id, started_date="2026-05-21")
-    treatment.record_observation(
-        store,
-        batch_id,
-        observed_date="2026-05-24",
-        kind="contamination",
-        value=5.0,
-        observer="bench-a",
-    )
+    observe_contamination(store, batch_id, 5.0)
     assert treatment.contamination_summary(store, batch_id)["flagged"] is False
 
 
@@ -431,14 +429,7 @@ def test_overdue_and_workload(store: Store, stocked: dict[str, int]) -> None:
 def test_contamination_queue_and_protocols(store: Store, stocked: dict[str, int]) -> None:
     batch_id = make_batch(store, stocked)
     treatment.start_batch(store, batch_id, started_date="2026-05-21")
-    treatment.record_observation(
-        store,
-        batch_id,
-        observed_date="2026-05-24",
-        kind="contamination",
-        value=9.5,
-        observer="bench-a",
-    )
+    observe_contamination(store, batch_id, 9.5)
     queue = treatment_reports.contamination_queue(store)
     assert len(queue) == 1 and queue[0]["blocks_release"] is False
     treatment.complete_batch(

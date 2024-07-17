@@ -6,7 +6,7 @@ from conftest import run_json, run_ok_line, seed_cli_accession
 from sementa import treatment, treatment_depth
 from sementa.errors import ValidationError
 from sementa.store import Store
-from test_treatment import completed_batch, make_batch
+from test_treatment import completed_batch, make_batch, observe_contamination
 
 
 def test_briefing_readings(store: Store, stocked: dict[str, int]) -> None:
@@ -22,14 +22,7 @@ def test_briefing_readings(store: Store, stocked: dict[str, int]) -> None:
 def test_briefing_names_contamination_first(store: Store, stocked: dict[str, int]) -> None:
     batch_id = make_batch(store, stocked)
     treatment.start_batch(store, batch_id, started_date="2026-05-21")
-    treatment.record_observation(
-        store,
-        batch_id,
-        observed_date="2026-05-24",
-        kind="contamination",
-        value=11.0,
-        observer="bench-a",
-    )
+    observe_contamination(store, batch_id, 11.0)
     treatment.complete_batch(
         store, batch_id, completed_date="2026-05-28", post_germination_percent=95.0
     )

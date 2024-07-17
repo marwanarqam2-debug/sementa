@@ -13,6 +13,17 @@ from sementa.store import Store
 from test_processing import _plan
 
 
+def complete_drying_cli(db: str, plan_line: str) -> None:
+    """Plan, start, and complete one drying batch through the CLI."""
+    run_ok_line(db, plan_line)
+    run_ok_line(db, "processing start 1 --started-date 2022-05-21")
+    run_ok_line(
+        db,
+        "processing complete 1 --output-seeds 4900 --moisture-after 6.5"
+        " --completed-date 2022-05-25",
+    )
+
+
 def test_queue_dashboard_and_moisture_risk(store: Store, seeded_ids: dict[str, int]) -> None:
     _plan(store, seeded_ids, planned_date="2026-05-01")
     queue = processing.processing_queue(store)
@@ -36,8 +47,8 @@ def test_processing_cli_round_trip(db: str, capsys: pytest.CaptureFixture[str]) 
     run_ok_line(db, "processing start 1 --started-date 2022-05-21")
     run_ok_line(
         db,
-        "processing complete 1 --output-seeds 4900 --moisture-after 6.5"
-        " --completed-date 2022-05-25",
+        "processing complete 1 --output-seeds 4900"
+        " --moisture-after 6.5 --completed-date 2022-05-25",
     )
     code, payload = run_json(db, capsys, "processing", "show", "1")
     assert code == 0 and payload["yield_percent"] == 98.0
@@ -132,17 +143,11 @@ def test_equipment_and_step_matrix(store: Store, seeded_ids: dict[str, int]) -> 
 
 def test_processing_cli_analytics(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     seed_cli_accession(db)
-    run_ok_line(
+    complete_drying_cli(
         db,
         "processing plan --code PRC-7 --accession-id 1 --step drying"
         " --planned-date 2022-05-20 --input-seeds 5000 --moisture-before 14"
         " --equipment dryer-1 --operator tech",
-    )
-    run_ok_line(db, "processing start 1 --started-date 2022-05-21")
-    run_ok_line(
-        db,
-        "processing complete 1 --output-seeds 4900 --moisture-after 6.5"
-        " --completed-date 2022-05-25",
     )
     for command, key in (
         ("families", "family"),
