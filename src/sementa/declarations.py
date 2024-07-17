@@ -89,7 +89,7 @@ REGENERATION_REASONS = tuple(
     ).split()
 )
 REGENERATION_STATUSES = ("planned", "sown", "growing", "harvested", "failed", "cancelled")
-REGENERATION_TRANSITIONS = transitions(
+REGENERATION_TRANSITIONS: dict[str, tuple[str, ...]] = transitions(
     "planned>sown,cancelled sown>growing,failed growing>harvested,failed harvested> "
     "failed> cancelled>"
 )
