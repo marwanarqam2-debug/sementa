@@ -203,11 +203,7 @@ def terminate_agreement(
     closed_date: str | datetime.date | None = None,
     today: datetime.date | None = None,
 ) -> PartnerAgreement:
-    closed = (
-        validation.parse_past_date("closed_date", closed_date, today)
-        if closed_date is not None
-        else validation.resolve_today(today)
-    )
+    closed = validation.optional_past_date("closed_date", closed_date, today)
     return _transition(
         store,
         agreement_id,

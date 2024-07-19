@@ -410,11 +410,7 @@ def complete_genotyping(
             f" {coverage['locus_count']} loci ({coverage['coverage_percent']}%),"
             f" below the {coverage['minimum_percent']}% fingerprint minimum"
         )
-    when = (
-        validation.parse_past_date("genotyped_date", genotyped_date, today)
-        if genotyped_date is not None
-        else validation.resolve_today(today)
-    )
+    when = validation.optional_past_date("genotyped_date", genotyped_date, today)
     validation.require_date_order("collected_date", sample.collected_date, "genotyped_date", when)
     store.transition_record(
         "genotype_samples",

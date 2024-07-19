@@ -222,11 +222,7 @@ def start_batch(
 ) -> TreatmentBatch:
     """Begin the protocol. Early starts are allowed, future ones are not."""
     batch = get_batch(store, batch_id)
-    started = (
-        validation.parse_past_date("started_date", started_date, today)
-        if started_date is not None
-        else validation.resolve_today(today)
-    )
+    started = validation.optional_past_date("started_date", started_date, today)
     _aliquot_fits(store, batch.lot_id, batch.quantity_seeds, "at starting")
     detail = f"started={started.isoformat()} planned={batch.planned_date.isoformat()}"
     return _move(
@@ -255,11 +251,7 @@ def complete_batch(
     release or rejection is a separate, attributable decision.
     """
     batch = get_batch(store, batch_id)
-    completed = (
-        validation.parse_past_date("completed_date", completed_date, today)
-        if completed_date is not None
-        else validation.resolve_today(today)
-    )
+    completed = validation.optional_past_date("completed_date", completed_date, today)
     if batch.started_date is not None:
         validation.require_date_order(
             "started_date", batch.started_date, "completed_date", completed
@@ -409,11 +401,7 @@ def record_observation(
             f"treatment batch {batch.code} is {batch.status};"
             " observations belong to running or completed batches"
         )
-    observed = (
-        validation.parse_past_date("observed_date", observed_date, today)
-        if observed_date is not None
-        else validation.resolve_today(today)
-    )
+    observed = validation.optional_past_date("observed_date", observed_date, today)
     if batch.started_date is not None and observed < batch.started_date:
         raise ValidationError(
             f"observed_date {observed} predates started_date {batch.started_date}"

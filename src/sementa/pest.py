@@ -164,11 +164,7 @@ def install_trap(
 ) -> PestTrap:
     """Place a trap in a live chamber, lure expiry after installation."""
     chamber = require_live_chamber(store, chamber_id, "and takes no new traps")
-    installed = (
-        validation.parse_past_date("installed_date", installed_date, today)
-        if installed_date is not None
-        else validation.resolve_today(today)
-    )
+    installed = validation.optional_past_date("installed_date", installed_date, today)
     lure = validation.optional_date("lure_expires_date", lure_expires_date)
     if lure is not None and lure <= installed:
         raise ValidationError(
@@ -262,11 +258,7 @@ def record_check(
     trap = get_trap(store, trap_id)
     if not trap.is_active:
         raise RuleRefusedError(f"trap {trap.code} is {trap.status}; only active traps check")
-    checked = (
-        validation.parse_past_date("checked_date", checked_date, today)
-        if checked_date is not None
-        else validation.resolve_today(today)
-    )
+    checked = validation.optional_past_date("checked_date", checked_date, today)
     if checked < trap.installed_date:
         raise ValidationError(
             f"checked_date {checked} predates trap {trap.code}"
@@ -399,11 +391,7 @@ def start_treatment(
     chamber = require_live_chamber(
         store, treatment.chamber_id, "and its planned treatments cannot start"
     )
-    started = (
-        validation.parse_past_date("started_date", started_date, today)
-        if started_date is not None
-        else validation.resolve_today(today)
-    )
+    started = validation.optional_past_date("started_date", started_date, today)
     validation.require_date_order("planned_date", treatment.planned_date, "started_date", started)
     if (
         treatment.treatment_type in declarations.PEST_OPERATOR_REQUIRED_TYPES
@@ -446,11 +434,7 @@ def complete_treatment(
     """Finish a running treatment and stamp when seed may return."""
     treatment = get_treatment(store, treatment_id)
     _require_treatment_move(treatment, "completed")
-    completed = (
-        validation.parse_past_date("completed_date", completed_date, today)
-        if completed_date is not None
-        else validation.resolve_today(today)
-    )
+    completed = validation.optional_past_date("completed_date", completed_date, today)
     if treatment.started_date is not None:
         validation.require_date_order(
             "started_date", treatment.started_date, "completed_date", completed

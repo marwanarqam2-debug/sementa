@@ -127,11 +127,7 @@ def transition_trial(
     validation.require_transition(
         "field trial", trial.code, trial.status, target, declarations.TRIAL_TRANSITIONS
     )
-    when = (
-        validation.parse_past_date("event_date", event_date, today)
-        if event_date is not None
-        else validation.resolve_today(today)
-    )
+    when = validation.optional_past_date("event_date", event_date, today)
     updates: dict[str, object] = {"status": target}
     if target == "sown":
         updates["sowing_date"] = when.isoformat()

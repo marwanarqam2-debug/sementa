@@ -373,11 +373,7 @@ def dispatch_round(
         raise RuleRefusedError(
             f"round {round_row.code} names no verifier; dispatch needs an accountable person"
         )
-    when = (
-        validation.parse_past_date("dispatched_date", dispatched_date, today)
-        if dispatched_date is not None
-        else validation.resolve_today(today)
-    )
+    when = validation.optional_past_date("dispatched_date", dispatched_date, today)
     return _move_round(store, round_row, "dispatched", {"dispatched_date": when.isoformat()})
 
 
@@ -391,11 +387,7 @@ def start_round(
 ) -> VerificationRound:
     """Dispatched -> in progress: shelf work has actually begun."""
     round_row = get_round(store, round_id)
-    when = (
-        validation.parse_past_date("started_date", started_date, today)
-        if started_date is not None
-        else validation.resolve_today(today)
-    )
+    when = validation.optional_past_date("started_date", started_date, today)
     if round_row.dispatched_date is not None:
         validation.require_date_order(
             "dispatched_date", round_row.dispatched_date, "started_date", when
@@ -444,11 +436,7 @@ def complete_round(
     blockers = round_blockers(store, round_id)
     if blockers:
         raise RuleRefusedError(f"round {round_row.code} cannot complete: " + "; ".join(blockers))
-    when = (
-        validation.parse_past_date("completed_date", completed_date, today)
-        if completed_date is not None
-        else validation.resolve_today(today)
-    )
+    when = validation.optional_past_date("completed_date", completed_date, today)
     if round_row.started_date is not None:
         validation.require_date_order(
             "started_date", round_row.started_date, "completed_date", when
