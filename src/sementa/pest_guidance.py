@@ -36,6 +36,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "corner and says nothing about the far wall.",
         "Record the target pest per trap even for general devices; "
         "'stored-product insects' is a target, a blank is a shrug.",
+        "Map door swings and forklift routes before choosing positions.",
+        "Keep traps clear of direct cold-air discharge from evaporators.",
     ),
     "installing": (
         "Install only in a live chamber; a decommissioned room takes "
@@ -50,6 +52,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "lost traps usually began as unfindable ones.",
         "Tell the checker rota the new trap exists, with its code "
         "and position, before its first interval runs out.",
+        "Photograph each installed trap with its code label visible.",
+        "Record lure batch numbers where the supplier prints them.",
     ),
     "checking": (
         "Read every active trap at least monthly; an overdue trap's "
@@ -64,6 +68,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "replace the lure and say so on the check.",
         "If the trap is gone or ruined, close it with the reason "
         "instead of skipping it; gaps must be visible to be fixed.",
+        "Count under good light; tired eyes undercount small beetles.",
+        "Replace sticky cards that are dusty even if the catch is zero.",
     ),
     "identifying": (
         "Separate stored-product pests from incidental visitors: one "
@@ -79,6 +85,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "and catching something else lead to different responses.",
         "Update the check's species once identified rather than "
         "letting the tally keep an unidentified line forever.",
+        "Keep a reference jar of confirmed specimens by the bench.",
+        "Photograph unknowns beside a scale bar before sending them out.",
     ),
     "escalating": (
         "A catch of ten or more on one check is escalation, however "
@@ -94,6 +102,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Keep escalating until a later check on that trap reads "
         "below the threshold -- one blank after treatment is a start, "
         "not a verdict.",
+        "Inspect neighbouring chambers the same day, not next round.",
+        "Freeze suspect lots in place until the treatment decision lands.",
     ),
     "treating": (
         "Plan the treatment with a date and a reason tied to the "
@@ -109,6 +119,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "treatment drifting unstarted is a chamber believed treated.",
         "Clean harbourages as part of any treatment: spilled seed "
         "and dust under shelves rehouse whatever survives.",
+        "Seal door gaps and cable ports before gas or anoxia work starts.",
+        "Brief night staff which chambers must not be opened, and until when.",
     ),
     "clearing": (
         "Complete the treatment with the day work ended and the "
@@ -123,6 +135,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "against the treatment so lots can be traced to the event.",
         "If catches rebound, escalate again rather than defending "
         "the treatment; a failed intervention is information.",
+        "Ventilate and re-read traps before seed returns to the chamber.",
+        "Record clearance readings even when the chamber looks clean.",
     ),
     "reviewing": (
         "Read the dashboard monthly: overdue checks, dead lures, "
@@ -137,6 +151,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "risk; installing traps is pest work, not paperwork.",
         "Review treatment history per chamber before repeating a "
         "method that already failed there once.",
+        "Compare catch by position each season; move traps that never catch.",
+        "Retire trap types whose lures the supplier no longer stocks.",
     ),
 }
 
@@ -157,7 +173,7 @@ _GLOSSARY: dict[str, str] = {
     "and worth closer reading, not yet a treatment argument.",
     "overdue check": "An active trap unread past the monthly "
     "interval; its silence proves nothing about the chamber.",
-    "hotspot": "A chamber where catch concentrates over a window, "
+    "catch hotspot": "A chamber where catch concentrates over a window, "
     "judged by mean per check as well as by total.",
     "harbourage": "Spilled seed, dust, and webbing where insects "
     "shelter and breed between packets; cleaning removes it.",
@@ -178,6 +194,12 @@ _GLOSSARY: dict[str, str] = {
     "infestation level": "A chamber's current reading from each "
     "active trap's latest check: unmonitored, clear, low, watch, "
     "or escalated.",
+    "clearance": "The date seed may return after treatment; before it, the chamber is closed.",
+    "escalation threshold": "A catch at or over the threshold that demands response, not filing.",
+    "hotspot": "A chamber whose catches concentrate compared with the rest of the store.",
+    "lure expiry": "The date a pheromone lure stops drawing; blanks after it mean nothing.",
+    "monitoring density": "Active traps per chamber, read inside the check interval.",
+    "watch level": "Catches below escalation but high enough to shorten the check interval.",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (
@@ -231,6 +253,30 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "shelf, nothing at all. Lost and retired tell different "
         "audit stories: one chamber was unguarded without anyone "
         "deciding it should be.",
+    ),
+    (
+        "A trap caught nothing for three rounds. Move it?",
+        "First check the lure is alive and the position still makes sense. "
+        "A working trap in a quiet corner is evidence; a dead lure in a "
+        "busy doorway is silence pretending to be evidence.",
+    ),
+    (
+        "Why does an unmonitored chamber outrank a small catch?",
+        "A small catch is known and bounded. An unexamined chamber could "
+        "hold anything, including the infestation that seeds the store. "
+        "Risk ranking prices blindness above small known numbers.",
+    ),
+    (
+        "Can two treatments run in one chamber back to back?",
+        "Yes, once the first completes and its clearance passes. One running "
+        "treatment per chamber is the rule; sequential treatments are "
+        "planned from the chamber history so gaps stay visible.",
+    ),
+    (
+        "The checker retired a trap by mistake. Undo?",
+        "No: retirement is terminal, like a discarded packet. Install a new "
+        "trap with a new code and note the mistake; resurrecting devices "
+        "would rewrite the monitoring history auditors read.",
     ),
 )
 

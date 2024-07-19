@@ -378,8 +378,61 @@ def treatment_dashboard(store: Store, *, today: datetime.date | None = None) -> 
     )
 
 
+def decision_ageing(store: Store, *, today: datetime.date | None = None) -> dict[str, object]:
+    """Completed batches awaiting judgement, aged in bands.
+
+    A completed batch is bench seed in limbo: too treated to
+    return to the lot unjudged, too unjudged to sow. Ageing bands
+    separate this week's queue from the batch everyone forgot,
+    and the oldest entry names the tray to find first. Bands are
+    weeks because bench decisions run on weekly sowing cycles;
+    a batch crossing into the month band has missed four.
+    """
+    as_of = validation.resolve_today(today)
+    waiting = [
+        batch
+        for batch in treatment.list_batches(store, status="completed", limit=10000)
+        if batch.completed_date is not None
+    ]
+    bands = {"under_a_week": 0, "one_to_two_weeks": 0, "two_to_four_weeks": 0, "over_a_month": 0}
+    entries: list[dict[str, object]] = []
+    for batch in waiting:
+        completed = batch.completed_date or as_of
+        age = (as_of - completed).days
+        if age < 7:
+            bands["under_a_week"] += 1
+        elif age < 14:
+            bands["one_to_two_weeks"] += 1
+        elif age < 28:
+            bands["two_to_four_weeks"] += 1
+        else:
+            bands["over_a_month"] += 1
+        entries.append(
+            {
+                "batch_code": batch.code,
+                "treatment_type": batch.treatment_type,
+                "operator": batch.operator,
+                "completed_date": completed.isoformat(),
+                "age_days": age,
+                "post_germination_percent": batch.post_germination_percent,
+                "contamination_flagged": treatment.contamination_summary(store, batch.id)[
+                    "flagged"
+                ],
+            }
+        )
+    entries.sort(key=lambda row: -int(str(row["age_days"])))
+    return {
+        "as_of": as_of.isoformat(),
+        "awaiting_decision": len(entries),
+        "bands": bands,
+        "oldest": entries[0] if entries else None,
+        "entries": entries,
+    }
+
+
 __all__ = [
     "contamination_queue",
+    "decision_ageing",
     "germination_uplift_report",
     "lot_treatment_history",
     "operator_workload",

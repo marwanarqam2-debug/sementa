@@ -39,6 +39,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Size the aliquot to the sowing or dispatch it serves, plus test seed.",
         "Name the operator who will run it; planned work belongs to a person.",
         "Set the planned date against the sowing window, working backwards.",
+        "Check chamber and bench capacity for the full protocol duration.",
+        "Agree the decision owner and date before the aliquot is drawn.",
     ),
     "preparation": (
         "Draw the aliquot and label the tray with batch code and lot code.",
@@ -47,6 +49,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Calibrate the balance and germination cabinet before seed moves.",
         "Set aside the untreated control sample where the protocol asks for one.",
         "Start the batch in the register the day seed leaves the packet.",
+        "Weigh the aliquot twice; quantity disputes start at the balance.",
+        "Photograph the labelled tray beside the batch code for the record.",
     ),
     "application": (
         "Follow protocol concentration, temperature, and duration as written.",
@@ -55,6 +59,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Disinfect for the stated contact time, then rinse as directed.",
         "Stratify moist, not wet; standing water invites the mould you fear.",
         "Note every deviation in the batch notes the day it happens.",
+        "Rotate trays on schedule so edge seed treats like centre seed.",
+        "Keep treated and untreated seed physically apart at all times.",
     ),
     "monitoring": (
         "Take moisture and temperature readings on the protocol schedule.",
@@ -63,6 +69,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Watch priming dishes daily near the end; radicles mean stop now.",
         "Flag any contamination reading over the limit to the operator at once.",
         "Chase running batches approaching the stale ceiling before it passes.",
+        "Compare readings against the protocol curve, not just the last one.",
+        "Escalate a missed reading the same day; gaps hide breaches.",
     ),
     "completion": (
         "Dry primed seed back to storage moisture before judging it.",
@@ -71,6 +79,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Complete the batch in the register with the true completion date.",
         "Keep the aliquot labelled and separate until the decision lands.",
         "Hand the batch, its readings, and its notes to whoever decides.",
+        "Clean and disinfect trays before the next batch touches them.",
+        "Return unused protocol chemicals to stock with quantities noted.",
     ),
     "release_decision": (
         "Compare post-treatment germination with the release floor.",
@@ -79,6 +89,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Write the waiver reason in full when releasing below a gate.",
         "Reject with the reason stated as a lesson for the protocol book.",
         "Tell the sowing or dispatch team the decision the same day.",
+        "Check the aliquot still matches the sowing it was planned for.",
+        "Record the decision date; ageing decisions are audit findings.",
     ),
     "contamination_response": (
         "Isolate the tray from clean batches before reading anything else.",
@@ -87,6 +99,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Hold release until a waiver or rejection is decided and written.",
         "Disinfect benches, trays, and tools the batch touched.",
         "Check sibling batches from the same lot and protocol for spread.",
+        "Quarantine the source lot's next aliquot until cleared.",
+        "Review operator technique before blaming the seed lot.",
     ),
     "records_audit": (
         "Reconcile batch codes on trays against the register weekly.",
@@ -95,6 +109,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Compare uplift claims against baseline test dates, not just percents.",
         "Retire protocols whose release rate stays poor after retraining.",
         "Archive bench notes with the batch, never in personal notebooks.",
+        "Sample waived batches and re-read their observation history.",
+        "Publish protocol release rates where bench staff can see them.",
     ),
 }
 
@@ -135,6 +151,12 @@ _GLOSSARY: dict[str, str] = {
     "control sample": (
         "Untreated seed from the same lot, kept to judge treatment effect honestly."
     ),
+    "bench window": "The started-to-completed span observations must be dated inside.",
+    "decision reason": "The stored waiver or rejection wording on a judged batch.",
+    "germination-led": "Types judged on germination response: priming, coating, pelleting.",
+    "radicle": "The embryonic root; its emergence ends priming immediately.",
+    "release rate": "Released batches over judged batches, cancelled excluded.",
+    "seed-borne": "Carried on or in the seed itself, as fungi and bacteria are.",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (
@@ -185,6 +207,30 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "No. Processing turns intake seed into storable seed and is judged "
         "on yield and moisture. Treatment prepares a stored lot's aliquot "
         "for sowing and is judged on germination and contamination.",
+    ),
+    (
+        "The lot shrank after planning and now holds less than the aliquot. Start?",
+        "No. The aliquot cap is rechecked at start against current lot "
+        "quantity, because distribution may have taken seed meanwhile. "
+        "Replan smaller or wait for a regeneration harvest.",
+    ),
+    (
+        "Germination was never measured on a disinfection batch. Release?",
+        "Cleanly, if contamination never breached: disinfection may finish "
+        "on a clean plate. The quality grade still deducts for the missing "
+        "figure, because unmeasured is weaker evidence than measured.",
+    ),
+    (
+        "Two operators ran one batch across shifts. Who is named?",
+        "The operator who started it stays on the batch; shift handovers go "
+        "in the notes with dates. Workload reports count seed running "
+        "under the named operator, so handovers must be visible there.",
+    ),
+    (
+        "Why is exactly 5% contamination not flagged?",
+        "The limit is a strict-over rule, matching how bench readings are "
+        "rounded: a reading at the limit is borderline evidence, not a "
+        "breach. One reading over it flags the whole batch at once.",
     ),
 )
 

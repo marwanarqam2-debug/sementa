@@ -25,9 +25,9 @@ from sementa.data_quality import (
 )
 from sementa.errors import ValidationError
 from sementa.parties import create_recipient, set_recipient_status
-from sementa.seed_health import record_health_test
 from sementa.store import Store
 from test_data_quality import add, complete_accession, duplicate_pair, seed
+from test_seed_health import make_health_test
 
 
 def test_accession_completeness_scores(store: Store) -> None:
@@ -114,16 +114,7 @@ def test_stale_accessions_reasons_and_boundary(store: Store) -> None:
     make_viability_test(store, old_lot_id, test_date="2020-06-01")
     fresh_id = add(store, taxon_id, donor_id, "ACC-FRESH", acquisition_date="2020-01-15")
     fresh_lot_id = make_lot(store, fresh_id, None, code="LOT-FRESH", harvest_year=2020)
-    record_health_test(
-        store,
-        lot_id=fresh_lot_id,
-        test_date="2026-05-01",
-        organism="Fusarium oxysporum",
-        method="blotter",
-        seeds_tested=400,
-        infected_seeds=0,
-        analyst="lab",
-    )
+    make_health_test(store, fresh_lot_id)
     stale = stale_accessions(store)
     assert {row["number"]: row["reasons"] for row in stale} == {
         "ACC-NOLOT": ["no_lots"],

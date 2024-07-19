@@ -470,3 +470,11 @@ def test_dashboard_attention(store: Store, stocked: dict[str, int]) -> None:
     assert "awaiting a release decision" in attention
     assert "past their planned date" in attention
     assert dashboard["as_of"] == datetime.date(2026, 6, 1).isoformat()
+
+
+def test_decision_ageing_bands(store: Store, stocked: dict[str, int]) -> None:
+    completed_batch(store, stocked, germination=88.0)
+    payload = treatment_reports.decision_ageing(store)
+    assert payload["awaiting_decision"] == 1
+    assert payload["bands"]["under_a_week"] == 1  # type: ignore[index]
+    assert payload["oldest"]["batch_code"] == "TRT-1"  # type: ignore[index]

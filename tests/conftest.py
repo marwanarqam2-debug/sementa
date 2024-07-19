@@ -217,6 +217,21 @@ def seed_cli_accession(db: str) -> None:
     )
 
 
+def seed_cli_lot(db: str) -> None:
+    """Accession 1 + chamber 1 + lot 1 through the CLI itself."""
+    seed_cli_accession(db)
+    run_ok_line(
+        db,
+        "chamber add --code BASE-1 --name Vault --type base"
+        " --temperature-c -18 --relative-humidity 15 --capacity-lots 10",
+    )
+    run_ok_line(
+        db,
+        "lot add --code LOT-1 --accession-id 1 --chamber-id 1"
+        " --harvest-year 2025 --quantity-seeds 5000",
+    )
+
+
 @pytest.fixture()
 def db(tmp_path: pathlib.Path) -> str:
     """Path to a fresh collection database for CLI tests."""

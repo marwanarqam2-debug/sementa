@@ -7,15 +7,8 @@ readings each fit in one file; shared makers stay imported.
 import pytest
 
 from conftest import make_mission, run, run_line
+from sementa import mission_sites
 from sementa.mission_planning import itinerary_conflicts, mission_readiness, site_yield_summary
-from sementa.mission_sites import (
-    add_participant,
-    list_participants,
-    list_sites,
-    remove_participant,
-    skip_site,
-    visit_site,
-)
 from sementa.missions import create_mission, transition_mission
 from sementa.permits import create_permit
 from sementa.store import Store
@@ -33,10 +26,12 @@ def test_readiness_blockers_then_ready(store: Store) -> None:
     }
     assert blockers == {"permit", "sites", "participants"}
     make_site(store, mission_id)
-    add_participant(store, mission_id, name="Someone Else", role="lead")
+    mission_sites.add_participant(store, mission_id, name="Someone Else", role="lead")
     report = mission_readiness(store, mission_id, today=DURING)
     assert report["ready"] is False  # permit and lead mismatch remain
-    remove_participant(store, list_participants(store, mission_id)[0].id)
+    mission_sites.remove_participant(
+        store, mission_sites.list_participants(store, mission_id)[0].id
+    )
     make_roster(store, mission_id)
     create_permit(
         store,
@@ -58,7 +53,7 @@ def test_readiness_blockers_then_ready(store: Store) -> None:
 def test_readiness_warnings_do_not_block(store: Store) -> None:
     mission_id = make_mission(store, permit_reference="")
     make_site(store, mission_id, planned_date=None, latitude=None, longitude=None)
-    add_participant(store, mission_id, name="a.  collector", role="lead")
+    mission_sites.add_participant(store, mission_id, name="a.  collector", role="lead")
     create_permit(
         store,
         code="CP-2",
@@ -82,7 +77,9 @@ def test_readiness_warnings_do_not_block(store: Store) -> None:
 
 def test_readiness_all_sites_skipped_and_terminal_mission(store: Store) -> None:
     mission_id = ready_mission(store)
-    skip_site(store, list_sites(store, mission_id)[0].id, reason="inaccessible")
+    mission_sites.skip_site(
+        store, mission_sites.list_sites(store, mission_id)[0].id, reason="inaccessible"
+    )
     assert mission_readiness(store, mission_id, today=DURING)["ready"] is False
     transition_mission(store, mission_id, "cancelled")
     report = mission_readiness(store, mission_id, today=DURING)
@@ -101,7 +98,7 @@ def test_itinerary_conflicts_lead_and_shared_participant(store: Store) -> None:
         permit_reference="P-2",
     ).id
     assert itinerary_conflicts(store, mission_id) == []
-    add_participant(store, overlapping, name="B. Driver", role="driver")
+    mission_sites.add_participant(store, overlapping, name="B. Driver", role="driver")
     conflicts = itinerary_conflicts(store, mission_id)
     assert len(conflicts) == 1
     assert conflicts[0]["code"] == "MSN-2026-02"
@@ -124,10 +121,14 @@ def test_site_yield_summary(store: Store) -> None:
     make_site(store, mission_id, code="S2", planned_date="2026-03-09")
     make_site(store, mission_id, code="S3", planned_date="2026-03-12")
     transition_mission(store, mission_id, "active", today=DURING)
-    sites = {site.code: site.id for site in list_sites(store, mission_id)}
-    visit_site(store, sites["S1"], visited_date="2026-03-05", collections_made=14, today=DURING)
-    visit_site(store, sites["S2"], visited_date="2026-03-09", collections_made=6, today=DURING)
-    skip_site(store, sites["S3"], reason="snow")
+    sites = {site.code: site.id for site in mission_sites.list_sites(store, mission_id)}
+    mission_sites.visit_site(
+        store, sites["S1"], visited_date="2026-03-05", collections_made=14, today=DURING
+    )
+    mission_sites.visit_site(
+        store, sites["S2"], visited_date="2026-03-09", collections_made=6, today=DURING
+    )
+    mission_sites.skip_site(store, sites["S3"], reason="snow")
     summary = site_yield_summary(store, mission_id)
     assert summary["sites_visited"] == 2 and summary["sites_skipped"] == 1
     assert summary["total_collections"] == 20
@@ -140,8 +141,10 @@ def test_site_yield_summary(store: Store) -> None:
 def test_mission_audit_trail_covers_itinerary(store: Store) -> None:
     mission_id = ready_mission(store)
     transition_mission(store, mission_id, "active", today=DURING)
-    site_id = list_sites(store, mission_id)[0].id
-    visit_site(store, site_id, visited_date="2026-03-05", collections_made=2, today=DURING)
+    site_id = mission_sites.list_sites(store, mission_id)[0].id
+    mission_sites.visit_site(
+        store, site_id, visited_date="2026-03-05", collections_made=2, today=DURING
+    )
     assert audit_actions(store, mission_id) == [
         "mission.create",
         "mission.site_add",

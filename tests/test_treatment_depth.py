@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import run_json, run_ok_line, seed_cli_accession
+from conftest import run_json, run_json_line, run_ok_line, seed_cli_lot
 from sementa import treatment, treatment_depth
 from sementa.errors import ValidationError
 from sementa.store import Store
@@ -156,36 +156,13 @@ def test_method_notes_thresholds(store: Store) -> None:
 
 
 def test_cli_treatment_lifecycle(db: str, capsys: pytest.CaptureFixture[str]) -> None:
-    seed_cli_accession(db)
-    run_ok_line(
-        db,
-        "chamber add --code BASE-1 --name Vault --type base"
-        " --temperature-c -18 --relative-humidity 15 --capacity-lots 10",
-    )
-    run_ok_line(
-        db,
-        "lot add --code LOT-1 --accession-id 1 --chamber-id 1"
-        " --harvest-year 2025 --quantity-seeds 5000",
-    )
-    code, payload = run_json(
+    seed_cli_lot(db)
+    code, payload = run_json_line(
         db,
         capsys,
-        "treatment",
-        "plan",
-        "--code",
-        "TRT-1",
-        "--lot-id",
-        "1",
-        "--type",
-        "priming",
-        "--protocol-name",
-        "PEG osmopriming",
-        "--quantity-seeds",
-        "400",
-        "--planned-date",
-        "2026-05-20",
-        "--operator",
-        "bench-a",
+        "treatment plan --code TRT-1 --lot-id 1 --type priming"
+        " --protocol-name 'PEG osmopriming' --quantity-seeds 400"
+        " --planned-date 2022-05-20 --operator bench-a",
     )
     assert code == 0 and payload["status"] == "planned"  # type: ignore[index]
     run_ok_line(db, "treatment start 1 --started-date 2022-05-21")

@@ -32,6 +32,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Note the drying method and final reading where the packet " "notes will carry them.",
         "Recalcitrant or rescue material sealed wet gets its waiver "
         "and a short inspection interval from day one.",
+        "Log the drying room humidity beside the final moisture reading.",
+        "Re-measure after equilibration, not straight off the dryer.",
     ),
     "choosing_containers": (
         "Match container to seed size and count: vials for small "
@@ -47,6 +49,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "from a second lot to round the number.",
         "Reject containers with damaged gaskets, chipped rims, or "
         "caps that spin without biting.",
+        "Match packet size to expected withdrawals, not just lot size.",
+        "Keep one container type per chamber shelf for visual audits.",
     ),
     "sealing": (
         "Set and test the sealer on scrap film at the start of every "
@@ -57,6 +61,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "For caps, torque to the maker's mark and check the gasket " "seats evenly all round.",
         "Wax seals are inspected for cracks after cooling, not while " "still soft and forgiving.",
         "Record code, quantity, method, moisture, and date before " "the next packet is filled.",
+        "Weigh a sample packet from each sealing run and record it.",
+        "Initial the seam test result; anonymous quality checks drift.",
     ),
     "labelling_and_positions": (
         "Label inside and out where the container allows; outer "
@@ -71,6 +77,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "on, as the next curator will read it.",
         "Illegible at inspection means relabel from the register, "
         "never from a guess at the faded text.",
+        "Print labels from the register, never hand-copy accession numbers.",
+        "Put the packet code on two faces so either orientation reads.",
     ),
     "chamber_placement": (
         "Shelve only in operational chambers; a packet parked during "
@@ -85,6 +93,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "not from the tray list afterwards.",
         "After any chamber incident, inspect the affected shelves "
         "before trusting the census again.",
+        "Leave finger room between packets; crushed seams fail quietly.",
+        "Shelve by accession order so missing packets show as gaps.",
     ),
     "inspection_rounds": (
         "Work the due list longest-overdue first; the order is the "
@@ -98,6 +108,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "including the boring intact ones.",
         "A cluster of bad seals from one session or method is a "
         "sealer problem: stop and report it as one.",
+        "Inspect oldest seals first when the round cannot cover all.",
+        "Carry spare foil, labels, and a sealer battery on the round.",
     ),
     "opening_and_resealing": (
         "Open only with a purpose recorded: test sample, "
@@ -111,6 +123,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "over a month is a finding, not a workflow.",
         "The packet is 'resealed' for life afterwards; do not "
         "relabel it as though it were virgin stock.",
+        "Open away from the seam so resealing has clean film to bite.",
+        "Record why the packet opened before recording that it did.",
     ),
     "quarantine_and_discard": (
         "Quarantine is a hold, not a verdict: inspect, then reseal "
@@ -125,6 +139,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "automatic; do not edit quantities by hand.",
         "If identity is in doubt, discard is honest and guessing is "
         "not: an unnamed packet is not collection material.",
+        "Photograph failed seals before discarding the evidence.",
+        "Empty discarded packets away from clean seed handling areas.",
     ),
 }
 
@@ -166,6 +182,12 @@ _GLOSSARY: dict[str, str] = {
     "from a seed or dust caught in the seal zone.",
     "bench clutter": "An opened packet left unresealed past the "
     "stale threshold, equilibrating to room air meanwhile.",
+    "census": "Live packets counted per chamber, unassigned packets named as such.",
+    "lot coverage": "Live packaged seed over current lot quantity, unclamped.",
+    "over-packaging": "Packets summing past a shrunken lot; reported, never hidden.",
+    "seal age": "Days since the current closure was made, reseals included.",
+    "shelf address": "The position label that lets a packet be found without searching.",
+    "drift endpoints": "First weighed inspection against latest, catching slow moisture creep.",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (
@@ -216,6 +238,30 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "Not necessarily, but something exchanged with the room or "
         "the label wandered. Quarantine, open, count, and test "
         "before trusting it again.",
+    ),
+    (
+        "A lot shrank below its packaged total. Which packets are wrong?",
+        "None individually: distribution moved loose seed after sealing. "
+        "Coverage reports the lot over-packaged so curators decide which "
+        "packet opens first; the register never silently rebalances.",
+    ),
+    (
+        "Moisture was never measured but the packet looks fine. Grade?",
+        "It loses points for unmeasured moisture. A blank is not a low "
+        "reading; sealing without measuring is exactly the habit the "
+        "quality grade exists to make visible before decades pass.",
+    ),
+    (
+        "Can a quarantined packet be opened for inspection?",
+        "Reseal or discard it; opened packets cannot be quarantined, and "
+        "quarantined packets wait for a seal verdict. Opening one destroys "
+        "the evidence the quarantine was protecting.",
+    ),
+    (
+        "Why keep discarded packets in the container mix report?",
+        "Failure rates by container and seal method need the failures. "
+        "Live reports exclude discarded packets; the mix keeps them so a "
+        "bad film batch shows up as a rate, not an anecdote.",
     ),
 )
 

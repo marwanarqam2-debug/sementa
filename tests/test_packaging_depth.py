@@ -107,17 +107,17 @@ def test_open_preview(store: Store, seeded_ids: dict[str, int]) -> None:
 
 def test_guidance_accessors(store: Store) -> None:
     checklist = packaging_depth.checklist(store, "sealing")
-    assert checklist["step_count"] == 6
+    assert checklist["step_count"] == 8
     steps = checklist["steps"]
     assert isinstance(steps, list) and steps[0]["step"] == 1
     with pytest.raises(ValidationError, match="phase must be one of"):
         packaging_depth.checklist(store, "vibes")
     glossary = packaging_depth.glossary(store)
     terms = glossary["terms"]
-    assert isinstance(terms, list) and len(terms) == 18
+    assert isinstance(terms, list) and len(terms) == 24
     faq = packaging_depth.frequently_asked(store)
     questions = faq["questions"]
-    assert isinstance(questions, list) and len(questions) == 8
+    assert isinstance(questions, list) and len(questions) == 12
 
 
 def test_every_checklist_phase_has_steps(store: Store) -> None:
@@ -133,7 +133,7 @@ def test_every_checklist_phase_has_steps(store: Store) -> None:
     )
     for phase in phases:
         payload = packaging_depth.checklist(store, phase)
-        assert 5 <= int(str(payload["step_count"])) <= 7
+        assert int(str(payload["step_count"])) == 8
 
 
 def test_method_notes(store: Store) -> None:

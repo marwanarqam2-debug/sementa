@@ -26,23 +26,14 @@ Quality grading in practice:
 import datetime
 import typing
 
-from sementa import (
-    declarations,
-    guidance,
-    treatment,
-    treatment_guidance,
-    treatment_reports,
-    validation,
-)
+from sementa import declarations, guidance, treatment, treatment_reports, validation
 from sementa.lots import get_lot
 from sementa.store import Store
+from sementa.treatment_guidance import checklist, frequently_asked, glossary
 from sementa.viability import latest_test
 
 # Bench guidance lives in treatment_guidance so this module stays
 # about judgement; accessors re-exported because the CLI asks here.
-checklist = treatment_guidance.checklist
-glossary = treatment_guidance.glossary
-frequently_asked = treatment_guidance.frequently_asked
 
 # A completed batch should be judged within this many days; past
 # it, treated seed is ageing on the bench while its germination
