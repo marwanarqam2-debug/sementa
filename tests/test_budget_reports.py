@@ -266,7 +266,7 @@ def test_budget_checklists(store: Store) -> None:
     terms = {row["term"]: row["meaning"] for row in budget_checklist.glossary(store)["terms"]}  # type: ignore[union-attr]
     assert "USD cents" in terms["award"]
     questions = budget_checklist.frequently_asked(store)["questions"]
-    assert len(questions) == 6  # type: ignore[arg-type]
+    assert len(questions) == 10  # type: ignore[arg-type]
     with pytest.raises(ValidationError, match="phase"):
         budget_checklist.checklist(store, "auditing")
     with pytest.raises(ValidationError, match="category"):

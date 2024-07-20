@@ -282,6 +282,18 @@ def method_notes(store: Store) -> dict[str, object]:
             "Previews share gate logic with the operations they rehearse.",
             "Operator workload sorts by seed running, because bench load is trays.",
             "A second treatment of one lot is planned from its treatment history.",
+            "Decision ageing bands run in weeks, matching sowing cycles.",
+            "Oldest awaiting batch is named first in the ageing report.",
+            "Contamination flags ride into decision ageing entries.",
+            "Protocol names are free text; spelling discipline is editorial.",
+            "Aliquot quantity is seeds, not grams, whatever the protocol says.",
+            "Waiver reviews group by protocol before blaming operators.",
+            "Baseline viability dates travel with every uplift figure.",
+            "Cancelled batches keep their observations as bench history.",
+            "Release previews never write; release itself rechecks gates.",
+            "Plan previews cap aliquots against current lot quantity.",
+            "Operator workload counts planned seed separately from running.",
+            "Germination figures are percents, never fractions, in reports.",
         ],
     }
 

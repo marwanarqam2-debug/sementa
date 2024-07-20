@@ -113,6 +113,12 @@ _GLOSSARY: dict[str, str] = {
     "heartbeat": "Record that a node was heard from, and its schema.",
     "stale": "Active node silent past the threshold, or never heard from.",
     "manifest": "Package summary travelling with the payload for verification.",
+    "applied_counts": "Records actually written when a package was applied.",
+    "declared_counts": "Records a package promised, by entity kind.",
+    "partner_site": "The local site record a federation node maps to.",
+    "schema_version": "Migration level a package was produced against.",
+    "sync_direction": "Inbound from a partner or outbound to one.",
+    "trust_promotion": "Raising a node from provisional as clashes resolve cleanly.",
 }
 
 _FAQ: tuple[tuple[str, str], ...] = (
@@ -139,6 +145,26 @@ _FAQ: tuple[tuple[str, str], ...] = (
     (
         "Why record heartbeats with no package?",
         "Silence detection needs a baseline before packages start failing.",
+    ),
+    (
+        "What happens to conflicts nobody waives?",
+        "They stay open on the ledger and block clean application; the "
+        "package record shows exactly which records still clash.",
+    ),
+    (
+        "Why declare counts before applying a package?",
+        "Declaration is the contract: applied counts may never exceed it, "
+        "so a truncated or padded payload fails loudly instead of landing.",
+    ),
+    (
+        "Can a node change scope after joining?",
+        "Yes, by re-registration with the wider scope stated; packages "
+        "already exchanged keep the scope they travelled under.",
+    ),
+    (
+        "How is a checksum mismatch handled?",
+        "The package is refused before application. A digest that does "
+        "not match means the payload that arrived is not the one sent.",
     ),
 )
 

@@ -127,14 +127,14 @@ def test_climate_glossary(store: Store) -> None:
 
     terms = {row["term"]: row["meaning"] for row in climate_checklist.glossary(store)["terms"]}  # type: ignore[union-attr]
     assert "Parity-100" in terms["tolerance_index"]
-    assert len(terms) == 12
+    assert len(terms) == 18
 
 
 def test_climate_faq(store: Store) -> None:
     from sementa import climate_checklist
 
     questions = climate_checklist.frequently_asked(store)["questions"]
-    assert len(questions) == 6  # type: ignore[arg-type]
+    assert len(questions) == 10  # type: ignore[arg-type]
     assert "parity" in questions[0]["question"]  # type: ignore[index]
 
 

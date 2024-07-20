@@ -41,7 +41,7 @@ def test_catalogue_depth_guidance(store: Store) -> None:
     assert "supersede" in steps[-1]["instruction"]  # type: ignore[index]
     guidance = catalogue_checklist.audience_guidance(store, "public")
     assert "bands only" in guidance["instructions"][0]  # type: ignore[index]
-    assert len(catalogue_checklist.glossary(store)["terms"]) == 10  # type: ignore[arg-type]
+    assert len(catalogue_checklist.glossary(store)["terms"]) == 24  # type: ignore[arg-type]
     notes = catalogue_methods.method_notes(store)
     assert notes["staleness"]["stale_days"] == 365  # type: ignore[index]
     assert notes["band_example"] == "low"

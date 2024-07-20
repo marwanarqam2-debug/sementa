@@ -354,6 +354,18 @@ def method_notes(store: Store) -> dict[str, object]:
             "Quality grades watching discipline, not insect absence.",
             "Previews write nothing and name their blockers first.",
             "Planned treatments past their date unstarted are flagged.",
+            "Trap age bands separate fresh hardware from coasting devices.",
+            "Never-read share per age band exposes forgotten traps.",
+            "Coverage counts monitored chambers, not installed traps.",
+            "Chamber type grouping shows where blindness concentrates.",
+            "Lure warning windows queue swaps before blanks go silent.",
+            "Species tallies attribute whole catches to named species.",
+            "Treatment history states clearance pending until the date.",
+            "Risk scores price unmonitored chambers above small catches.",
+            "Check previews rehearse escalation without recording a catch.",
+            "Treatment previews name overlap and operator blockers first.",
+            "Retired and lost traps leave active reports, not history.",
+            "Monthly trend buckets by checked date, never entry date.",
         ],
     }
 

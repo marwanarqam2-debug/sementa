@@ -291,6 +291,18 @@ def method_notes(store: Store) -> dict[str, object]:
             "Weight drift compares endpoints to catch slow creep.",
             "Quality grades live packets; discarded is closed history.",
             "Previews write nothing and name their blockers.",
+            "Reseal history counts ever-opened packets against the estate.",
+            "Mean days still open exposes packets breathing on benches.",
+            "Container mix failure rates need discarded packets included.",
+            "Seal-age bands run from the current closure date.",
+            "Inspection due queues sort by overdue days, worst first.",
+            "Moisture risk keeps over-ceiling and unmeasured apart.",
+            "Weight drift endpoints catch slow creep single readings miss.",
+            "Lot briefings state coverage before packet detail.",
+            "Pack previews cap quantity at unpackaged seed.",
+            "Open previews name purpose and reseal expectations.",
+            "Chamber census includes unassigned packets explicitly.",
+            "Quality deductions are stated in method notes for auditors.",
         ],
     }
 

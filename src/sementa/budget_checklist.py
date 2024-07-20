@@ -132,6 +132,12 @@ _GLOSSARY: dict[str, str] = {
     "close_out": "Approving final spend after period end, before closure.",
     "concentration": "Exposure of the portfolio to any single funder.",
     "exhaustion": "Forecast date unclaimed money runs out at current pace.",
+    "commitment_age": "Days a reservation has waited for its invoice.",
+    "funder_reference": "The funder's own grant identifier, quoted in reports.",
+    "line_balance": "Allocation minus claimed, before any reallocation.",
+    "reporting_deadline": "Date a funder report falls due, tracked per grant.",
+    "spend_pace": "Approved spend against elapsed period, by category.",
+    "unspent_return": "Money handed back at close when lines underspend.",
 }
 
 _FAQ: tuple[tuple[str, str], ...] = (
@@ -158,6 +164,26 @@ _FAQ: tuple[tuple[str, str], ...] = (
     (
         "When may approval postdate the period end?",
         "During close-out before closure, for work done inside the period.",
+    ),
+    (
+        "Why can a commitment not exceed the line's unclaimed balance?",
+        "A reservation is a claim; letting claims exceed the allocation "
+        "would promise the same money twice and approval would find it.",
+    ),
+    (
+        "What does reallocation do to spend already approved?",
+        "Nothing. Virement moves only unclaimed money between lines; "
+        "approved, pending, and reserved claims stay where they were made.",
+    ),
+    (
+        "How are amounts stored so cents never drift?",
+        "As integer USD cents parsed from decimal strings. Floats never "
+        "touch money; rounding happens once, at entry, in the open.",
+    ),
+    (
+        "Can a grant close with pending spend still open?",
+        "No. Close-out approves or rejects every pending claim first, so "
+        "the final report and the ledger describe the same books.",
     ),
 )
 

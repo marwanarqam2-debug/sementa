@@ -40,6 +40,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Freeze or dry tissue within the lab's stated window.",
         "Sample the same plants the passport data describes.",
         "Avoid border plants where pollen contamination is likely.",
+        "Photograph the sampled plants with the tube labels in frame.",
+        "Note growth stage; young leaf extracts cleaner than senescent.",
     ),
     "extraction": (
         "Record concentration and purity for every extract.",
@@ -48,6 +50,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Note the protocol version in the sample notes.",
         "Blank extractions travel with every batch as controls.",
         "Purity outside 1.7 to 2.0 usually means re-extract, not proceed.",
+        "Aliquot extracts before the first plate, not after a failure.",
+        "Record freezer position so extracts can be found in a year.",
     ),
     "calling": (
         "Call every locus the plate supports; blanks are missing data.",
@@ -56,6 +60,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Complete only at or above the panel call minimum.",
         "Second-read any locus that would create a duplicate suspect.",
         "Record allele binning decisions in the sample notes.",
+        "Bin alleles against the panel ladder, never by eye alone.",
+        "Flag stutter peaks in notes where calling was judgement.",
     ),
     "panel_design": (
         "Choose loci polymorphic in this collection, not just in the literature.",
@@ -63,6 +69,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Pilot the panel on known duplicates and known distinct accessions.",
         "Record the provider and protocol version with the panel.",
         "Retire a panel when its loci stop separating new material.",
+        "Cost the panel per informative locus, not per locus bought.",
+        "Keep one bridge accession on every successor panel.",
     ),
     "quality_control": (
         "Re-run one known fingerprint on every plate as a control.",
@@ -70,6 +78,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Check heterozygosity outliers for contamination or mixed tissue.",
         "Compare new fingerprints against duplicate suspects immediately.",
         "Audit a sample of calls against the raw plate readings quarterly.",
+        "Track failure rate by tissue type each quarter.",
+        "Blind re-call a plate sample and compare callers.",
     ),
     "distribution_hold": (
         "Check duplicate suspects before promising seed to a requester.",
@@ -77,12 +87,16 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Tell the requester identity is being verified, with a date.",
         "Release the hold only on a recorded resolution, not a phone call.",
         "Note the hold and its release in the accession record.",
+        "Date every hold; undated holds become silent refusals.",
+        "Review holds weekly with the distribution queue.",
     ),
     "safety_verification": (
         "Fingerprint safety duplicates on arrival at the partner site.",
         "Compare against the home fingerprint before accepting the deposit.",
         "Investigate mismatches as possible labelling errors in transit.",
         "Re-verify a rotating sample of deposits every year.",
+        "Fingerprint before dispatch as well as on arrival.",
+        "Share mismatch evidence with the partner in writing.",
     ),
     "resolving_duplicates": (
         "Treat identical fingerprints as suspects, not proof of identity.",
@@ -90,6 +104,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Re-sample both accessions when the stakes are distribution.",
         "Record the resolution in both accessions' notes.",
         "Never delete the losing record; deaccession with a reason.",
+        "Keep both passport records linked after resolution.",
+        "Tell requesters which accession name is now citable.",
     ),
 }
 
@@ -197,6 +213,36 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "Why keep failed samples?",
         "Failure rates by tissue show where material is lost, and a "
         "failed extraction is evidence about the accession itself.",
+    ),
+    (
+        "What purity range should an extract show?",
+        "Around 1.7 to 2.0 on the usual ratio. Outside it, re-extract "
+        "rather than spending a plate on inhibited chemistry.",
+    ),
+    (
+        "Why fingerprint safety duplicates twice?",
+        "Before dispatch and on arrival. A mismatch then localises the "
+        "error to transit labelling instead of either collection.",
+    ),
+    (
+        "Can a corrected call change a duplicate verdict?",
+        "Yes, and the audit keeps both readings. Re-run duplicate "
+        "suspects after corrections before promising seed.",
+    ),
+    (
+        "What makes a locus informative?",
+        "It varies in this collection. A locus fixed across every "
+        "accession costs a plate well and separates nothing.",
+    ),
+    (
+        "How long should extracts be kept?",
+        "At least until the fingerprint is verified and any duplicate "
+        "suspect resolved; aliquots make re-runs cheap insurance.",
+    ),
+    (
+        "Single-plant or bulk for safety verification?",
+        "Match the home fingerprint's sampling. Comparing bulk against "
+        "single-plant profiles manufactures mismatches from sampling.",
     ),
 )
 

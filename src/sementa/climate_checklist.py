@@ -232,6 +232,12 @@ _GLOSSARY: dict[str, str] = {
     "bench_capacity": "Replicate plots the facility can hold at one time.",
     "sensitive_crossing": "Intensity where fitted tolerance crosses into sensitive.",
     "breadth": "Number of stresses under which an accession reads tolerant.",
+    "applied_intensity": "The stress dose a run actually delivered, as recorded.",
+    "control_accession": "The reference accession scored beside every test entry.",
+    "origin_climate": "Climate of the collecting site, used for analogue matching.",
+    "replicate": "One independently grown plot of an accession under a protocol.",
+    "screening_run": "One accession grown under one protocol for scoring.",
+    "stress_type": "The challenge applied: drought, heat, salinity, and kin.",
 }
 
 
@@ -259,6 +265,26 @@ _FAQ: tuple[tuple[str, str], ...] = (
     (
         "When should a protocol be retired?",
         "When its discrimination is weak or its treatment no longer matches targets.",
+    ),
+    (
+        "Why pair every score with a control value?",
+        "Bench conditions drift between sessions; the control absorbs that "
+        "drift so indices compare accessions, not weeks.",
+    ),
+    (
+        "What does a sensitive crossing tell a breeder?",
+        "The intensity where fitted tolerance falls into the sensitive "
+        "band: the dose beyond which the accession stops coping.",
+    ),
+    (
+        "Can a failed run still count as evidence?",
+        "No. Failed and cancelled runs are recorded for honesty but "
+        "excluded from indices; evidence grading counts scored runs only.",
+    ),
+    (
+        "How are analogue accessions chosen?",
+        "By origin-climate similarity to the target scenario, so tolerant "
+        "material from similar places is screened first.",
     ),
 )
 

@@ -149,7 +149,7 @@ def test_federation_last_asserts(store: Store) -> None:
     from sementa import federation_checklist
 
     terms = federation_checklist.glossary(store)["terms"]
-    assert len(terms) == 10  # type: ignore[arg-type]
+    assert len(terms) == 16  # type: ignore[arg-type]
     questions = federation_checklist.frequently_asked(store)["questions"]
     assert "ledger" in questions[0]["answer"]  # type: ignore[index]
     assert "provisional" in questions[1]["question"]  # type: ignore[index]
