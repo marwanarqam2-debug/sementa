@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.49.0] - 2023-12-23
+
+### Added
+
+- Seed treatment and priming (migration 42): aliquot batches of six types capped by lot quantity but never deducted from it, germination mandatory for priming/coating/pelleting, release floor and contamination limit with waivers stored as decision reasons, bench observations inside the started-to-completed window, outcome/operator/overdue/uplift/contamination/protocol/lot-history/decision-ageing reports, briefing, batch quality, release and plan previews, and guidance (8 checklists, glossary, FAQ). Pest trap-age profile and packaging reseal history reports added.
+
+### Changed
+
+- Lifecycles stated as transition spec strings; optional past dates share one validation helper; lot identity block shared by reports; processing, mission-readiness, and data-quality test suites split; guidance expanded across packaging, pest, and treatment.
+
 ## [0.48.0] - 2023-12-23
 
 ### Added
