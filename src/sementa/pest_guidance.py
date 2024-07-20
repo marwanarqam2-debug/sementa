@@ -38,6 +38,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "'stored-product insects' is a target, a blank is a shrug.",
         "Map door swings and forklift routes before choosing positions.",
         "Keep traps clear of direct cold-air discharge from evaporators.",
+        "Avoid positions where trolleys will crush traps.",
     ),
     "installing": (
         "Install only in a live chamber; a decommissioned room takes "
@@ -54,6 +55,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "and position, before its first interval runs out.",
         "Photograph each installed trap with its code label visible.",
         "Record lure batch numbers where the supplier prints them.",
+        "Date each trap body, not only its register row.",
     ),
     "checking": (
         "Read every active trap at least monthly; an overdue trap's "
@@ -70,6 +72,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "instead of skipping it; gaps must be visible to be fixed.",
         "Count under good light; tired eyes undercount small beetles.",
         "Replace sticky cards that are dusty even if the catch is zero.",
+        "Carry spare lures and cards on every round.",
     ),
     "identifying": (
         "Separate stored-product pests from incidental visitors: one "
@@ -87,6 +90,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "letting the tally keep an unidentified line forever.",
         "Keep a reference jar of confirmed specimens by the bench.",
         "Photograph unknowns beside a scale bar before sending them out.",
+        "Send unknowns out before the next check round.",
     ),
     "escalating": (
         "A catch of ten or more on one check is escalation, however "
@@ -104,6 +108,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "not a verdict.",
         "Inspect neighbouring chambers the same day, not next round.",
         "Freeze suspect lots in place until the treatment decision lands.",
+        "Freeze movement from the affected chamber first.",
     ),
     "treating": (
         "Plan the treatment with a date and a reason tied to the "
@@ -121,6 +126,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "and dust under shelves rehouse whatever survives.",
         "Seal door gaps and cable ports before gas or anoxia work starts.",
         "Brief night staff which chambers must not be opened, and until when.",
+        "Confirm operator certification for gas work.",
     ),
     "clearing": (
         "Complete the treatment with the day work ended and the "
@@ -137,6 +143,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "the treatment; a failed intervention is information.",
         "Ventilate and re-read traps before seed returns to the chamber.",
         "Record clearance readings even when the chamber looks clean.",
+        "Re-read traps twice after clearance before restocking.",
     ),
     "reviewing": (
         "Read the dashboard monthly: overdue checks, dead lures, "
@@ -153,6 +160,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "method that already failed there once.",
         "Compare catch by position each season; move traps that never catch.",
         "Retire trap types whose lures the supplier no longer stocks.",
+        "Publish catch trends where storekeepers gather.",
     ),
 }
 

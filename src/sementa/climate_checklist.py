@@ -43,6 +43,9 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "State the planned date and the environment in the run record.",
         "Verify the accession is live and not quarantined before committing seed.",
         "Agree which traits will be scored and on which scale direction.",
+        "Match protocol intensity to the scenario the bank is planning for.",
+        "Reserve bench capacity for controls beside every entry.",
+        "State the scenario each protocol intensity represents.",
     ),
     "sowing": (
         "Label every replicate plot with run code and replicate number before filling.",
@@ -53,6 +56,9 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Check irrigation lines reach every replicate equally.",
         "Confirm the applied intensity setting against the protocol bounds.",
         "Start the run in the register so scoring is unlocked.",
+        "Sow controls in the same session as the entries they judge.",
+        "Label plots by accession and replicate before seed moves.",
+        "Randomise plot positions against bench gradients.",
     ),
     "scoring": (
         "Score test and paired control plots in the same session, in random order.",
@@ -63,6 +69,9 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Pair every score with its control value or expect completion refusal.",
         "Note bench incidents in run notes while memory is fresh.",
         "Rescore a replicate only after discarding the misread entry.",
+        "Score blind where the protocol allows it.",
+        "Record the scorer; scorer drift is a real effect.",
+        "Photograph scored plots for audit sampling.",
     ),
     "completion": (
         "Verify every replicate is covered and every score control-paired.",
@@ -73,6 +82,9 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Fail or cancel with a reason rather than leaving runs running forever.",
         "File the screening certificate with any seed distribution claim.",
         "Update the priority queue: coverage gaps move after every scored run.",
+        "Harvest or dispose of scored material by the stated rule.",
+        "Complete the run only when every replicate is accounted for.",
+        "Account for every replicate, scored or missing.",
     ),
     "interpretation": (
         "Quote the index with its protocol, intensity, and control context.",
@@ -83,6 +95,9 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Treat sensitive results as information, not failure of the accession.",
         "Remember bands compare against this control, not an absolute standard.",
         "Screen again when repeatability is poor instead of averaging disagreement away.",
+        "Read indices with their evidence grades, never bare.",
+        "Name analogue origins when recommending tolerant material.",
+        "Publish evidence grades beside every index.",
     ),
 }
 
@@ -285,6 +300,16 @@ _FAQ: tuple[tuple[str, str], ...] = (
         "How are analogue accessions chosen?",
         "By origin-climate similarity to the target scenario, so tolerant "
         "material from similar places is screened first.",
+    ),
+    (
+        "Why score blind where possible?",
+        "Expectation moves borderline scores. Blind scoring keeps "
+        "tolerance indices about plants, not reputations.",
+    ),
+    (
+        "What if a replicate dies before scoring?",
+        "Record it as missing with the reason; indices use scored "
+        "replicates and evidence grading notices the loss.",
     ),
 )
 

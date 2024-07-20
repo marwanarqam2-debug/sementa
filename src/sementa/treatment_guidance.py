@@ -41,6 +41,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Set the planned date against the sowing window, working backwards.",
         "Check chamber and bench capacity for the full protocol duration.",
         "Agree the decision owner and date before the aliquot is drawn.",
+        "Reserve germination cabinet space with the batch.",
     ),
     "preparation": (
         "Draw the aliquot and label the tray with batch code and lot code.",
@@ -51,6 +52,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Start the batch in the register the day seed leaves the packet.",
         "Weigh the aliquot twice; quantity disputes start at the balance.",
         "Photograph the labelled tray beside the batch code for the record.",
+        "Check tray labels against batch codes twice.",
     ),
     "application": (
         "Follow protocol concentration, temperature, and duration as written.",
@@ -61,6 +63,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Note every deviation in the batch notes the day it happens.",
         "Rotate trays on schedule so edge seed treats like centre seed.",
         "Keep treated and untreated seed physically apart at all times.",
+        "Log start time, not just start date, for short protocols.",
     ),
     "monitoring": (
         "Take moisture and temperature readings on the protocol schedule.",
@@ -71,6 +74,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Chase running batches approaching the stale ceiling before it passes.",
         "Compare readings against the protocol curve, not just the last one.",
         "Escalate a missed reading the same day; gaps hide breaches.",
+        "Graph readings where the bench team gathers.",
     ),
     "completion": (
         "Dry primed seed back to storage moisture before judging it.",
@@ -81,6 +85,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Hand the batch, its readings, and its notes to whoever decides.",
         "Clean and disinfect trays before the next batch touches them.",
         "Return unused protocol chemicals to stock with quantities noted.",
+        "Count germination with a second reader for borderline trays.",
     ),
     "release_decision": (
         "Compare post-treatment germination with the release floor.",
@@ -91,6 +96,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Tell the sowing or dispatch team the decision the same day.",
         "Check the aliquot still matches the sowing it was planned for.",
         "Record the decision date; ageing decisions are audit findings.",
+        "State the gate values in the decision note.",
     ),
     "contamination_response": (
         "Isolate the tray from clean batches before reading anything else.",
@@ -101,6 +107,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Check sibling batches from the same lot and protocol for spread.",
         "Quarantine the source lot's next aliquot until cleared.",
         "Review operator technique before blaming the seed lot.",
+        "Swab benches after disinfection to verify cleaning.",
     ),
     "records_audit": (
         "Reconcile batch codes on trays against the register weekly.",
@@ -111,6 +118,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Archive bench notes with the batch, never in personal notebooks.",
         "Sample waived batches and re-read their observation history.",
         "Publish protocol release rates where bench staff can see them.",
+        "Review stale batches at the weekly bench meeting.",
     ),
 }
 

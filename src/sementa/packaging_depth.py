@@ -303,6 +303,12 @@ def method_notes(store: Store) -> dict[str, object]:
             "Open previews name purpose and reseal expectations.",
             "Chamber census includes unassigned packets explicitly.",
             "Quality deductions are stated in method notes for auditors.",
+            "Reseal share divides ever-opened by all packets.",
+            "Still-open mean excludes resealed packets' open spans.",
+            "Oldest open packet is named for the bench round.",
+            "Container buckets count discarded packets in totals.",
+            "Coverage report sorts least covered lots first.",
+            "Census unassigned row appears only when packets lack chambers.",
         ],
     }
 

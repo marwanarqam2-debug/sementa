@@ -34,6 +34,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "and a short inspection interval from day one.",
         "Log the drying room humidity beside the final moisture reading.",
         "Re-measure after equilibration, not straight off the dryer.",
+        "Calibrate the moisture meter against a reference sample.",
     ),
     "choosing_containers": (
         "Match container to seed size and count: vials for small "
@@ -51,6 +52,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "caps that spin without biting.",
         "Match packet size to expected withdrawals, not just lot size.",
         "Keep one container type per chamber shelf for visual audits.",
+        "Stock spare containers before harvest season peaks.",
     ),
     "sealing": (
         "Set and test the sealer on scrap film at the start of every "
@@ -63,6 +65,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Record code, quantity, method, moisture, and date before " "the next packet is filled.",
         "Weigh a sample packet from each sealing run and record it.",
         "Initial the seam test result; anonymous quality checks drift.",
+        "Test the sealer after every film roll change.",
     ),
     "labelling_and_positions": (
         "Label inside and out where the container allows; outer "
@@ -79,6 +82,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "never from a guess at the faded text.",
         "Print labels from the register, never hand-copy accession numbers.",
         "Put the packet code on two faces so either orientation reads.",
+        "Scan labels back into the register as proof.",
     ),
     "chamber_placement": (
         "Shelve only in operational chambers; a packet parked during "
@@ -95,6 +99,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "before trusting the census again.",
         "Leave finger room between packets; crushed seams fail quietly.",
         "Shelve by accession order so missing packets show as gaps.",
+        "Keep heavy jars below foil packets on shelves.",
     ),
     "inspection_rounds": (
         "Work the due list longest-overdue first; the order is the "
@@ -110,6 +115,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "sealer problem: stop and report it as one.",
         "Inspect oldest seals first when the round cannot cover all.",
         "Carry spare foil, labels, and a sealer battery on the round.",
+        "Pair new inspectors with experienced ones first.",
     ),
     "opening_and_resealing": (
         "Open only with a purpose recorded: test sample, "
@@ -125,6 +131,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "relabel it as though it were virgin stock.",
         "Open away from the seam so resealing has clean film to bite.",
         "Record why the packet opened before recording that it did.",
+        "Weigh the packet before and after withdrawal.",
     ),
     "quarantine_and_discard": (
         "Quarantine is a hold, not a verdict: inspect, then reseal "
@@ -141,6 +148,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "not: an unnamed packet is not collection material.",
         "Photograph failed seals before discarding the evidence.",
         "Empty discarded packets away from clean seed handling areas.",
+        "Log discard witnesses for valuable accessions.",
     ),
 }
 

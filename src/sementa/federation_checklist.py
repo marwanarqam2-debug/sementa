@@ -36,6 +36,9 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Start provisional unless history already earns standard trust.",
         "Record invited date and agreement references in node notes.",
         "Send a heartbeat before the first package so staleness has a baseline.",
+        "Verify the partner endpoint through a trusted channel first.",
+        "Agree scope and schema version before the first package.",
+        "Record the partner contact for conflict resolution.",
     ),
     "preparing": (
         "Count entities inside the node scope only; outside scope is refused.",
@@ -46,6 +49,9 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Prepare outbound packages only for active nodes.",
         "Record prepared date as assembly date, not dispatch date.",
         "Attach the manifest so the partner can verify before applying.",
+        "Declare counts by entity before the payload travels.",
+        "Checksum the exact bytes that will be sent, not a rebuild.",
+        "Rebuild payloads rather than editing sent files.",
     ),
     "applying": (
         "Verify the checksum before touching local records.",
@@ -56,6 +62,9 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Waivers need reasons and are refused for provisional nodes.",
         "Record applied date as application date, not receipt date.",
         "Acknowledge outbound packages on the partner word, with totals.",
+        "Check schema version before opening the payload.",
+        "Apply against declared counts and stop at the first excess.",
+        "Snapshot local counts before applying a package.",
     ),
     "conflicts": (
         "Work the docket oldest first; ageing conflicts block data.",
@@ -66,6 +75,9 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Duplicate unresolved clashes are refused; update the existing one.",
         "Review conflict patterns by entity for systematic mapping errors.",
         "Close the loop with the partner after bulk resolution.",
+        "Resolve clashes with passport evidence, not seniority.",
+        "Waive in writing only where trust level allows it.",
+        "Date every waiver decision and its author.",
     ),
     "staleness": (
         "Heartbeat active nodes on a stated cadence, not on failure.",
@@ -76,6 +88,9 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Never move last-seen backwards; heartbeats are evidence.",
         "Review trust levels against reliability every season.",
         "Keep endpoint references current when partners change channels.",
+        "Chase silent nodes before their data goes stale in reports.",
+        "Record heartbeats even when no package is due.",
+        "Escalate silent nodes to partner management early.",
     ),
 }
 
@@ -165,6 +180,16 @@ _FAQ: tuple[tuple[str, str], ...] = (
         "How is a checksum mismatch handled?",
         "The package is refused before application. A digest that does "
         "not match means the payload that arrived is not the one sent.",
+    ),
+    (
+        "Why record scope on every package?",
+        "Scope can widen later; the package record must show what "
+        "was agreed when those records travelled.",
+    ),
+    (
+        "How are partner sites mapped to nodes?",
+        "Each node names its local site record, so federation "
+        "history and site history reconcile in one place.",
     ),
 )
 

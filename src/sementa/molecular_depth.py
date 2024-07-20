@@ -42,6 +42,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Avoid border plants where pollen contamination is likely.",
         "Photograph the sampled plants with the tube labels in frame.",
         "Note growth stage; young leaf extracts cleaner than senescent.",
+        "Keep tissue cold from plot to freezer without gaps.",
     ),
     "extraction": (
         "Record concentration and purity for every extract.",
@@ -52,6 +53,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Purity outside 1.7 to 2.0 usually means re-extract, not proceed.",
         "Aliquot extracts before the first plate, not after a failure.",
         "Record freezer position so extracts can be found in a year.",
+        "Log extract yield beside concentration every time.",
     ),
     "calling": (
         "Call every locus the plate supports; blanks are missing data.",
@@ -62,6 +64,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Record allele binning decisions in the sample notes.",
         "Bin alleles against the panel ladder, never by eye alone.",
         "Flag stutter peaks in notes where calling was judgement.",
+        "Save plate images with the genotype record.",
     ),
     "panel_design": (
         "Choose loci polymorphic in this collection, not just in the literature.",
@@ -71,6 +74,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Retire a panel when its loci stop separating new material.",
         "Cost the panel per informative locus, not per locus bought.",
         "Keep one bridge accession on every successor panel.",
+        "Review locus informativeness after each season.",
     ),
     "quality_control": (
         "Re-run one known fingerprint on every plate as a control.",
@@ -80,6 +84,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Audit a sample of calls against the raw plate readings quarterly.",
         "Track failure rate by tissue type each quarter.",
         "Blind re-call a plate sample and compare callers.",
+        "Publish failure rates where samplers can see them.",
     ),
     "distribution_hold": (
         "Check duplicate suspects before promising seed to a requester.",
@@ -89,6 +94,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Note the hold and its release in the accession record.",
         "Date every hold; undated holds become silent refusals.",
         "Review holds weekly with the distribution queue.",
+        "Tell requesters the review date for every hold.",
     ),
     "safety_verification": (
         "Fingerprint safety duplicates on arrival at the partner site.",
@@ -97,6 +103,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Re-verify a rotating sample of deposits every year.",
         "Fingerprint before dispatch as well as on arrival.",
         "Share mismatch evidence with the partner in writing.",
+        "Compare profiles before accepting any deposit.",
     ),
     "resolving_duplicates": (
         "Treat identical fingerprints as suspects, not proof of identity.",
@@ -106,6 +113,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Never delete the losing record; deaccession with a reason.",
         "Keep both passport records linked after resolution.",
         "Tell requesters which accession name is now citable.",
+        "Link resolved pairs in both accession notes.",
     ),
 }
 
@@ -161,6 +169,10 @@ _GLOSSARY: dict[str, str] = {
     "base collection": "Long-term storage, opened only for regeneration.",
     "active collection": "Working stock drawn on for distribution and tests.",
     "working sample": "Seed drawn for a test, not returned to the lot.",
+    "extract aliquot": "Stored portion of an extraction kept for re-runs.",
+    "informative locus": "A locus that varies across this collection.",
+    "panel retirement": "Stopping new samples on a panel; evidence remains.",
+    "stutter peak": "PCR artefact beside a true allele peak, binned with care.",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (

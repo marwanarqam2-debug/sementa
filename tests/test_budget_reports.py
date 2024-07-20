@@ -259,14 +259,14 @@ def test_budget_checklists(store: Store) -> None:
     from sementa import budget_checklist
 
     spending = budget_checklist.checklist(store, "spending")
-    assert spending["step_count"] == 8
+    assert spending["step_count"] == 11
     assert "claims immediately" in spending["steps"][2]["instruction"]  # type: ignore[index]
     guidance = budget_checklist.category_guidance(store, "fieldwork")
     assert any("per diems" in line for line in guidance["instructions"])  # type: ignore[union-attr]
     terms = {row["term"]: row["meaning"] for row in budget_checklist.glossary(store)["terms"]}  # type: ignore[union-attr]
     assert "USD cents" in terms["award"]
     questions = budget_checklist.frequently_asked(store)["questions"]
-    assert len(questions) == 10  # type: ignore[arg-type]
+    assert len(questions) == 12  # type: ignore[arg-type]
     with pytest.raises(ValidationError, match="phase"):
         budget_checklist.checklist(store, "auditing")
     with pytest.raises(ValidationError, match="category"):

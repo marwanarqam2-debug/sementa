@@ -45,7 +45,7 @@ def test_federation_depth_cli(db: str, capsys: pytest.CaptureFixture[str]) -> No
     code, payload = run_json_line(db, capsys, "federation methods")
     assert payload["trust"]["provisional"].startswith("conflicts resolved")  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "federation checklist applying")
-    assert payload["step_count"] == 8  # type: ignore[index]
+    assert payload["step_count"] == 11  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "federation quality 1")
     assert payload["node_code"] == "NODE-KE"  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "federation annual 2022")

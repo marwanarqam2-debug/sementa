@@ -20,6 +20,9 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Reconcile display names against taxon authority spellings.",
         "Flag accessions whose viability is stale before featuring them.",
         "Read the edition as a grower would, top to bottom, once.",
+        "Check featured entries against current chamber census.",
+        "Note accessions awaiting viability tests beside their entries.",
+        "Date the curation pass so staleness is visible.",
     ),
     "publishing": (
         "Confirm audience and licence still match the material.",
@@ -30,6 +33,9 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Name the editor who signs the edition in the record.",
         "Check embargo dates against partner announcement plans.",
         "Freeze a checksum of the published snapshot set.",
+        "Record the licence pairing decision with the edition.",
+        "Announce the edition to release channels the same day.",
+        "Record who approved publication beside the editor.",
     ),
     "releasing": (
         "Render from the published edition, never from live stock.",
@@ -40,6 +46,9 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Send partner channels the manifest before the file itself.",
         "Log every download channel issue, even internal previews.",
         "Confirm withdrawn releases stop resolving for requesters.",
+        "Verify public bands against snapshot counts before sending.",
+        "Keep one archived copy of every rendering issued.",
+        "Name the channel owner for each release issue.",
     ),
     "superseding": (
         "Open the successor naming the edition it supersedes.",
@@ -50,6 +59,9 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Diff the successor against its predecessor entry by entry.",
         "Carry featured order forward only where seed still backs it.",
         "Close the predecessor's embargo questions in the successor.",
+        "Link successor and predecessor in both records.",
+        "Re-check embargoes carried into the successor edition.",
+        "Close predecessor questions in the successor record.",
     ),
 }
 
@@ -140,6 +152,26 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "Which edition should a partner cite?",
         "The latest published successor. Superseded editions stay "
         "verifiable for old citations but stop being the current word.",
+    ),
+    (
+        "Why refresh snapshots instead of trusting curation figures?",
+        "Stock moves between curation and publication. Refreshing "
+        "keeps bands describing the vault readers will request from.",
+    ),
+    (
+        "What belongs in a public note?",
+        "Origin, character, and growing notes a requester needs. "
+        "Curator shorthand, doubts, and internal codes stay internal.",
+    ),
+    (
+        "Can an internal edition be released publicly later?",
+        "No. Audience and licence pair at creation; publish a public "
+        "successor curated for that audience instead.",
+    ),
+    (
+        "How are featured entries chosen when seed is thin?",
+        "They are not featured. Thin backing is resolved by "
+        "regeneration or the entry waits for a later edition.",
     ),
 )
 

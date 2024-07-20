@@ -294,6 +294,12 @@ def method_notes(store: Store) -> dict[str, object]:
             "Plan previews cap aliquots against current lot quantity.",
             "Operator workload counts planned seed separately from running.",
             "Germination figures are percents, never fractions, in reports.",
+            "Ageing bands exclude judged batches entirely.",
+            "Contamination queues sort flagged completed batches first.",
+            "Uplift reports name weakest type only when measured.",
+            "Observation kinds are closed; visual notes carry prose.",
+            "Temperature observations are bounded to bench reality.",
+            "Moisture observations never substitute for germination.",
         ],
     }
 

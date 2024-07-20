@@ -366,6 +366,12 @@ def method_notes(store: Store) -> dict[str, object]:
             "Treatment previews name overlap and operator blockers first.",
             "Retired and lost traps leave active reports, not history.",
             "Monthly trend buckets by checked date, never entry date.",
+            "Trap-age bands use installed date, not first check.",
+            "Escalated latest counts read the newest check only.",
+            "Coverage share rounds to one decimal for reporting.",
+            "Unmonitored codes list chambers, not trap positions.",
+            "Hotspot means divide by checks, not by traps.",
+            "Species tally keeps unidentified catches visible.",
         ],
     }
 

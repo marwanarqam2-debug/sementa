@@ -107,7 +107,7 @@ def test_open_preview(store: Store, seeded_ids: dict[str, int]) -> None:
 
 def test_guidance_accessors(store: Store) -> None:
     checklist = packaging_depth.checklist(store, "sealing")
-    assert checklist["step_count"] == 8
+    assert checklist["step_count"] == 9
     steps = checklist["steps"]
     assert isinstance(steps, list) and steps[0]["step"] == 1
     with pytest.raises(ValidationError, match="phase must be one of"):
