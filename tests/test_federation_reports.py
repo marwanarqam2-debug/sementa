@@ -282,7 +282,7 @@ def test_federation_checklists(store: Store) -> None:
     from sementa import federation_checklist
 
     applying = federation_checklist.checklist(store, "applying")
-    assert applying["step_count"] == 11
+    assert applying["step_count"] == 12
     assert "checksum" in applying["steps"][0]["instruction"]  # type: ignore[index]
     scope = federation_checklist.scope_guidance(store, "passport")
     assert any("identity only" in line for line in scope["instructions"])  # type: ignore[union-attr]

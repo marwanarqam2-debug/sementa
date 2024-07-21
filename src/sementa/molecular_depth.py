@@ -43,6 +43,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Photograph the sampled plants with the tube labels in frame.",
         "Note growth stage; young leaf extracts cleaner than senescent.",
         "Keep tissue cold from plot to freezer without gaps.",
+        "Record plant count behind every bulk sample.",
     ),
     "extraction": (
         "Record concentration and purity for every extract.",
@@ -54,6 +55,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Aliquot extracts before the first plate, not after a failure.",
         "Record freezer position so extracts can be found in a year.",
         "Log extract yield beside concentration every time.",
+        "Keep extraction blanks labelled as controls.",
     ),
     "calling": (
         "Call every locus the plate supports; blanks are missing data.",
@@ -65,6 +67,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Bin alleles against the panel ladder, never by eye alone.",
         "Flag stutter peaks in notes where calling was judgement.",
         "Save plate images with the genotype record.",
+        "Second-read loci that decide duplicate suspects.",
     ),
     "panel_design": (
         "Choose loci polymorphic in this collection, not just in the literature.",
@@ -75,6 +78,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Cost the panel per informative locus, not per locus bought.",
         "Keep one bridge accession on every successor panel.",
         "Review locus informativeness after each season.",
+        "Pilot successor panels on bridge accessions.",
     ),
     "quality_control": (
         "Re-run one known fingerprint on every plate as a control.",
@@ -85,6 +89,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Track failure rate by tissue type each quarter.",
         "Blind re-call a plate sample and compare callers.",
         "Publish failure rates where samplers can see them.",
+        "Review heterozygosity outliers monthly.",
     ),
     "distribution_hold": (
         "Check duplicate suspects before promising seed to a requester.",
@@ -95,6 +100,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Date every hold; undated holds become silent refusals.",
         "Review holds weekly with the distribution queue.",
         "Tell requesters the review date for every hold.",
+        "Log hold releases with their evidence.",
     ),
     "safety_verification": (
         "Fingerprint safety duplicates on arrival at the partner site.",
@@ -104,6 +110,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Fingerprint before dispatch as well as on arrival.",
         "Share mismatch evidence with the partner in writing.",
         "Compare profiles before accepting any deposit.",
+        "Archive partner fingerprints with deposits.",
     ),
     "resolving_duplicates": (
         "Treat identical fingerprints as suspects, not proof of identity.",
@@ -114,6 +121,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Keep both passport records linked after resolution.",
         "Tell requesters which accession name is now citable.",
         "Link resolved pairs in both accession notes.",
+        "Update catalogue entries after resolution.",
     ),
 }
 

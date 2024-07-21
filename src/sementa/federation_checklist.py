@@ -39,6 +39,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Verify the partner endpoint through a trusted channel first.",
         "Agree scope and schema version before the first package.",
         "Record the partner contact for conflict resolution.",
+        "Test heartbeat exchange before first package.",
     ),
     "preparing": (
         "Count entities inside the node scope only; outside scope is refused.",
@@ -52,6 +53,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Declare counts by entity before the payload travels.",
         "Checksum the exact bytes that will be sent, not a rebuild.",
         "Rebuild payloads rather than editing sent files.",
+        "Name packages so direction is obvious.",
     ),
     "applying": (
         "Verify the checksum before touching local records.",
@@ -65,6 +67,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Check schema version before opening the payload.",
         "Apply against declared counts and stop at the first excess.",
         "Snapshot local counts before applying a package.",
+        "Verify applied counts against declaration.",
     ),
     "conflicts": (
         "Work the docket oldest first; ageing conflicts block data.",
@@ -78,6 +81,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Resolve clashes with passport evidence, not seniority.",
         "Waive in writing only where trust level allows it.",
         "Date every waiver decision and its author.",
+        "Keep clash evidence with the package record.",
     ),
     "staleness": (
         "Heartbeat active nodes on a stated cadence, not on failure.",
@@ -91,6 +95,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Chase silent nodes before their data goes stale in reports.",
         "Record heartbeats even when no package is due.",
         "Escalate silent nodes to partner management early.",
+        "Review silent nodes at partner meetings.",
     ),
 }
 

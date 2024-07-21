@@ -259,7 +259,7 @@ def test_budget_checklists(store: Store) -> None:
     from sementa import budget_checklist
 
     spending = budget_checklist.checklist(store, "spending")
-    assert spending["step_count"] == 11
+    assert spending["step_count"] == 12
     assert "claims immediately" in spending["steps"][2]["instruction"]  # type: ignore[index]
     guidance = budget_checklist.category_guidance(store, "fieldwork")
     assert any("per diems" in line for line in guidance["instructions"])  # type: ignore[union-attr]

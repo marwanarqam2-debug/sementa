@@ -43,6 +43,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Confirm the funder reference matches the signed agreement exactly.",
         "Set reporting deadlines from the agreement, not from memory.",
         "Name the budget holder accountable for each line.",
+        "Agree virement rules before first spend.",
     ),
     "spending": (
         "Check the line balance before committing, not after invoicing.",
@@ -56,6 +57,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Attach the invoice reference before asking for approval.",
         "Split mixed-category invoices at entry, never at approval.",
         "Check supplier details against the commitment record.",
+        "Quote commitment codes on purchase orders.",
     ),
     "approval": (
         "Approvers never approve their own recorded expenditure in strict mode.",
@@ -69,6 +71,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Check the commitment remainder before approving linked spend.",
         "Reject with a reason the spender can act on the same day.",
         "Approve in batches only where lines stay visible.",
+        "Check period dates on every approval.",
     ),
     "reporting": (
         "Start funder reports a month before the deadline entered at setup.",
@@ -82,6 +85,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Reconcile report totals against the ledger before sending.",
         "Quote funder references on every report page and file.",
         "Flag forecast exhaustion before the funder asks.",
+        "Send reports before deadlines, not on them.",
     ),
     "closure": (
         "Settle or cancel every open commitment before closing.",
@@ -95,6 +99,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Return or reallocate unspent money in writing before closing.",
         "Archive the grant file with its final report and ledger.",
         "Confirm returned money reached the funder account.",
+        "File the final ledger with the grant record.",
     ),
 }
 

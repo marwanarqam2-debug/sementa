@@ -84,7 +84,7 @@ def test_climate_checklists(store: Store) -> None:
     from sementa import climate_checklist
 
     scoring = climate_checklist.checklist(store, "scoring")
-    assert scoring["step_count"] == 11
+    assert scoring["step_count"] == 12
     assert scoring["steps"][0]["step"] == 1  # type: ignore[index]
     assert "paired control" in scoring["steps"][0]["instruction"]  # type: ignore[index]
     everything = climate_checklist.all_checklists(store)

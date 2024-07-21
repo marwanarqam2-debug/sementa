@@ -23,6 +23,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Check featured entries against current chamber census.",
         "Note accessions awaiting viability tests beside their entries.",
         "Date the curation pass so staleness is visible.",
+        "Confirm excluded accessions are absent from renderings.",
     ),
     "publishing": (
         "Confirm audience and licence still match the material.",
@@ -36,6 +37,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Record the licence pairing decision with the edition.",
         "Announce the edition to release channels the same day.",
         "Record who approved publication beside the editor.",
+        "Check the edition code is unique across audiences.",
     ),
     "releasing": (
         "Render from the published edition, never from live stock.",
@@ -49,6 +51,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Verify public bands against snapshot counts before sending.",
         "Keep one archived copy of every rendering issued.",
         "Name the channel owner for each release issue.",
+        "Record withdrawal notices beside the manifest.",
     ),
     "superseding": (
         "Open the successor naming the edition it supersedes.",
@@ -62,6 +65,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Link successor and predecessor in both records.",
         "Re-check embargoes carried into the successor edition.",
         "Close predecessor questions in the successor record.",
+        "Notify channels before the successor publishes.",
     ),
 }
 

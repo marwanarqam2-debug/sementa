@@ -46,6 +46,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Match protocol intensity to the scenario the bank is planning for.",
         "Reserve bench capacity for controls beside every entry.",
         "State the scenario each protocol intensity represents.",
+        "State target scenario in the run record.",
     ),
     "sowing": (
         "Label every replicate plot with run code and replicate number before filling.",
@@ -59,6 +60,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Sow controls in the same session as the entries they judge.",
         "Label plots by accession and replicate before seed moves.",
         "Randomise plot positions against bench gradients.",
+        "Water controls and entries on one schedule.",
     ),
     "scoring": (
         "Score test and paired control plots in the same session, in random order.",
@@ -72,6 +74,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Score blind where the protocol allows it.",
         "Record the scorer; scorer drift is a real effect.",
         "Photograph scored plots for audit sampling.",
+        "Score at the protocol growth stage, not convenience.",
     ),
     "completion": (
         "Verify every replicate is covered and every score control-paired.",
@@ -85,6 +88,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Harvest or dispose of scored material by the stated rule.",
         "Complete the run only when every replicate is accounted for.",
         "Account for every replicate, scored or missing.",
+        "Dispose of material by the stated rule.",
     ),
     "interpretation": (
         "Quote the index with its protocol, intensity, and control context.",
@@ -98,6 +102,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Read indices with their evidence grades, never bare.",
         "Name analogue origins when recommending tolerant material.",
         "Publish evidence grades beside every index.",
+        "Compare breadth across stresses before recommending.",
     ),
 }
 
