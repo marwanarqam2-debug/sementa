@@ -84,12 +84,12 @@ def test_climate_checklists(store: Store) -> None:
     from sementa import climate_checklist
 
     scoring = climate_checklist.checklist(store, "scoring")
-    assert scoring["step_count"] == 8
+    assert scoring["step_count"] == 12
     assert scoring["steps"][0]["step"] == 1  # type: ignore[index]
     assert "paired control" in scoring["steps"][0]["instruction"]  # type: ignore[index]
     everything = climate_checklist.all_checklists(store)
     assert everything["phases"][0] == "planning"  # type: ignore[index]
-    assert everything["total_steps"] == 40
+    assert everything["total_steps"] == 60
     with pytest.raises(ValidationError, match="phase"):
         climate_checklist.checklist(store, "harvesting")
 
@@ -127,14 +127,14 @@ def test_climate_glossary(store: Store) -> None:
 
     terms = {row["term"]: row["meaning"] for row in climate_checklist.glossary(store)["terms"]}  # type: ignore[union-attr]
     assert "Parity-100" in terms["tolerance_index"]
-    assert len(terms) == 12
+    assert len(terms) == 18
 
 
 def test_climate_faq(store: Store) -> None:
     from sementa import climate_checklist
 
     questions = climate_checklist.frequently_asked(store)["questions"]
-    assert len(questions) == 6  # type: ignore[arg-type]
+    assert len(questions) == 12  # type: ignore[arg-type]
     assert "parity" in questions[0]["question"]  # type: ignore[index]
 
 
@@ -172,7 +172,7 @@ def test_guidance_store_argument_consistency(store: Store) -> None:
 
     assert climate_methods.method_notes(store)["stresses"][0] == "drought"  # type: ignore[index]
     assert climate_checklist.glossary(store)["terms"]  # type: ignore[truthy-bool]
-    assert climate_checklist.all_checklists(store)["total_steps"] == 40
+    assert climate_checklist.all_checklists(store)["total_steps"] == 60
     assert climate_checklist.frequently_asked(store)["questions"]  # type: ignore[truthy-bool]
 
 

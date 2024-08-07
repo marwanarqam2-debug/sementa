@@ -438,6 +438,52 @@ def packaging_dashboard(store: Store, *, today: datetime.date | None = None) -> 
     )
 
 
+def reseal_history(store: Store, *, today: datetime.date | None = None) -> dict[str, object]:
+    """How often packets open, and how long they stay open.
+
+    Every opening is a moisture and contamination exposure the
+    seal was bought to prevent. Counting opened and resealed
+    packets against the sealed estate, with mean open days for
+    packets still open, shows whether withdrawals are planned
+    aliquots or packets left breathing on the bench.
+    """
+    as_of = validation.resolve_today(today)
+    packets = packaging.list_packets(store, limit=10000)
+    opened = [packet for packet in packets if packet.opened_date is not None]
+    resealed = [packet for packet in packets if packet.status == "resealed"]
+    still_open = [packet for packet in packets if packet.status == "opened"]
+    open_days = [
+        (as_of - packet.opened_date).days for packet in still_open if packet.opened_date is not None
+    ]
+    by_container: dict[str, dict[str, int]] = {}
+    for packet in packets:
+        bucket = by_container.setdefault(
+            packet.container_type, {"packets": 0, "ever_opened": 0, "resealed": 0}
+        )
+        bucket["packets"] += 1
+        if packet.opened_date is not None:
+            bucket["ever_opened"] += 1
+        if packet.status == "resealed":
+            bucket["resealed"] += 1
+    return {
+        "as_of": as_of.isoformat(),
+        "packets": len(packets),
+        "ever_opened": len(opened),
+        "ever_opened_share_percent": (
+            round(100.0 * len(opened) / len(packets), 1) if packets else 0.0
+        ),
+        "resealed": len(resealed),
+        "still_open": len(still_open),
+        "mean_days_still_open": round(sum(open_days) / len(open_days), 1) if open_days else None,
+        "oldest_open_code": (
+            max(still_open, key=lambda packet: (as_of - (packet.opened_date or as_of)).days).code
+            if still_open
+            else None
+        ),
+        "by_container": by_container,
+    }
+
+
 __all__ = [
     "chamber_census",
     "compromised_queue",
@@ -448,6 +494,7 @@ __all__ = [
     "lot_coverage",
     "moisture_risk",
     "packaging_dashboard",
+    "reseal_history",
     "seal_age_bands",
     "weight_drift",
 ]

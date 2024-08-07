@@ -45,7 +45,7 @@ def test_federation_depth_cli(db: str, capsys: pytest.CaptureFixture[str]) -> No
     code, payload = run_json_line(db, capsys, "federation methods")
     assert payload["trust"]["provisional"].startswith("conflicts resolved")  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "federation checklist applying")
-    assert payload["step_count"] == 8  # type: ignore[index]
+    assert payload["step_count"] == 12  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "federation quality 1")
     assert payload["node_code"] == "NODE-KE"  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "federation annual 2022")
@@ -149,7 +149,7 @@ def test_federation_last_asserts(store: Store) -> None:
     from sementa import federation_checklist
 
     terms = federation_checklist.glossary(store)["terms"]
-    assert len(terms) == 10  # type: ignore[arg-type]
+    assert len(terms) == 16  # type: ignore[arg-type]
     questions = federation_checklist.frequently_asked(store)["questions"]
     assert "ledger" in questions[0]["answer"]  # type: ignore[index]
     assert "provisional" in questions[1]["question"]  # type: ignore[index]

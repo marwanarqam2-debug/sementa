@@ -40,6 +40,10 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Name who may approve spend before the first invoice arrives.",
         "Convert foreign awards to USD before entry; currency is closed.",
         "Attach award conditions to grant notes while they are fresh.",
+        "Confirm the funder reference matches the signed agreement exactly.",
+        "Set reporting deadlines from the agreement, not from memory.",
+        "Name the budget holder accountable for each line.",
+        "Agree virement rules before first spend.",
     ),
     "spending": (
         "Check the line balance before committing, not after invoicing.",
@@ -50,6 +54,10 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Keep payee names consistent so funder audits reconcile.",
         "Record references from invoices, not internal nicknames.",
         "Refuse spend outside the grant period even if the work was worthy.",
+        "Attach the invoice reference before asking for approval.",
+        "Split mixed-category invoices at entry, never at approval.",
+        "Check supplier details against the commitment record.",
+        "Quote commitment codes on purchase orders.",
     ),
     "approval": (
         "Approvers never approve their own recorded expenditure in strict mode.",
@@ -60,6 +68,10 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Spot-check references against invoices before approving.",
         "Escalate stale pending items to the grant manager by name.",
         "Record decision dates as decision dates, not data entry dates.",
+        "Check the commitment remainder before approving linked spend.",
+        "Reject with a reason the spender can act on the same day.",
+        "Approve in batches only where lines stay visible.",
+        "Check period dates on every approval.",
     ),
     "reporting": (
         "Start funder reports a month before the deadline entered at setup.",
@@ -70,6 +82,10 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Waive deadlines only with funder agreement recorded as reason.",
         "Attach the grant certificate and line export to every report.",
         "File submitted dates the day the report actually leaves.",
+        "Reconcile report totals against the ledger before sending.",
+        "Quote funder references on every report page and file.",
+        "Flag forecast exhaustion before the funder asks.",
+        "Send reports before deadlines, not on them.",
     ),
     "closure": (
         "Settle or cancel every open commitment before closing.",
@@ -80,6 +96,10 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Archive exports with the grant code in every filename.",
         "Note lessons for the next proposal in grant notes.",
         "Thank the funder with the certificate attached, not bare numbers.",
+        "Return or reallocate unspent money in writing before closing.",
+        "Archive the grant file with its final report and ledger.",
+        "Confirm returned money reached the funder account.",
+        "File the final ledger with the grant record.",
     ),
 }
 
@@ -132,6 +152,12 @@ _GLOSSARY: dict[str, str] = {
     "close_out": "Approving final spend after period end, before closure.",
     "concentration": "Exposure of the portfolio to any single funder.",
     "exhaustion": "Forecast date unclaimed money runs out at current pace.",
+    "commitment_age": "Days a reservation has waited for its invoice.",
+    "funder_reference": "The funder's own grant identifier, quoted in reports.",
+    "line_balance": "Allocation minus claimed, before any reallocation.",
+    "reporting_deadline": "Date a funder report falls due, tracked per grant.",
+    "spend_pace": "Approved spend against elapsed period, by category.",
+    "unspent_return": "Money handed back at close when lines underspend.",
 }
 
 _FAQ: tuple[tuple[str, str], ...] = (
@@ -158,6 +184,36 @@ _FAQ: tuple[tuple[str, str], ...] = (
     (
         "When may approval postdate the period end?",
         "During close-out before closure, for work done inside the period.",
+    ),
+    (
+        "Why can a commitment not exceed the line's unclaimed balance?",
+        "A reservation is a claim; letting claims exceed the allocation "
+        "would promise the same money twice and approval would find it.",
+    ),
+    (
+        "What does reallocation do to spend already approved?",
+        "Nothing. Virement moves only unclaimed money between lines; "
+        "approved, pending, and reserved claims stay where they were made.",
+    ),
+    (
+        "How are amounts stored so cents never drift?",
+        "As integer USD cents parsed from decimal strings. Floats never "
+        "touch money; rounding happens once, at entry, in the open.",
+    ),
+    (
+        "Can a grant close with pending spend still open?",
+        "No. Close-out approves or rejects every pending claim first, so "
+        "the final report and the ledger describe the same books.",
+    ),
+    (
+        "Why split mixed invoices at entry?",
+        "Approval judges one category at a time; a mixed invoice "
+        "approved whole hides which line actually spent the money.",
+    ),
+    (
+        "What happens to commitments at grant closure?",
+        "They settle or cancel before close-out completes; a closed "
+        "grant carries no reservations against returned money.",
     ),
 )
 

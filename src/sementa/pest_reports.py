@@ -446,6 +446,46 @@ def coverage_by_chamber_type(
     return rows
 
 
+def trap_age_profile(store: Store, *, today: datetime.date | None = None) -> dict[str, object]:
+    """Active traps by installed age, with reading discipline.
+
+    Trap hardware ages out: sticky cards dust over, light tubes
+    dim, pitfall rims warp. Age bands show whether the estate is
+    freshly equipped or coasting on devices installed years ago,
+    and the never-read share per band separates new traps awaiting
+    a first round from old traps nobody visits any more.
+    """
+    as_of = validation.resolve_today(today)
+    rows = _trap_rows(store)
+    bands: dict[str, dict[str, object]] = {
+        name: {"traps": 0, "never_read": 0, "escalated_latest": 0}
+        for name in ("under_90_days", "90_to_365_days", "one_to_three_years", "over_three_years")
+    }
+    for row in rows:
+        installed = datetime.date.fromisoformat(str(row["installed_date"]))
+        age = (as_of - installed).days
+        if age < 90:
+            band = bands["under_90_days"]
+        elif age < 365:
+            band = bands["90_to_365_days"]
+        elif age < 1095:
+            band = bands["one_to_three_years"]
+        else:
+            band = bands["over_three_years"]
+        band["traps"] = int(str(band["traps"])) + 1
+        if row["last_checked_date"] is None:
+            band["never_read"] = int(str(band["never_read"])) + 1
+        latest = row["latest_catch"]
+        if latest is not None and int(str(latest)) >= declarations.PEST_ESCALATION_CATCH:
+            band["escalated_latest"] = int(str(band["escalated_latest"])) + 1
+    for band in bands.values():
+        traps = int(str(band["traps"]))
+        band["never_read_share_percent"] = (
+            round(100.0 * int(str(band["never_read"])) / traps, 1) if traps else 0.0
+        )
+    return {"as_of": as_of.isoformat(), "active_traps": len(rows), "bands": bands}
+
+
 __all__ = [
     "catch_hotspots",
     "catch_trend",
@@ -456,5 +496,6 @@ __all__ = [
     "overdue_checks",
     "pest_dashboard",
     "species_tally",
+    "trap_age_profile",
     "treatment_history",
 ]

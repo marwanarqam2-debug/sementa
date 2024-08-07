@@ -129,11 +129,7 @@ def reserve_stock(
     request = _require_open_request(store, request_id, "a stock reservation")
     lot = require_live_lot(get_lot(store, lot_id), suffix=" and cannot be reserved")
     quantity = validation.require_int("quantity_seeds", quantity_seeds, minimum=1)
-    held = (
-        validation.parse_past_date("held_date", held_date, today)
-        if held_date is not None
-        else validation.resolve_today(today)
-    )
+    held = validation.optional_past_date("held_date", held_date, today)
     expires = validation.optional_date("expires_date", expires_date) or (
         held + datetime.timedelta(days=declarations.FULFILMENT_RESERVATION_DEFAULT_DAYS)
     )

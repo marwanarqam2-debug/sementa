@@ -410,11 +410,7 @@ def complete_acclimatisation(
     survived = validation.require_int(
         "plantlets_survived", plantlets_survived, minimum=0, maximum=batch.plantlets_moved
     )
-    when = (
-        validation.parse_past_date("completed_date", completed_date, today)
-        if completed_date is not None
-        else validation.resolve_today(today)
-    )
+    when = validation.optional_past_date("completed_date", completed_date, today)
     validation.require_date_order("started_date", batch.started_date, "completed_date", when)
     if survived == 0:
         raise RuleRefusedError(
@@ -447,11 +443,7 @@ def fail_acclimatisation(
 ) -> AcclimatisationBatch:
     """Fail a batch with a reason; the line stays acclimatising."""
     batch = get_batch(store, batch_id)
-    when = (
-        validation.parse_past_date("completed_date", completed_date, today)
-        if completed_date is not None
-        else validation.resolve_today(today)
-    )
+    when = validation.optional_past_date("completed_date", completed_date, today)
     store.transition_record(
         "acclimatisation_batches",
         batch,

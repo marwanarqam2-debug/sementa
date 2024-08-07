@@ -205,6 +205,23 @@ class Deductions:
         return quality_payload(code_key, code, self.score, self.findings, **extra)
 
 
+def lot_facts(lot: object, accession: object) -> dict[str, object]:
+    """The lot identity block lot-scoped reports open with.
+
+    Fulfilment availability and treatment history both answer
+    "which lot, whose accession, how much seed" before their own
+    numbers; stating the block once keeps the key names identical
+    across reports a curator reads side by side.
+    """
+    return {
+        "lot_id": lot.id,  # type: ignore[attr-defined]
+        "lot_code": lot.code,  # type: ignore[attr-defined]
+        "lot_status": lot.status,  # type: ignore[attr-defined]
+        "accession_number": accession.number,  # type: ignore[attr-defined]
+        "quantity_seeds": lot.quantity_seeds,  # type: ignore[attr-defined]
+    }
+
+
 def timeline_event(when: object, event: str, detail: str) -> dict[str, object]:
     """One dated history event: date, kind, and the human detail.
 

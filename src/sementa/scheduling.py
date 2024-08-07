@@ -199,11 +199,7 @@ def complete_task(
     completed_date: str | datetime.date | None = None,
     today: datetime.date | None = None,
 ) -> WorkTask:
-    done = (
-        validation.parse_past_date("completed_date", completed_date, today)
-        if completed_date is not None
-        else validation.resolve_today(today)
-    )
+    done = validation.optional_past_date("completed_date", completed_date, today)
     return _transition(
         store,
         task_id,

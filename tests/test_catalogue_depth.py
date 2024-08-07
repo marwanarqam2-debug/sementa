@@ -41,7 +41,7 @@ def test_catalogue_depth_guidance(store: Store) -> None:
     assert "supersede" in steps[-1]["instruction"]  # type: ignore[index]
     guidance = catalogue_checklist.audience_guidance(store, "public")
     assert "bands only" in guidance["instructions"][0]  # type: ignore[index]
-    assert len(catalogue_checklist.glossary(store)["terms"]) == 10  # type: ignore[arg-type]
+    assert len(catalogue_checklist.glossary(store)["terms"]) == 24  # type: ignore[arg-type]
     notes = catalogue_methods.method_notes(store)
     assert notes["staleness"]["stale_days"] == 365  # type: ignore[index]
     assert notes["band_example"] == "low"
@@ -87,7 +87,7 @@ def test_catalogue_depth_cli(db: str, capsys: pytest.CaptureFixture[str]) -> Non
     code, payload = run_json_line(db, capsys, "catalogue methods")
     assert payload["staleness"]["stale_days"] == 365  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "catalogue checklist curating")
-    assert payload["step_count"] == 5  # type: ignore[index]
+    assert payload["step_count"] == 12  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "catalogue quality 1")
     assert payload["edition_code"] == "CAT-CLI"  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "catalogue annual 2022")

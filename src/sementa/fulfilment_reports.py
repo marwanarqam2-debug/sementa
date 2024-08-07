@@ -131,7 +131,7 @@ opinion, and queue management runs on dates.
 
 import datetime
 
-from sementa import declarations, fulfilment, ordering, validation
+from sementa import declarations, fulfilment, guidance, ordering, validation
 from sementa.accessions import get_accession
 from sementa.distribution import get_request
 from sementa.lots import get_lot
@@ -412,11 +412,7 @@ def lot_availability(store: Store, lot_id: int) -> dict[str, object]:
     )[0]
     held = sum(hold.quantity_reserved for hold in holds)
     return {
-        "lot_id": lot.id,
-        "lot_code": lot.code,
-        "lot_status": lot.status,
-        "accession_number": accession.number,
-        "quantity_seeds": lot.quantity_seeds,
+        **guidance.lot_facts(lot, accession),
         "held_seeds": held,
         "free_seeds": lot.quantity_seeds - held,
         "holds": [hold.as_dict() for hold in holds],

@@ -1174,3 +1174,88 @@ under treatment and exits 1 while anything needs a storekeeper;
 `pest preview-treatment --chamber-id ID --treatment-type TYPE`,
 and `pest preview-check ID --catch-count N` read standing and
 rehearse moves before recording them.
+
+## Seed treatment and priming
+
+Treatment prepares a measured aliquot of a stored lot for sowing
+or distribution: priming to wake seed up, coating or pelleting
+to protect it and make it handleable, disinfection against
+seed-borne disease, scarification of a hard coat, stratification
+to break dormancy. It is distinct from processing, which turns
+intake seed into storable seed and is judged on yield and
+moisture; treatment starts from a finished lot and is judged on
+germination and contamination afterwards.
+
+The aliquot quantity is capped by the lot but never deducted
+from it. Treated seed is still the collection's seed on the
+bench; the lot ledger moves at distribution or sowing, so
+deducting at planning would strand seed behind cancellations
+and double-count dispatch.
+
+### Lifecycle
+
+`planned -> in_progress -> completed -> released | rejected`,
+with `cancelled` available from planned or in-progress only. A
+completed batch must be judged, never cancelled into silence;
+rejection and cancellation both require a reason on record.
+
+- Priming, coating, and pelleting must report
+  `post_germination_percent` at completion — germination
+  response is what those types are for. Disinfection,
+  scarification, and stratification may complete on other
+  evidence, but record germination whenever it was measured.
+- Release requires germination at or over the 80% release
+  floor (`SEED_TREATMENT_RELEASE_FLOOR_PERCENT`), or a waiver reason
+  stored in `decision_reason`. The floor sits below the 85%
+  distribution viability floor because treatment is often
+  applied precisely to struggling lots.
+- A contamination observation strictly over 5%
+  (`SEED_TREATMENT_CONTAMINATION_LIMIT_PERCENT`) flags the batch and
+  blocks release without a waiver, however good germination
+  looks. Exactly 5% does not flag.
+- Observations (moisture, temperature, germination,
+  contamination, visual) belong to the bench window: while the
+  batch runs or just after completion, dated inside the
+  started-to-completed window, never in the future.
+- A batch in progress beyond 45 days (`SEED_TREATMENT_STALE_DAYS`)
+  is stale — long enough for the longest stratification the
+  bench runs, so anything beyond it needs finding, not patience.
+
+Germination uplift compares post-treatment germination with the
+parent lot's latest viability test, baseline date stated:
+uplift against last season's test and last week's are different
+claims. Unmeasured uplift reports as null, never zero.
+
+### Commands
+
+| Command | Purpose |
+| --- | --- |
+| `treatment plan` | Plan an aliquot against a live lot |
+| `treatment list` / `show` | Browse batches, filter by status/type/lot/operator |
+| `treatment start` | Begin the protocol at the bench |
+| `treatment observe` / `observations` | Record and read bench readings |
+| `treatment complete` | Finish, recording germination where required |
+| `treatment release` | Release, with `--waiver-reason` when a gate is missed |
+| `treatment reject` / `cancel` | Judge unfit, or abandon, reason required |
+| `treatment uplift` | One batch against its lot baseline |
+| `treatment rates` | Release rate and outcomes by type |
+| `treatment workload` | Planned, running, overdue work per operator |
+| `treatment overdue` | Running past the stale ceiling (exit 1 if any) |
+| `treatment uplift-report` | Measured uplift by type, weakest named |
+| `treatment contamination` | Flagged batches needing action (exit 1 if any) |
+| `treatment protocols` | Each named protocol on its own record |
+| `treatment lot-history` | Everything treatment has done to one lot |
+| `treatment decision-ageing` | Completed batches awaiting judgement, aged |
+| `treatment dashboard` | Bench health (exit 1 while attention is owed) |
+| `treatment briefing` | The bench as the collection manager reads it |
+| `treatment quality` / `portfolio-quality` | Audit-readiness grades, worst first |
+| `treatment preview-release` / `preview-plan` | Rehearse decisions, writing nothing |
+| `treatment checklist` / `glossary` / `faq` | Bench guidance by phase and term |
+| `treatment methods` | Definitions and thresholds behind the reports |
+
+Release rate divides released by judged (released + rejected);
+cancelled batches are counted beside the rate but never inside
+it, so slow protocols are not punished for being slow and
+frequently-cancelled ones still show. Protocol performance
+groups by protocol name and type together, since one label can
+hide two recipes.

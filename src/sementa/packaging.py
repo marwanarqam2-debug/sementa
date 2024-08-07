@@ -202,11 +202,7 @@ def create_packet(
     """Seal one packet from a live lot, within the lot's quantity."""
     lot = require_live_lot(get_lot(store, lot_id), suffix=" and cannot be packaged")
     _require_operational_chamber(store, chamber_id)
-    sealed = (
-        validation.parse_past_date("sealed_date", sealed_date, today)
-        if sealed_date is not None
-        else validation.resolve_today(today)
-    )
+    sealed = validation.optional_past_date("sealed_date", sealed_date, today)
     values = validation.field_values(
         "quantity_seeds:int1 container_type@PACKAGING_CONTAINER_TYPES"
         " seal_method@PACKAGING_SEAL_METHODS moisture_percent:opt-num0..30"
@@ -289,11 +285,7 @@ def open_packet(
 ) -> SeedPacket:
     """Break a seal deliberately; the date stays on the record."""
     packet = get_packet(store, packet_id)
-    opened = (
-        validation.parse_past_date("opened_date", opened_date, today)
-        if opened_date is not None
-        else validation.resolve_today(today)
-    )
+    opened = validation.optional_past_date("opened_date", opened_date, today)
     validation.require_date_order("sealed_date", packet.sealed_date, "opened_date", opened)
     note = validation.optional_text("purpose", purpose, max_length=300)
     _move_packet(
@@ -329,11 +321,7 @@ def reseal_packet(
     given to reshelve in the same motion.
     """
     packet = get_packet(store, packet_id)
-    resealed = (
-        validation.parse_past_date("resealed_date", resealed_date, today)
-        if resealed_date is not None
-        else validation.resolve_today(today)
-    )
+    resealed = validation.optional_past_date("resealed_date", resealed_date, today)
     if packet.opened_date is not None:
         validation.require_date_order("opened_date", packet.opened_date, "resealed_date", resealed)
     method = (
@@ -416,11 +404,7 @@ def record_inspection(
     packet = get_packet(store, packet_id)
     if packet.status == "discarded":
         raise RuleRefusedError(f"seed packet {packet.code} is discarded; nothing to inspect")
-    inspected = (
-        validation.parse_past_date("inspected_date", inspected_date, today)
-        if inspected_date is not None
-        else validation.resolve_today(today)
-    )
+    inspected = validation.optional_past_date("inspected_date", inspected_date, today)
     validation.require_date_order("sealed_date", packet.sealed_date, "inspected_date", inspected)
     values = validation.field_values(
         "inspector:text80 seal_condition@PACKAGING_SEAL_CONDITIONS"

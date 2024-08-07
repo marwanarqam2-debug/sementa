@@ -31,7 +31,7 @@ def test_guidance_payloads(store: Store) -> None:
     terms = {row["term"] for row in glossary["terms"]}
     assert {"panel", "fingerprint", "duplicate suspect"} <= terms
     faq = molecular_depth.frequently_asked(store)
-    assert len(faq["questions"]) == 10
+    assert len(faq["questions"]) == 16
 
 
 def test_panel_briefing_readings(store: Store) -> None:

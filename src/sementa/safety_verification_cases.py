@@ -126,11 +126,7 @@ def record_observation(
         else None
     )
     _check_observation_shape(round_row, found_condition, counted)
-    when = (
-        validation.parse_past_date("observed_date", observed_date, today)
-        if observed_date is not None
-        else validation.resolve_today(today)
-    )
+    when = validation.optional_past_date("observed_date", observed_date, today)
     if round_row.started_date is not None:
         validation.require_date_order("started_date", round_row.started_date, "observed_date", when)
     deposit = safety.get_deposit(store, item.safety_deposit_id)
@@ -239,11 +235,7 @@ def _close_case(
 ) -> DiscrepancyCase:
     case = get_case(store, case_id)
     note = validation.require_reason(reason)
-    when = (
-        validation.parse_past_date("resolved_date", resolved_date, today)
-        if resolved_date is not None
-        else validation.resolve_today(today)
-    )
+    when = validation.optional_past_date("resolved_date", resolved_date, today)
     validation.require_date_order("opened_date", case.opened_date, "resolved_date", when)
     return _move_case(
         store,

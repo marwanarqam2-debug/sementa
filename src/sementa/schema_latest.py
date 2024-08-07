@@ -867,4 +867,110 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_pest_treatments_status" " ON pest_treatments(status, planned_date)",
         ),
     ),
+    (
+        42,
+        "seed treatment and priming batches",
+        (
+            """
+        CREATE TABLE treatment_batches (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            lot_id INTEGER NOT NULL REFERENCES seed_lots(id),
+            treatment_type TEXT NOT NULL
+                CHECK (treatment_type IN ('priming','coating',
+                    'pelleting','disinfection','scarification',
+                    'stratification')),
+            protocol_name TEXT NOT NULL,
+            quantity_seeds INTEGER NOT NULL
+                CHECK (quantity_seeds >= 1),
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned','in_progress',
+                    'completed','released','rejected','cancelled')),
+            planned_date TEXT NOT NULL,
+            started_date TEXT,
+            completed_date TEXT,
+            operator TEXT NOT NULL,
+            post_germination_percent REAL
+                CHECK (post_germination_percent IS NULL
+                    OR (post_germination_percent >= 0
+                        AND post_germination_percent <= 100)),
+            decision_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (started_date IS NULL OR completed_date IS NULL
+                OR completed_date >= started_date),
+            CHECK (status != 'planned'
+                OR (started_date IS NULL AND completed_date IS NULL)),
+            CHECK (status != 'in_progress'
+                OR (started_date IS NOT NULL
+                    AND completed_date IS NULL)),
+            CHECK (status NOT IN ('completed','released','rejected')
+                OR (started_date IS NOT NULL
+                    AND completed_date IS NOT NULL)),
+            CHECK (status != 'cancelled' OR completed_date IS NULL),
+            CHECK (status NOT IN ('completed','released','rejected')
+                OR treatment_type NOT IN
+                    ('priming','coating','pelleting')
+                OR post_germination_percent IS NOT NULL),
+            CHECK (status NOT IN ('rejected','cancelled')
+                OR decision_reason != ''),
+            CHECK (status NOT IN ('planned','in_progress','completed')
+                OR decision_reason = '')
+        )
+        """,
+            """
+        CREATE TABLE treatment_observations (
+            id INTEGER PRIMARY KEY,
+            batch_id INTEGER NOT NULL
+                REFERENCES treatment_batches(id),
+            observed_date TEXT NOT NULL,
+            kind TEXT NOT NULL
+                CHECK (kind IN ('moisture','temperature',
+                    'germination','contamination','visual')),
+            value REAL,
+            detail TEXT NOT NULL DEFAULT '',
+            observer TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            CHECK (kind NOT IN ('moisture','germination',
+                    'contamination')
+                OR value IS NULL
+                OR (value >= 0 AND value <= 100)),
+            CHECK (kind != 'temperature' OR value IS NULL
+                OR (value >= -40 AND value <= 80)),
+            CHECK (kind != 'visual' OR value IS NULL),
+            CHECK (kind != 'visual' OR detail != '')
+        )
+        """,
+            "CREATE INDEX idx_treatment_batches_lot"
+            " ON treatment_batches(lot_id, status, planned_date)",
+            "CREATE INDEX idx_treatment_batches_status"
+            " ON treatment_batches(status, planned_date)",
+            "CREATE INDEX idx_treatment_batches_operator" " ON treatment_batches(operator, status)",
+            "CREATE INDEX idx_treatment_batches_type"
+            " ON treatment_batches(treatment_type, status)",
+            "CREATE INDEX idx_treatment_batches_protocol"
+            " ON treatment_batches(protocol_name, treatment_type)",
+            "CREATE INDEX idx_treatment_observations_batch"
+            " ON treatment_observations(batch_id, observed_date, kind)",
+            "CREATE INDEX idx_treatment_observations_kind"
+            " ON treatment_observations(kind, value)",
+        ),
+    ),
+    # CHECK rationale, for the integrator:
+    # - Date/status coupling mirrors the domain transitions, so a row
+    #   cannot claim completion without both bench dates, nor carry a
+    #   completion date while merely planned or cancelled.
+    # - Germination-required types are enforced in the schema as well
+    #   as the domain: a direct SQL write cannot complete a priming
+    #   batch unjudged. Released/rejected inherit the requirement
+    #   because they pass through completed.
+    # - decision_reason is mandatory for rejected/cancelled, forbidden
+    #   before judgement, and optional for released -- empty means a
+    #   clean release over the floor, non-empty is the waiver. That
+    #   asymmetry is why the CHECK is not an equality.
+    # - Observation value ranges are per kind; visual carries prose
+    #   only. Measured kinds may still omit value (a reading attempted
+    #   but not obtained, explained in detail) -- the domain ranges
+    #   whatever value is present and reports treat NULL as unmeasured.
+    # - No CHECK ties quantity_seeds to the lot quantity or
+    #   observed_date to the batch window: both cross rows, so the
+    #   domain enforces them inside the write transaction.,
 )

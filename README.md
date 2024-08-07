@@ -225,6 +225,12 @@ sementa --db collection.db --actor CUR-1 operator summary
   chamber treatments run one at a time from plan through a
   clearance date seed must wait for, with fumigation and anoxia
   naming their operator before they start.
+- Seed treatment: aliquots of stored lots primed, coated,
+  pelleted, disinfected, scarified, or stratified without
+  deducting from the lot, germination-led types judged on a
+  measured figure, release gated by an 80% floor and a 5%
+  contamination limit with waivers on record, and completed
+  batches aged until someone decides.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

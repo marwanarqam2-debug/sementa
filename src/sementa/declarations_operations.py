@@ -6,7 +6,7 @@ here, so callers keep one vocabulary home (``declarations.X``) and
 the schema/CLI/validation layers cannot drift from each other.
 """
 
-from sementa.declarations import REGENERATION_TRANSITIONS
+from sementa.declarations import REGENERATION_TRANSITIONS, transitions
 
 __all__ = [
     "BASE_MOISTURE_CEILING",
@@ -173,6 +173,16 @@ __all__ = [
     "SCREENING_TRAITS",
     "SEED_LOAN_PURPOSES",
     "SEED_LOAN_STATUSES",
+    "SEED_TREATMENT_ACTIVE_STATUSES",
+    "SEED_TREATMENT_CONTAMINATION_LIMIT_PERCENT",
+    "SEED_TREATMENT_GERMINATION_REQUIRED_TYPES",
+    "SEED_TREATMENT_OBSERVATION_KINDS",
+    "SEED_TREATMENT_RELEASE_FLOOR_PERCENT",
+    "SEED_TREATMENT_STALE_DAYS",
+    "SEED_TREATMENT_STATUSES",
+    "SEED_TREATMENT_TERMINAL_STATUSES",
+    "SEED_TREATMENT_TRANSITIONS",
+    "SEED_TREATMENT_TYPES",
     "SOIL_TYPES",
     "STRESS_TYPES",
     "SYNC_CONFLICT_STATES",
@@ -198,12 +208,9 @@ __all__ = [
 # and sorting are judged by purity gain against yield loss.
 PROCESSING_STEPS = ("cleaning", "drying", "sorting", "treatment", "packaging")
 PROCESSING_STATUSES = ("planned", "in_progress", "completed", "failed")
-PROCESSING_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "planned": ("in_progress", "failed"),
-    "in_progress": ("completed", "failed"),
-    "completed": (),
-    "failed": (),
-}
+PROCESSING_TRANSITIONS = transitions(
+    "planned>in_progress,failed in_progress>completed,failed completed> failed>"
+)
 DRYING_TARGET_MOISTURE = 8.0
 
 # Equipment registry and calibration. Processing batches record
@@ -348,13 +355,9 @@ STRESS_TYPES = ("drought", "heat", "salinity", "flooding", "frost", "nutrient")
 SCREENING_SCALE_DIRECTIONS = ("higher_is_better", "lower_is_better")
 SCREENING_PROTOCOL_STATUSES = ("active", "retired")
 SCREENING_RUN_STATUSES = ("planned", "running", "scored", "failed", "cancelled")
-SCREENING_RUN_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "planned": ("running", "cancelled"),
-    "running": ("scored", "failed", "cancelled"),
-    "scored": (),
-    "failed": (),
-    "cancelled": (),
-}
+SCREENING_RUN_TRANSITIONS = transitions(
+    "planned>running,cancelled running>scored,failed,cancelled scored> failed> " "cancelled>"
+)
 SCREENING_ENVIRONMENTS = ("growth_chamber", "greenhouse", "field", "laboratory")
 SCREENING_TRAITS = tuple(
     (
@@ -378,12 +381,9 @@ SCREENING_OVERDUE_GRACE_DAYS = 7
 # Money is integer USD cents everywhere, so the currency vocabulary
 # is closed at USD -- a foreign award is converted before entry.
 GRANT_STATUSES = ("proposed", "active", "closed", "terminated")
-GRANT_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "proposed": ("active", "terminated"),
-    "active": ("closed", "terminated"),
-    "closed": (),
-    "terminated": (),
-}
+GRANT_TRANSITIONS = transitions(
+    "proposed>active,terminated active>closed,terminated closed> terminated>"
+)
 GRANT_CURRENCIES = ("USD",)
 GRANT_REPORT_KINDS = ("interim", "final", "financial", "technical")
 GRANT_REPORT_STATUSES = ("pending", "submitted", "waived")
@@ -404,12 +404,9 @@ EXPENDITURE_STALE_DAYS = 30
 # domain (outbound is acknowledged, inbound is applied); the table
 # states the union of legal moves.
 FEDERATION_NODE_STATUSES = ("invited", "active", "suspended", "retired")
-FEDERATION_NODE_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "invited": ("active", "retired"),
-    "active": ("suspended", "retired"),
-    "suspended": ("active", "retired"),
-    "retired": (),
-}
+FEDERATION_NODE_TRANSITIONS = transitions(
+    "invited>active,retired active>suspended,retired suspended>active,retired " "retired>"
+)
 FEDERATION_TRUST_LEVELS = ("provisional", "standard", "full")
 SYNC_ENTITY_KINDS = tuple(
     ("accessions taxa seed_lots viability_tests vouchers characterization").split()
@@ -423,14 +420,10 @@ FEDERATION_SCOPE_ENTITIES: dict[str, tuple[str, ...]] = {
 }
 SYNC_DIRECTIONS = ("outbound", "inbound")
 SYNC_PACKAGE_STATUSES = tuple("prepared sent acknowledged applied rejected failed".split())
-SYNC_PACKAGE_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "prepared": ("sent", "applied", "rejected", "failed"),
-    "sent": ("acknowledged", "rejected", "failed"),
-    "acknowledged": (),
-    "applied": (),
-    "rejected": (),
-    "failed": (),
-}
+SYNC_PACKAGE_TRANSITIONS = transitions(
+    "prepared>sent,applied,rejected,failed sent>acknowledged,rejected,failed "
+    "acknowledged> applied> rejected> failed>"
+)
 SYNC_CONFLICT_STATES = ("unresolved", "resolved", "waived")
 SYNC_RESOLUTIONS = ("keep_local", "accept_remote", "merge_manual")
 # An active node silent longer than this is stale; an inbound
@@ -452,13 +445,10 @@ CATALOGUE_LICENCES = tuple(
     ("CC0_1.0 CC_BY_4.0 CC_BY_NC_4.0 all_rights_reserved internal_only").split()
 )
 CATALOGUE_EDITION_STATUSES = tuple("draft in_review published withdrawn superseded".split())
-CATALOGUE_EDITION_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "draft": ("in_review", "withdrawn"),
-    "in_review": ("draft", "published", "withdrawn"),
-    "published": ("superseded", "withdrawn"),
-    "withdrawn": (),
-    "superseded": (),
-}
+CATALOGUE_EDITION_TRANSITIONS = transitions(
+    "draft>in_review,withdrawn in_review>draft,published,withdrawn "
+    "published>superseded,withdrawn withdrawn> superseded>"
+)
 CATALOGUE_DECISIONS = ("included", "excluded")
 # Availability bands for public rendering, least to most stock; the
 # ceilings live in catalogue.py beside the banding function.
@@ -479,20 +469,13 @@ CATALOGUE_STALE_DAYS = 365
 # mostly-empty plate cannot masquerade as a fingerprint.
 MOLECULAR_MARKER_TYPES = ("ssr", "snp", "dart", "isozyme", "rflp", "sequencing")
 MOLECULAR_PANEL_STATUSES = ("draft", "active", "retired")
-MOLECULAR_PANEL_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "draft": ("active", "retired"),
-    "active": ("retired",),
-    "retired": (),
-}
+MOLECULAR_PANEL_TRANSITIONS = transitions("draft>active,retired active>retired retired>")
 MOLECULAR_TISSUES = ("leaf", "seed", "seedling", "root", "embryo", "pollen")
 MOLECULAR_SAMPLE_STATUSES = tuple("collected extracted genotyped failed discarded".split())
-MOLECULAR_SAMPLE_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "collected": ("extracted", "failed", "discarded"),
-    "extracted": ("genotyped", "failed", "discarded"),
-    "genotyped": (),
-    "failed": ("discarded",),
-    "discarded": (),
-}
+MOLECULAR_SAMPLE_TRANSITIONS = transitions(
+    "collected>extracted,failed,discarded extracted>genotyped,failed,discarded "
+    "genotyped> failed>discarded discarded>"
+)
 MOLECULAR_CALL_MINIMUM_PERCENT = 80.0
 
 
@@ -508,21 +491,15 @@ INVITRO_MEDIA = ("ms", "half_ms", "woody_plant", "b5", "n6", "custom")
 INVITRO_LINE_STATUSES = tuple(
     ("initiated multiplying rooting acclimatising established contaminated discarded").split()
 )
-INVITRO_LINE_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "initiated": ("multiplying", "contaminated", "discarded"),
-    "multiplying": ("rooting", "contaminated", "discarded"),
-    "rooting": ("acclimatising", "multiplying", "contaminated", "discarded"),
-    "acclimatising": ("established", "discarded"),
-    "established": (),
-    "contaminated": ("discarded",),
-    "discarded": (),
-}
+INVITRO_LINE_TRANSITIONS = transitions(
+    "initiated>multiplying,contaminated,discarded "
+    "multiplying>rooting,contaminated,discarded "
+    "rooting>acclimatising,multiplying,contaminated,discarded "
+    "acclimatising>established,discarded established> contaminated>discarded "
+    "discarded>"
+)
 INVITRO_ACCLIMATISATION_STATUSES = ("in_progress", "completed", "failed")
-INVITRO_ACCLIMATISATION_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "in_progress": ("completed", "failed"),
-    "completed": (),
-    "failed": (),
-}
+INVITRO_ACCLIMATISATION_TRANSITIONS = transitions("in_progress>completed,failed completed> failed>")
 INVITRO_SUBCULTURE_OVERDUE_DAYS = 14
 
 # Seed orchards and field genebank blocks: long-lived plantings whose
@@ -536,13 +513,10 @@ INVITRO_SUBCULTURE_OVERDUE_DAYS = 14
 # of the old stand is never rewritten.
 ORCHARD_PURPOSES = tuple("seed_production field_genebank breeding conservation research".split())
 ORCHARD_BLOCK_STATUSES = ("planned", "planted", "bearing", "retired", "removed")
-ORCHARD_BLOCK_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "planned": ("planted", "removed"),
-    "planted": ("bearing", "retired", "removed"),
-    "bearing": ("retired", "removed"),
-    "retired": ("removed",),
-    "removed": (),
-}
+ORCHARD_BLOCK_TRANSITIONS = transitions(
+    "planned>planted,removed planted>bearing,retired,removed bearing>retired,removed "
+    "retired>removed removed>"
+)
 # Standing-tree health at last inspection. Dead and missing trees
 # still occupy their position until formally removed, because the
 # gap in the row is exactly what a replanting decision needs to see.
@@ -550,12 +524,9 @@ ORCHARD_TREE_HEALTH_STATUSES = ("healthy", "stressed", "diseased", "dead", "miss
 # One season's crop from one block: recorded at picking, tested for
 # germination, then banked as a named lot or rejected with a reason.
 ORCHARD_HARVEST_STATUSES = ("recorded", "tested", "banked", "rejected")
-ORCHARD_HARVEST_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "recorded": ("tested", "rejected"),
-    "tested": ("banked", "rejected"),
-    "banked": (),
-    "rejected": (),
-}
+ORCHARD_HARVEST_TRANSITIONS = transitions(
+    "recorded>tested,rejected tested>banked,rejected banked> rejected>"
+)
 # A harvest banks only at or above this germination percentage, the
 # same floor distribution applies to lots; the schema CHECK mirrors
 # the number, so change both together.
@@ -593,15 +564,11 @@ INTERCHANGE_STANDARDS = ("MCPD_v2_1", "Genesys", "EURISCO", "DarwinCore")
 INTERCHANGE_PACKAGE_STATUSES = tuple(
     ("draft validated sent received accepted rejected archived").split()
 )
-INTERCHANGE_PACKAGE_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "draft": ("validated", "archived"),
-    "validated": ("draft", "sent", "received", "archived"),
-    "sent": ("accepted", "rejected"),
-    "received": ("accepted", "rejected"),
-    "accepted": ("archived",),
-    "rejected": ("archived",),
-    "archived": (),
-}
+INTERCHANGE_PACKAGE_TRANSITIONS = transitions(
+    "draft>validated,archived validated>draft,sent,received,archived "
+    "sent>accepted,rejected received>accepted,rejected accepted>archived "
+    "rejected>archived archived>"
+)
 # "unchecked" is the pre-validation state of a freshly loaded record;
 # validation replaces it with one of the three verdicts.
 INTERCHANGE_RECORD_STATUSES = ("unchecked", "valid", "warning", "error")
@@ -640,14 +607,10 @@ INTERCHANGE_ISSUE_STALE_DAYS = 30
 # before harvest, always with a reason on record.
 CROSSING_ISOLATION_METHODS = ("cage", "bagging", "distance", "hand")
 CROSSING_STATUSES = tuple("planned isolated pollinating harvested closed cancelled".split())
-CROSSING_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "planned": ("isolated", "cancelled"),
-    "isolated": ("pollinating", "cancelled"),
-    "pollinating": ("harvested", "cancelled"),
-    "harvested": ("closed",),
-    "closed": (),
-    "cancelled": (),
-}
+CROSSING_TRANSITIONS = transitions(
+    "planned>isolated,cancelled isolated>pollinating,cancelled "
+    "pollinating>harvested,cancelled harvested>closed closed> cancelled>"
+)
 # A parent line may supply pollen, receive it, or do both (the usual
 # case in a polycross cage, and the only case in a controlled self).
 CROSSING_PARENT_ROLES = ("mother", "father", "both")
@@ -680,13 +643,10 @@ CROSSING_LOW_SEED_SET_PERCENT = 20.0
 SAFETY_VERIFICATION_ROUND_STATUSES = tuple(
     ("planned dispatched in_progress completed cancelled").split()
 )
-SAFETY_VERIFICATION_ROUND_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "planned": ("dispatched", "cancelled"),
-    "dispatched": ("in_progress", "cancelled"),
-    "in_progress": ("completed", "cancelled"),
-    "completed": (),
-    "cancelled": (),
-}
+SAFETY_VERIFICATION_ROUND_TRANSITIONS = transitions(
+    "planned>dispatched,cancelled dispatched>in_progress,cancelled "
+    "in_progress>completed,cancelled completed> cancelled>"
+)
 # Visual rounds inspect seals and labels without opening packets;
 # count rounds open and tally; germination rounds draw a test sample
 # from the packet; mixed rounds combine seal inspection with counts
@@ -696,12 +656,10 @@ SAFETY_VERIFICATION_CONDITIONS = ("intact", "damaged", "missing", "mouldy")
 SAFETY_VERIFICATION_VERDICTS = ("pending", "confirmed", "discrepancy")
 SAFETY_VERIFICATION_SEVERITIES = ("minor", "major", "critical")
 SAFETY_VERIFICATION_CASE_STATUSES = tuple("open investigating resolved written_off".split())
-SAFETY_VERIFICATION_CASE_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "open": ("investigating", "resolved", "written_off"),
-    "investigating": ("resolved", "written_off"),
-    "resolved": (),
-    "written_off": (),
-}
+SAFETY_VERIFICATION_CASE_TRANSITIONS = transitions(
+    "open>investigating,resolved,written_off investigating>resolved,written_off "
+    "resolved> written_off>"
+)
 # Observed counts within this share of expected confirm the deposit;
 # exactly at the boundary still confirms, beyond it a case opens.
 SAFETY_VERIFICATION_TOLERANCE_PERCENT = 5.0
@@ -724,23 +682,17 @@ SAFETY_VERIFICATION_CRITICAL_DEVIATION_PERCENT = 25.0
 # request ships, or by expiry in the same sweep that expires
 # backorders -- never by quietly lingering past their date.
 FULFILMENT_BACKORDER_STATUSES = tuple("waiting partially_filled filled cancelled expired".split())
-FULFILMENT_BACKORDER_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "waiting": ("partially_filled", "filled", "cancelled", "expired"),
-    "partially_filled": ("filled", "cancelled", "expired"),
-    "filled": (),
-    "cancelled": (),
-    "expired": (),
-}
+FULFILMENT_BACKORDER_TRANSITIONS = transitions(
+    "waiting>partially_filled,filled,cancelled,expired "
+    "partially_filled>filled,cancelled,expired filled> cancelled> expired>"
+)
 # The two statuses that still owe a requester seed; queue, ageing,
 # and demand reports all read this one definition of "open".
 FULFILMENT_OPEN_BACKORDER_STATUSES = ("waiting", "partially_filled")
 FULFILMENT_RESERVATION_STATUSES = ("held", "released", "consumed", "expired")
-FULFILMENT_RESERVATION_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "held": ("released", "consumed", "expired"),
-    "released": (),
-    "consumed": (),
-    "expired": (),
-}
+FULFILMENT_RESERVATION_TRANSITIONS = transitions(
+    "held>released,consumed,expired released> consumed> expired>"
+)
 # Priority is the escalation label staff attach when a planting
 # season, a treaty obligation, or a partner's trial window makes
 # one wait costlier than another. Queue order itself is needed-by
@@ -791,13 +743,10 @@ PACKAGING_SEAL_METHODS = ("heat_seal", "crimp", "cap_torque", "adhesive", "wax")
 # -- its seal is already broken by hand, so there is nothing left
 # to protect; it is resealed or discarded.
 PACKAGING_PACKET_STATUSES = ("sealed", "opened", "resealed", "quarantined", "discarded")
-PACKAGING_PACKET_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "sealed": ("opened", "quarantined", "discarded"),
-    "opened": ("resealed", "discarded"),
-    "resealed": ("opened", "quarantined", "discarded"),
-    "quarantined": ("resealed", "discarded"),
-    "discarded": (),
-}
+PACKAGING_PACKET_TRANSITIONS = transitions(
+    "sealed>opened,quarantined,discarded opened>resealed,discarded "
+    "resealed>opened,quarantined,discarded quarantined>resealed,discarded discarded>"
+)
 # The statuses whose seed still counts against the lot quantity.
 # Discarded packets free their share of the lot total, because
 # their seed has left the collection and the space in the
@@ -868,11 +817,7 @@ PEST_TRAP_TYPES = ("pheromone", "sticky", "light", "pitfall")
 # device is a new trap with its own installed date, so catch
 # history never spans two physical devices under one code.
 PEST_TRAP_STATUSES = ("active", "retired", "lost")
-PEST_TRAP_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "active": ("retired", "lost"),
-    "retired": (),
-    "lost": (),
-}
+PEST_TRAP_TRANSITIONS = transitions("active>retired,lost retired> lost>")
 # What the checker decided at the trap. "none" is a reading that
 # needed nothing; "replace_lure" swaps the attractant and moves
 # the expiry; "escalate" hands the reading to whoever owns pest
@@ -891,12 +836,9 @@ PEST_TREATMENT_STATUSES = ("planned", "in_progress", "completed", "cancelled")
 # is possible from either live state, always with a reason --
 # a planned fumigation quietly abandoned is how a chamber ends
 # up believed treated when it never was.
-PEST_TREATMENT_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "planned": ("in_progress", "cancelled"),
-    "in_progress": ("completed", "cancelled"),
-    "completed": (),
-    "cancelled": (),
-}
+PEST_TREATMENT_TRANSITIONS = transitions(
+    "planned>in_progress,cancelled in_progress>completed,cancelled completed> " "cancelled>"
+)
 # Gas and low-oxygen work needs a named, accountable operator on
 # the plan before it starts, not a signature reconstructed after.
 PEST_OPERATOR_REQUIRED_TYPES = ("fumigation", "anoxia")
@@ -918,3 +860,94 @@ PEST_CHECK_INTERVAL_DAYS = 30
 # while the trap is still attracting, so the swap happens before
 # the device goes deaf rather than after a blank check.
 PEST_LURE_WARNING_DAYS = 14
+
+# Seed treatment and priming: work done to a drawn aliquot of one lot
+# shortly before sowing or distribution, to wake, protect, or make
+# seed handleable. This is deliberately not processing: processing
+# turns intake seed into storable seed (cleaning, drying, sorting,
+# packaging) and is judged on yield and moisture, whereas treatment
+# starts from an already-stored lot and is judged on what the seed
+# does afterwards -- germination first, contamination second. A
+# batch therefore names a protocol and an aliquot size, never an
+# input/output pair, and its quantity is not deducted from the lot:
+# the lot ledger moves when seed is distributed or sown, and
+# deducting at planning would strand seed behind every cancelled
+# batch and double-count seed that is treated then dispatched.
+#
+# The six types split by purpose. Priming, coating, and pelleting
+# exist to change germination behaviour, so completion without a
+# post-treatment germination figure would be an unjudged claim and
+# the domain refuses it. Disinfection, scarification, and
+# stratification may legitimately finish on other evidence (a clean
+# plate, a breached coat, a cold period served), so their
+# germination figure is optional -- but recorded whenever measured,
+# because release and uplift reporting read it when present.
+SEED_TREATMENT_TYPES = tuple(
+    ("priming coating pelleting disinfection scarification stratification").split()
+)
+# Types whose whole point is germination response; completion
+# requires post_germination_percent for these and only these.
+SEED_TREATMENT_GERMINATION_REQUIRED_TYPES = ("priming", "coating", "pelleting")
+# Lifecycle: planned work is started at the bench, completed when
+# the protocol ends, then judged -- released for sowing or
+# distribution, or rejected with the reason on record. Cancellation
+# is the exit before judgement, from planned or in-progress only;
+# a completed batch must be judged, not quietly cancelled away.
+SEED_TREATMENT_STATUSES = tuple("planned in_progress completed released rejected cancelled".split())
+SEED_TREATMENT_TRANSITIONS = transitions(
+    "planned>in_progress,cancelled in_progress>completed,cancelled "
+    "completed>released,rejected released> rejected> cancelled>"
+)
+# Batches still consuming bench attention: not yet started, or
+# running. Completed batches await a decision instead, which the
+# dashboard counts separately because the remedy differs.
+SEED_TREATMENT_ACTIVE_STATUSES = ("planned", "in_progress")
+# Judged or abandoned batches; observations and transitions stop.
+SEED_TREATMENT_TERMINAL_STATUSES = ("released", "rejected", "cancelled")
+# Bench readings taken while a batch runs (and, for a final
+# germination count, just after it completes). Moisture,
+# germination, and contamination values are percents; temperature
+# is degrees Celsius; visual is a written note with no number, so
+# a stray figure cannot masquerade as a measurement.
+SEED_TREATMENT_OBSERVATION_KINDS = tuple(
+    ("moisture temperature germination contamination visual").split()
+)
+# Release floor for post-treatment germination. Deliberately below
+# the 85% distribution viability floor: treatment is often applied
+# precisely because a lot is struggling, and an aliquot that
+# reaches 80% after priming has earned release even though the
+# parent lot would still need a waiver to distribute untreated.
+# Below the floor, release needs a waiver reason on the record.
+SEED_TREATMENT_RELEASE_FLOOR_PERCENT = 80.0
+# A contamination reading strictly above this percent flags the
+# batch in reports and blocks release without a waiver, however
+# good the germination looks: mouldy seed that germinates in the
+# lab still seeds disease in the field. Exactly at the limit does
+# not flag; the boundary is stated here so reports, previews, and
+# the release gate cannot disagree about it.
+SEED_TREATMENT_CONTAMINATION_LIMIT_PERCENT = 5.0
+# An in-progress batch older than this is stale. One ceiling for
+# every type, even though stratification legitimately runs for
+# weeks: 45 days covers the longest cold protocol the bench runs,
+# so anything beyond it has been forgotten, lost its label, or
+# finished unrecorded -- all three need a visit, not patience.
+SEED_TREATMENT_STALE_DAYS = 45
+
+# --- Add to __all__ in declarations_operations.py (alphabetical) -----
+#     "SEED_TREATMENT_ACTIVE_STATUSES",
+#     "SEED_TREATMENT_CONTAMINATION_LIMIT_PERCENT",
+#     "SEED_TREATMENT_GERMINATION_REQUIRED_TYPES",
+#     "SEED_TREATMENT_OBSERVATION_KINDS",
+#     "SEED_TREATMENT_RELEASE_FLOOR_PERCENT",
+#     "SEED_TREATMENT_STALE_DAYS",
+#     "SEED_TREATMENT_STATUSES",
+#     "SEED_TREATMENT_TERMINAL_STATUSES",
+#     "SEED_TREATMENT_TRANSITIONS",
+#     "SEED_TREATMENT_TYPES",
+#
+# Integration notes (not declarations): declarations.py must re-export
+# the SEED_TREATMENT_* names the way it re-exports the FULFILMENT_* ones,
+# because validation.field_values and cli_support resolve vocabularies
+# as attributes of sementa.declarations. store_tables.KNOWN_TABLES
+# gains "treatment_batches" and "treatment_observations" (both carry
+# created_at, so TIMESTAMPED_TABLES needs no exception entry).

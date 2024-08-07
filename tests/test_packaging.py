@@ -368,8 +368,19 @@ def test_cli_packaging_round_trip(db: str, capsys: pytest.CaptureFixture[str]) -
     code, payload = run_json_line(db, capsys, "packaging due")
     assert code == 0 and payload == []
     code, payload = run_json_line(db, capsys, "packaging checklist sealing")
-    assert code == 0 and payload["step_count"] == 6  # type: ignore[index]
+    assert code == 0 and payload["step_count"] == 9  # type: ignore[index]
     code, payload = run_json_line(
         db, capsys, "packaging create --code PKT-2 --lot-id 1 --quantity-seeds 9999"
     )
     assert code == 1  # over-package refusal
+
+
+def test_reseal_history_counts_openings(store: Store, seeded_ids: dict[str, int]) -> None:
+    packet_id = make_packet(store, seeded_ids)
+    packaging.open_packet(store, packet_id, opened_date="2026-05-20")
+    payload = packaging_reports.reseal_history(store)
+    assert payload["packets"] == 1
+    assert payload["ever_opened"] == 1
+    assert payload["still_open"] == 1
+    assert payload["mean_days_still_open"] == 12.0
+    assert payload["oldest_open_code"] is not None

@@ -6,6 +6,23 @@ them, and validation refuses anything outside them, so a status can
 never exist in one layer and be unknown in another.
 """
 
+
+def transitions(spec: str) -> dict[str, tuple[str, ...]]:
+    """A lifecycle table from ``state>next,next state>`` spec rows.
+
+    Every domain states its allowed moves as data; writing each
+    table as a dict literal restated the same punctuation thirty
+    times. The spec keeps the table readable in one glance --
+    states in lifecycle order, targets comma-joined, terminal
+    states with nothing after the arrow.
+    """
+    table: dict[str, tuple[str, ...]] = {}
+    for row in spec.split():
+        state, _, targets = row.partition(">")
+        table[state] = tuple(targets.split(",")) if targets else ()
+    return table
+
+
 STORAGE_BEHAVIOURS = ("orthodox", "recalcitrant", "intermediate", "unknown")
 MATING_SYSTEMS = ("selfing", "outcrossing", "mixed", "apomictic", "unknown")
 LIFE_FORMS = ("annual", "biennial", "perennial", "unknown")
@@ -14,12 +31,9 @@ DONOR_TYPES = ("institution", "person", "expedition", "company")
 AGREEMENT_STATUSES = ("none", "pending", "signed", "expired")
 
 MISSION_STATUSES = ("planned", "active", "completed", "cancelled")
-MISSION_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "planned": ("active", "cancelled"),
-    "active": ("completed", "cancelled"),
-    "completed": (),
-    "cancelled": (),
-}
+MISSION_TRANSITIONS = transitions(
+    "planned>active,cancelled active>completed,cancelled completed> cancelled>"
+)
 
 MISSION_SITE_STATUSES = ("planned", "visited", "skipped")
 MISSION_PARTICIPANT_ROLES = ("lead", "collector", "driver", "local_guide", "specialist")
@@ -53,27 +67,19 @@ RECIPIENT_TYPES = ("institution", "researcher", "breeder", "farmer_organisation"
 RECIPIENT_STATUSES = ("active", "suspended")
 DISTRIBUTION_PURPOSES = ("research", "breeding", "conservation", "education", "commercial")
 REQUEST_STATUSES = tuple("draft submitted approved shipped received rejected cancelled".split())
-REQUEST_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "draft": ("submitted", "cancelled"),
-    "submitted": ("approved", "rejected", "cancelled"),
-    "approved": ("shipped", "cancelled"),
-    "shipped": ("received",),
-    "received": (),
-    "rejected": (),
-    "cancelled": (),
-}
+REQUEST_TRANSITIONS = transitions(
+    "draft>submitted,cancelled submitted>approved,rejected,cancelled "
+    "approved>shipped,cancelled shipped>received received> rejected> cancelled>"
+)
 MTA_STATUSES = ("none", "pending", "signed")
 # A shipment is the physical parcel behind an approved request:
 # dispatched with the carrier, then tracked to delivery, return,
 # or loss. Delivered is terminal and moves the request to received.
 SHIPMENT_STATUSES = ("dispatched", "in_transit", "delivered", "returned", "lost")
-SHIPMENT_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "dispatched": ("in_transit", "delivered", "returned", "lost"),
-    "in_transit": ("delivered", "returned", "lost"),
-    "delivered": (),
-    "returned": (),
-    "lost": (),
-}
+SHIPMENT_TRANSITIONS = transitions(
+    "dispatched>in_transit,delivered,returned,lost in_transit>delivered,returned,lost "
+    "delivered> returned> lost>"
+)
 PAYMENT_STATUSES = ("unpaid", "paid", "waived")
 
 
@@ -83,14 +89,10 @@ REGENERATION_REASONS = tuple(
     ).split()
 )
 REGENERATION_STATUSES = ("planned", "sown", "growing", "harvested", "failed", "cancelled")
-REGENERATION_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "planned": ("sown", "cancelled"),
-    "sown": ("growing", "failed"),
-    "growing": ("harvested", "failed"),
-    "harvested": (),
-    "failed": (),
-    "cancelled": (),
-}
+REGENERATION_TRANSITIONS: dict[str, tuple[str, ...]] = transitions(
+    "planned>sown,cancelled sown>growing,failed growing>harvested,failed harvested> "
+    "failed> cancelled>"
+)
 ISOLATION_METHODS = ("none", "distance", "cage", "bagging", "temporal")
 # Minimum established plants at harvest per mating system. Outcrossing
 # material bottlenecks fastest, so it carries the largest floor.
@@ -112,15 +114,10 @@ TREATMENT_TYPES = ("fumigation", "heat", "cold", "chemical", "cleaning")
 CERTIFICATE_STATUSES = ("issued", "revoked")
 
 DEPOSIT_STATUSES = ("planned", "shipped", "stored", "verified", "returned", "lost", "cancelled")
-DEPOSIT_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "planned": ("shipped", "cancelled"),
-    "shipped": ("stored", "lost", "returned"),
-    "stored": ("verified", "lost", "returned"),
-    "verified": ("lost", "returned"),
-    "returned": (),
-    "lost": (),
-    "cancelled": (),
-}
+DEPOSIT_TRANSITIONS = transitions(
+    "planned>shipped,cancelled shipped>stored,lost,returned "
+    "stored>verified,lost,returned verified>lost,returned returned> lost> cancelled>"
+)
 
 PERMIT_TYPES = ("collecting", "import", "export", "research")
 PERMIT_STATUSES = ("active", "suspended", "revoked")
@@ -146,12 +143,9 @@ OPERATOR_STATUSES = ("active", "suspended")
 OPERATOR_PRIVILEGED_ROLES = ("curator", "admin")
 
 INVENTORY_AUDIT_STATUSES = ("planned", "counting", "completed", "cancelled")
-INVENTORY_AUDIT_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "planned": ("counting", "cancelled"),
-    "counting": ("completed", "cancelled"),
-    "completed": (),
-    "cancelled": (),
-}
+INVENTORY_AUDIT_TRANSITIONS = transitions(
+    "planned>counting,cancelled counting>completed,cancelled completed> cancelled>"
+)
 # 'unresolved' is the state every counted variance starts in; the
 # other three are decisions recorded by resolve_variance.
 AUDIT_COUNT_RESOLUTIONS = ("unresolved", "accepted", "adjusted", "recount")
@@ -164,12 +158,9 @@ AGREEMENT_KINDS = tuple(
     ("material_transfer collecting exchange safety_duplication data_sharing research").split()
 )
 PARTNER_AGREEMENT_STATUSES = ("draft", "signed", "expired", "terminated")
-PARTNER_AGREEMENT_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "draft": ("signed", "terminated"),
-    "signed": ("expired", "terminated"),
-    "expired": (),
-    "terminated": (),
-}
+PARTNER_AGREEMENT_TRANSITIONS = transitions(
+    "draft>signed,terminated signed>expired,terminated expired> terminated>"
+)
 
 VIABILITY_GROUPINGS = ("method", "purpose", "analyst", "storage_behaviour", "family")
 OPERATOR_CHECK_ACTIONS = ("read", "mutate", "privileged", "admin")
@@ -185,12 +176,9 @@ TASK_KINDS = tuple(
 )
 TASK_PRIORITIES = ("low", "normal", "high", "critical")
 TASK_STATUSES = ("open", "in_progress", "done", "cancelled")
-TASK_TRANSITIONS: dict[str, tuple[str, ...]] = {
-    "open": ("in_progress", "done", "cancelled"),
-    "in_progress": ("open", "done", "cancelled"),
-    "done": (),
-    "cancelled": (),
-}
+TASK_TRANSITIONS = transitions(
+    "open>in_progress,done,cancelled in_progress>open,done,cancelled done> cancelled>"
+)
 TASK_ENTITY_KINDS = tuple(
     ("seed_lot accession safety_deposit partner_agreement permit inventory_audit " "none").split()
 )

@@ -280,6 +280,18 @@ def resolve_today(today: datetime.date | None) -> datetime.date:
     return today if today is not None else datetime.date.today()
 
 
+def optional_past_date(
+    field: str, value: str | datetime.date | None, today: datetime.date | None = None
+) -> datetime.date:
+    """A past date, defaulting to today when the caller omits it.
+
+    Lifecycle steps date themselves today unless backdated
+    honestly; stating the default once keeps every start,
+    completion, and inspection from restating the conditional.
+    """
+    return parse_past_date(field, value, today) if value is not None else resolve_today(today)
+
+
 def parse_past_date(
     field: str, value: str | datetime.date | None, today: datetime.date | None = None
 ) -> datetime.date:

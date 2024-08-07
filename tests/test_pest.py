@@ -381,3 +381,15 @@ def test_coverage_by_chamber_type(store: Store, seeded_ids: dict[str, int]) -> N
     assert by_type["drying"]["monitored_chambers"] == 0
     assert by_type["drying"]["unmonitored_codes"] == ["DRY-1"]
     assert rows[0]["chamber_type"] == "drying"  # thinnest coverage first
+
+
+def test_trap_age_profile_bands(store: Store, seeded_ids: dict[str, int]) -> None:
+    trap_id = make_trap(store, seeded_ids["chamber"], installed_date="2025-01-01")
+    check(store, trap_id, catch_count=12, checked_date="2026-05-30")
+    make_trap(store, seeded_ids["chamber"], code="TRAP-2", installed_date="2026-05-20")
+    payload = pest_reports.trap_age_profile(store)
+    assert payload["active_traps"] == 2
+    bands = payload["bands"]  # type: ignore[assignment]
+    assert bands["one_to_three_years"]["escalated_latest"] == 1
+    assert bands["under_90_days"]["never_read"] == 1
+    assert bands["under_90_days"]["never_read_share_percent"] == 100.0
