@@ -30,7 +30,6 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Refresh snapshots so bands describe today's vault.",
         "Resolve thin featured entries before they advertise scarcity.",
         "Set embargo only for a dated external commitment.",
-        "Publish once; corrections supersede, never edit in place.",
         "Name the editor who signs the edition in the record.",
         "Check embargo dates against partner announcement plans.",
         "Freeze a checksum of the published snapshot set.",
@@ -38,6 +37,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Announce the edition to release channels the same day.",
         "Record who approved publication beside the editor.",
         "Check the edition code is unique across audiences.",
+        "Publish once; corrections supersede, never edit in place.",
     ),
     "releasing": (
         "Render from the published edition, never from live stock.",

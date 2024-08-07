@@ -133,7 +133,7 @@ def test_every_checklist_phase_has_steps(store: Store) -> None:
     )
     for phase in phases:
         payload = packaging_depth.checklist(store, phase)
-        assert int(str(payload["step_count"])) == 8
+        assert int(str(payload["step_count"])) == 9
 
 
 def test_method_notes(store: Store) -> None:
