@@ -973,4 +973,60 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
     # - No CHECK ties quantity_seeds to the lot quantity or
     #   observed_date to the batch window: both cross rows, so the
     #   domain enforces them inside the write transaction.,
+    (
+        43,
+        "glasshouse compartments and bench bookings",
+        (
+            """
+        CREATE TABLE glasshouse_compartments (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL,
+            climate_zone TEXT NOT NULL
+                CHECK (climate_zone IN ('tropical','temperate',
+                    'arid','cold')),
+            bench_count INTEGER NOT NULL CHECK (bench_count >= 1),
+            bench_area_m2 REAL NOT NULL CHECK (bench_area_m2 > 0),
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open','maintenance','closed')),
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (name != '')
+        )
+        """,
+            """
+        CREATE TABLE bench_bookings (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            compartment_id INTEGER NOT NULL
+                REFERENCES glasshouse_compartments(id),
+            accession_id INTEGER REFERENCES accessions(id),
+            purpose TEXT NOT NULL
+                CHECK (purpose IN ('regeneration',
+                    'characterization','quarantine','trial',
+                    'nursery')),
+            benches_reserved INTEGER NOT NULL
+                CHECK (benches_reserved >= 1),
+            start_date TEXT NOT NULL,
+            end_date TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'requested'
+                CHECK (status IN ('requested','confirmed',
+                    'active','completed','cancelled')),
+            requester TEXT NOT NULL CHECK (requester != ''),
+            closed_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (end_date >= start_date),
+            CHECK ((status = 'cancelled') = (closed_reason != ''))
+        )
+        """,
+            "CREATE INDEX idx_glasshouse_compartments_status"
+            " ON glasshouse_compartments(status, climate_zone)",
+            "CREATE INDEX idx_bench_bookings_compartment"
+            " ON bench_bookings(compartment_id, status,"
+            " start_date, end_date)",
+            "CREATE INDEX idx_bench_bookings_window"
+            " ON bench_bookings(status, start_date, end_date)",
+            "CREATE INDEX idx_bench_bookings_accession" " ON bench_bookings(accession_id, status)",
+            "CREATE INDEX idx_bench_bookings_requester"
+            " ON bench_bookings(requester, status, start_date)",
+            "CREATE INDEX idx_bench_bookings_purpose" " ON bench_bookings(purpose, status)",
+        ),
+    ),
 )

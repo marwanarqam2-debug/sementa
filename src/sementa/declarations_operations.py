@@ -66,6 +66,17 @@ __all__ = [
     "FULFILMENT_RESERVATION_STATUSES",
     "FULFILMENT_RESERVATION_TRANSITIONS",
     "FULFILMENT_STALE_DAYS",
+    "GLASSHOUSE_BOOKING_PURPOSES",
+    "GLASSHOUSE_BOOKING_STATUSES",
+    "GLASSHOUSE_BOOKING_TRANSITIONS",
+    "GLASSHOUSE_BOOKING_WARNING_DAYS",
+    "GLASSHOUSE_CAPACITY_STATUSES",
+    "GLASSHOUSE_CLIMATE_ZONES",
+    "GLASSHOUSE_COMPARTMENT_STATUSES",
+    "GLASSHOUSE_COMPARTMENT_TRANSITIONS",
+    "GLASSHOUSE_CROWDED_PERCENT",
+    "GLASSHOUSE_OPEN_BOOKING_STATUSES",
+    "GLASSHOUSE_OVERDUE_GRACE_DAYS",
     "GRANT_CURRENCIES",
     "GRANT_EXPIRY_WARNING_DAYS",
     "GRANT_REPORT_KINDS",
@@ -951,3 +962,69 @@ SEED_TREATMENT_STALE_DAYS = 45
 # as attributes of sementa.declarations. store_tables.KNOWN_TABLES
 # gains "treatment_batches" and "treatment_observations" (both carry
 # created_at, so TIMESTAMPED_TABLES needs no exception entry).
+
+# Glasshouse compartments and bench bookings: the growing space a
+# seed bank actually has, divided into climate-controlled rooms
+# whose benches are promised by the day. A compartment is a physical
+# room with a fixed bench count; a booking reserves some of those
+# benches for one purpose over an inclusive date window. Requested
+# bookings are asks, not promises -- they never consume capacity.
+# Only confirmed and active bookings fence benches, and confirmation
+# is refused when the peak daily overlap (not any pairwise sum)
+# would exceed the room. A compartment taken into maintenance or
+# closed refuses new confirmations, but plants already growing
+# under an active booking stay put and are named in the dashboard
+# until they finish or are cancelled with a reason.
+GLASSHOUSE_CLIMATE_ZONES = ("tropical", "temperate", "arid", "cold")
+GLASSHOUSE_COMPARTMENT_STATUSES = ("open", "maintenance", "closed")
+# Rooms move freely between open, maintenance, and closed as works
+# are scheduled and finished; the only refused move is the no-op,
+# which set_compartment_status rejects as a conflict. What a status
+# change gates is confirmation, not the room record itself.
+GLASSHOUSE_COMPARTMENT_TRANSITIONS = transitions(
+    "open>maintenance,closed maintenance>open,closed closed>open,maintenance"
+)
+# Why benches are wanted. Regeneration and characterization grow
+# accessions out; quarantine isolates incoming material; trial is
+# experimental work that must not displace conservation growing by
+# stealth; nursery covers seedlings and stock plants with no single
+# accession behind them, which is why the accession link is optional.
+GLASSHOUSE_BOOKING_PURPOSES = tuple(
+    "regeneration characterization quarantine trial nursery".split()
+)
+GLASSHOUSE_BOOKING_STATUSES = tuple("requested confirmed active completed cancelled".split())
+# A request is confirmed or withdrawn; a confirmed booking is
+# activated inside its window, cancelled, or -- only once its window
+# has fully passed without activation -- completed as elapsed (see
+# glasshouse.complete_booking). An active booking completes when the
+# benches are cleared or is cancelled with the reason on record.
+# Completed and cancelled are terminal: bench history is not edited,
+# a new need is a new booking with its own window and requester.
+GLASSHOUSE_BOOKING_TRANSITIONS = transitions(
+    "requested>confirmed,cancelled confirmed>active,completed,cancelled active>completed,cancelled completed> cancelled>"
+)
+# The statuses that fence benches against other confirmations.
+# Requested bookings are deliberately absent: an unanswered ask must
+# not block a confirmable one, it only shows up as contention.
+GLASSHOUSE_CAPACITY_STATUSES = ("confirmed", "active")
+# Bookings still in play, for load and queue reporting.
+GLASSHOUSE_OPEN_BOOKING_STATUSES = ("requested", "confirmed", "active")
+# A confirmed booking starting inside this window is named in the
+# dashboard and upcoming-starts report, so benches, compost, labels,
+# and isolation can be prepared before the sowing date arrives.
+# The same window flags requested bookings still unconfirmed with
+# their start approaching -- the decision cannot wait much longer.
+GLASSHOUSE_BOOKING_WARNING_DAYS = 14
+# Plants overrun: harvest slips, seed matures late, benches clear a
+# few days after the booked end. An active booking past its end is
+# listed as overdue at once, but only beyond this grace does the
+# dashboard treat it as attention-worthy rather than ordinary
+# growing variance. The benches stay fenced in reports either way
+# until completion or cancellation is recorded.
+GLASSHOUSE_OVERDUE_GRACE_DAYS = 7
+# A compartment whose peak occupancy reaches this share of its
+# benches is crowded: one more confirmation leaves no slack for
+# spacing plants out, isolating a suspect tray, or absorbing an
+# overrun. Quality grading deducts for it; confirmation itself is
+# still allowed up to the hard bench count.
+GLASSHOUSE_CROWDED_PERCENT = 90.0
