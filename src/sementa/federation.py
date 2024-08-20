@@ -18,7 +18,7 @@ import datetime
 from sementa import declarations, validation
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
-from sementa.store import Store, transactional
+from sementa.store import Store, make_transition, transactional
 from sementa.store_factories import make_child_lister, make_code_getter, make_getter, make_lister
 
 
@@ -325,26 +325,14 @@ def prepare_package(
     return get_package(store, package_id)
 
 
-def _move(
-    store: Store,
-    package: SyncPackage,
-    target: str,
-    *,
-    detail: str = "",
-    extra: dict[str, object] | None = None,
-) -> SyncPackage:
-    store.transition_record(
-        "sync_packages",
-        package,
-        target,
-        declarations.SYNC_PACKAGE_TRANSITIONS,
-        label="package",
-        action=f"federation.{target}",
-        entity="sync_package",
-        detail=detail,
-        extra=extra,
-    )
-    return get_package(store, package.id)
+_move = make_transition(
+    "sync_packages",
+    declarations.SYNC_PACKAGE_TRANSITIONS,
+    "package",
+    "sync_package",
+    get_package,
+    action="federation.{target}",
+)
 
 
 @transactional

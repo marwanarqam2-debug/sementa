@@ -17,7 +17,7 @@ from sementa.accessions import require_live_accession
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import get_lot
 from sementa.records import TimestampedRecord
-from sementa.store import Store, transactional
+from sementa.store import Store, make_transition, transactional
 from sementa.store_factories import make_child_lister, make_code_getter, make_getter, make_lister
 
 # Shared SQL fragments for run/protocol/accession joins, stated
@@ -299,28 +299,13 @@ def plan_run(
     return get_run(store, run_id)
 
 
-def _move_run(
-    store: Store,
-    run_id: int,
-    target: str,
-    *,
-    action: str,
-    extra: dict[str, object],
-    detail: str = "",
-) -> ScreeningRun:
-    run = get_run(store, run_id)
-    store.transition_record(
-        "screening_runs",
-        run,
-        target,
-        declarations.SCREENING_RUN_TRANSITIONS,
-        label="screening run",
-        action=action,
-        entity="screening_run",
-        detail=detail,
-        extra=extra,
-    )
-    return get_run(store, run_id)
+_move_run = make_transition(
+    "screening_runs",
+    declarations.SCREENING_RUN_TRANSITIONS,
+    "screening run",
+    "screening_run",
+    get_run,
+)
 
 
 def _event_date(field: str, value: str | None, today: datetime.date | None) -> datetime.date:

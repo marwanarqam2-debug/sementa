@@ -59,7 +59,7 @@ import datetime
 from sementa import declarations, safety, validation
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord, records_from_rows
-from sementa.store import Store, transactional
+from sementa.store import Store, make_transition, transactional
 from sementa.store_factories import make_child_lister, make_code_getter, make_getter, make_lister
 
 # Deposits a round may sample: physically at the partner and still
@@ -335,25 +335,14 @@ def remove_item(store: Store, item_id: int, *, reason: str = "") -> Verification
     return get_round(store, round_row.id)
 
 
-def _move_round(
-    store: Store,
-    round_row: VerificationRound,
-    target: str,
-    extra: dict[str, object],
-    detail: str = "",
-) -> VerificationRound:
-    store.transition_record(
-        "verification_rounds",
-        round_row,
-        target,
-        declarations.SAFETY_VERIFICATION_ROUND_TRANSITIONS,
-        label="verification round",
-        action=f"safety_verification.round_{target}",
-        entity="verification_round",
-        detail=detail or f"{round_row.status} -> {target}",
-        extra=extra,
-    )
-    return get_round(store, round_row.id)
+_move_round = make_transition(
+    "verification_rounds",
+    declarations.SAFETY_VERIFICATION_ROUND_TRANSITIONS,
+    "verification round",
+    "verification_round",
+    get_round,
+    action="safety_verification.round_{target}",
+)
 
 
 @transactional
@@ -371,7 +360,7 @@ def dispatch_round(
             f"round {round_row.code} names no verifier; dispatch needs an accountable person"
         )
     when = validation.optional_past_date("dispatched_date", dispatched_date, today)
-    return _move_round(store, round_row, "dispatched", {"dispatched_date": when.isoformat()})
+    return _move_round(store, round_row, "dispatched", extra={"dispatched_date": when.isoformat()})
 
 
 @transactional
@@ -389,7 +378,7 @@ def start_round(
         validation.require_date_order(
             "dispatched_date", round_row.dispatched_date, "started_date", when
         )
-    return _move_round(store, round_row, "in_progress", {"started_date": when.isoformat()})
+    return _move_round(store, round_row, "in_progress", extra={"started_date": when.isoformat()})
 
 
 def round_blockers(store: Store, round_id: int) -> list[str]:
@@ -438,7 +427,7 @@ def complete_round(
         validation.require_date_order(
             "started_date", round_row.started_date, "completed_date", when
         )
-    return _move_round(store, round_row, "completed", {"completed_date": when.isoformat()})
+    return _move_round(store, round_row, "completed", extra={"completed_date": when.isoformat()})
 
 
 @transactional
@@ -446,7 +435,7 @@ def cancel_round(store: Store, round_id: int, *, reason: str) -> VerificationRou
     """Cancel an open round with the reason kept beside its sample."""
     round_row = get_round(store, round_id)
     note = validation.require_reason(reason)
-    return _move_round(store, round_row, "cancelled", {"cancelled_reason": note}, detail=note)
+    return _move_round(store, round_row, "cancelled", extra={"cancelled_reason": note}, detail=note)
 
 
 __all__ = [

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import functools
 from collections.abc import Callable
-from typing import TYPE_CHECKING, NoReturn, ParamSpec, TypeVar, cast
+from typing import TYPE_CHECKING, Any, NoReturn, ParamSpec, TypeVar, cast, overload
 
 from sementa.records import RecordT
 from sementa.validation import optional_choice, optional_country
@@ -139,3 +139,91 @@ def transactional(func: Callable[_P, _R]) -> Callable[_P, _R]:
             return func(*args, **kwargs)
 
     return wrapper
+
+
+@overload
+def make_transition(
+    table: str,
+    transitions: dict[str, tuple[str, ...]],
+    label: str,
+    entity: str,
+    getter: Callable[[Store, int], RecordT],
+    *,
+    action: str | None = None,
+    detail_style: str = "given",
+) -> Callable[..., RecordT]: ...
+
+
+@overload
+def make_transition(
+    table: str,
+    transitions: dict[str, tuple[str, ...]],
+    label: str,
+    entity: str,
+    getter: None = None,
+    *,
+    action: str | None = None,
+    detail_style: str = "given",
+) -> Callable[..., None]: ...
+
+
+def make_transition(
+    table: str,
+    transitions: dict[str, tuple[str, ...]],
+    label: str,
+    entity: str,
+    getter: Callable[[Store, int], RecordT] | None = None,
+    *,
+    action: str | None = None,
+    detail_style: str = "given",
+) -> Callable[..., RecordT | None]:
+    """Build one entity's lifecycle mover from its transition table.
+
+    Every domain restated the same wrapper around
+    ``store.transition_record``: table, vocabulary, label, entity,
+    audit action, re-read. Declaring those once per entity keeps
+    the audit strings identical while the wrapper disappears.
+    ``action`` is a template (``"crossing.{target}"``); omit it
+    where callers name each action explicitly. ``detail_style``
+    is ``given`` (detail as passed, arrow default in the store),
+    or ``arrow_suffix`` (``old -> new: detail``). The mover
+    accepts a record or, with a getter, its id, and returns the
+    re-read record -- or None where no getter is given.
+    """
+
+    def move(
+        store: Store,
+        record: RecordT | int,
+        target: str,
+        detail: str = "",
+        extra: dict[str, object] | None = None,
+        *,
+        action: str | None = None,
+        **extra_fields: object,
+    ) -> RecordT | None:
+        row = cast(
+            "RecordT", getter(store, record) if isinstance(record, int) and getter else record
+        )
+        resolved_action = action or (action_template or "").format(target=target)
+        if detail_style == "arrow_suffix":
+            resolved_detail = f"{cast('Any', row).status} -> {target}" + (
+                f": {detail}" if detail else ""
+            )
+        else:
+            resolved_detail = detail
+        merged = {**(extra or {}), **extra_fields}
+        store.transition_record(
+            table,
+            row,
+            target,
+            transitions,
+            label=label,
+            action=resolved_action,
+            entity=entity,
+            detail=resolved_detail,
+            extra=merged or None,
+        )
+        return getter(store, cast("Any", row).id) if getter else None
+
+    action_template = action
+    return move

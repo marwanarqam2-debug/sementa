@@ -33,7 +33,7 @@ from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import get_lot, require_live_lot
 from sementa.records import TimestampedRecord
-from sementa.store import Store, transactional
+from sementa.store import Store, make_transition, transactional
 from sementa.store_factories import make_child_lister, make_code_getter, make_getter, make_lister
 from sementa.viability import latest_test
 
@@ -140,27 +140,13 @@ def _aliquot_fits(store: Store, lot_id: int, quantity_seeds: int, when: str) -> 
         )
 
 
-def _move(
-    store: Store,
-    batch: TreatmentBatch,
-    target: str,
-    action: str,
-    detail: str,
-    extra: dict[str, object],
-) -> TreatmentBatch:
-    """One lifecycle move through the shared transition table, then re-read."""
-    store.transition_record(
-        "treatment_batches",
-        batch,
-        target,
-        declarations.SEED_TREATMENT_TRANSITIONS,
-        label="treatment batch",
-        action=action,
-        entity="treatment_batch",
-        detail=detail,
-        extra=extra,
-    )
-    return get_batch(store, batch.id)
+_move = make_transition(
+    "treatment_batches",
+    declarations.SEED_TREATMENT_TRANSITIONS,
+    "treatment batch",
+    "treatment_batch",
+    get_batch,
+)
 
 
 @transactional
@@ -225,9 +211,9 @@ def start_batch(
         store,
         batch,
         "in_progress",
-        "treatment.start",
-        detail,
-        {"started_date": started.isoformat()},
+        action="treatment.start",
+        detail=detail,
+        extra={"started_date": started.isoformat()},
     )
 
 
@@ -268,9 +254,9 @@ def complete_batch(
         store,
         batch,
         "completed",
-        "treatment.complete",
-        detail,
-        {"completed_date": completed.isoformat(), "post_germination_percent": germination},
+        action="treatment.complete",
+        detail=detail,
+        extra={"completed_date": completed.isoformat(), "post_germination_percent": germination},
     )
 
 
@@ -340,7 +326,14 @@ def release_batch(store: Store, batch_id: int, *, waiver_reason: str = "") -> Tr
             + "; record a waiver reason or reject the batch"
         )
     detail = ("waiver: " + waiver) if waiver else "released over the floor"
-    return _move(store, batch, "released", "treatment.release", detail, {"decision_reason": waiver})
+    return _move(
+        store,
+        batch,
+        "released",
+        action="treatment.release",
+        detail=detail,
+        extra={"decision_reason": waiver},
+    )
 
 
 @transactional
@@ -349,7 +342,12 @@ def reject_batch(store: Store, batch_id: int, *, reason: str) -> TreatmentBatch:
     batch = get_batch(store, batch_id)
     recorded = validation.require_reason(reason)
     return _move(
-        store, batch, "rejected", "treatment.reject", recorded, {"decision_reason": recorded}
+        store,
+        batch,
+        "rejected",
+        action="treatment.reject",
+        detail=recorded,
+        extra={"decision_reason": recorded},
     )
 
 
@@ -359,7 +357,12 @@ def cancel_batch(store: Store, batch_id: int, *, reason: str) -> TreatmentBatch:
     batch = get_batch(store, batch_id)
     recorded = validation.require_reason(reason)
     return _move(
-        store, batch, "cancelled", "treatment.cancel", recorded, {"decision_reason": recorded}
+        store,
+        batch,
+        "cancelled",
+        action="treatment.cancel",
+        detail=recorded,
+        extra={"decision_reason": recorded},
     )
 
 

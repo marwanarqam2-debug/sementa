@@ -14,7 +14,7 @@ from sementa import accessions, agreements, declarations, validation
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.lots import create_lot, get_lot, require_live_lot, status_after_quantity
 from sementa.records import TimestampedRecord, records_from_rows
-from sementa.store import Store, make_getter, make_lister, transactional
+from sementa.store import Store, make_getter, make_lister, make_transition, transactional
 
 LIVE_DEPOSIT_STATUSES = ("shipped", "stored", "verified")
 
@@ -163,17 +163,14 @@ list_deposits = make_lister(
 )
 
 
-def _transition(store: Store, deposit: SafetyDeposit, target: str, detail: str = "") -> None:
-    store.transition_record(
-        "safety_deposits",
-        deposit,
-        target,
-        declarations.DEPOSIT_TRANSITIONS,
-        label="deposit",
-        action="safety.deposit_transition",
-        entity="safety_deposit",
-        detail=f"{deposit.status} -> {target}" + (f": {detail}" if detail else ""),
-    )
+_transition = make_transition(
+    "safety_deposits",
+    declarations.DEPOSIT_TRANSITIONS,
+    "deposit",
+    "safety_deposit",
+    action="safety.deposit_transition",
+    detail_style="arrow_suffix",
+)
 
 
 @transactional

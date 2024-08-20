@@ -17,7 +17,7 @@ from datetime import date
 from sementa import declarations, validation
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
-from sementa.store import Store, transactional
+from sementa.store import Store, make_transition, transactional
 from sementa.store_factories import make_child_lister, make_code_getter, make_getter, make_lister
 
 _PACKAGE = ("exchange_packages", "exchange package", "package_id")
@@ -200,7 +200,7 @@ def revise_package(
     for name, (value, spec) in fields.items():
         if value is not None:
             token = f"{name}{spec}" if spec.startswith("@") else f"{name}:{spec}"
-            updates[name] = validation.field_values(token, **{name: value})[name]
+            updates[name] = validation.field_values(token, {name: value})[name]
     if not updates:
         raise ValidationError("nothing to revise: name at least one field")
     with store.transaction():
@@ -272,25 +272,14 @@ def remove_record(store: Store, record_id: int) -> ExchangePackage:
     return get_package(store, package.id)
 
 
-def _move(
-    store: Store,
-    package: ExchangePackage,
-    target: str,
-    detail: str = "",
-    extra: dict[str, object] | None = None,
-) -> ExchangePackage:
-    store.transition_record(
-        "exchange_packages",
-        package,
-        target,
-        declarations.INTERCHANGE_PACKAGE_TRANSITIONS,
-        label="exchange package",
-        action=f"interchange.{target}",
-        entity="exchange_package",
-        detail=detail,
-        extra=extra,
-    )
-    return get_package(store, package.id)
+_move = make_transition(
+    "exchange_packages",
+    declarations.INTERCHANGE_PACKAGE_TRANSITIONS,
+    "exchange package",
+    "exchange_package",
+    get_package,
+    action="interchange.{target}",
+)
 
 
 @transactional

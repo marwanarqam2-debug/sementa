@@ -38,7 +38,7 @@ from sementa.equipment import require_usable_equipment
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import get_lot
 from sementa.records import TimestampedRecord
-from sementa.store import Store, make_getter, make_lister
+from sementa.store import Store, make_getter, make_lister, make_transition
 
 
 class ProcessingBatch(TimestampedRecord):
@@ -153,28 +153,13 @@ list_batches = make_lister(
 )
 
 
-def _transition(
-    store: Store,
-    batch_id: int,
-    target: str,
-    *,
-    action: str,
-    detail: str = "",
-    extra: dict[str, object] | None = None,
-) -> ProcessingBatch:
-    batch = get_batch(store, batch_id)
-    store.transition_record(
-        "processing_batches",
-        batch,
-        target,
-        declarations.PROCESSING_TRANSITIONS,
-        label="processing batch",
-        action=action,
-        entity="processing_batch",
-        detail=detail,
-        extra=extra,
-    )
-    return get_batch(store, batch_id)
+_transition = make_transition(
+    "processing_batches",
+    declarations.PROCESSING_TRANSITIONS,
+    "processing batch",
+    "processing_batch",
+    get_batch,
+)
 
 
 def start_batch(

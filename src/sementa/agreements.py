@@ -17,7 +17,7 @@ import datetime
 from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord, records_from_rows
-from sementa.store import Store, make_getter, make_lister, transactional
+from sementa.store import Store, make_getter, make_lister, make_transition, transactional
 
 # Party kind -> (table, entity label, foreign-key column). The schema
 # CHECKs mirror this: exactly the named column is set.
@@ -146,28 +146,13 @@ list_agreements = make_lister(
 )
 
 
-def _transition(
-    store: Store,
-    agreement_id: int,
-    target: str,
-    *,
-    action: str,
-    detail: str,
-    extra: dict[str, object] | None = None,
-) -> PartnerAgreement:
-    agreement = get_agreement(store, agreement_id)
-    store.transition_record(
-        "partner_agreements",
-        agreement,
-        target,
-        declarations.PARTNER_AGREEMENT_TRANSITIONS,
-        label="agreement",
-        action=action,
-        entity="partner_agreement",
-        detail=detail,
-        extra=extra,
-    )
-    return get_agreement(store, agreement_id)
+_transition = make_transition(
+    "partner_agreements",
+    declarations.PARTNER_AGREEMENT_TRANSITIONS,
+    "agreement",
+    "partner_agreement",
+    get_agreement,
+)
 
 
 def sign_agreement(

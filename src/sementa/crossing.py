@@ -34,7 +34,7 @@ from sementa.accessions import get_accession
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
 from sementa.regeneration import get_cycle, minimum_population
-from sementa.store import Store, transactional
+from sementa.store import Store, make_transition, transactional
 from sementa.store_factories import make_child_lister, make_getter, make_lister
 from sementa.taxa import get_taxon
 
@@ -328,25 +328,14 @@ def flowering_overlap_days(first: CrossingParent, second: CrossingParent) -> int
     return max(0, (end - start).days + 1)
 
 
-def _transition(
-    store: Store,
-    block: CrossingBlock,
-    target: str,
-    detail: str = "",
-    extra: dict[str, object] | None = None,
-) -> CrossingBlock:
-    store.transition_record(
-        "crossing_blocks",
-        block,
-        target,
-        declarations.CROSSING_TRANSITIONS,
-        label="crossing block",
-        action=f"crossing.{target}",
-        entity="crossing_block",
-        detail=detail or f"{block.status} -> {target}",
-        extra=extra,
-    )
-    return get_block(store, block.id)
+_transition = make_transition(
+    "crossing_blocks",
+    declarations.CROSSING_TRANSITIONS,
+    "crossing block",
+    "crossing_block",
+    get_block,
+    action="crossing.{target}",
+)
 
 
 @transactional

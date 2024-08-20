@@ -57,7 +57,7 @@ import datetime
 from sementa import accessions, declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord, record_from_row
-from sementa.store import Store, transactional
+from sementa.store import Store, make_transition, transactional
 from sementa.store_factories import make_child_lister, make_code_getter, make_getter, make_lister
 
 
@@ -210,26 +210,14 @@ def initiate_line(
     return get_line(store, line_id)
 
 
-def _transition(
-    store: Store,
-    line: CultureLine,
-    target: str,
-    *,
-    detail: str = "",
-    extra: dict[str, object] | None = None,
-) -> CultureLine:
-    store.transition_record(
-        "culture_lines",
-        line,
-        target,
-        declarations.INVITRO_LINE_TRANSITIONS,
-        label="culture line",
-        action=f"invitro.{target}",
-        entity="culture_line",
-        detail=detail,
-        extra=extra,
-    )
-    return get_line(store, line.id)
+_transition = make_transition(
+    "culture_lines",
+    declarations.INVITRO_LINE_TRANSITIONS,
+    "culture line",
+    "culture_line",
+    get_line,
+    action="invitro.{target}",
+)
 
 
 @transactional
