@@ -3,7 +3,6 @@
 Split from test_safety_verification so rounds and cases
 each fit in one file; shared makers stay imported."""
 
-
 import pytest
 
 from sementa import safety

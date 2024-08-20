@@ -3,7 +3,6 @@
 Split from test_crossing so block lifecycle and bench events
 each fit in one file; shared makers stay imported."""
 
-
 import pytest
 
 from sementa.crossing import (
