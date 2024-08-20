@@ -17,7 +17,7 @@ from sementa.crossing import (
 from sementa.crossing_events import record_event, seed_set_totals
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.store import Store
-from test_crossing import make_block
+from test_crossing import add_pair, event, make_block, pollinating_block
 
 
 def test_pollination_event_rules(store: Store, seeded_ids: dict[str, int]) -> None:
