@@ -198,13 +198,7 @@ def initiate_line(
         "explant@INVITRO_EXPLANTS medium@INVITRO_MEDIA initiated_date:date"
         " vessel_count:int1..10000 subculture_interval_days:int1..365"
         " operator:opt120 notes:opt",
-        explant=explant,
-        medium=medium,
-        initiated_date=initiated_date,
-        vessel_count=vessel_count,
-        subculture_interval_days=subculture_interval_days,
-        operator=operator,
-        notes=notes,
+        locals(),
     )
     line_id = store.create_coded_record(
         "culture_lines",
@@ -292,10 +286,7 @@ def record_subculture(
         )
     values = validation.field_values(
         "vessels_after:int0..100000 contaminated_vessels:int0..10000" " operator:opt120 notes:opt",
-        vessels_after=vessels_after,
-        contaminated_vessels=contaminated_vessels,
-        operator=operator,
-        notes=notes,
+        locals(),
     )
     contaminated = int(str(values["contaminated_vessels"]))
     if contaminated > line.vessel_count:
@@ -379,10 +370,7 @@ def start_acclimatisation(
         )
     values = validation.field_values(
         "started_date:date plantlets_moved:int1..100000 location:opt160 notes:opt",
-        started_date=started_date,
-        plantlets_moved=plantlets_moved,
-        location=location,
-        notes=notes,
+        locals(),
     )
     batch_id = store.create_coded_record(
         "acclimatisation_batches",

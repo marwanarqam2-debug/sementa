@@ -142,12 +142,7 @@ def create_compartment(
         "name:text160 climate_zone@GLASSHOUSE_CLIMATE_ZONES"
         " bench_count:int1 bench_area_m2:num0..100000"
         " status@GLASSHOUSE_COMPARTMENT_STATUSES notes:opt",
-        name=name,
-        climate_zone=climate_zone,
-        bench_count=bench_count,
-        bench_area_m2=bench_area_m2,
-        status=status,
-        notes=notes,
+        locals(),
     )
     if float(str(values["bench_area_m2"])) <= 0:
         raise ValidationError(f"bench_area_m2 must be greater than 0: {values['bench_area_m2']}")
@@ -330,10 +325,7 @@ def request_booking(
         require_live_accession(store, accession_id, "and cannot take glasshouse bench space")
     values = validation.field_values(
         "purpose@GLASSHOUSE_BOOKING_PURPOSES benches_reserved:int1 requester:text120 notes:opt",
-        purpose=purpose,
-        benches_reserved=benches_reserved,
-        requester=requester,
-        notes=notes,
+        locals(),
     )
     if int(str(values["benches_reserved"])) > compartment.bench_count:
         raise ValidationError(

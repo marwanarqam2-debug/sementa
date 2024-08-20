@@ -157,12 +157,7 @@ def create_package(
     values = validation.field_values(
         "partner_name:text200 direction@INTERCHANGE_DIRECTIONS standard@INTERCHANGE_STANDARDS"
         " record_count:int0 contact:opt200 notes:opt",
-        partner_name=partner_name,
-        direction=direction,
-        standard=standard,
-        record_count=record_count,
-        contact=contact,
-        notes=notes,
+        locals(),
     )
     package_id = store.create_coded_record(
         "exchange_packages",
@@ -237,13 +232,7 @@ def add_record(
     _require_draft(package, "record loading")
     values = validation.field_values(
         _RECORD_SPEC,
-        accession_number=accession_number,
-        institute_code=institute_code,
-        taxon_name=taxon_name,
-        country_of_origin=country_of_origin,
-        biological_status=biological_status,
-        acquisition_date=acquisition_date,
-        collecting_number=collecting_number,
+        locals(),
     )
     if (
         store.fetch_one(

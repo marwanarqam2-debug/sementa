@@ -173,14 +173,7 @@ def create_edition(
         "title:text200 version_label:text40 audience@CATALOGUE_AUDIENCES"
         " licence@CATALOGUE_LICENCES embargo_until:opt-date editor:opt120"
         " introduction:opt2000 notes:opt",
-        title=title,
-        version_label=version_label,
-        audience=audience,
-        licence=licence,
-        embargo_until=embargo_until,
-        editor=editor,
-        introduction=introduction,
-        notes=notes,
+        locals(),
     )
     _check_licence(str(values["audience"]), str(values["licence"]))
     if supersedes_id is not None:
@@ -476,10 +469,7 @@ def record_release(
         **validation.field_values(
             "format@CATALOGUE_RELEASE_FORMATS channel@CATALOGUE_RELEASE_CHANNELS"
             " released_by:opt120 notes:opt",
-            format=format,
-            channel=channel,
-            released_by=released_by,
-            notes=notes,
+            locals(),
         ),
         "edition_id": edition_id,
         "released_date": released.isoformat(),

@@ -49,10 +49,7 @@ def create_chamber(
         **validation.field_values(
             f"name:text160 temperature_c:num{min_temp}..{max_temp}"
             f" relative_humidity:num0..{max_rh} capacity_lots:int1",
-            name=name,
-            temperature_c=temperature_c,
-            relative_humidity=relative_humidity,
-            capacity_lots=capacity_lots,
+            locals(),
         ),
         "chamber_type": kind,
         "status": "operational",

@@ -104,9 +104,7 @@ def create_agreement(
     values: dict[str, object] = {
         **validation.field_values(
             "kind@AGREEMENT_KINDS reference:opt160 terms_summary:opt1000",
-            kind=kind,
-            reference=reference,
-            terms_summary=terms_summary,
+            locals(),
         ),
         "status": target,
         "signed_date": signed.isoformat() if signed else None,

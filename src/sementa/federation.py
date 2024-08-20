@@ -191,14 +191,7 @@ def invite_node(
             "name:text160 country:opt-country endpoint_reference:opt300 contact_email:email"
             " trust_level@FEDERATION_TRUST_LEVELS scope@FEDERATION_SCOPES"
             " scope_detail:opt300 notes:opt",
-            name=name,
-            country=country,
-            endpoint_reference=endpoint_reference,
-            contact_email=contact_email,
-            trust_level=trust_level,
-            scope=scope,
-            scope_detail=scope_detail,
-            notes=notes,
+            locals(),
         ),
         "status": "invited",
         "partner_site_id": partner_site_id,

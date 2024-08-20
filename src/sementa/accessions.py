@@ -62,10 +62,7 @@ def create_accession(
         **validation.field_values(
             "number:code origin_country:opt-country"
             " biological_status@BIOLOGICAL_STATUSES collecting_number:opt80",
-            number=number,
-            origin_country=origin_country,
-            biological_status=biological_status,
-            collecting_number=collecting_number,
+            locals(),
         ),
         "taxon_id": checked_taxon_id,
         "donor_id": donor_id,

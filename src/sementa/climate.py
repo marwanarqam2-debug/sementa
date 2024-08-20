@@ -169,18 +169,7 @@ def create_protocol(
         " intensity_max:num-1000..100000 scale_min:num-1000..100000"
         " scale_max:num-1000..100000 scale_direction@SCREENING_SCALE_DIRECTIONS"
         " replicates_expected:int1..50 duration_days:int1..730 notes:opt",
-        name=name,
-        stress_type=stress_type,
-        intensity_unit=intensity_unit,
-        intensity_value=intensity_value,
-        intensity_min=intensity_min,
-        intensity_max=intensity_max,
-        scale_min=scale_min,
-        scale_max=scale_max,
-        scale_direction=scale_direction,
-        replicates_expected=replicates_expected,
-        duration_days=duration_days,
-        notes=notes,
+        locals(),
     )
     low, high, target = (
         float(str(values[key])) for key in ("intensity_min", "intensity_max", "intensity_value")
@@ -291,12 +280,10 @@ def plan_run(
     values = {
         **validation.field_values(
             "environment@SCREENING_ENVIRONMENTS operator:opt80 replicate_count:int1..50 notes:opt",
-            environment=environment,
-            operator=operator,
-            replicate_count=(
-                protocol.replicates_expected if replicate_count is None else replicate_count
-            ),
-            notes=notes,
+            locals(),
+            replicate_count=protocol.replicates_expected
+            if replicate_count is None
+            else replicate_count,
         ),
         "protocol_id": protocol_id,
         "accession_id": accession_id,

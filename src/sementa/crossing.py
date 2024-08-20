@@ -166,12 +166,7 @@ def create_block(
     values = validation.field_values(
         "accession_id:int1 season:text40 planned_parents:int2..100000"
         " isolation_method@CROSSING_ISOLATION_METHODS pollinator:opt120 notes:opt",
-        accession_id=accession_id,
-        season=season,
-        planned_parents=planned_parents,
-        isolation_method=isolation_method,
-        pollinator=pollinator,
-        notes=notes,
+        locals(),
     )
     accession = get_accession(store, accession_id)
     if accession.status != "active":
@@ -239,10 +234,7 @@ def add_parent(
         )
     values = validation.field_values(
         "label:code role@CROSSING_PARENT_ROLES plant_count:int1..100000 notes:opt",
-        label=label,
-        role=role,
-        plant_count=plant_count,
-        notes=notes,
+        locals(),
     )
     first, last = _flowering_window(flowering_start, flowering_end)
     if accession_id is not None:

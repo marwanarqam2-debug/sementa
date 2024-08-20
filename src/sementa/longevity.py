@@ -190,12 +190,7 @@ def assess_lot(
             "method@LONGEVITY_METHODS confidence@LONGEVITY_CONFIDENCE_LEVELS"
             " storage_temperature_c:opt-num-30..40 seed_moisture_percent:opt-num0..30"
             " assessor:opt120 notes:opt",
-            method=method,
-            confidence=confidence,
-            storage_temperature_c=storage_temperature_c,
-            seed_moisture_percent=seed_moisture_percent,
-            assessor=assessor,
-            notes=notes,
+            locals(),
         ),
     }
     return _record_assessment(store, values)

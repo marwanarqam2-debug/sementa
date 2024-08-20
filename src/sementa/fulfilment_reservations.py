@@ -151,7 +151,7 @@ def reserve_stock(
             f"lot {lot.code} has {free} seed free to reserve ({lot.quantity_seeds} in lot,"
             f" {held_quantity(store, lot_id)} held); reservation of {quantity} refused"
         )
-    values = validation.field_values("reason:reason notes:opt", reason=reason, notes=notes)
+    values = validation.field_values("reason:reason notes:opt", locals())
     reservation_id = store.create_coded_record(
         "stock_reservations",
         code,

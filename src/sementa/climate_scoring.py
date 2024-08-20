@@ -77,9 +77,7 @@ def record_score(
     values = {
         **validation.field_values(
             "trait@SCREENING_TRAITS scorer:opt80 notes:opt",
-            trait=trait,
-            scorer=scorer,
-            notes=notes,
+            locals(),
         ),
         "run_id": run_id,
         "replicate_no": replicate,
