@@ -91,16 +91,7 @@ def register_risk(
         "title:text200 category@RISK_CATEGORIES scope_kind@RISK_SCOPES"
         " likelihood:int1..5 impact:int1..5 owner:opt120"
         " review_date:opt-date mitigation:opt1000 contingency:opt1000 notes:opt",
-        title=title,
-        category=category,
-        scope_kind=scope_kind,
-        likelihood=likelihood,
-        impact=impact,
-        owner=owner,
-        review_date=review_date,
-        mitigation=mitigation,
-        contingency=contingency,
-        notes=notes,
+        locals(),
     )
     if scope_kind == "collection" and scope_id is not None:
         raise ValidationError("a collection-scope risk takes no scope_id")
@@ -157,9 +148,7 @@ def rescore_risk(store: Store, risk_id: int, *, likelihood: int, impact: int, re
     risk = get_risk(store, risk_id)
     values = validation.field_values(
         "likelihood:int1..5 impact:int1..5 reason:reason",
-        likelihood=likelihood,
-        impact=impact,
-        reason=reason,
+        locals(),
     )
     store.execute(
         "UPDATE risks SET likelihood = ?, impact = ? WHERE id = ?",
@@ -191,10 +180,7 @@ def add_action(
         raise RuleRefusedError(f"risk {risk.code} is closed; reopen it first")
     values = validation.field_values(
         "title:text200 owner:opt120 due_date:opt-date notes:opt",
-        title=title,
-        owner=owner,
-        due_date=due_date,
-        notes=notes,
+        locals(),
     )
     action_id = store.create_record(
         "risk_actions",

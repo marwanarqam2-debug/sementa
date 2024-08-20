@@ -187,12 +187,7 @@ def create_panel(
     values = validation.field_values(
         "name:text160 marker_type@MOLECULAR_MARKER_TYPES family:opt80"
         " locus_count:int1..100000 provider:opt160 notes:opt",
-        name=name,
-        marker_type=marker_type,
-        family=family,
-        locus_count=locus_count,
-        provider=provider,
-        notes=notes,
+        locals(),
     )
     panel_id = store.create_coded_record(
         "marker_panels", code, {**values, "status": "draft"}, "marker panel", "molecular.panel"
@@ -258,9 +253,7 @@ def collect_sample(
         )
     values = validation.field_values(
         "tissue@MOLECULAR_TISSUES collected_date:date notes:opt",
-        tissue=tissue,
-        collected_date=collected_date,
-        notes=notes,
+        locals(),
     )
     sample_id = store.create_coded_record(
         "genotype_samples",
@@ -284,8 +277,7 @@ def record_extraction(
     sample = get_sample(store, sample_id)
     values = validation.field_values(
         "dna_concentration:num0..10000 purity_ratio:opt-num0..3",
-        dna_concentration=dna_concentration,
-        purity_ratio=purity_ratio,
+        locals(),
     )
     if float(str(values["dna_concentration"])) <= 0:
         raise ValidationError("dna_concentration must be positive for an extraction")

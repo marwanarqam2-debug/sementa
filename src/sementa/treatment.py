@@ -186,11 +186,7 @@ def plan_batch(
     values = validation.field_values(
         "treatment_type@SEED_TREATMENT_TYPES protocol_name:text160"
         " planned_date:date operator:text120 notes:opt",
-        treatment_type=treatment_type,
-        protocol_name=protocol_name,
-        planned_date=planned_date,
-        operator=operator,
-        notes=notes,
+        locals(),
     )
     batch_id = store.create_coded_record(
         "treatment_batches",

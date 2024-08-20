@@ -80,12 +80,7 @@ def create_task(
         **validation.field_values(
             "title:text240 kind@TASK_KINDS entity_kind@TASK_ENTITY_KINDS"
             " entity_id:opt-int1 assignee:opt120 notes:opt",
-            title=title,
-            kind=kind,
-            entity_kind=entity_kind,
-            entity_id=entity_id,
-            assignee=assignee,
-            notes=notes,
+            locals(),
         ),
         "due_date": due.isoformat(),
         "priority": (

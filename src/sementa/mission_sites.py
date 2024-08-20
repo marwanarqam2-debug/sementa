@@ -110,10 +110,7 @@ def add_site(
     values = {
         **validation.field_values(
             "name:text habitat:opt200 target_taxon_id:opt-int1 notes:opt",
-            name=name,
-            habitat=habitat,
-            target_taxon_id=target_taxon_id,
-            notes=notes,
+            locals(),
         ),
         "mission_id": mission_id,
         "code": clean_code,
@@ -245,8 +242,7 @@ def add_participant(
     values = {
         **validation.field_values(
             "organisation:opt200 contact_email:email",
-            organisation=organisation,
-            contact_email=contact_email,
+            locals(),
         ),
         "mission_id": mission_id,
         "name": clean_name,

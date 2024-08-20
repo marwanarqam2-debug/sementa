@@ -207,12 +207,7 @@ def create_packet(
         "quantity_seeds:int1 container_type@PACKAGING_CONTAINER_TYPES"
         " seal_method@PACKAGING_SEAL_METHODS moisture_percent:opt-num0..30"
         " position_label:opt80 notes:opt",
-        quantity_seeds=quantity_seeds,
-        container_type=container_type,
-        seal_method=seal_method,
-        moisture_percent=moisture_percent,
-        position_label=position_label,
-        notes=notes,
+        locals(),
     )
     waiver = _moisture_gate(
         values["moisture_percent"] if isinstance(values["moisture_percent"], float) else None,
@@ -410,11 +405,7 @@ def record_inspection(
         "inspector:text80 seal_condition@PACKAGING_SEAL_CONDITIONS"
         " action@PACKAGING_INSPECTION_ACTIONS weight_grams:opt-num0.001..100000"
         " notes:opt",
-        inspector=inspector,
-        seal_condition=seal_condition,
-        action=action,
-        weight_grams=weight_grams,
-        notes=notes,
+        locals(),
     )
     if not isinstance(label_legible, bool):
         raise ValidationError("label_legible must be true or false")

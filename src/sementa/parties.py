@@ -46,9 +46,7 @@ def create_party(
     values: dict[str, object] = {
         **field_values(
             "name:text160 country:opt-country contact_email:email",
-            name=name,
-            country=country,
-            contact_email=contact_email,
+            locals(),
         ),
         spec.type_field: require_choice(spec.type_field, party_type, spec.type_choices),
         spec.status_field: require_choice(spec.status_field, status_value, spec.status_choices),

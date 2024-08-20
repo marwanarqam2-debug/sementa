@@ -93,14 +93,7 @@ def plan_trial(
             "site_name:text160 country:country season_year:int1950..2100"
             " purpose@TRIAL_PURPOSES replicates:int1..100"
             " plot_size_m2:opt-num0..100000 isolation@ISOLATION_METHODS notes:opt",
-            site_name=site_name,
-            country=country,
-            season_year=season_year,
-            purpose=purpose,
-            replicates=replicates,
-            plot_size_m2=plot_size_m2,
-            isolation=isolation,
-            notes=notes,
+            locals(),
         ),
         "accession_id": accession_id,
         "status": "planned",

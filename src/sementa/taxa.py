@@ -42,14 +42,7 @@ def create_taxon(
         "genus:latin species:epithet authority:opt80 family:latin common_name:opt120"
         " life_form@LIFE_FORMS mating_system@MATING_SYSTEMS"
         " storage_behaviour@STORAGE_BEHAVIOURS",
-        genus=genus,
-        species=species,
-        authority=authority,
-        family=family,
-        common_name=common_name,
-        life_form=life_form,
-        mating_system=mating_system,
-        storage_behaviour=storage_behaviour,
+        locals(),
     )
     duplicate = store.fetch_one(
         "SELECT id FROM taxa WHERE genus = ? AND species = ? AND authority = ?",

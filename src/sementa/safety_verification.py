@@ -240,10 +240,7 @@ def plan_round(
     site = safety.get_site(store, partner_site_id)
     values = validation.field_values(
         "scheduled_date:date method@SAFETY_VERIFICATION_METHODS" " verifier:opt160 notes:opt",
-        scheduled_date=scheduled_date,
-        method=method,
-        verifier=verifier,
-        notes=notes,
+        locals(),
     )
     sample = select_sample(store, partner_site_id, sample_size)
     if len(sample) < sample_size:

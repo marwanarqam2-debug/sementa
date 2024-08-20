@@ -148,18 +148,7 @@ def create_block(
         " focus_accession_id:opt-int1 planting_year:int1900..2100 row_count:int1..200"
         " trees_per_row:int1..500 spacing_m:num0.5..50 row_spacing_m:opt-num0.5..50"
         " isolation_distance_m:opt-num0..100000 manager:opt120 notes:opt",
-        name=name,
-        site=site,
-        purpose=purpose,
-        focus_accession_id=focus_accession_id,
-        planting_year=planting_year,
-        row_count=row_count,
-        trees_per_row=trees_per_row,
-        spacing_m=spacing_m,
-        row_spacing_m=row_spacing_m,
-        isolation_distance_m=isolation_distance_m,
-        manager=manager,
-        notes=notes,
+        locals(),
     )
     if values["row_spacing_m"] is None:
         values["row_spacing_m"] = values["spacing_m"]
@@ -301,9 +290,7 @@ def plant_tree(
     values = {
         **validation.field_values(
             "clone_code:opt80 rootstock:opt80" " health_status@ORCHARD_TREE_HEALTH_STATUSES",
-            clone_code=clone_code,
-            rootstock=rootstock,
-            health_status=health_status,
+            locals(),
         ),
         "block_id": block_id,
         "accession_id": accession_id,
@@ -408,9 +395,7 @@ def record_harvest(
     values = {
         **validation.field_values(
             "quantity_kg:num0.01..100000 seeds_collected:int0 notes:opt",
-            quantity_kg=quantity_kg,
-            seeds_collected=seeds_collected,
-            notes=notes,
+            locals(),
         ),
         "block_id": block_id,
         "season_year": season,

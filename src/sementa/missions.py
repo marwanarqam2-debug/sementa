@@ -52,11 +52,7 @@ def create_mission(
         **validation.field_values(
             "title:text lead_collector:text120 region:opt160 country:opt-country"
             " permit_reference:opt120",
-            title=title,
-            lead_collector=lead_collector,
-            region=region,
-            country=country,
-            permit_reference=permit_reference,
+            locals(),
         ),
         "start_date": start.isoformat(),
         "end_date": end.isoformat(),

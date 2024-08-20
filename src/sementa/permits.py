@@ -67,12 +67,7 @@ def create_permit(
         **validation.field_values(
             "issuing_authority:text country:country conditions:opt"
             " mission_id:opt-int1 accession_id:opt-int1 request_id:opt-int1",
-            issuing_authority=issuing_authority,
-            country=country,
-            conditions=conditions,
-            mission_id=mission_id,
-            accession_id=accession_id,
-            request_id=request_id,
+            locals(),
         ),
         "permit_type": kind,
         "issued_date": issued.isoformat(),

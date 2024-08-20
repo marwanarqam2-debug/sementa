@@ -131,10 +131,7 @@ def record_profile(
         **_validated_metrics(metrics),
         **validation.field_values(
             "soil_type@SOIL_TYPES land_use@LAND_USES source@PROFILE_SOURCES notes:opt",
-            soil_type=soil_type,
-            land_use=land_use,
-            source=source,
-            notes=notes,
+            locals(),
         ),
         "accession_id": accession_id,
         "mission_site_id": mission_site_id,

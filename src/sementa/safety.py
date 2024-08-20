@@ -54,11 +54,7 @@ def create_site(
     values = validation.field_values(
         "name:text160 country:country contact_email:email"
         " agreement_status@AGREEMENT_STATUSES storage_conditions:opt300",
-        name=name,
-        country=country,
-        contact_email=contact_email,
-        agreement_status=agreement_status,
-        storage_conditions=storage_conditions,
+        locals(),
     )
     site_id = store.create_coded_record(
         "partner_sites", code, values, "partner site", "safety.site_create"
@@ -108,10 +104,7 @@ def plan_deposit(
     values = {
         **validation.field_values(
             "accession_id:int1 lot_id:int1 site_id:int1 agreement_reference:opt120",
-            accession_id=accession_id,
-            lot_id=lot_id,
-            site_id=site_id,
-            agreement_reference=agreement_reference,
+            locals(),
         ),
         "quantity_seeds": quantity,
         "status": "planned",
