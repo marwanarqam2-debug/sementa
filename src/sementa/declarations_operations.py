@@ -1001,7 +1001,8 @@ GLASSHOUSE_BOOKING_STATUSES = tuple("requested confirmed active completed cancel
 # Completed and cancelled are terminal: bench history is not edited,
 # a new need is a new booking with its own window and requester.
 GLASSHOUSE_BOOKING_TRANSITIONS = transitions(
-    "requested>confirmed,cancelled confirmed>active,completed,cancelled active>completed,cancelled completed> cancelled>"
+    "requested>confirmed,cancelled confirmed>active,completed,cancelled "
+    "active>completed,cancelled completed> cancelled>"
 )
 # The statuses that fence benches against other confirmations.
 # Requested bookings are deliberately absent: an unanswered ask must

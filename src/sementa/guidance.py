@@ -222,6 +222,17 @@ def lot_facts(lot: object, accession: object) -> dict[str, object]:
     }
 
 
+def compartment_facts(compartment: object) -> dict[str, object]:
+    """The compartment identity block glasshouse reports open with."""
+    return {
+        "compartment_id": compartment.id,  # type: ignore[attr-defined]
+        "compartment_code": compartment.code,  # type: ignore[attr-defined]
+        "climate_zone": compartment.climate_zone,  # type: ignore[attr-defined]
+        "compartment_status": compartment.status,  # type: ignore[attr-defined]
+        "bench_count": compartment.bench_count,  # type: ignore[attr-defined]
+    }
+
+
 def timeline_event(when: object, event: str, detail: str) -> dict[str, object]:
     """One dated history event: date, kind, and the human detail.
 

@@ -144,20 +144,10 @@ def test_peak_is_not_pairwise_sum(store: Store) -> None:
     # the candidate is 10, but no single day exceeds 6 + 4.
     room_id = make_room(store)
     confirmed(
-        store,
-        room_id,
-        "BK-A",
-        benches_reserved=6,
-        start_date="2026-06-01",
-        end_date="2026-06-10",
+        store, room_id, "BK-A", benches_reserved=6, start_date="2026-06-01", end_date="2026-06-10"
     )
     confirmed(
-        store,
-        room_id,
-        "BK-B",
-        benches_reserved=6,
-        start_date="2026-06-11",
-        end_date="2026-06-20",
+        store, room_id, "BK-B", benches_reserved=6, start_date="2026-06-11", end_date="2026-06-20"
     )
     candidate = make_booking(
         store,
@@ -175,20 +165,10 @@ def test_peak_is_not_pairwise_sum(store: Store) -> None:
 def test_peak_triple_overlap_and_shared_boundary_day(store: Store) -> None:
     room_id = make_room(store)
     confirmed(
-        store,
-        room_id,
-        "BK-A",
-        benches_reserved=5,
-        start_date="2026-06-01",
-        end_date="2026-06-10",
+        store, room_id, "BK-A", benches_reserved=5, start_date="2026-06-01", end_date="2026-06-10"
     )
     confirmed(
-        store,
-        room_id,
-        "BK-B",
-        benches_reserved=5,
-        start_date="2026-06-10",
-        end_date="2026-06-20",
+        store, room_id, "BK-B", benches_reserved=5, start_date="2026-06-10", end_date="2026-06-20"
     )
     # 10 June is shared by both: the peak day, fully fenced.
     peak = glasshouse.peak_occupancy(store, room_id, "2026-06-01", "2026-06-20")

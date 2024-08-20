@@ -35,7 +35,7 @@ from sementa import declarations, validation
 from sementa.accessions import require_live_accession
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
-from sementa.store import Store, transactional
+from sementa.store import Store, make_transition, transactional
 from sementa.store_factories import make_code_getter, make_getter, make_lister
 
 
@@ -268,6 +268,21 @@ def peak_occupancy(
     }
 
 
+def booking_peak(store: Store, booking: BenchBooking) -> dict[str, object]:
+    """Peak fenced occupancy over one booking's window, itself excluded.
+
+    Confirmation and its preview ask the same question; stating it
+    once keeps the rehearsal and the decision from drifting.
+    """
+    return peak_occupancy(
+        store,
+        booking.compartment_id,
+        booking.start_date,
+        booking.end_date,
+        exclude_booking_id=booking.id,
+    )
+
+
 def free_benches(
     store: Store,
     compartment_id: int,
@@ -351,22 +366,14 @@ def request_booking(
     return get_booking(store, booking_id)
 
 
-def _transition(
-    store: Store, booking: BenchBooking, target: str, detail: str, **extra: object
-) -> BenchBooking:
-    """Apply one booking lifecycle move with its audit entry."""
-    store.transition_record(
-        "bench_bookings",
-        booking,
-        target,
-        declarations.GLASSHOUSE_BOOKING_TRANSITIONS,
-        label="bench booking",
-        action=f"glasshouse.booking_{target}",
-        entity="bench_booking",
-        detail=detail,
-        extra=dict(extra) or None,
-    )
-    return get_booking(store, booking.id)
+_transition = make_transition(
+    "bench_bookings",
+    declarations.GLASSHOUSE_BOOKING_TRANSITIONS,
+    "bench booking",
+    "bench_booking",
+    get_booking,
+    action="glasshouse.booking_{target}",
+)
 
 
 @transactional
@@ -383,13 +390,7 @@ def confirm_booking(store: Store, booking_id: int) -> BenchBooking:
             f"compartment {compartment.code} is {compartment.status};"
             f" booking {booking.code} cannot confirm until it reopens"
         )
-    peak = peak_occupancy(
-        store,
-        booking.compartment_id,
-        booking.start_date,
-        booking.end_date,
-        exclude_booking_id=booking.id,
-    )
+    peak = booking_peak(store, booking)
     peak_benches = int(str(peak["peak_benches"]))
     if peak_benches + booking.benches_reserved > compartment.bench_count:
         raise RuleRefusedError(

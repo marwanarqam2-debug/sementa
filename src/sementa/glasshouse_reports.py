@@ -32,7 +32,7 @@ Reading the numbers honestly:
 
 import datetime
 
-from sementa import declarations, glasshouse, validation
+from sementa import declarations, glasshouse, guidance, validation
 from sementa.store import Store
 
 
@@ -79,11 +79,7 @@ def occupancy_by_compartment(
         requested = sum(b.benches_reserved for b in covering if b.status == "requested")
         rows.append(
             {
-                "compartment_id": compartment.id,
-                "compartment_code": compartment.code,
-                "climate_zone": compartment.climate_zone,
-                "compartment_status": compartment.status,
-                "bench_count": compartment.bench_count,
+                **guidance.compartment_facts(compartment),
                 "reserved_benches": reserved,
                 "free_benches": compartment.bench_count - reserved,
                 "requested_benches": requested,
@@ -151,11 +147,7 @@ def utilization(
         peak = glasshouse.peak_occupancy(store, compartment.id, start, end)
         rows.append(
             {
-                "compartment_id": compartment.id,
-                "compartment_code": compartment.code,
-                "climate_zone": compartment.climate_zone,
-                "compartment_status": compartment.status,
-                "bench_count": compartment.bench_count,
+                **guidance.compartment_facts(compartment),
                 "capacity_bench_days": capacity,
                 "committed_bench_days": committed,
                 "requested_bench_days": requested,
