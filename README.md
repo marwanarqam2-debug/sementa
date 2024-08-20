@@ -231,6 +231,12 @@ sementa --db collection.db --actor CUR-1 operator summary
   measured figure, release gated by an 80% floor and a 5%
   contamination limit with waivers on record, and completed
   batches aged until someone decides.
+- Glasshouse: climate-controlled compartments whose benches
+  are promised by the day, confirmation refused when peak
+  daily overlap would exceed the room, requested bookings
+  fencing nothing until confirmed, maintenance rooms naming
+  the crops still growing inside them, and contention,
+  utilization, and overdue reports for the estate.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

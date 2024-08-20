@@ -1259,3 +1259,71 @@ it, so slow protocols are not punished for being slow and
 frequently-cancelled ones still show. Protocol performance
 groups by protocol name and type together, since one label can
 hide two recipes.
+
+## Glasshouse compartments and bench bookings
+
+Growing space is promised by the day. A compartment is one
+climate-controlled room (`tropical`, `temperate`, `arid`, `cold`)
+with a fixed bench count and total bench area; a bench booking
+reserves some of those benches over an inclusive date window for
+one purpose (`regeneration`, `characterization`, `quarantine`,
+`trial`, `nursery`), optionally naming the accession being grown.
+Nursery and trial work may name no accession, but a named
+accession must exist and must not be deaccessioned.
+
+`glasshouse compartment-create --code CODE --name NAME
+--climate-zone ZONE --bench-count N --bench-area-m2 M2` registers
+a room; `glasshouse compartment-list` and
+`glasshouse compartment-show ID` read the estate, and
+`glasshouse compartment-status ID open|maintenance|closed` moves
+a room between states. Maintenance and closed rooms refuse new
+confirmations, but active bookings keep growing and confirmed
+promises still activate; both are named in the dashboard until
+they finish, so works and growing are reconciled by a person
+rather than by cancelling plants.
+
+`glasshouse booking-request --code CODE --compartment-id ID
+--purpose PURPOSE --benches-reserved N --start-date DATE
+--end-date DATE --requester NAME` lodges an ask. A requested
+booking fences nothing: it shows as contention and demand, but
+only confirmation promises benches. `glasshouse confirm ID`
+promises them when the room is open and the peak daily overlap of
+confirmed and active bookings, plus this booking, fits the bench
+count on every day of the window. The peak is computed day by
+day, so neighbours that never share a day never stack; a refusal
+names the peak date so the window can shift. Asking for more
+benches than the room has refuses at request time.
+`glasshouse preview-confirm ID` and `glasshouse preview-request
+--compartment-id ID --benches-reserved N --start-date DATE
+--end-date DATE` rehearse both decisions without writing,
+including rival requested demand.
+
+`glasshouse activate ID` marks plants on the benches, only
+inside the booked window. `glasshouse complete ID` clears them:
+from active at any time, or from confirmed once the window has
+fully passed unactivated (recorded as elapsed). A confirmed
+booking inside its window must activate or cancel, so a forgotten
+activation stays visible. `glasshouse cancel ID --reason TEXT`
+withdraws a requested, confirmed, or active booking with the
+reason kept on the record. `glasshouse booking-list` and
+`glasshouse booking-show ID` read bookings back.
+
+Reports: `glasshouse occupancy --on-date DATE` states reserved,
+free, and requested benches per room; `glasshouse utilization
+--start-date DATE --end-date DATE` counts committed bench-days
+clipped to the window against capacity; `glasshouse upcoming`
+names confirmed starts inside the warning window (14 days) and
+confirmed bookings late to activate; `glasshouse overdue` lists
+active bookings past their end date, marking those beyond the
+7-day grace; `glasshouse purpose-mix` and
+`glasshouse requester-load` share committed bench-days by purpose
+and requester; `glasshouse contention` lists requested bookings
+that cannot confirm as things stand, with shortfall and peak
+date. `glasshouse dashboard`, `glasshouse contention`, and
+`glasshouse overdue` exit 1 while they need a curator.
+`glasshouse briefing [--compartment-id ID]`,
+`glasshouse quality ID`, `glasshouse portfolio-quality`,
+`glasshouse checklist PHASE`, `glasshouse glossary`,
+`glasshouse faq`, and `glasshouse methods` serve the judgement
+layer: readings, room grades with published deductions, and the
+definitions behind every threshold.
