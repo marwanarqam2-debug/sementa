@@ -208,9 +208,9 @@ def test_guidance_payloads(store: Store) -> None:
         glasshouse_depth.checklist(store, "harvesting")
     glossary = glasshouse_depth.glossary(store)
     terms = [row["term"] for row in glossary["terms"]]  # type: ignore[union-attr]
-    assert len(terms) == 24 and "peak occupancy" in terms
+    assert len(terms) == 72 and "peak occupancy" in terms
     faq = glasshouse_depth.frequently_asked(store)
-    assert len(faq["questions"]) == 12  # type: ignore[arg-type]
+    assert len(faq["questions"]) == 36  # type: ignore[arg-type]
     first_q = faq["questions"][0]["question"]  # type: ignore[index]
     assert "requested booking hold benches" in first_q
 
@@ -247,9 +247,9 @@ def test_cli_depth_and_attention_exit_codes(db: str, capsys: pytest.CaptureFixtu
     code, payload = run_json_line(db, capsys, "glasshouse checklist confirming")
     assert code == 0 and payload["step_count"] >= 5  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "glasshouse glossary")
-    assert len(payload["terms"]) == 24  # type: ignore[index]
+    assert len(payload["terms"]) == 72  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "glasshouse faq")
-    assert len(payload["questions"]) == 12  # type: ignore[index]
+    assert len(payload["questions"]) == 36  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "glasshouse methods")
     assert payload["overdue_grace_days"] == 7  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "glasshouse quality 1")

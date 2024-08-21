@@ -34,6 +34,12 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Record bench area from measurement, not the building plan.",
         "Note shading, vents, and door swings in compartment notes.",
         "Photograph the empty room for the estate record.",
+        "Record the water source and drainage for the room.",
+        "Name the person who can declare the room closed.",
+        "Check backup heating and alarms before first bookings.",
+        "Record light levels where shade cloth changes the regime.",
+        "Note bench height limits for tall crops in the room notes.",
+        "Review the room record after any refit or bench removal.",
     ),
     "requesting": (
         "State purpose honestly; trial work must not dress as regeneration.",
@@ -46,6 +52,12 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "State the purpose honestly; quarantine space is not overflow.",
         "Ask for the benches the crop needs at its largest, not sowing size.",
         "Name a requester who answers contention questions quickly.",
+        "Say whether isolation from other accessions is required.",
+        "Give a fallback window when the first choice is flexible.",
+        "Warn the confirmer about quarantine separation needs early.",
+        "State seed quantity so bench need can be sanity-checked.",
+        "Ask early for regeneration; peak season fills months ahead.",
+        "Withdraw stale requests instead of leaving them to age.",
     ),
     "confirming": (
         "Read the contention queue before confirming anything new.",
@@ -58,6 +70,12 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Confirm against peak occupancy, never pairwise sums.",
         "Tell requesters the peak date when confirmation refuses.",
         "Reconfirm after any cancellation frees contested benches.",
+        "Check the accession is not deaccessioned before confirming.",
+        "Confirm quarantine bookings only into rooms that can isolate.",
+        "Record who confirmed, so contention decisions have an owner.",
+        "Warn requesters when headroom after confirming is zero.",
+        "Re-preview after any neighbouring booking changes window.",
+        "Never confirm a booking whose purpose the room cannot serve.",
     ),
     "activation": (
         "Activate on the day plants reach the benches, inside the window.",
@@ -69,6 +87,12 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Activate the day plants move in, not the planned start.",
         "Label benches with booking codes at activation.",
         "Record accession positions where several share a room.",
+        "Count plants in against the accession sown.",
+        "Photograph labels where several accessions share benches.",
+        "Record bench positions for crossing or isolation plots.",
+        "Tell the glasshouse team the expected clearing date.",
+        "Check traps and pest monitoring are live in the room.",
+        "Note any bench shortfall on day one, not at harvest.",
     ),
     "occupancy_review": (
         "Read occupancy for today and the peak for the coming month.",
@@ -81,6 +105,12 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Walk rooms weekly against the occupancy report.",
         "Flag crowded peaks before isolation space disappears.",
         "Compare bench-days used against purpose mix each season.",
+        "Compare requested demand with seasonal sowing plans.",
+        "Name rooms where one purpose crowds out all others.",
+        "Review utilization by climate zone, not only per room.",
+        "Chase bookings active in closed rooms every week.",
+        "Publish peak dates so requesters can plan around them.",
+        "Reconcile bench counts after any room works finish.",
     ),
     "maintenance": (
         "List active and confirmed bookings before scheduling works.",
@@ -92,6 +122,12 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Book maintenance windows around active crops, not through them.",
         "Name active bookings in the works notice for the room.",
         "Reopen only after climate controls prove stable again.",
+        "Agree pest treatment access while crops remain inside.",
+        "Keep watering and alarms running for active bookings.",
+        "Record the works reason in the compartment notes.",
+        "Warn confirmed requesters their activation still stands.",
+        "Inspect benches and drains before reopening the room.",
+        "Clear the contention queue in start-date order on reopening.",
     ),
     "completion": (
         "Complete the day benches are cleared, not at month end.",
@@ -103,6 +139,12 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Complete bookings the day benches clear, not at month end.",
         "Record overrun reasons where the next requester can learn.",
         "Clean and disinfect benches between occupants.",
+        "Harvest seed into labelled packets before clearing benches.",
+        "Record final plant counts against the booking purpose.",
+        "Report contamination or crossing incidents the same day.",
+        "Leave benches empty and clean for the next occupant.",
+        "Close the booking even when the crop failed entirely.",
+        "Tell waiting requesters freed benches are available again.",
     ),
     "contention": (
         "Read shortfall and peak date before discussing whose need wins.",
@@ -115,6 +157,12 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Offer rival requesters alternative rooms before refusing.",
         "Split large asks across rooms only where crops allow.",
         "Date contention decisions so queues stay auditable.",
+        "Publish the queue so requesters see their position.",
+        "Prefer regeneration and quarantine over discretionary trials.",
+        "Offer bench-days in a colder or warmer room only if suitable.",
+        "Record refused asks; repeated contention justifies new space.",
+        "Review contention monthly with the glasshouse team.",
+        "Never resolve contention by quietly over-confirming.",
     ),
 }
 
@@ -143,6 +191,54 @@ _GLOSSARY: dict[str, str] = {
     "free benches": "Bench count minus peak occupancy over a stated window.",
     "overdue active": "Booking still growing past its end date and grace.",
     "requester load": "Benches and bookings held per requester across the estate.",
+    "activation window": "The booked days inside which a confirmed booking may start.",
+    "bench count": "How many benches a compartment holds; the capacity unit.",
+    "climate regime": "Temperature, humidity, and light a room is run to hold.",
+    "confirmed promise": "Benches fenced for a window not yet activated.",
+    "elapsed booking": "A confirmed window that passed without activation.",
+    "estate": "All compartments together, read as one glasshouse.",
+    "fencing": "Holding benches so no other confirmation can take them.",
+    "grace period": "Days past end date before overdue bookings escalate.",
+    "headroom after": "Benches still free on the peak day once a booking confirms.",
+    "isolation": "Separation keeping accessions from crossing or infecting.",
+    "peak date": "The day peak occupancy falls on; refusals name it.",
+    "purpose mix": "Share of bench-days taken by each booking purpose.",
+    "quarantine grow-out": "Isolated growing of material under quarantine rules.",
+    "regeneration plot": "Plants grown to refresh a seed lot's viability.",
+    "requester": "The person or team answerable for a booking.",
+    "rival request": "A requested ask competing for the same benches and days.",
+    "room status": "Open, maintenance, or closed; gates new confirmations.",
+    "seasonal peak": "The busiest stretch of the sowing calendar each year.",
+    "shortfall": "Benches a requested ask lacks on its peak day.",
+    "starting soon": "Confirmed bookings beginning inside the warning window.",
+    "utilization window": "The date range bench-days are clipped to for a report.",
+    "awaiting activation": "Confirmed, start passed, plants not yet recorded in.",
+    "bench clearing": "Removing plants and labels so benches return to the pool.",
+    "over-confirmation": "Promising more benches than the peak day can hold.",
+    "bench label": "Card on the bench naming booking, accession, and end date.",
+    "clearing date": "Day benches are emptied and the booking completes.",
+    "climate control": "Heating, venting, and shading holding a room's zone.",
+    "contention decision": "Recorded choice between rival requested asks.",
+    "crop failure": "A booking that grew nothing; still completed honestly.",
+    "demand evidence": "Requested asks showing where space is short.",
+    "double promise": "Two confirmations fencing the same bench-days.",
+    "estate briefing": "Worst-first reading of every compartment's quality.",
+    "final spacing": "Bench need at mature size, the honest request size.",
+    "forgotten activation": "Confirmed start passed with no plants recorded.",
+    "isolation distance": "Separation keeping pollen and pests between plots.",
+    "nursery booking": "Young plants raised without a named accession.",
+    "occupancy report": "Reserved, requested, and free benches for one day.",
+    "overrun": "Active booking past its end date, inside or past grace.",
+    "peak season": "Months when sowing demand contests every bench.",
+    "plot": "The plants one booking grows on its benches.",
+    "preparation list": "Upcoming starts needing benches and labels ready.",
+    "quality grade": "Letter from published deductions, worst rooms first.",
+    "refit": "Bench or equipment change that alters a room record.",
+    "room notes": "Obstructions, shading, and quirks recorded per compartment.",
+    "sowing date": "Day seed goes in; usually the booking start.",
+    "stale request": "Requested ask nobody has decided for too long.",
+    "whole-window fit": "Fitting every day of a window, not just today.",
+    "works notice": "Maintenance announcement naming affected bookings.",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (
@@ -220,6 +316,139 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "No. Benches are the capacity unit; area is recorded for "
         "plausibility and planning, and implausible area per bench "
         "costs quality points until the room is re-measured.",
+    ),
+    (
+        "Can one booking span two compartments?",
+        "No. A booking names one compartment, because peak occupancy is a per-room"
+        "promise. Split the plot into two bookings, one per room, and say in the notes"
+        "that they are one crop.",
+    ),
+    (
+        "Why do requested bookings appear in occupancy at all?",
+        "They show demand, not occupancy: reserved benches count confirmed and active"
+        "only, while requested benches are reported beside them so contention is"
+        "visible before it becomes a refusal.",
+    ),
+    (
+        "A room is closed but my confirmed start is tomorrow. Must I cancel?",
+        "No. Closure stops new confirmations, not promises already made. You may"
+        "activate inside your window; the dashboard names active bookings in closed"
+        "rooms until they finish.",
+    ),
+    (
+        "How are bench-days clipped in utilization?",
+        "Only the overlap between a booking window and the report window counts,"
+        "multiplied by benches reserved. A booking half inside the window contributes"
+        "half its bench-days.",
+    ),
+    (
+        "What makes a compartment record lose quality points?",
+        "Implausible bench area, missing notes, bookings active in closed rooms, and"
+        "stale requested asks all deduct. The quality report names each deduction so"
+        "the fix is obvious.",
+    ),
+    (
+        "Can I extend a booking that is already active?",
+        "Windows are fixed once confirmed, because other promises were made against"
+        "them. Complete or cancel honestly and lodge a new request for the extra days;"
+        "contention then decides fairly.",
+    ),
+    (
+        "Why must the accession exist before I book for it?",
+        "A booking for a deaccessioned or unknown accession grows seed nobody owns."
+        "Naming the accession ties benches to material and lets reports trace plots"
+        "back to lots.",
+    ),
+    (
+        "Who decides when two requests contend for the last benches?",
+        "The confirmer, openly, using start date, purpose, and isolation needs. The"
+        "queue shows shortfall and peak date so the decision is arithmetic first and"
+        "judgement second.",
+    ),
+    (
+        "Does cancelling free benches immediately?",
+        "Yes. Cancellation removes the fence at once, and the contention queue should"
+        "be re-read the same day: a waiting ask may now confirm.",
+    ),
+    (
+        "What is the difference between maintenance and closed?",
+        "Maintenance is planned works with crops possibly inside; closed is out of"
+        "service. Both refuse new confirmations, and both name active bookings until"
+        "they clear.",
+    ),
+    (
+        "Why record purpose if benches are benches?",
+        "Purpose drives priority in contention and the purpose-mix report. Quarantine"
+        "and regeneration cannot simply move rooms; trials usually can.",
+    ),
+    (
+        "How far ahead should regeneration be requested?",
+        "As soon as viability testing says a lot needs refreshing. Peak season"
+        "contention is decided months ahead, and late asks queue behind earlier"
+        "promises.",
+    ),
+    (
+        "Why does the dashboard not escalate a full house?",
+        "Fullness is the glasshouse working. Attention is reserved for decisions"
+        "waiting: contention, overdue benches, forgotten activations, and crops in"
+        "closed rooms.",
+    ),
+    (
+        "Can a trial booking outrank regeneration in contention?",
+        "Only by an open decision recorded with its reason. The default order is start"
+        "date and purpose, with regeneration and quarantine ahead of discretionary"
+        "trials.",
+    ),
+    (
+        "What if my plants need fewer benches than confirmed?",
+        "Complete or cancel honestly and re-request the smaller need. Holding fenced"
+        "benches you do not use blocks rivals the queue can see.",
+    ),
+    (
+        "Why are windows inclusive at both ends?",
+        "Plants occupy benches on the start and end days. Inclusive windows make shared"
+        "boundary days count for both neighbours, which is what the room experiences.",
+    ),
+    (
+        "How is a compartment's quality grade decided?",
+        "Published deductions: implausible area, missing notes, stale requests, active"
+        "bookings in closed rooms. The portfolio report lists findings beside every"
+        "grade.",
+    ),
+    (
+        "Can maintenance be scheduled over confirmed bookings?",
+        "Works can be scheduled, but confirmed promises still activate. Name affected"
+        "bookings in the works notice and agree access for watering and pest control.",
+    ),
+    (
+        "What does requested demand tell management?",
+        "Where space is short, in which climate zone, and for which purpose. Repeated"
+        "contention is the evidence base for new glasshouse space.",
+    ),
+    (
+        "Why preview a request that cannot be refused?",
+        "Requesting never refuses for capacity, but the preview shows peak load and"
+        "rivals, so the ask can be shaped before it joins the queue.",
+    ),
+    (
+        "A booking completed late. Does the overrun stay visible?",
+        "Yes: overdue lists and quality deductions keep the history. Completing late is"
+        "honest; pretending the window fit would corrupt utilization.",
+    ),
+    (
+        "Can two accessions share one booking?",
+        "Only where isolation and labelling keep them distinct, recorded in the notes."
+        "Otherwise book separately so harvest and incidents trace to one accession.",
+    ),
+    (
+        "What happens when bench count changes after a refit?",
+        "Update the compartment record the same day. Confirmations made against the old"
+        "count stand; new confirmations test against the new bench count.",
+    ),
+    (
+        "Why name a requester on every booking?",
+        "Contention decisions, activation chases, and overrun calls need a person."
+        "Anonymous bookings become nobody's job and age quietly in the queue.",
     ),
 )
 
