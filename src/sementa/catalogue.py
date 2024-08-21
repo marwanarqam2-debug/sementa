@@ -249,7 +249,7 @@ def revise_edition(
     ):
         if given[name] is not None:
             token = f"{name}{spec}" if spec.startswith("@") else f"{name}:{spec}"
-            updates[name] = validation.field_values(token, **{name: given[name]})[name]
+            updates[name] = validation.field_values(token, {name: given[name]})[name]
     if embargo_until is not None:
         updates["embargo_until"] = validation.parse_date("embargo_until", embargo_until).isoformat()
     elif clear_embargo:

@@ -192,9 +192,7 @@ def record_observation(
             " pollinator_visits_per_hour:opt-num0..10000 seed_set_percent:opt-num0..100"
             " yield_grams:opt-num0..10000000 plant_count:opt-int0"
             " observer:opt120 notes:opt",
-            **measured,
-            observer=observer,
-            notes=notes,
+            {**measured, "observer": observer, "notes": notes},
         ),
         "trial_id": trial_id,
         "observation_date": when.isoformat(),

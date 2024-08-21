@@ -68,7 +68,7 @@ def test_documented_flags_exist_in_parser() -> None:
         assert flag in flags
     for document in ("README.md", "docs/operations.md"):
         text = (REPO / document).read_text()
-        for flag in re.findall(r"--[a-z][a-z-]+", text):
+        for flag in re.findall(r"--[a-z][a-z0-9-]+", text):
             assert flag in flags, f"{document} documents unknown flag {flag}"
 
 
