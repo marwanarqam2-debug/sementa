@@ -1029,4 +1029,73 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_bench_bookings_purpose" " ON bench_bookings(purpose, status)",
         ),
     ),
+    (
+        44,
+        "seed imaging sessions and measurements",
+        (
+            """
+        CREATE TABLE imaging_sessions (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            lot_id INTEGER NOT NULL REFERENCES seed_lots(id),
+            device_name TEXT NOT NULL,
+            operator TEXT NOT NULL,
+            session_date TEXT NOT NULL,
+            purpose TEXT NOT NULL DEFAULT 'sizing'
+                CHECK (purpose IN ('sizing','colour','damage',
+                    'purity','identification')),
+            seeds_imaged INTEGER NOT NULL
+                CHECK (seeds_imaged >= 1),
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned','captured','analysed',
+                    'accepted','rejected')),
+            image_checksum TEXT NOT NULL DEFAULT ''
+                CHECK (image_checksum = ''
+                    OR (length(image_checksum) = 64
+                        AND image_checksum
+                            NOT GLOB '*[^0-9a-f]*')),
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((status = 'planned') = (image_checksum = ''))
+        )
+        """,
+            """
+        CREATE TABLE seed_measurements (
+            id INTEGER PRIMARY KEY,
+            session_id INTEGER NOT NULL
+                REFERENCES imaging_sessions(id),
+            trait TEXT NOT NULL
+                CHECK (trait IN ('length_mm','width_mm','area_mm2',
+                    'roundness','colour_score','damage_percent')),
+            sample_count INTEGER NOT NULL
+                CHECK (sample_count >= 1),
+            mean_value REAL NOT NULL,
+            min_value REAL NOT NULL,
+            max_value REAL NOT NULL,
+            stddev REAL NOT NULL CHECK (stddev >= 0),
+            created_at TEXT NOT NULL,
+            UNIQUE (session_id, trait),
+            CHECK (min_value <= mean_value
+                AND mean_value <= max_value),
+            CHECK (min_value >= 0),
+            CHECK (trait NOT IN ('length_mm','width_mm')
+                OR max_value <= 100),
+            CHECK (trait != 'area_mm2' OR max_value <= 10000),
+            CHECK (trait != 'roundness' OR max_value <= 1),
+            CHECK (trait NOT IN ('colour_score','damage_percent')
+                OR max_value <= 100),
+            CHECK (stddev <= CASE trait
+                WHEN 'area_mm2' THEN 10000
+                WHEN 'roundness' THEN 1
+                ELSE 100 END)
+        )
+        """,
+            "CREATE INDEX idx_imaging_sessions_lot"
+            " ON imaging_sessions(lot_id, status, session_date)",
+            "CREATE INDEX idx_imaging_sessions_status" " ON imaging_sessions(status, session_date)",
+            "CREATE INDEX idx_imaging_sessions_purpose" " ON imaging_sessions(purpose, status)",
+            "CREATE INDEX idx_imaging_sessions_device" " ON imaging_sessions(device_name, status)",
+            "CREATE INDEX idx_imaging_sessions_operator" " ON imaging_sessions(operator, status)",
+            "CREATE INDEX idx_seed_measurements_session" " ON seed_measurements(session_id, trait)",
+            "CREATE INDEX idx_seed_measurements_trait" " ON seed_measurements(trait, mean_value)",
+        ),
+    ),
 )
