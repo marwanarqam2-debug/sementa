@@ -47,12 +47,7 @@ def add_synonym(
     accepted = get_taxon(store, taxon_id)
     values = validation.field_values(
         "genus:latin species:epithet authority:opt80 kind@SYNONYM_KINDS" " source:opt160 notes:opt",
-        genus=genus,
-        species=species,
-        authority=authority,
-        kind=kind,
-        source=source,
-        notes=notes,
+        locals(),
     )
     if (values["genus"], values["species"]) == (accepted.genus, accepted.species):
         raise ConflictError(f"{accepted.binomial} is the accepted name, not a synonym")
@@ -138,10 +133,7 @@ def rename_taxon(
     taxon = get_taxon(store, taxon_id)
     values = validation.field_values(
         "genus:latin species:epithet authority:opt80 source:opt160",
-        genus=genus,
-        species=species,
-        authority=authority,
-        source=source,
+        locals(),
     )
     if (values["genus"], values["species"], values["authority"]) == (
         taxon.genus,

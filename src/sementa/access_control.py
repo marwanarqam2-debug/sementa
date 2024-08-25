@@ -66,7 +66,7 @@ def _require_operator_admin(store: Store) -> None:
 @transactional
 def create_operator(store: Store, *, code: str, name: str, role: str) -> Operator:
     values = {
-        **validation.field_values("name:text160 role@OPERATOR_ROLES", name=name, role=role),
+        **validation.field_values("name:text160 role@OPERATOR_ROLES", locals()),
         "status": "active",
     }
     _require_operator_admin(store)

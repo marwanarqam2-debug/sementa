@@ -9,6 +9,7 @@ import datetime
 import decimal
 import hashlib
 import re
+import typing
 
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 
@@ -411,8 +412,20 @@ def _field_value(name: str, kind: str, vocab: str | None, optional: bool, value:
     raise ValueError(f"unknown kind in field spec for {name}: {kind!r}")
 
 
-def field_values(spec: str, **values: object) -> dict[str, object]:
-    """Validate ``values`` against a field spec; returns the row dict."""
+def field_values(
+    spec: str, values: typing.Mapping[str, object] | None = None, **overrides: object
+) -> dict[str, object]:
+    """Validate fields against a spec; returns the row dict.
+
+    The spec already names every field, so callers pass their
+    ``locals()`` and only computed values ride as overrides --
+    restating ``notes=notes`` per field was the same names typed
+    twice, drifting whenever a parameter was renamed. A spec name
+    missing from both mapping and overrides fails loudly here,
+    exactly as a missing keyword did before.
+    """
+    given: dict[str, object] = dict(values) if values is not None else {}
+    given.update(overrides)
     row: dict[str, object] = {}
     for token in spec.split():
         match = _FIELD_TOKEN.match(token)
@@ -420,10 +433,10 @@ def field_values(spec: str, **values: object) -> dict[str, object]:
             raise ValueError(f"malformed field spec token: {token!r}")
         parts = match.groupdict()
         name = parts["name"]
-        if name not in values:
+        if name not in given:
             raise ValueError(f"field spec names {name} but no value was given")
         row[name] = _field_value(
-            name, parts["kind"] or "any", parts["vocab"], bool(parts["optional"]), values[name]
+            name, parts["kind"] or "any", parts["vocab"], bool(parts["optional"]), given[name]
         )
     return row
 

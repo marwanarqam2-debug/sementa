@@ -144,10 +144,7 @@ def establish_population(
     values = {
         **validation.field_values(
             "site_name:text160 country:opt-country" " target_breeding_size:int1..1000000 notes:opt",
-            site_name=site_name,
-            country=country,
-            target_breeding_size=target_breeding_size,
-            notes=notes,
+            locals(),
         ),
         "accession_id": accession_id,
         "latitude": lat,
@@ -238,11 +235,7 @@ def record_census(
         **validation.field_values(
             "seedling_count:opt-int0 area_m2:opt-num0..100000000"
             " method@CENSUS_METHODS observer:opt120 notes:opt",
-            seedling_count=seedling_count,
-            area_m2=area_m2,
-            method=method,
-            observer=observer,
-            notes=notes,
+            locals(),
         ),
         "population_id": population_id,
         "census_date": counted_on.isoformat(),
@@ -315,9 +308,7 @@ def record_allele_snapshot(
     values = {
         **validation.field_values(
             "sample_size:int1..1000000 laboratory:opt120 notes:opt",
-            sample_size=sample_size,
-            laboratory=laboratory,
-            notes=notes,
+            locals(),
         ),
         "population_id": population_id,
         "sample_date": sampled.isoformat(),

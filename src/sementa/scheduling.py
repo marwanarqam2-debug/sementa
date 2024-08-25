@@ -19,7 +19,7 @@ from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
 from sementa.scheduling_candidates import task_candidates
-from sementa.store import Store, make_getter, make_lister, transactional
+from sementa.store import Store, make_getter, make_lister, make_transition, transactional
 
 
 class WorkTask(TimestampedRecord):
@@ -80,12 +80,7 @@ def create_task(
         **validation.field_values(
             "title:text240 kind@TASK_KINDS entity_kind@TASK_ENTITY_KINDS"
             " entity_id:opt-int1 assignee:opt120 notes:opt",
-            title=title,
-            kind=kind,
-            entity_kind=entity_kind,
-            entity_id=entity_id,
-            assignee=assignee,
-            notes=notes,
+            locals(),
         ),
         "due_date": due.isoformat(),
         "priority": (
@@ -164,28 +159,13 @@ def generate_tasks(
     }
 
 
-def _transition(
-    store: Store,
-    task_id: int,
-    target: str,
-    *,
-    action: str,
-    detail: str = "",
-    extra: dict[str, object] | None = None,
-) -> WorkTask:
-    task = get_task(store, task_id)
-    store.transition_record(
-        "work_tasks",
-        task,
-        target,
-        declarations.TASK_TRANSITIONS,
-        label="task",
-        action=action,
-        entity="work_task",
-        detail=detail,
-        extra=extra,
-    )
-    return get_task(store, task_id)
+_transition = make_transition(
+    "work_tasks",
+    declarations.TASK_TRANSITIONS,
+    "task",
+    "work_task",
+    get_task,
+)
 
 
 def start_task(store: Store, task_id: int) -> WorkTask:

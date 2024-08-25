@@ -80,8 +80,7 @@ def create_request(
         **validation.field_values(
             "recipient_id:int1 purpose@DISTRIBUTION_PURPOSES"
             " fee_per_item_cents:money shipping_cents:money",
-            recipient_id=recipient_id,
-            purpose=purpose,
+            locals(),
             fee_per_item_cents=fee_per_item,
             shipping_cents=shipping,
         ),

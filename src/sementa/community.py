@@ -104,14 +104,7 @@ def register_bank(
         "name:text160 country:country region:opt120 contact_name:opt120"
         " contact_email:email founded_year:opt-int1900..2100"
         " member_households:opt-int1 notes:opt",
-        name=name,
-        country=country,
-        region=region,
-        contact_name=contact_name,
-        contact_email=contact_email,
-        founded_year=founded_year,
-        member_households=member_households,
-        notes=notes,
+        locals(),
     )
     store.create_coded_record(
         "community_banks",
@@ -184,9 +177,7 @@ def lend_seed(
                 f"loan of {quantity} exceeds lot {lot.code} stock {lot.quantity_seeds}"
             )
     values = {
-        **validation.field_values(
-            "purpose@SEED_LOAN_PURPOSES notes:opt", purpose=purpose, notes=notes
-        ),
+        **validation.field_values("purpose@SEED_LOAN_PURPOSES notes:opt", locals()),
         "bank_id": bank_id,
         "accession_id": accession_id,
         "lot_id": lot_id,

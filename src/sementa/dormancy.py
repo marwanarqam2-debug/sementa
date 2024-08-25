@@ -91,10 +91,7 @@ def record_dormancy_treatment(
     values = {
         **validation.field_values(
             "lot_id:int1 applied_by:text120 viability_test_id:opt-int1 notes:opt",
-            lot_id=lot_id,
-            applied_by=applied_by,
-            viability_test_id=viability_test_id,
-            notes=notes,
+            locals(),
         ),
         "treatment_date": treated_on.isoformat(),
         "method": checked_method,

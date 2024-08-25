@@ -45,8 +45,7 @@ def issue_certificate(
     values = {
         **validation.field_values(
             "request_id:int1 issuing_authority:text160",
-            request_id=request_id,
-            issuing_authority=issuing_authority,
+            locals(),
         ),
         "issued_date": issued.isoformat(),
         "expiry_date": expiry.isoformat(),

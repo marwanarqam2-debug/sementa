@@ -68,8 +68,7 @@ def record_reading(
     recorded = validation.parse_past_date("recorded_date", recorded_date, today)
     readings = validation.field_values(
         "temperature_c:num-80..60 relative_humidity:num0..100",
-        temperature_c=temperature_c,
-        relative_humidity=relative_humidity,
+        locals(),
     )
     temperature = float(str(readings["temperature_c"]))
     humidity = float(str(readings["relative_humidity"]))
@@ -88,9 +87,7 @@ def record_reading(
             "recorded_date": recorded.isoformat(),
             "temperature_c": temperature,
             "relative_humidity": humidity,
-            **validation.field_values(
-                "recorded_by:text120 notes:opt", recorded_by=recorded_by, notes=notes
-            ),
+            **validation.field_values("recorded_by:text120 notes:opt", locals()),
             "severity": severity,
         },
     )

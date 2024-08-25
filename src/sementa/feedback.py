@@ -76,13 +76,7 @@ def record_feedback(
             "condition@FEEDBACK_CONDITIONS use_outcome@FEEDBACK_OUTCOMES"
             " germination_percent:opt-num0..100 plants_established:opt-int0"
             " satisfaction:opt-int1..5 reporter:opt120 notes:opt",
-            condition=condition,
-            use_outcome=use_outcome,
-            germination_percent=germination_percent,
-            plants_established=plants_established,
-            satisfaction=satisfaction,
-            reporter=reporter,
-            notes=notes,
+            locals(),
         ),
         "request_id": request_id,
         "reported_date": reported.isoformat(),

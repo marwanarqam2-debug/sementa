@@ -87,13 +87,7 @@ def plan_cycle(
             "accession_id:int1 source_lot_id:int1 reason@REGENERATION_REASONS"
             " site:text160 isolation_method@ISOLATION_METHODS"
             " isolation_distance_m:opt-num0..100000 expected_harvest_date:opt-date",
-            accession_id=accession_id,
-            source_lot_id=source_lot_id,
-            reason=reason,
-            site=site,
-            isolation_method=isolation_method,
-            isolation_distance_m=isolation_distance_m,
-            expected_harvest_date=expected_harvest_date,
+            locals(),
         ),
         "status": "planned",
         "sowing_date": None,

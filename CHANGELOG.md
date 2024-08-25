@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.50.0] - 2023-12-23
+
+### Added
+
+- Glasshouse compartments and bench bookings (migration 43): climate-zoned rooms with fixed bench counts, requested/confirmed/active/completed/cancelled bookings over inclusive windows, peak-occupancy confirmation naming the peak date on refusal, maintenance and closed rooms refusing new confirmations while naming crops still growing, occupancy/utilization/upcoming/overdue/purpose-mix/requester-load/contention reports, estate briefing, compartment quality, confirm and request previews, and guidance (8 checklists, glossary, FAQ).
+
+### Changed
+
+- Field validation derives identity fields from locals() instead of restated kwargs across all domain create functions; fulfilment reservation, safety-verification case, and crossing event test suites split into their own files.
+
 ## [0.49.0] - 2023-12-23
 
 ### Added

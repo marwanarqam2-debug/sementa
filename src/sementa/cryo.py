@@ -111,13 +111,7 @@ def store_unit(
         **validation.field_values(
             "material_type@CRYO_MATERIAL_TYPES protocol:text160 vessel:text80"
             " position:opt80 vials:int1 propagules_per_vial:opt-int1 notes:opt",
-            material_type=material_type,
-            protocol=protocol,
-            vessel=vessel,
-            position=position,
-            vials=vials,
-            propagules_per_vial=propagules_per_vial,
-            notes=notes,
+            locals(),
         ),
         "accession_id": accession.id,
         "stored_date": stored.isoformat(),

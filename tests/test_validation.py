@@ -238,3 +238,18 @@ def test_overdue_ageing_bands() -> None:
         "over_90_days": 2,
     }
     assert validation.overdue_buckets([]) == dict.fromkeys(validation.OVERDUE_BUCKETS, 0)
+
+
+def test_field_values_mapping_form_and_overrides() -> None:
+    """locals() supplies identity fields; overrides carry computed ones."""
+    from sementa.validation import field_values
+
+    genus = "Triticum"
+    species = "aestivum"
+    notes = "  bench note  "
+    row = field_values("genus:latin species:epithet notes:opt count:int1..10", locals(), count=3)
+    assert row == {"genus": genus, "species": species, "notes": "bench note", "count": 3}
+    with pytest.raises(ValueError, match="no value was given"):
+        field_values("genus:latin missing:opt", locals())
+    overridden = field_values("genus:latin", {"genus": "Hordeum"}, genus="Secale")
+    assert overridden == {"genus": "Secale"}

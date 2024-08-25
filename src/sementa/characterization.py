@@ -87,7 +87,7 @@ def define_trait(
             "name:text160 trait_type@TRAIT_TYPES unit:opt40"
             " minimum_value:opt-num-1000000000..1000000000"
             " maximum_value:opt-num-1000000000..1000000000",
-            name=name,
+            locals(),
             trait_type=kind,
             unit=clean_unit,
             minimum_value=minimum,
@@ -151,11 +151,7 @@ def record_observation(
         **validation.field_values(
             "accession_id:int1 trait_id:int1 sample_size:int1..100000"
             " observer:text120 method:opt160",
-            accession_id=accession_id,
-            trait_id=trait_id,
-            sample_size=sample_size,
-            observer=observer,
-            method=method,
+            locals(),
         ),
         "cycle_id": cycle_id,
         "observed_date": observed.isoformat(),

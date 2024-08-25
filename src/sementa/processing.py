@@ -38,7 +38,7 @@ from sementa.equipment import require_usable_equipment
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import get_lot
 from sementa.records import TimestampedRecord
-from sementa.store import Store, make_getter, make_lister
+from sementa.store import Store, make_getter, make_lister, make_transition
 
 
 class ProcessingBatch(TimestampedRecord):
@@ -115,14 +115,7 @@ def plan_batch(
             "step@PROCESSING_STEPS planned_date:date input_seeds:int1"
             " moisture_before:opt-num0..100 purity_before:opt-num0..100"
             " equipment:opt120 operator:opt120 notes:opt",
-            step=step,
-            planned_date=planned_date,
-            input_seeds=input_seeds,
-            moisture_before=moisture_before,
-            purity_before=purity_before,
-            equipment=equipment,
-            operator=operator,
-            notes=notes,
+            locals(),
         ),
         "accession_id": accession_id,
         "lot_id": lot_id,
@@ -160,28 +153,13 @@ list_batches = make_lister(
 )
 
 
-def _transition(
-    store: Store,
-    batch_id: int,
-    target: str,
-    *,
-    action: str,
-    detail: str = "",
-    extra: dict[str, object] | None = None,
-) -> ProcessingBatch:
-    batch = get_batch(store, batch_id)
-    store.transition_record(
-        "processing_batches",
-        batch,
-        target,
-        declarations.PROCESSING_TRANSITIONS,
-        label="processing batch",
-        action=action,
-        entity="processing_batch",
-        detail=detail,
-        extra=extra,
-    )
-    return get_batch(store, batch_id)
+_transition = make_transition(
+    "processing_batches",
+    declarations.PROCESSING_TRANSITIONS,
+    "processing batch",
+    "processing_batch",
+    get_batch,
+)
 
 
 def start_batch(
@@ -220,9 +198,7 @@ def complete_batch(
     batch = get_batch(store, batch_id)
     measured = validation.field_values(
         "output_seeds:opt-int0 moisture_after:opt-num0..100 purity_after:opt-num0..100",
-        output_seeds=output_seeds,
-        moisture_after=moisture_after,
-        purity_after=purity_after,
+        locals(),
     )
     if output_seeds is not None and output_seeds > batch.input_seeds:
         raise ValidationError(

@@ -221,12 +221,8 @@ def create_grant(
         **validation.field_values(
             "title:text200 funder:text160 funder_reference:opt80"
             " award_cents:money currency@GRANT_CURRENCIES notes:opt",
-            title=title,
-            funder=funder,
-            funder_reference=funder_reference,
+            locals(),
             award_cents=award,
-            currency=currency,
-            notes=notes,
         ),
         "start_date": start.isoformat(),
         "end_date": end.isoformat(),
@@ -381,7 +377,7 @@ def add_report_deadline(
     if kind == "final" and due < grant.end_date:
         raise ValidationError(f"final report due {due} before grant end {grant.end_date}")
     values = {
-        **validation.field_values("kind@GRANT_REPORT_KINDS notes:opt300", kind=kind, notes=notes),
+        **validation.field_values("kind@GRANT_REPORT_KINDS notes:opt300", locals()),
         "grant_id": grant_id,
         "due_date": due.isoformat(),
         "status": "pending",

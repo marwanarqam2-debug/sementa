@@ -117,9 +117,7 @@ def record_health_test(
         # (any seed-borne fungus, bacterium, virus, or pest). Stored
         # as entered; summaries group case-insensitively so
         # "Fusarium" and "fusarium" are one organism, not two.
-        **validation.field_values(
-            "organism:text160 method@HEALTH_TEST_METHODS", organism=organism, method=method
-        ),
+        **validation.field_values("organism:text160 method@HEALTH_TEST_METHODS", locals()),
         "seeds_tested": tested,
         "infected_seeds": infected,
         "result": derive_result(infected, asserted),

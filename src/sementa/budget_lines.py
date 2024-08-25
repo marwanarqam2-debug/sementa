@@ -46,10 +46,8 @@ def add_budget_line(
     values = {
         **validation.field_values(
             "category@BUDGET_CATEGORIES label:opt120 allocated_cents:money notes:opt",
-            category=category,
-            label=label,
+            locals(),
             allocated_cents=allocated,
-            notes=notes,
         ),
         "grant_id": grant_id,
     }

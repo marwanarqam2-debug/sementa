@@ -95,10 +95,8 @@ def create_commitment(
     values = {
         **validation.field_values(
             "supplier:text160 description:opt300 amount_cents:money notes:opt",
-            supplier=supplier,
-            description=description,
+            locals(),
             amount_cents=amount,
-            notes=notes,
         ),
         "line_id": line_id,
         "committed_date": committed.isoformat(),
@@ -158,11 +156,8 @@ def record_expenditure(
     values = {
         **validation.field_values(
             "payee:text160 description:opt300 reference:opt120" " amount_cents:money notes:opt",
-            payee=payee,
-            description=description,
-            reference=reference,
+            locals(),
             amount_cents=amount,
-            notes=notes,
         ),
         "line_id": line_id,
         "commitment_id": commitment_id,

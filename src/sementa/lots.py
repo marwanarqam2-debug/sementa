@@ -93,11 +93,7 @@ def create_lot(
             "accession_id:int1 quantity_seeds:int0"
             " thousand_seed_weight_g:opt-num0.001..10000 moisture_percent:opt-num0..100"
             " container_type@CONTAINER_TYPES",
-            accession_id=accession_id,
-            quantity_seeds=quantity_seeds,
-            thousand_seed_weight_g=thousand_seed_weight_g,
-            moisture_percent=moisture_percent,
-            container_type=container_type,
+            locals(),
         ),
         "chamber_id": chamber_id,
         "parent_lot_id": None,

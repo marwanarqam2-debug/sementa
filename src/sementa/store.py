@@ -408,6 +408,7 @@ make_child_lister = _factories.make_child_lister
 make_code_getter = _factories.make_code_getter
 make_getter = _factories.make_getter
 make_lister = _factories.make_lister
+make_transition = _factories.make_transition
 transactional = _factories.transactional
 
 __all__ = [
@@ -418,6 +419,7 @@ __all__ = [
     "make_code_getter",
     "make_getter",
     "make_lister",
+    "make_transition",
     "transactional",
     "utc_now",
     "write_owner_only_text",

@@ -57,7 +57,7 @@ import datetime
 from sementa import accessions, declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord, record_from_row
-from sementa.store import Store, transactional
+from sementa.store import Store, make_transition, transactional
 from sementa.store_factories import make_child_lister, make_code_getter, make_getter, make_lister
 
 
@@ -198,13 +198,7 @@ def initiate_line(
         "explant@INVITRO_EXPLANTS medium@INVITRO_MEDIA initiated_date:date"
         " vessel_count:int1..10000 subculture_interval_days:int1..365"
         " operator:opt120 notes:opt",
-        explant=explant,
-        medium=medium,
-        initiated_date=initiated_date,
-        vessel_count=vessel_count,
-        subculture_interval_days=subculture_interval_days,
-        operator=operator,
-        notes=notes,
+        locals(),
     )
     line_id = store.create_coded_record(
         "culture_lines",
@@ -216,26 +210,14 @@ def initiate_line(
     return get_line(store, line_id)
 
 
-def _transition(
-    store: Store,
-    line: CultureLine,
-    target: str,
-    *,
-    detail: str = "",
-    extra: dict[str, object] | None = None,
-) -> CultureLine:
-    store.transition_record(
-        "culture_lines",
-        line,
-        target,
-        declarations.INVITRO_LINE_TRANSITIONS,
-        label="culture line",
-        action=f"invitro.{target}",
-        entity="culture_line",
-        detail=detail,
-        extra=extra,
-    )
-    return get_line(store, line.id)
+_transition = make_transition(
+    "culture_lines",
+    declarations.INVITRO_LINE_TRANSITIONS,
+    "culture line",
+    "culture_line",
+    get_line,
+    action="invitro.{target}",
+)
 
 
 @transactional
@@ -292,10 +274,7 @@ def record_subculture(
         )
     values = validation.field_values(
         "vessels_after:int0..100000 contaminated_vessels:int0..10000" " operator:opt120 notes:opt",
-        vessels_after=vessels_after,
-        contaminated_vessels=contaminated_vessels,
-        operator=operator,
-        notes=notes,
+        locals(),
     )
     contaminated = int(str(values["contaminated_vessels"]))
     if contaminated > line.vessel_count:
@@ -379,10 +358,7 @@ def start_acclimatisation(
         )
     values = validation.field_values(
         "started_date:date plantlets_moved:int1..100000 location:opt160 notes:opt",
-        started_date=started_date,
-        plantlets_moved=plantlets_moved,
-        location=location,
-        notes=notes,
+        locals(),
     )
     batch_id = store.create_coded_record(
         "acclimatisation_batches",

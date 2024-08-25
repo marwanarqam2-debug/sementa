@@ -41,7 +41,7 @@ from sementa.chambers import get_chamber
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import get_lot, require_live_lot
 from sementa.records import TimestampedRecord
-from sementa.store import Store, transactional
+from sementa.store import Store, make_transition, transactional
 from sementa.store_factories import make_child_lister, make_code_getter, make_getter, make_lister
 
 _LIVE = declarations.PACKAGING_LIVE_PACKET_STATUSES
@@ -207,12 +207,7 @@ def create_packet(
         "quantity_seeds:int1 container_type@PACKAGING_CONTAINER_TYPES"
         " seal_method@PACKAGING_SEAL_METHODS moisture_percent:opt-num0..30"
         " position_label:opt80 notes:opt",
-        quantity_seeds=quantity_seeds,
-        container_type=container_type,
-        seal_method=seal_method,
-        moisture_percent=moisture_percent,
-        position_label=position_label,
-        notes=notes,
+        locals(),
     )
     waiver = _moisture_gate(
         values["moisture_percent"] if isinstance(values["moisture_percent"], float) else None,
@@ -252,25 +247,23 @@ def create_packet(
     return get_packet(store, packet_id)
 
 
-def _move_packet(
-    store: Store,
-    packet: SeedPacket,
-    target: str,
-    action: str,
-    detail: str,
-    extra: dict[str, object] | None = None,
-) -> None:
-    """One packet lifecycle move with its audit action named."""
-    store.transition_record(
-        "seed_packets",
+_move_packet = make_transition(
+    "seed_packets",
+    declarations.PACKAGING_PACKET_TRANSITIONS,
+    "seed packet",
+    "seed_packet",
+)
+
+
+def _discard(store: Store, packet: SeedPacket, closed: str) -> None:
+    """Discard one packet with its closed reason, from either path."""
+    _move_packet(
+        store,
         packet,
-        target,
-        declarations.PACKAGING_PACKET_TRANSITIONS,
-        label="seed packet",
-        action=action,
-        entity="seed_packet",
-        detail=detail,
-        extra=extra or {},
+        "discarded",
+        action="packaging.discard",
+        detail=closed,
+        extra={"closed_reason": closed},
     )
 
 
@@ -292,9 +285,9 @@ def open_packet(
         store,
         packet,
         "opened",
-        "packaging.open",
-        f"opened {opened.isoformat()}" + (f": {note}" if note else ""),
-        {"opened_date": opened.isoformat()},
+        action="packaging.open",
+        detail=f"opened {opened.isoformat()}" + (f": {note}" if note else ""),
+        extra={"opened_date": opened.isoformat()},
     )
     return get_packet(store, packet_id)
 
@@ -345,10 +338,10 @@ def reseal_packet(
         store,
         packet,
         "resealed",
-        "packaging.reseal",
-        f"resealed {resealed.isoformat()} by {method}"
+        action="packaging.reseal",
+        detail=f"resealed {resealed.isoformat()} by {method}"
         + (f"; moisture waiver: {waiver}" if waiver and _over(moisture) else ""),
-        extra,
+        extra=extra,
     )
     return get_packet(store, packet_id)
 
@@ -362,8 +355,8 @@ def quarantine_packet(store: Store, packet_id: int, *, reason: str = "") -> Seed
         store,
         packet,
         "quarantined",
-        "packaging.quarantine",
-        note or "quarantined without a stated reason",
+        action="packaging.quarantine",
+        detail=note or "quarantined without a stated reason",
     )
     return get_packet(store, packet_id)
 
@@ -373,7 +366,7 @@ def discard_packet(store: Store, packet_id: int, *, reason: str) -> SeedPacket:
     """End a packet's life with the reason kept on the row."""
     packet = get_packet(store, packet_id)
     closed = validation.require_reason(reason)
-    _move_packet(store, packet, "discarded", "packaging.discard", closed, {"closed_reason": closed})
+    _discard(store, packet, closed)
     return get_packet(store, packet_id)
 
 
@@ -410,11 +403,7 @@ def record_inspection(
         "inspector:text80 seal_condition@PACKAGING_SEAL_CONDITIONS"
         " action@PACKAGING_INSPECTION_ACTIONS weight_grams:opt-num0.001..100000"
         " notes:opt",
-        inspector=inspector,
-        seal_condition=seal_condition,
-        action=action,
-        weight_grams=weight_grams,
-        notes=notes,
+        locals(),
     )
     if not isinstance(label_legible, bool):
         raise ValidationError("label_legible must be true or false")
@@ -433,9 +422,7 @@ def record_inspection(
     )
     bad_seal = seal_condition in ("compromised", "failed")
     if action == "discard":
-        _move_packet(
-            store, packet, "discarded", "packaging.discard", closed, {"closed_reason": closed}
-        )
+        _discard(store, packet, closed)
     elif (action == "quarantine" or (bad_seal and packet.seal_expected)) and (
         packet.status != "quarantined"
     ):
@@ -443,8 +430,8 @@ def record_inspection(
             store,
             packet,
             "quarantined",
-            "packaging.quarantine",
-            f"inspection {inspection_id}: seal {seal_condition}",
+            action="packaging.quarantine",
+            detail=f"inspection {inspection_id}: seal {seal_condition}",
         )
     return get_inspection(store, inspection_id)
 

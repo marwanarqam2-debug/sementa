@@ -18,7 +18,7 @@ import datetime
 from sementa import declarations, validation
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
-from sementa.store import Store, transactional
+from sementa.store import Store, make_transition, transactional
 from sementa.store_factories import make_child_lister, make_code_getter, make_getter, make_lister
 
 
@@ -191,14 +191,7 @@ def invite_node(
             "name:text160 country:opt-country endpoint_reference:opt300 contact_email:email"
             " trust_level@FEDERATION_TRUST_LEVELS scope@FEDERATION_SCOPES"
             " scope_detail:opt300 notes:opt",
-            name=name,
-            country=country,
-            endpoint_reference=endpoint_reference,
-            contact_email=contact_email,
-            trust_level=trust_level,
-            scope=scope,
-            scope_detail=scope_detail,
-            notes=notes,
+            locals(),
         ),
         "status": "invited",
         "partner_site_id": partner_site_id,
@@ -332,26 +325,14 @@ def prepare_package(
     return get_package(store, package_id)
 
 
-def _move(
-    store: Store,
-    package: SyncPackage,
-    target: str,
-    *,
-    detail: str = "",
-    extra: dict[str, object] | None = None,
-) -> SyncPackage:
-    store.transition_record(
-        "sync_packages",
-        package,
-        target,
-        declarations.SYNC_PACKAGE_TRANSITIONS,
-        label="package",
-        action=f"federation.{target}",
-        entity="sync_package",
-        detail=detail,
-        extra=extra,
-    )
-    return get_package(store, package.id)
+_move = make_transition(
+    "sync_packages",
+    declarations.SYNC_PACKAGE_TRANSITIONS,
+    "package",
+    "sync_package",
+    get_package,
+    action="federation.{target}",
+)
 
 
 @transactional

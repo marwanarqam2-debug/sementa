@@ -341,10 +341,7 @@ def record_shipment(
     values = {
         **validation.field_values(
             "carrier:opt120 tracking_reference:opt120 packages:int1 notes:opt",
-            carrier=carrier,
-            tracking_reference=tracking_reference,
-            packages=packages,
-            notes=notes,
+            locals(),
         ),
         "request_id": request_id,
         "status": "dispatched",

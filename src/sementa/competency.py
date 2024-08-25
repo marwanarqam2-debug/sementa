@@ -132,11 +132,7 @@ def grant_competency(
         **validation.field_values(
             "competency@COMPETENCIES level@COMPETENCY_LEVELS assessor:opt120"
             " evidence:opt500 notes:opt",
-            competency=competency,
-            level=level,
-            assessor=assessor,
-            evidence=evidence,
-            notes=notes,
+            locals(),
         ),
         "operator_id": operator_id,
         "status": "active",

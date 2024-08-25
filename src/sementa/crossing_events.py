@@ -147,7 +147,7 @@ def record_event(
         if seed_set_count is not None
         else None
     )
-    values = validation.field_values("operator:opt120 notes:opt", operator=operator, notes=notes)
+    values = validation.field_values("operator:opt120 notes:opt", locals())
     mother = _parent_by_label(store, block, mother_label, "mother")
     father = _parent_by_label(store, block, father_label, "father")
     _check_event_shape(checked, flowers, seed_set, mother, father)

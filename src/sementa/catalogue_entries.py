@@ -52,9 +52,7 @@ def _entry_values(
     values: dict[str, object] = {
         **validation.field_values(
             "display_name:opt160 public_note:opt500 notes:opt",
-            display_name=display_name,
-            public_note=public_note,
-            notes=notes,
+            locals(),
         ),
         "decision": checked,
         "exclusion_reason": reason,

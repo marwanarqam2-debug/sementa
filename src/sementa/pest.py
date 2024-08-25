@@ -173,10 +173,7 @@ def install_trap(
         )
     values = validation.field_values(
         "trap_type@PEST_TRAP_TYPES target_pest:text160 position_label:text160 notes:opt",
-        trap_type=trap_type,
-        target_pest=target_pest,
-        position_label=position_label,
-        notes=notes,
+        locals(),
     )
     row = {
         **values,
@@ -267,11 +264,7 @@ def record_check(
     values = validation.field_values(
         "checker:text120 catch_count:int0 species_identified:opt160"
         " action@PEST_CHECK_ACTIONS notes:opt",
-        checker=checker,
-        catch_count=catch_count,
-        species_identified=species_identified,
-        action=action,
-        notes=notes,
+        locals(),
     )
     lure = validation.optional_date("lure_expires_date", lure_expires_date)
     if values["action"] == "replace_lure":
@@ -339,9 +332,7 @@ def plan_treatment(
     planned = validation.parse_date("planned_date", planned_date)
     values = validation.field_values(
         "target_pest:text160 reason:reason notes:opt",
-        target_pest=target_pest,
-        reason=reason,
-        notes=notes,
+        locals(),
     )
     row = {
         **values,

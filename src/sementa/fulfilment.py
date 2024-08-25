@@ -296,9 +296,7 @@ def create_backorder(
         )
     values = validation.field_values(
         "quantity_wanted:int1 priority@FULFILMENT_PRIORITIES notes:opt",
-        quantity_wanted=quantity_wanted,
-        priority=priority,
-        notes=notes,
+        locals(),
     )
     backorder_id = store.create_coded_record(
         "backorders",

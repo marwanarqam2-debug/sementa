@@ -53,11 +53,7 @@ def log_conflict(
     values = validation.field_values(
         "entity@SYNC_ENTITY_KINDS record_key:text120 local_summary:text300"
         " remote_summary:text300 notes:opt",
-        entity=entity,
-        record_key=record_key,
-        local_summary=local_summary,
-        remote_summary=remote_summary,
-        notes=notes,
+        locals(),
     )
     if (
         store.fetch_one(

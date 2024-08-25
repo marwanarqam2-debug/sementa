@@ -104,10 +104,7 @@ def plan_audit(
     values = {
         **validation.field_values(
             "chamber_id:opt-int1 planned_date:date auditor:text120 notes:opt",
-            chamber_id=chamber_id,
-            planned_date=planned_date,
-            auditor=auditor,
-            notes=notes,
+            locals(),
         ),
         "status": "planned",
         "started_date": None,

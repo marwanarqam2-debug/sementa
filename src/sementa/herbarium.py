@@ -139,14 +139,7 @@ def register_voucher(
             "collector:opt120 collection_number:opt80 country:opt-country"
             " locality:opt200 herbarium_code:opt20 sheet_count:int1..100"
             " type_status@VOUCHER_TYPE_STATUSES notes:opt",
-            collector=collector,
-            collection_number=collection_number,
-            country=country,
-            locality=locality,
-            herbarium_code=herbarium_code,
-            sheet_count=sheet_count,
-            type_status=type_status,
-            notes=notes,
+            locals(),
         ),
         "accession_id": accession_id,
         "collected_date": collected.isoformat() if collected else None,
@@ -265,12 +258,7 @@ def record_determination(
         **validation.field_values(
             "determined_by:text120 genus:latin species:epithet authority:opt80"
             " confidence@DETERMINATION_CONFIDENCES notes:opt",
-            determined_by=determined_by,
-            genus=genus,
-            species=species,
-            authority=authority,
-            confidence=confidence,
-            notes=notes,
+            locals(),
         ),
         "voucher_id": voucher_id,
         "determination_date": determined.isoformat(),
@@ -380,10 +368,7 @@ def lend_voucher(
         **validation.field_values(
             "borrower_institution:text160 borrower_name:opt120"
             " purpose@VOUCHER_LOAN_PURPOSES notes:opt",
-            borrower_institution=borrower_institution,
-            borrower_name=borrower_name,
-            purpose=purpose,
-            notes=notes,
+            locals(),
         ),
         "voucher_id": voucher_id,
         "loan_date": lent.isoformat(),

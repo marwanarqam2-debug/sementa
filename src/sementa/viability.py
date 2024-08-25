@@ -94,9 +94,7 @@ def sample_record_values(
     this base by the recording module.
     """
     return {
-        **validation.field_values(
-            "lot_id:int1 analyst:text120 notes:opt", lot_id=lot_id, analyst=analyst, notes=notes
-        ),
+        **validation.field_values("lot_id:int1 analyst:text120 notes:opt", locals()),
         "test_date": test_date.isoformat(),
     }
 
@@ -126,10 +124,7 @@ def record_test(
         dict[str, int],
         validation.field_values(
             "normal_seedlings:int0 abnormal_seedlings:int0 dormant_seeds:int0 dead_seeds:int0",
-            normal_seedlings=normal_seedlings,
-            abnormal_seedlings=abnormal_seedlings,
-            dormant_seeds=dormant_seeds,
-            dead_seeds=dead_seeds,
+            locals(),
         ),
     )
     if sum(counts.values()) > tested:
@@ -140,9 +135,7 @@ def record_test(
         **sample_record_values(lot_id, tested_on, analyst, notes),
         **validation.field_values(
             "method@TEST_METHODS purpose@TEST_PURPOSES replicates:int1..16",
-            method=method,
-            purpose=purpose,
-            replicates=replicates,
+            locals(),
         ),
         "seeds_tested": tested,
         **counts,

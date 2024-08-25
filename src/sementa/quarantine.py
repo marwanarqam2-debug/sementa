@@ -77,11 +77,7 @@ def open_case(
         **validation.field_values(
             "accession_id:int1 reason@QUARANTINE_REASONS organism:opt160"
             " inspector:text120 notes:opt",
-            accession_id=accession_id,
-            reason=reason,
-            organism=organism,
-            inspector=inspector,
-            notes=notes,
+            locals(),
         ),
         "lot_id": lot_id,
         "status": "open",
@@ -148,10 +144,7 @@ def record_inspection(
     values = {
         **validation.field_values(
             "inspector:text120 method@INSPECTION_METHODS result@INSPECTION_RESULTS findings:opt",
-            inspector=inspector,
-            method=method,
-            result=result,
-            findings=findings,
+            locals(),
         ),
         "case_id": case_id,
         "inspection_date": inspected.isoformat(),
@@ -185,10 +178,7 @@ def record_treatment(
         **validation.field_values(
             "treatment_type@TREATMENT_TYPES details:text500 applied_by:text120"
             " withholding_days:int0..3650",
-            treatment_type=treatment_type,
-            details=details,
-            applied_by=applied_by,
-            withholding_days=withholding_days,
+            locals(),
         ),
         "case_id": case_id,
         "treatment_date": treated.isoformat(),

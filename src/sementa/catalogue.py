@@ -173,14 +173,7 @@ def create_edition(
         "title:text200 version_label:text40 audience@CATALOGUE_AUDIENCES"
         " licence@CATALOGUE_LICENCES embargo_until:opt-date editor:opt120"
         " introduction:opt2000 notes:opt",
-        title=title,
-        version_label=version_label,
-        audience=audience,
-        licence=licence,
-        embargo_until=embargo_until,
-        editor=editor,
-        introduction=introduction,
-        notes=notes,
+        locals(),
     )
     _check_licence(str(values["audience"]), str(values["licence"]))
     if supersedes_id is not None:
@@ -256,7 +249,7 @@ def revise_edition(
     ):
         if given[name] is not None:
             token = f"{name}{spec}" if spec.startswith("@") else f"{name}:{spec}"
-            updates[name] = validation.field_values(token, **{name: given[name]})[name]
+            updates[name] = validation.field_values(token, {name: given[name]})[name]
     if embargo_until is not None:
         updates["embargo_until"] = validation.parse_date("embargo_until", embargo_until).isoformat()
     elif clear_embargo:
@@ -476,10 +469,7 @@ def record_release(
         **validation.field_values(
             "format@CATALOGUE_RELEASE_FORMATS channel@CATALOGUE_RELEASE_CHANNELS"
             " released_by:opt120 notes:opt",
-            format=format,
-            channel=channel,
-            released_by=released_by,
-            notes=notes,
+            locals(),
         ),
         "edition_id": edition_id,
         "released_date": released.isoformat(),

@@ -59,12 +59,7 @@ def register_equipment(
         **validation.field_values(
             "name:text160 kind@EQUIPMENT_KINDS location:opt160"
             " acquired_date:opt-date calibration_interval_days:int1..3650 notes:opt",
-            name=name,
-            kind=kind,
-            location=location,
-            acquired_date=acquired_date,
-            calibration_interval_days=calibration_interval_days,
-            notes=notes,
+            locals(),
         ),
         "chamber_id": chamber_id,
         "status": "active",
@@ -132,10 +127,7 @@ def record_calibration(
     calibrated = validation.parse_past_date("calibrated_date", calibrated_date, today)
     values = validation.field_values(
         "result@CALIBRATION_RESULTS performed_by:opt120" " certificate_reference:opt120 notes:opt",
-        result=result,
-        performed_by=performed_by,
-        certificate_reference=certificate_reference,
-        notes=notes,
+        locals(),
     )
     equipment = get_equipment(store, equipment_id)
     if equipment.status == "retired":
