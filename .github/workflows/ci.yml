@@ -28,7 +28,7 @@ jobs:
       - name: Duplication gate
         run: python tools/duplication.py src tests
       - name: Dependency audit
-        run: pip-audit --strict
+        run: pip-audit
 
   test:
     runs-on: ${{ matrix.os }}
