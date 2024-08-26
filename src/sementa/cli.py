@@ -36,6 +36,7 @@ from sementa import (
     cli_glasshouse,
     cli_health,
     cli_herbarium,
+    cli_imaging,
     cli_interchange,
     cli_inventory,
     cli_invitro,
@@ -135,6 +136,7 @@ GROUPS = (
     cli_pest.GROUP,
     cli_treatment.GROUP,
     cli_glasshouse.GROUP,
+    cli_imaging.GROUP,
 )
 
 HANDLERS: dict[str, Handler] = {
