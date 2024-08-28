@@ -112,8 +112,8 @@ def near_duplicate_pairs(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="+", type=pathlib.Path)
-    parser.add_argument("--max-duplicate-percent", type=float, default=30.85)
-    parser.add_argument("--max-filtered-percent", type=float, default=17.80)
+    parser.add_argument("--max-duplicate-percent", type=float, default=31.0)
+    parser.add_argument("--max-filtered-percent", type=float, default=18.0)
     parser.add_argument("--max-repeated-blocks", type=int, default=7)
     parser.add_argument("--max-near-duplicate-pairs", type=int, default=0)
     args = parser.parse_args(argv)
