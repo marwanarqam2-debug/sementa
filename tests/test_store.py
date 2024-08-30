@@ -1,6 +1,7 @@
 import os
 import pathlib
 import stat
+import sys
 
 import pytest
 
@@ -21,6 +22,11 @@ def insert_donor(store: Store, code: str = "DNR-1") -> int:
     )
 
 
+@pytest.mark.xfail(
+    sys.platform == "win32",
+    reason="POSIX file permissions not enforced on Windows",
+    strict=False,
+)
 def test_fresh_database_is_migrated_and_owner_only(tmp_path: pathlib.Path) -> None:
     path = tmp_path / "c.db"
     with Store(path, actor="curator") as store:
@@ -106,6 +112,11 @@ def test_unopenable_path_is_store_error(tmp_path: pathlib.Path) -> None:
     assert os.path.exists(tmp_path)
 
 
+@pytest.mark.xfail(
+    sys.platform == "win32",
+    reason="POSIX file permissions not enforced on Windows",
+    strict=False,
+)
 def test_preexisting_loose_database_is_tightened(tmp_path: pathlib.Path) -> None:
     path = tmp_path / "loose.db"
     with Store(path, actor="curator"):
@@ -116,6 +127,11 @@ def test_preexisting_loose_database_is_tightened(tmp_path: pathlib.Path) -> None
     assert stat.S_IMODE(path.stat().st_mode) == 0o600
 
 
+@pytest.mark.xfail(
+    sys.platform == "win32",
+    reason="POSIX file permissions not enforced on Windows",
+    strict=False,
+)
 def test_owner_only_file_helpers(tmp_path: pathlib.Path) -> None:
     from sementa.store import create_owner_only_file, write_owner_only_text
 

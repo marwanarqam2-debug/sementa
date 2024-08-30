@@ -1,5 +1,6 @@
 import json
 import pathlib
+import sys
 
 import pytest
 
@@ -110,6 +111,11 @@ def test_mission_and_lot_operations(db: str, capsys: pytest.CaptureFixture[str])
     assert "lot.split" in capsys.readouterr().out
 
 
+@pytest.mark.xfail(
+    sys.platform == "win32",
+    reason="POSIX file permissions not enforced on Windows",
+    strict=False,
+)
 def test_export_import_backup_restore(
     db: str, tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

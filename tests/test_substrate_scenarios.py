@@ -1,7 +1,8 @@
 """Substrate scenarios, seasonal readiness, and recipe/lot briefings."""
 
-import pytest
 import datetime
+
+import pytest
 
 from sementa import substrate, substrate_scenarios
 from sementa.store import Store

@@ -1,6 +1,7 @@
 """Climate guidance suites split from history."""
 
 import pytest
+
 from conftest import TODAY
 from sementa import climate, climate_analysis, climate_scoring, site_environment
 from sementa.store import Store

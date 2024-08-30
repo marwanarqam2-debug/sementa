@@ -1,6 +1,7 @@
 import datetime
 import pathlib
 import stat
+import sys
 
 import pytest
 
@@ -80,6 +81,11 @@ def test_import_refuses_unknown_and_missing_columns(store: Store) -> None:
         import_accessions_csv(store, "")
 
 
+@pytest.mark.xfail(
+    sys.platform == "win32",
+    reason="POSIX file permissions not enforced on Windows",
+    strict=False,
+)
 def test_backup_and_restore(store: Store, taxon_id: int, tmp_path: pathlib.Path) -> None:
     backup = backup_database(store, tmp_path / "backup.db")
     assert stat.S_IMODE(backup.stat().st_mode) == 0o600

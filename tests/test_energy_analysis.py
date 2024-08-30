@@ -1,6 +1,7 @@
 """Energy analysis: clock horizon, outage pace, causes, zones, fuel."""
 
 import pytest
+
 from sementa import energy, energy_analysis
 from sementa.store import Store
 from test_energy import make_generator, make_grid, make_solar, make_ups

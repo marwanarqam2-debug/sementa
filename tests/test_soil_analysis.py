@@ -1,7 +1,8 @@
 """Soil analysis: horizons, distributions, profiles, and outcomes."""
 
-import pytest
 import datetime
+
+import pytest
 
 import test_soil as _base
 from sementa import soil, soil_analysis

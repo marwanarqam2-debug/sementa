@@ -1,7 +1,8 @@
 """Substrate analysis: horizon, cover, mix, outcomes, waste."""
 
-import pytest
 import datetime
+
+import pytest
 
 import test_substrate as _base
 from sementa import substrate, substrate_analysis
