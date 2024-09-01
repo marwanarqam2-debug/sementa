@@ -211,7 +211,7 @@ def set_node_status(store: Store, node_id: int, *, status: str, reason: str = ""
         "sync_packages", "node_id = ? AND status IN ('prepared', 'sent')", (node_id,)
     ):
         raise RuleRefusedError(
-            f"node {node.code} has package(s) in flight;" " settle them before retiring it"
+            f"node {node.code} has package(s) in flight; settle them before retiring it"
         )
     store.transition_record(
         "federation_nodes",
@@ -269,8 +269,7 @@ def prepare_package(
     outside = sorted(set(declared) - set(declarations.FEDERATION_SCOPE_ENTITIES[node.scope]))
     if outside:
         raise RuleRefusedError(
-            f"package carries {', '.join(outside)} outside node"
-            f" {node.code}'s {node.scope} scope"
+            f"package carries {', '.join(outside)} outside node {node.code}'s {node.scope} scope"
         )
     version = (
         store.schema_version
@@ -381,7 +380,7 @@ def close_package(store: Store, package_id: int, *, outcome: str, reason: str) -
     package = get_package(store, package_id)
     if target == "rejected" and (package.direction, package.status) == ("outbound", "prepared"):
         raise RuleRefusedError(
-            f"outbound package {package.code} has not been sent;" " fail it instead of rejecting it"
+            f"outbound package {package.code} has not been sent; fail it instead of rejecting it"
         )
     checked_reason = validation.require_reason(reason)
     return _move(

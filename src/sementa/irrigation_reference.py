@@ -363,7 +363,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "nothing the register can swear to, so they add nothing.",
     ),
     (
-        "The band was retuned, but old readings still flag against the " "old target. Bug?",
+        "The band was retuned, but old readings still flag against the old target. Bug?",
         "Deliberate. Each reading snapshots the band at reading time, "
         "so retuning never rewrites history. Take a fresh reading under "
         "the new band to move the zone's standing flag.",
@@ -426,7 +426,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "dip alone loses it without explanation.",
     ),
     (
-        "Water use shows planned litres and the tank shows promised " "litres. Same thing?",
+        "Water use shows planned litres and the tank shows promised litres. Same thing?",
         "No. Water-use planned litres sum the promises of completed "
         "runs only, for variance against actuals, while promised litres "
         "on a tank summary sum planned volume over open runs still "

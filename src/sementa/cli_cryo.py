@@ -47,7 +47,7 @@ _CRYO_COMMANDS = (
     (
         "material-preparation",
         "preparation cost per material, initial vials and propagules",
-        "--preparation-cents-per-initial-vial:int" " --preparation-cents-per-propagule:int",
+        "--preparation-cents-per-initial-vial:int --preparation-cents-per-propagule:int",
     ),
     (
         "viability-cost",
@@ -67,8 +67,7 @@ _CRYO_COMMANDS = (
     (
         "closure-writeoffs",
         "thawed, discarded, and lost units priced to replace",
-        "--closure-replacement-cents-per-stranded-vial:int"
-        " --closure-handling-cents-per-unit:int",
+        "--closure-replacement-cents-per-stranded-vial:int --closure-handling-cents-per-unit:int",
     ),
 )
 

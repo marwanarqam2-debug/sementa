@@ -269,8 +269,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "equal waste litres.",
     ),
     "mixing": (
-        "Preview the mix first: every short ingredient names itself "
-        "before a single lot is opened.",
+        "Preview the mix first: every short ingredient names itself before a single lot is opened.",
         "Mix only from an active recipe, at a volume the usable stock "
         "truly covers; shortfalls refuse the whole batch.",
         "Trust expiry-first drawing: oldest usable lots are spent "

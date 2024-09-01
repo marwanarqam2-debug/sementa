@@ -430,7 +430,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "the starter, not the set.",
     ),
     (
-        "The generator starts every month but has never carried the " "vault. Are we covered?",
+        "The generator starts every month but has never carried the vault. Are we covered?",
         "No. Starting proves cranking and fuel delivery at no load. "
         "Carrying compressors proves governor response, voltage "
         "regulation, cooling, and transfer switching together, which is "

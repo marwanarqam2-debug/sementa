@@ -371,8 +371,7 @@ def test_supersede_hardening_under_way_batch_elsewhere(store: Store) -> None:
     world = World(store).harden(finish=False)
     poke(
         store,
-        "UPDATE nursery_batches SET status = 'quarantined', status_reason = 'doubt'"
-        " WHERE id = ?",
+        "UPDATE nursery_batches SET status = 'quarantined', status_reason = 'doubt' WHERE id = ?",
         world.batch_id,
     )
     superseded = n.supersede_hardening(store, world.hardening_id, reason="dates misrecorded")
@@ -388,8 +387,7 @@ def test_resume_stages_earned_or_refused(store: Store) -> None:
     planned = World(store).activate().plan()
     poke(
         store,
-        "UPDATE nursery_batches SET status = 'quarantined', status_reason = 'doubt'"
-        " WHERE id = ?",
+        "UPDATE nursery_batches SET status = 'quarantined', status_reason = 'doubt' WHERE id = ?",
         planned.batch_id,
     )
     with pytest.raises(RuleRefusedError, match="never sown"):

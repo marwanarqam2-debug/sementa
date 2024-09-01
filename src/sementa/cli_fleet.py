@@ -58,7 +58,7 @@ _FLEET_COMMANDS = (
     (
         "driver-list",
         "list fleet drivers",
-        "--status@FLEET_DRIVER_STATUSES" " --licence-category@FLEET_LICENCE_CATEGORIES ...page",
+        "--status@FLEET_DRIVER_STATUSES --licence-category@FLEET_LICENCE_CATEGORIES ...page",
     ),
     ("driver-show", "one fleet driver by id", "driver_id:int"),
     ("driver-suspend", "suspend a driver, reason kept", "driver_id:int --reason!"),
@@ -131,7 +131,7 @@ _FLEET_COMMANDS = (
     (
         "job-complete",
         "close a job; a service resets the clocks",
-        "job_id:int --completed-odometer-km!:int --completed-date" " --cost ...notes",
+        "job_id:int --completed-odometer-km!:int --completed-date --cost ...notes",
     ),
     ("job-cancel", "cancel a job, reason kept", "job_id:int --reason!"),
     (
@@ -145,8 +145,7 @@ _FLEET_COMMANDS = (
     (
         "inspection-list",
         "list inspections",
-        "--vehicle-id:int --kind@FLEET_INSPECTION_KINDS"
-        " --result@FLEET_INSPECTION_RESULTS ...page",
+        "--vehicle-id:int --kind@FLEET_INSPECTION_KINDS --result@FLEET_INSPECTION_RESULTS ...page",
     ),
     ("census", "vehicles by kind and status"),
     ("licence-expiry", "licences expiring or expired (exit 1 if any)", "--within-days=60:int"),

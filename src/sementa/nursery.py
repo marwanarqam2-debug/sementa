@@ -325,7 +325,7 @@ _ENTITY_SPECS: dict[str, _EntitySpec] = {
         "germination count",
         NurseryCount,
         "count_date, code, id",
-        "status@NURSERY_COUNT_STATUSES verdict@NURSERY_VERDICTS" " batch_id counted_by",
+        "status@NURSERY_COUNT_STATUSES verdict@NURSERY_VERDICTS batch_id counted_by",
     ),
     "transplant": (
         "nursery_transplants",
@@ -340,15 +340,14 @@ _ENTITY_SPECS: dict[str, _EntitySpec] = {
         "nursery hardening",
         NurseryHardening,
         "started_date, code, id",
-        "status@NURSERY_HARDENING_STATUSES batch_id" " regime@NURSERY_HARDENING_REGIMES",
+        "status@NURSERY_HARDENING_STATUSES batch_id regime@NURSERY_HARDENING_REGIMES",
     ),
     "dispatch": (
         "nursery_dispatches",
         "nursery dispatch",
         NurseryDispatch,
         "decision_date, code, id",
-        "status@NURSERY_DISPATCH_STATUSES"
-        " decision@NURSERY_DISPATCH_DECISIONS batch_id decided_by",
+        "status@NURSERY_DISPATCH_STATUSES decision@NURSERY_DISPATCH_DECISIONS batch_id decided_by",
     ),
 }
 
@@ -688,9 +687,7 @@ def count_failures(
     """
     failures: list[str] = []
     if emergence_percent < min_emergence_percent:
-        failures.append(
-            f"emergence {emergence_percent:g}% below floor" f" {min_emergence_percent:g}%"
-        )
+        failures.append(f"emergence {emergence_percent:g}% below floor {min_emergence_percent:g}%")
     if abnormal_percent > max_abnormal_percent:
         failures.append(
             f"abnormal seedlings {abnormal_percent:g}% of checked cells"
@@ -711,8 +708,7 @@ def pricking_blockers(store: Store, batch_id: int) -> list[str]:
     tray_batch = get_batch(store, batch_id)
     if tray_batch.status != "sown":
         return [
-            f"batch {tray_batch.code} is {tray_batch.status};"
-            " pricking out belongs on a sown batch"
+            f"batch {tray_batch.code} is {tray_batch.status}; pricking out belongs on a sown batch"
         ]
     return _evidence_blockers(store, tray_batch)
 
@@ -794,8 +790,7 @@ def hardening_blockers(store: Store, batch_id: int) -> list[str]:
     hardening_protocol = get_protocol(store, tray_batch.protocol_id)
     if tray_batch.status not in ("pricking", "hardening"):
         return [
-            f"batch {tray_batch.code} is {tray_batch.status};"
-            " hardening belongs after pricking out"
+            f"batch {tray_batch.code} is {tray_batch.status}; hardening belongs after pricking out"
         ]
     totals = transplant_totals(store, batch_id)
     hardening_holds: list[str] = []
@@ -818,7 +813,7 @@ def hardening_blockers(store: Store, batch_id: int) -> list[str]:
         hardening_holds.append("a hardening record is already under way on this batch")
     if any(row.completed for row in live_hardening):
         hardening_holds.append(
-            "hardening already completed on this batch;" " supersede it before hardening again"
+            "hardening already completed on this batch; supersede it before hardening again"
         )
     return hardening_holds
 
@@ -1372,7 +1367,7 @@ def resume_batch(store: Store, batch_id: int, *, reason: str, return_to: str) ->
             )
     if stage == "ready" and completed_hardening(store, batch_id) is None:
         resume_batch_holds.append(
-            "no completed hardening on record; resuming into ready" " would skip the hardening days"
+            "no completed hardening on record; resuming into ready would skip the hardening days"
         )
     if stage == "sown" and tray_batch.sown_date is None:
         resume_batch_holds.append("batch was never sown; resuming into sown invents a sowing")
@@ -1523,15 +1518,14 @@ def verify_count(
     verifier = validation.require_text("verified_by", verified_by, max_length=80)
     if verifier == count.counted_by:
         _turn_away(
-            f"count {count.code} was counted by {count.counted_by};"
-            " verification is a second person"
+            f"count {count.code} was counted by {count.counted_by}; verification is a second person"
         )
     verified = validation.optional_past_date(
         "verified_date", verified_date, validation.resolve_today(today)
     )
     if verified < count.count_date:
         raise ValidationError(
-            f"verified_date {verified} predates count {count.code}" f" on {count.count_date}"
+            f"verified_date {verified} predates count {count.code} on {count.count_date}"
         )
     return _move(
         "count",
@@ -1952,7 +1946,7 @@ def finish_hardening(
         record,
         "completed",
         action="nursery.hardening_completed",
-        detail=(f"days={days} out={going_out} retention={retention:g}%" f" checked_by={checker}"),
+        detail=(f"days={days} out={going_out} retention={retention:g}% checked_by={checker}"),
         extra={
             "finished_date": finished.isoformat(),
             "checked_by": checker,
@@ -2032,8 +2026,7 @@ def record_dispatch(
     checker = validation.require_text("checked_by", checked_by, max_length=80)
     if checker == decider:
         _turn_away(
-            f"dispatch on {tray_batch.code} was decided by {decider};"
-            " checking is a second person"
+            f"dispatch on {tray_batch.code} was decided by {decider}; checking is a second person"
         )
     if checker == tray_batch.grower:
         _turn_away(

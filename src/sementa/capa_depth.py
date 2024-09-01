@@ -43,7 +43,7 @@ frequently_asked = capa_guidance.frequently_asked
 def _backlog_reading(unverified: int, overdue: int, critical: int, slipped: int) -> str:
     """The one-sentence version of the corrective-action position."""
     if unverified == 0 and slipped == 0:
-        return "no corrective actions outstanding and no audit slipped; the " "programme is current"
+        return "no corrective actions outstanding and no audit slipped; the programme is current"
     if critical:
         return (
             f"{critical} critical finding(s) stand unverified; escalate those owners"

@@ -358,7 +358,7 @@ def _closing_date(
     closed = validation.optional_past_date(field, value, today)
     if colony.installed_date is not None and closed < colony.installed_date:
         raise ValidationError(
-            f"{field} {closed} predates colony {colony.code}" f" installed {colony.installed_date}"
+            f"{field} {closed} predates colony {colony.code} installed {colony.installed_date}"
         )
     return closed
 

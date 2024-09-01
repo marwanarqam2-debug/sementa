@@ -113,11 +113,11 @@ def worked_scenarios(store: Store) -> nursery.Row:
     pooled_blockers = []
     if pooled_emergence < _MIN_EMERGENCE:
         pooled_blockers.append(
-            f"pooled emergence {pooled_emergence:g}% below the" f" {_MIN_EMERGENCE:g}% floor"
+            f"pooled emergence {pooled_emergence:g}% below the {_MIN_EMERGENCE:g}% floor"
         )
     failed_blockers = [
         *_count_failures(emergence=40.0),
-        "1 verified count(s) failed the emergence standard;" " a failed count is not averaged away",
+        "1 verified count(s) failed the emergence standard; a failed count is not averaged away",
     ]
     coverage = round(100.0 * 300 / (_CELLS_PER_TRAY * 10), 2)
     coverage_blockers = []
@@ -130,7 +130,7 @@ def worked_scenarios(store: Store) -> nursery.Row:
     survival_blockers = []
     if survival < _MIN_SURVIVAL:
         survival_blockers.append(
-            f"pooled transplant survival {survival:g}% below the" f" {_MIN_SURVIVAL:g}% floor"
+            f"pooled transplant survival {survival:g}% below the {_MIN_SURVIVAL:g}% floor"
         )
     if declarations.NURSERY_DEFAULT_SURVIVAL_CHECK_DAYS > 2:
         survival_blockers.append(
@@ -147,7 +147,7 @@ def worked_scenarios(store: Store) -> nursery.Row:
     retention = round(100.0 * 150 / 190, 2)
     if retention < _MIN_SURVIVAL:
         hardening_blockers.append(
-            f"hardening retention {retention:g}% below the" f" {_MIN_SURVIVAL:g}% floor"
+            f"hardening retention {retention:g}% below the {_MIN_SURVIVAL:g}% floor"
         )
     second_person = [
         "count was counted by lee; verification is a second person",
@@ -182,7 +182,7 @@ def worked_scenarios(store: Store) -> nursery.Row:
         ),
         (
             "Tray kind, cells, and seeds per cell must agree",
-            "A plug tray stated at 12 cells, and a root trainer" " sown at five seeds per cell.",
+            "A plug tray stated at 12 cells, and a root trainer sown at five seeds per cell.",
             "activation requires geometry inside the tray kind's bands",
             "refused" if geometry_blockers else "allowed",
             "Refused on both counts. Twelve cells is a cell pack"
@@ -220,8 +220,7 @@ def worked_scenarios(store: Store) -> nursery.Row:
         ),
         (
             "Pooled emergence judges the batch, not the best count",
-            "Two verified counts of 100 cells: 95 emerged at the"
-            " bench start, 40 at the bench end.",
+            "Two verified counts of 100 cells: 95 emerged at the bench start, 40 at the bench end.",
             "pooled emergence over seed in checked cells clears the floor",
             "refused" if pooled_blockers else "allowed",
             f"Refused. Pooled emergence is {pooled_emergence:g}%,"
@@ -270,7 +269,7 @@ def worked_scenarios(store: Store) -> nursery.Row:
         ),
         (
             "Hardening is days and retention, not intentions",
-            "Seedlings hardened four days against a seven-day" " minimum, 150 out of 190 in.",
+            "Seedlings hardened four days against a seven-day minimum, 150 out of 190 in.",
             "minimum hardening days run, retention over the floor",
             "refused" if hardening_blockers else "allowed",
             "Refused. Four days is a weekend outdoors, not"

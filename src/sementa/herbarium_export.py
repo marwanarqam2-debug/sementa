@@ -190,7 +190,7 @@ def specimen_label(store: Store, voucher_id: int) -> str:
         name = determination.binomial
         lines.append(f"{qualifier} {name}".strip())
         lines.append(
-            f"det. {determination.determined_by} " f"{determination.determination_date.isoformat()}"
+            f"det. {determination.determined_by} {determination.determination_date.isoformat()}"
         )
     else:
         lines.append(taxon.binomial)
@@ -326,9 +326,7 @@ def dwca_eml_xml(
     abstract_block = ""
     if checked_abstract:
         abstract_block = (
-            "    <abstract>\n"
-            f"      <para>{escape(checked_abstract)}</para>\n"
-            "    </abstract>\n"
+            f"    <abstract>\n      <para>{escape(checked_abstract)}</para>\n    </abstract>\n"
         )
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'

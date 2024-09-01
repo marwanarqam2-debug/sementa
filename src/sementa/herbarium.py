@@ -158,7 +158,7 @@ def mount_voucher(store: Store, voucher_id: int) -> HerbariumVoucher:
     voucher = get_voucher(store, voucher_id)
     if voucher.status != "unmounted":
         raise RuleRefusedError(
-            f"voucher {voucher.code} is {voucher.status}; only an unmounted" " sheet can be mounted"
+            f"voucher {voucher.code} is {voucher.status}; only an unmounted sheet can be mounted"
         )
     store.status_update(
         "herbarium_vouchers", "mounted", voucher_id, "herbarium.mount", "herbarium_voucher"
@@ -182,7 +182,7 @@ def mark_voucher_condition(
     voucher = get_voucher(store, voucher_id)
     if voucher.status == "on_loan":
         raise RuleRefusedError(
-            f"voucher {voucher.code} is on loan; settle its condition" " through the loan return"
+            f"voucher {voucher.code} is on loan; settle its condition through the loan return"
         )
     if voucher.status == checked:
         raise RuleRefusedError(f"voucher {voucher.code} is already {checked}")
@@ -356,7 +356,7 @@ def lend_voucher(
         )
     if voucher.status != "mounted":
         raise RuleRefusedError(
-            f"voucher {voucher.code} is {voucher.status}; only a mounted" " sheet can be lent"
+            f"voucher {voucher.code} is {voucher.status}; only a mounted sheet can be lent"
         )
     lent = validation.parse_past_date("loan_date", loan_date, today)
     due = validation.parse_date("due_date", due_date)

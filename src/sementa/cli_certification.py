@@ -42,7 +42,7 @@ _CERTIFICATION_COMMANDS = (
     (
         "scheme-list",
         "list certification schemes",
-        "--status@CERT_SCHEME_STATUSES --crop-group@CERT_CROP_GROUPS" " --authority ...page",
+        "--status@CERT_SCHEME_STATUSES --crop-group@CERT_CROP_GROUPS --authority ...page",
     ),
     (
         "standard-list",
@@ -196,7 +196,7 @@ _CERTIFICATION_COMMANDS = (
     (
         "appeal-lodge",
         "lodge an appeal inside its window; labels freeze",
-        "--code! --decision-id!:int --appellant! --grounds!" " --lodged-date ...notes",
+        "--code! --decision-id!:int --appellant! --grounds! --lodged-date ...notes",
     ),
     (
         "appeal-list",

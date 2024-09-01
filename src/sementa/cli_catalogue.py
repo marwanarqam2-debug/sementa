@@ -164,7 +164,7 @@ _CATALOGUE_HANDLERS: dict[str, cli.Handler] = {
     "show": cli.answer(catalogue.edition_summary, by="edition_id"),
     "revise": cli.record(
         catalogue.revise_edition,
-        "title version_label licence embargo_until clear_embargo editor" " introduction notes",
+        "title version_label licence embargo_until clear_embargo editor introduction notes",
         by="edition_id",
     ),
     "curate": cli.record(

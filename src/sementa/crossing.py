@@ -170,12 +170,11 @@ def create_block(
         cycle = get_cycle(store, regeneration_cycle_id)
         if cycle.accession_id != accession_id:
             raise ValidationError(
-                f"cycle {cycle.code} grows accession {cycle.accession_id}," f" not {accession_id}"
+                f"cycle {cycle.code} grows accession {cycle.accession_id}, not {accession_id}"
             )
         if cycle.status not in ("planned", "sown", "growing"):
             raise RuleRefusedError(
-                f"cycle {cycle.code} is {cycle.status}; a block joins"
-                " a cycle still in the ground"
+                f"cycle {cycle.code} is {cycle.status}; a block joins a cycle still in the ground"
             )
     block_id = store.create_coded_record(
         "crossing_blocks",
@@ -225,7 +224,7 @@ def add_parent(
     block = get_block(store, block_id)
     if block.status not in ("planned", "isolated"):
         raise RuleRefusedError(
-            f"block {block.code} is {block.status}; parents settle" " before pollination begins"
+            f"block {block.code} is {block.status}; parents settle before pollination begins"
         )
     values = validation.field_values(
         "label:code role@CROSSING_PARENT_ROLES plant_count:int1..100000 notes:opt",
@@ -240,7 +239,7 @@ def add_parent(
                 f" {parent_accession.status}, cannot stand as a parent"
             )
     duplicate = store.fetch_one(
-        "SELECT id FROM crossing_parents WHERE block_id = ?" " AND label = ?",
+        "SELECT id FROM crossing_parents WHERE block_id = ? AND label = ?",
         (block_id, values["label"]),
     )
     if duplicate is not None:
@@ -270,14 +269,14 @@ def set_flowering(
     block = get_block(store, parent.block_id)
     if block.status in ("harvested", "closed", "cancelled"):
         raise RuleRefusedError(
-            f"block {block.code} is {block.status}; flowering windows" " are history now"
+            f"block {block.code} is {block.status}; flowering windows are history now"
         )
     first = validation.parse_date("flowering_start", flowering_start)
     last = validation.parse_date("flowering_end", flowering_end)
     validation.require_date_order("flowering_start", first, "flowering_end", last)
     with store.transaction():
         store.execute(
-            "UPDATE crossing_parents SET flowering_start = ?, flowering_end = ?" " WHERE id = ?",
+            "UPDATE crossing_parents SET flowering_start = ?, flowering_end = ? WHERE id = ?",
             (first.isoformat(), last.isoformat(), parent_id),
         )
         store.audit(
@@ -297,7 +296,7 @@ def remove_parent(store: Store, parent_id: int, *, reason: str) -> CrossingParen
     if parent.removed:
         raise ConflictError(f"parent {parent.label} is already removed from {block.code}")
     if block.status not in ("planned", "isolated", "pollinating"):
-        raise RuleRefusedError(f"block {block.code} is {block.status}; no roguing" " after harvest")
+        raise RuleRefusedError(f"block {block.code} is {block.status}; no roguing after harvest")
     store.audited_update(
         "crossing_parents",
         "removed_reason",
@@ -348,8 +347,7 @@ def isolate_block(
     parents = active_parents(store, block_id)
     if not any(p.mother_capable for p in parents) or not any(p.father_capable for p in parents):
         raise RuleRefusedError(
-            f"block {block.code} needs mother- and father-capable"
-            " parents standing before isolation"
+            f"block {block.code} needs mother- and father-capable parents standing before isolation"
         )
     day = validation.optional_past_date("isolated_date", isolated_date, today)
     return _transition(
@@ -452,7 +450,7 @@ def close_block(store: Store, block_id: int, *, reason: str = "") -> CrossingBlo
         raise RuleRefusedError(f"block {block.code} is already {block.status}")
     if not note:
         raise RuleRefusedError(
-            f"block {block.code} is {block.status}, not harvested;" " closing now needs a reason"
+            f"block {block.code} is {block.status}, not harvested; closing now needs a reason"
         )
     return _transition(store, block, "cancelled", note, {"closure_reason": note})
 
@@ -463,6 +461,6 @@ def cancel_block(store: Store, block_id: int, *, reason: str) -> CrossingBlock:
     block = get_block(store, block_id)
     if block.status == "harvested":
         raise RuleRefusedError(
-            f"block {block.code} is harvested; close it rather" " than cancelling the season away"
+            f"block {block.code} is harvested; close it rather than cancelling the season away"
         )
     return close_block(store, block_id, reason=checked)

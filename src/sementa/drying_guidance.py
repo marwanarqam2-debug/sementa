@@ -388,8 +388,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "failed session remains in the record.",
     ),
     (
-        "Why is the target fifteen percent humidity when moisture "
-        "percentages differ by species?",
+        "Why is the target fifteen percent humidity when moisture percentages differ by species?",
         "Seed ageing and mould risk follow equilibrium humidity, while "
         "the moisture percentage at that humidity depends on "
         "composition: oily seed reads low, starchy seed higher. Drying "
@@ -406,7 +405,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "genebank bargain.",
     ),
     (
-        "The silica changed colour but readings are still falling. Must " "it be swapped?",
+        "The silica changed colour but readings are still falling. Must it be swapped?",
         "Indicator colour shows the gel near the indicator is spent, "
         "and the remaining fall may be seed equilibrating internally. "
         "Swap or regenerate before the plateau, because exhausted "
@@ -428,8 +427,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "for the kernel, not the surface the meter sampled first.",
     ),
     (
-        "The room holds fifteen percent humidity but a batch plateaus "
-        "above target. What is wrong?",
+        "The room holds fifteen percent humidity but a batch plateaus above target. What is wrong?",
         "Check in order: meter basis and species setting, sample "
         "representativeness, container or jar leaks, exhausted "
         "desiccant in sealed drying, and whether the room sensor sits "

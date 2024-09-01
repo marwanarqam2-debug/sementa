@@ -143,8 +143,7 @@ def test_orchard_cli_round_trip(db: str, capsys: pytest.CaptureFixture[str]) -> 
     assert (
         run_line(
             db,
-            "orchard record-harvest 1 --season-year 2025"
-            " --harvest-date 2025-10-01 --quantity-kg 5",
+            "orchard record-harvest 1 --season-year 2025 --harvest-date 2025-10-01 --quantity-kg 5",
         )
         == 1
     )

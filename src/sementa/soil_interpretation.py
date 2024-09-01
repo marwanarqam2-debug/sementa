@@ -156,7 +156,7 @@ _SUGGESTIONS: dict[tuple[str, str], tuple[str, str, str]] = {
     ("calcium_mg_kg", "low"): (
         "gypsum",
         "broadcast",
-        "gypsum supplies calcium without raising pH; lime instead " "where pH is also acid",
+        "gypsum supplies calcium without raising pH; lime instead where pH is also acid",
     ),
     ("magnesium_mg_kg", "low"): (
         "dolomitic_lime",
@@ -282,8 +282,7 @@ def _verified_on(
     )
     if verified < panel.analysis_date:
         raise ValidationError(
-            f"verified_date {verified} predates panel {panel.code}"
-            f" analysed {panel.analysis_date}"
+            f"verified_date {verified} predates panel {panel.code} analysed {panel.analysis_date}"
         )
     return verified
 

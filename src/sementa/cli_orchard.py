@@ -87,7 +87,7 @@ _ORCHARD_HANDLERS: dict[str, cli.Handler] = {
     "trees": cli.listing(orchard.list_trees, by="block_id"),
     "plant-tree": cli.record(
         orchard.plant_tree,
-        "accession_id row_number position planted_date clone_code rootstock" " health_status",
+        "accession_id row_number position planted_date clone_code rootstock health_status",
         by="block_id",
     ),
     "tree-health": cli.record(orchard.update_tree_health, "health_status", by="tree_id"),

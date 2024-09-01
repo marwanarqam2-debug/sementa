@@ -113,7 +113,7 @@ _VOUCHER_COMMANDS = (
     (
         "writeoff-cost",
         "damaged, lost, and deaccessioned sheets priced to replace",
-        "--writeoff-replacement-cents-per-sheet:int" " --writeoff-handling-cents-per-voucher:int",
+        "--writeoff-replacement-cents-per-sheet:int --writeoff-handling-cents-per-voucher:int",
     ),
 )
 
@@ -149,7 +149,7 @@ _VOUCHER_HANDLERS: dict[str, cli.Handler] = {
     "accession": cli.answer(herbarium.accession_vouchers, by="accession_id"),
     "lend": cli.record(
         herbarium.lend_voucher,
-        "code voucher_id borrower_institution borrower_name loan_date due_date" " purpose notes",
+        "code voucher_id borrower_institution borrower_name loan_date due_date purpose notes",
     ),
     "return": cli.record(herbarium.return_voucher, "returned_date condition notes", by="loan_id"),
     "loans": cli.listing(herbarium.list_loans, "voucher_id status limit offset"),

@@ -77,7 +77,7 @@ _SOIL_COMMANDS = (
     (
         "batch-list",
         "list laboratory batches",
-        "--status@SOIL_BATCH_STATUSES --suite@SOIL_LAB_SUITES" " --analyst ...page",
+        "--status@SOIL_BATCH_STATUSES --suite@SOIL_LAB_SUITES --analyst ...page",
     ),
     (
         "batch-add-sample",
@@ -166,7 +166,7 @@ _SOIL_COMMANDS = (
     (
         "schedule-list",
         "list resampling schedules",
-        "--status@SOIL_SCHEDULE_STATUSES --field-id:int" " --sample-kind@SOIL_SAMPLE_KINDS ...page",
+        "--status@SOIL_SCHEDULE_STATUSES --field-id:int --sample-kind@SOIL_SAMPLE_KINDS ...page",
     ),
     (
         "schedule-complete",
@@ -220,7 +220,7 @@ _SOIL_COMMANDS = (
     (
         "preview-resampling",
         "whether a resampling obligation sits well",
-        "field_id:int --due-date --depth-top-cm=0:int" " --depth-bottom-cm=20:int",
+        "field_id:int --due-date --depth-top-cm=0:int --depth-bottom-cm=20:int",
     ),
     ("methods", "soil definitions, bands, and thresholds"),
     ("scenarios", "worked gate judgements for soil training"),

@@ -185,8 +185,7 @@ def test_briefing_reading_names_overdue_before_fuel(store: Store) -> None:
     make_generator(store, fuel_level_litres=200.0, last_test_date="2026-04-20")
     briefing = energy_depth.briefing(store)
     assert briefing["reading"] == (
-        "1 generator test(s) overdue; unproven backup is"
-        " the risk the next grid failure will price"
+        "1 generator test(s) overdue; unproven backup is the risk the next grid failure will price"
     )
     assert briefing["overdue_tests"] == ["GEN-1"]
     assert briefing["fuel_low_sources"] == ["GEN-1"]

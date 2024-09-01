@@ -80,14 +80,14 @@ MIGRATIONS_47_52: tuple[Migration, ...] = (
                 OR returned_date >= harvested_date)
         )
         """,
-            "CREATE INDEX idx_grower_contracts_status" " ON grower_contracts(status, season_year)",
+            "CREATE INDEX idx_grower_contracts_status ON grower_contracts(status, season_year)",
             "CREATE INDEX idx_grower_contracts_grower"
             " ON grower_contracts(grower_name, season_year)",
-            "CREATE INDEX idx_grower_contracts_type" " ON grower_contracts(grower_type, country)",
-            "CREATE INDEX idx_grow_outs_contract" " ON grow_outs(contract_id, status)",
-            "CREATE INDEX idx_grow_outs_accession" " ON grow_outs(accession_id, status)",
-            "CREATE INDEX idx_grow_outs_expected" " ON grow_outs(status, expected_harvest_date)",
-            "CREATE INDEX idx_grow_outs_harvested" " ON grow_outs(status, harvested_date)",
+            "CREATE INDEX idx_grower_contracts_type ON grower_contracts(grower_type, country)",
+            "CREATE INDEX idx_grow_outs_contract ON grow_outs(contract_id, status)",
+            "CREATE INDEX idx_grow_outs_accession ON grow_outs(accession_id, status)",
+            "CREATE INDEX idx_grow_outs_expected ON grow_outs(status, expected_harvest_date)",
+            "CREATE INDEX idx_grow_outs_harvested ON grow_outs(status, harvested_date)",
         ),
     ),
     (
@@ -148,12 +148,12 @@ MIGRATIONS_47_52: tuple[Migration, ...] = (
         """,
             "CREATE INDEX idx_destruction_orders_status"
             " ON destruction_orders(status, scheduled_date)",
-            "CREATE INDEX idx_destruction_orders_reason" " ON destruction_orders(reason, status)",
-            "CREATE INDEX idx_destruction_orders_method" " ON destruction_orders(method, status)",
+            "CREATE INDEX idx_destruction_orders_reason ON destruction_orders(reason, status)",
+            "CREATE INDEX idx_destruction_orders_method ON destruction_orders(method, status)",
             "CREATE INDEX idx_destruction_orders_executed"
             " ON destruction_orders(executed_date, method)",
-            "CREATE INDEX idx_destruction_items_order" " ON destruction_items(order_id, lot_id)",
-            "CREATE INDEX idx_destruction_items_lot" " ON destruction_items(lot_id, order_id)",
+            "CREATE INDEX idx_destruction_items_order ON destruction_items(order_id, lot_id)",
+            "CREATE INDEX idx_destruction_items_lot ON destruction_items(lot_id, order_id)",
         ),
     ),
     (
@@ -212,10 +212,9 @@ MIGRATIONS_47_52: tuple[Migration, ...] = (
             " WHERE status = 'effective'",
             "CREATE INDEX idx_controlled_documents_status"
             " ON controlled_documents(status, review_due_date)",
-            "CREATE INDEX idx_controlled_documents_area" " ON controlled_documents(area, status)",
-            "CREATE INDEX idx_controlled_documents_type"
-            " ON controlled_documents(doc_type, status)",
-            "CREATE INDEX idx_controlled_documents_owner" " ON controlled_documents(owner, status)",
+            "CREATE INDEX idx_controlled_documents_area ON controlled_documents(area, status)",
+            "CREATE INDEX idx_controlled_documents_type ON controlled_documents(doc_type, status)",
+            "CREATE INDEX idx_controlled_documents_owner ON controlled_documents(owner, status)",
             "CREATE INDEX idx_controlled_documents_supersedes"
             " ON controlled_documents(supersedes_id)",
             "CREATE UNIQUE INDEX idx_document_acknowledgements_staff"
@@ -298,12 +297,11 @@ MIGRATIONS_47_52: tuple[Migration, ...] = (
                 = (disposal_reason != ''))
         )
         """,
-            "CREATE INDEX idx_chemical_products_status"
-            " ON chemical_products(status, hazard_class)",
+            "CREATE INDEX idx_chemical_products_status ON chemical_products(status, hazard_class)",
             "CREATE INDEX idx_chemical_products_zone"
             " ON chemical_products(storage_zone, hazard_class)",
-            "CREATE INDEX idx_chemical_batches_product" " ON chemical_batches(product_id, status)",
-            "CREATE INDEX idx_chemical_batches_expiry" " ON chemical_batches(status, expiry_date)",
+            "CREATE INDEX idx_chemical_batches_product ON chemical_batches(product_id, status)",
+            "CREATE INDEX idx_chemical_batches_expiry ON chemical_batches(status, expiry_date)",
         ),
     ),
     (
@@ -363,8 +361,7 @@ MIGRATIONS_47_52: tuple[Migration, ...] = (
                 = (seed_set_percent IS NOT NULL))
         )
         """,
-            "CREATE INDEX idx_pollinator_colonies_status"
-            " ON pollinator_colonies(status, species)",
+            "CREATE INDEX idx_pollinator_colonies_status ON pollinator_colonies(status, species)",
             "CREATE INDEX idx_pollinator_colonies_species"
             " ON pollinator_colonies(species, strength, status)",
             "CREATE INDEX idx_pollination_assignments_colony"
@@ -489,15 +486,14 @@ MIGRATIONS_47_52: tuple[Migration, ...] = (
             CHECK (kind = 'outage' OR cause = '')
         )
         """,
-            "CREATE INDEX idx_energy_sources_status" " ON energy_sources(status, kind)",
-            "CREATE INDEX idx_energy_sources_zone" " ON energy_sources(served_zone, kind)",
+            "CREATE INDEX idx_energy_sources_status ON energy_sources(status, kind)",
+            "CREATE INDEX idx_energy_sources_zone ON energy_sources(served_zone, kind)",
             "CREATE INDEX idx_energy_sources_test_due"
             " ON energy_sources(status, next_test_due_date)",
             "CREATE INDEX idx_energy_sources_battery_due"
             " ON energy_sources(status, battery_due_date)",
-            "CREATE INDEX idx_energy_events_source"
-            " ON energy_events(source_id, kind, event_date)",
-            "CREATE INDEX idx_energy_events_status" " ON energy_events(status, kind, event_date)",
+            "CREATE INDEX idx_energy_events_source ON energy_events(source_id, kind, event_date)",
+            "CREATE INDEX idx_energy_events_status ON energy_events(status, kind, event_date)",
         ),
     ),
 )

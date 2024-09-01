@@ -74,12 +74,12 @@ def worked_scenarios(store: Store) -> dict[str, object]:
     boron_flag = soil.analyte_flag("boron_mg_kg", 2.6, "cereals")
     capacity_blockers = ["batch BAT-1 is at capacity 10 samples"] if 10 >= 10 else []
     second_person = [
-        "panel PNL-1 was analysed by lee; verification is a second" " person, not a signature"
+        "panel PNL-1 was analysed by lee; verification is a second person, not a signature"
     ]
     depth_blockers = ["sample SMP-9 is 0-10 cm; schedule SCH-9 owes 0-20 cm"]
-    proof_blockers = ["panel PNL-2 analysed 2022-06-10, not after plan PLN-1" " applied 2022-06-10"]
+    proof_blockers = ["panel PNL-2 analysed 2022-06-10, not after plan PLN-1 applied 2022-06-10"]
     superseded_blockers = [
-        "panel PNL-1 is superseded; only a verified panel carries" " an approved plan"
+        "panel PNL-1 is superseded; only a verified panel carries an approved plan"
     ]
     scenarios = [
         guidance.worked_scenario(
@@ -96,7 +96,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
         ),
         guidance.worked_scenario(
             "Acid, thin, and short of potash",
-            "Cereals panel at pH 5.4, organic matter 1.6 percent," " potassium 95 mg/kg.",
+            "Cereals panel at pH 5.4, organic matter 1.6 percent, potassium 95 mg/kg.",
             "flags against the snapshotted cereals band",
             "recorded" if acid["verdict"] == "deficient" else "refused",
             "Deficient in ph, organic_matter_percent, and"
@@ -109,7 +109,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
         ),
         guidance.worked_scenario(
             "Excess is a finding, not a bonus",
-            "Cereals panel at EC 2.4 dS/m and phosphorus 65 mg/kg," " nothing low.",
+            "Cereals panel at EC 2.4 dS/m and phosphorus 65 mg/kg, nothing low.",
             "high flags prescribe restraint, not feeding",
             "recorded" if salty["verdict"] == "excess" else "refused",
             "Excess. Salty ground argues leaching irrigation and"
@@ -121,7 +121,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
         ),
         guidance.worked_scenario(
             "Mixed ground is never averaged",
-            "Cereals panel acid at pH 5.4 and salty at EC 2.4" " dS/m in the same composite.",
+            "Cereals panel acid at pH 5.4 and salty at EC 2.4 dS/m in the same composite.",
             "low and high analytes verdict honestly as mixed",
             "recorded" if mixed["verdict"] == "mixed" else "refused",
             "Mixed: lime for the acidity and leaching for the"
@@ -160,7 +160,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
         ),
         guidance.worked_scenario(
             "The analyst cannot verify their own panel",
-            "Panel PNL-1 analysed by lee; lee offers to verify it" " the same afternoon.",
+            "Panel PNL-1 analysed by lee; lee offers to verify it the same afternoon.",
             "verification is a second person, never the analyst",
             "refused",
             "Refused. Only a verified panel carries an amendment"
@@ -198,7 +198,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
         ),
         guidance.worked_scenario(
             "A superseded panel carries no spending",
-            "Draft plan PLN-1 leans on panel PNL-1; a rerun" " supersedes PNL-1 before approval.",
+            "Draft plan PLN-1 leans on panel PNL-1; a rerun supersedes PNL-1 before approval.",
             "approval requires the carrying panel still verified",
             "refused",
             "Refused at approval, draft intact. Rebuild the plan"
@@ -367,8 +367,7 @@ def sample_briefing(
         )
     elif sample.status == "received":
         reading = (
-            f"received, awaiting a planned batch; sampled"
-            f" {age_days} day(s) ago by {sample.sampler}"
+            f"received, awaiting a planned batch; sampled {age_days} day(s) ago by {sample.sampler}"
         )
     elif sample.status == "in_analysis":
         reading = (

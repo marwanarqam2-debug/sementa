@@ -175,7 +175,7 @@ def storage_blockers(hazard_class: str, storage_zone: str) -> list[str]:
     required = declarations.CHEMICAL_REQUIRED_ZONE.get(hazard_class)
     if required is None or storage_zone == required:
         return []
-    return [f"{hazard_class} reagents must be stored in {required}," f" not {storage_zone}"]
+    return [f"{hazard_class} reagents must be stored in {required}, not {storage_zone}"]
 
 
 def batches_by_status(store: Store, product_id: int) -> dict[str, int]:
@@ -407,7 +407,7 @@ def consume_blockers(
         blockers.append(f"amount must be greater than zero: {amount}")
     elif amount > batch.quantity_remaining + _EPSILON:
         blockers.append(
-            f"amount {amount} exceeds remaining {batch.quantity_remaining}" f" {product.unit}"
+            f"amount {amount} exceeds remaining {batch.quantity_remaining} {product.unit}"
         )
     return blockers
 

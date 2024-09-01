@@ -34,10 +34,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "procedure, instruction, form, policy, manual.",
         "If this replaces a live document, declare the predecessor now "
         "so handover retires it in one move.",
-        "Plan the review date while drafting; a text with no re-reading "
-        "booked is already ageing.",
-        "Keep steps in bench order, with the check that proves each "
-        "step worked written beside it.",
+        "Plan the review date while drafting; a text with no re-reading booked is already ageing.",
+        "Keep steps in bench order, with the check that proves each step worked written beside it.",
         "Record why this version exists in the notes, while the reason "
         "is still obvious to everyone.",
         "State the work the document governs in its first lines.",
@@ -84,8 +82,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
     "review": (
         "Read against practice, not against the previous version: "
         "follow one packet through the written steps.",
-        "Check every form, code, and cross-reference the text names "
-        "still exists under that name.",
+        "Check every form, code, and cross-reference the text names still exists under that name.",
         "Ask who must sign and who must be taught before this governs; "
         "approval without readers is filing.",
         "Send it back to draft with the reason recorded when wording "
@@ -144,8 +141,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "if it does not, stop and ask why.",
         "Withdraw the old printed copies the same day; paper on the "
         "wall outlives registers that forget it.",
-        "Tell the bench team what changed in plain words before " "collecting a single signature.",
-        "Flag who needs training, not only who needs to read; a " "signature is not a lesson.",
+        "Tell the bench team what changed in plain words before collecting a single signature.",
+        "Flag who needs training, not only who needs to read; a signature is not a lesson.",
         "File the approval reasoning in the notes so the next reviewer "
         "inherits more than a version label.",
         "Effect only after review; never shortcut the gate.",
@@ -190,13 +187,12 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
     "acknowledgement": (
         "Sign only against the effective version; drafts may change "
         "before they ever govern anyone.",
-        "Read the change, not the title: sign for the steps you will "
-        "actually perform differently.",
+        "Read the change, not the title: sign for the steps you will actually perform differently.",
         "Date the signature the day you read it; backdating to the "
         "effective date invents coverage.",
         "One signature per person per document; a second signing is "
         "refused however the name is spelt.",
-        "Say at signing whether training is required, so the teaching " "debt exists from day one.",
+        "Say at signing whether training is required, so the teaching debt exists from day one.",
         "Chase the unsigned by name from the coverage list, starting "
         "with whoever works the area daily.",
         "New starters sign the live version they will follow, not the "
@@ -243,13 +239,12 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
     "training": (
         "Teach the change at the bench with real seed, forms, and "
         "equipment, not from slides alone.",
-        "Date completion when the person can do the step unaided, not "
-        "when the session was booked.",
+        "Date completion when the person can do the step unaided, not when the session was booked.",
         "Never date training before the acknowledgement it belongs to; "
         "the register refuses the fiction.",
         "Work the training queue oldest first; stale debts mean "
         "practice and paper have parted company.",
-        "Record completion once and honestly; overwriting the first " "date erases the evidence.",
+        "Record completion once and honestly; overwriting the first date erases the evidence.",
         "If training reveals the wording is wrong, return the document "
         "through review, not corridor edits.",
         "Close the loop with the owner: taught readers are the first "
@@ -304,9 +299,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "around text nobody has re-checked.",
         "Check acknowledgement coverage before reaffirming; unread "
         "procedures need readers, not new dates.",
-        "Clear stale training debts the review uncovers; they are "
-        "findings about the last change.",
-        "Set the next review date from evidence: fast-moving practice " "earns a shorter leash.",
+        "Clear stale training debts the review uncovers; they are findings about the last change.",
+        "Set the next review date from evidence: fast-moving practice earns a shorter leash.",
         "Re-read live texts before their due dates.",
         "Overdue reviews outrank new drafting each week.",
         "Withdraw obsolete texts with reasons recorded.",
@@ -618,8 +612,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
     ),
     (
         "Can staff sign a document before it takes effect?",
-        "No. Signatures certify the governing text, and a draft may "
-        "change before it ever governs.",
+        "No. Signatures certify the governing text, and a draft may change before it ever governs.",
     ),
     (
         "I signed last version; must I sign the successor?",
@@ -673,8 +666,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
     ),
     (
         "What if I disagree with a procedure?",
-        "Raise it through review with evidence. Until revised, the "
-        "effectivetext governs the work.",
+        "Raise it through review with evidence. Until revised, the effectivetext governs the work.",
     ),
     (
         "How long are signatures kept?",
@@ -688,8 +680,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
     ),
     (
         "Who chases overdue reviews?",
-        "The owner first, management monthly. Overdue governing texts "
-        "are astanding audit finding.",
+        "The owner first, management monthly. Overdue governing texts are astanding audit finding.",
     ),
     (
         "Can review dates be extended quietly?",

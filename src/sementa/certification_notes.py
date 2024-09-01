@@ -93,7 +93,7 @@ _NOTES: tuple[str, ...] = (
     "An open appeal freezes label issue but not label use; seed "
     "already packed under issued labels is not recalled by an "
     "argument.",
-    "Appeal review is a fresh person: neither decider nor checker " "reviews their own decision.",
+    "Appeal review is a fresh person: neither decider nor checker reviews their own decision.",
     "Upheld restores the decision to issued and unfreezes labels; "
     "overturned supersedes it and voids every remaining label by "
     "count.",

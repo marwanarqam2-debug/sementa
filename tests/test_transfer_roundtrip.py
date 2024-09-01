@@ -171,7 +171,7 @@ def test_dry_run_writes_nothing_including_audit(store: Store) -> None:
     before = audit_count(store)
     report = dry_run_import(store, "json", envelope([TAXON], [accession_row()]))
     assert report.dry_run and report.accessions_imported == 1 and not report.partial
-    csv_text = "number,genus,species,acquisition_date\n" "ACC-2000,Oryza,sativa,2022-01-15\n"
+    csv_text = "number,genus,species,acquisition_date\nACC-2000,Oryza,sativa,2022-01-15\n"
     csv_report = dry_run_import(store, "csv", csv_text)
     assert csv_report.failed == 1 and "unknown taxon" in csv_report.errors[0]
     assert count_taxa(store) == 0 and count_accessions(store) == 0

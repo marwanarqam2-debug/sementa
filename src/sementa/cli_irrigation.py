@@ -36,7 +36,7 @@ _IRRIGATION_COMMANDS = (
     (
         "zone-list",
         "list irrigation zones",
-        "--status@IRRIGATION_ZONE_STATUSES" " --site-kind@IRRIGATION_SITE_KINDS --location ...page",
+        "--status@IRRIGATION_ZONE_STATUSES --site-kind@IRRIGATION_SITE_KINDS --location ...page",
     ),
     ("zone-show", "one irrigation zone by id", "zone_id:int"),
     ("zone-pause", "rest a zone, reason kept", "zone_id:int --reason!"),
@@ -51,7 +51,7 @@ _IRRIGATION_COMMANDS = (
     (
         "tank-list",
         "list water sources",
-        "--status@IRRIGATION_TANK_STATUSES" " --source-kind@IRRIGATION_SOURCE_KINDS ...page",
+        "--status@IRRIGATION_TANK_STATUSES --source-kind@IRRIGATION_SOURCE_KINDS ...page",
     ),
     (
         "tank-refill",
@@ -89,13 +89,13 @@ _IRRIGATION_COMMANDS = (
     (
         "run-list",
         "list watering runs",
-        "--status@IRRIGATION_RUN_STATUSES --zone-id:int" " --tank-id:int --schedule-id:int ...page",
+        "--status@IRRIGATION_RUN_STATUSES --zone-id:int --tank-id:int --schedule-id:int ...page",
     ),
     ("run-start", "open the valve, level rechecked", "run_id:int --started-date"),
     (
         "run-complete",
         "close with the volume that flowed, deducted",
-        "run_id:int --actual-volume-litres!:float --completed-date" " ...notes",
+        "run_id:int --actual-volume-litres!:float --completed-date ...notes",
     ),
     ("run-fail", "record a failed watering, reason kept", "run_id:int --reason!"),
     ("run-cancel", "call a planned run off, reason kept", "run_id:int --reason!"),
@@ -109,7 +109,7 @@ _IRRIGATION_COMMANDS = (
     (
         "moisture-list",
         "list moisture readings",
-        "--zone-id:int --method@IRRIGATION_MOISTURE_METHODS" " --reader ...page",
+        "--zone-id:int --method@IRRIGATION_MOISTURE_METHODS --reader ...page",
     ),
     (
         "leak-report",

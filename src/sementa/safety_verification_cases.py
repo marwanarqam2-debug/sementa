@@ -156,8 +156,7 @@ def record_observation(
         "safety_verification.observed",
         "verification_item",
         item_id,
-        f"deposit={deposit.code} condition={found_condition}"
-        f" observed={counted} verdict={verdict}",
+        f"deposit={deposit.code} condition={found_condition} observed={counted} verdict={verdict}",
     )
     if verdict == "confirmed":
         safety.verify_deposit(store, deposit.id, verified_date=when.isoformat(), today=today)

@@ -129,10 +129,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
     moisture = _lab_failures("basic", moisture_percent=13.4)
     parent_rank = declarations.CERT_SEED_CLASS_RANK
     parent_blockers = (
-        [
-            "basic parent seed cannot produce pre_basic seed; no paperwork"
-            " promotes seed a generation"
-        ]
+        ["basic parent seed cannot produce pre_basic seed; no paperwork promotes seed a generation"]
         if parent_rank["basic"] > parent_rank["pre_basic"]
         else []
     )
@@ -172,7 +169,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
         else []
     )
     second_person = [
-        "inspection INS-1 was recorded by sam; verification is a" " second person, not a signature"
+        "inspection INS-1 was recorded by sam; verification is a second person, not a signature"
     ]
     checker = [
         "decision decided and checked by ada; a decision is checked"
@@ -196,8 +193,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
         ),
         guidance.worked_scenario(
             "Downgrade must fail above and pass below",
-            "Basic requested; isolation 80 m and germination 82%,"
-            " everything else passing basic.",
+            "Basic requested; isolation 80 m and germination 82%, everything else passing basic.",
             "downgrade re-judges raw figures against the awarded class",
             "recorded" if downgrade_field and downgrade_lab and not downgrade_below else "refused",
             "Certify as basic is refused -- isolation and germination"
@@ -224,7 +220,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
         ),
         guidance.worked_scenario(
             "Germination below every class rejects",
-            "Certified requested; germination 50%, field evidence" " clean.",
+            "Certified requested; germination 50%, field evidence clean.",
             "rejection needs verified evidence failing every class",
             "recorded" if no_class else "allowed",
             "Reject, with the verified lab test named in the"
@@ -236,8 +232,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
         ),
         guidance.worked_scenario(
             "Wet seed fails on moisture alone",
-            "Basic requested; purity and germination pass, moisture"
-            " 13.4% against a 13% ceiling.",
+            "Basic requested; purity and germination pass, moisture 13.4% against a 13% ceiling.",
             "moisture is judged beside purity and germination",
             "recorded" if moisture else "allowed",
             "Fail, moisture named. Wet seed heats and moulds in the"
@@ -249,7 +244,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
         ),
         guidance.worked_scenario(
             "Basic parent cannot produce pre-basic",
-            "Application asks pre-basic from basic parent seed, field" " and fees in order.",
+            "Application asks pre-basic from basic parent seed, field and fees in order.",
             "parent class gates the requested class at application",
             "refused" if parent_blockers else "allowed",
             "Refused before any evidence exists. Seed generations"
@@ -261,7 +256,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
         ),
         guidance.worked_scenario(
             "The inspector cannot verify their own walk",
-            "Inspection INS-1 recorded by sam; sam offers to verify" " it the same afternoon.",
+            "Inspection INS-1 recorded by sam; sam offers to verify it the same afternoon.",
             "verification is a second person, never the recorder",
             "refused",
             "Refused. Only verified evidence carries a decision,"

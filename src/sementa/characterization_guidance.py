@@ -635,8 +635,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "transposed accession or cycle code.",
     ),
     (
-        "An accession shows full core coverage but was scored a decade ago. "
-        "Is it characterized?",
+        "An accession shows full core coverage but was scored a decade ago. Is it characterized?",
         "Coverage counts any core-trait observation, however old. Read the "
         "latest-value profile dates and sample sizes beside "
         "core_traits_covered, and re-score where the material, method, or "
@@ -674,7 +673,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "superseding observation and say so in the method.",
     ),
     (
-        "Two observers scored the same plot the same day and disagree. " "Which value stands?",
+        "Two observers scored the same plot the same day and disagree. Which value stands?",
         "Both observations save, because the observer differs, and the "
         "profile shows the one entered later on that date. Keep both as "
         "the agreement evidence they are, walk the boundary plants "
@@ -721,7 +720,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "before reporting completeness.",
     ),
     (
-        "Can I link an observation to a regeneration cycle that finished " "years ago?",
+        "Can I link an observation to a regeneration cycle that finished years ago?",
         "The register checks that the cycle exists and grew this "
         "accession, not that it is current, so a retrospective link "
         "saves. That makes the code worth verifying by eye: linking "

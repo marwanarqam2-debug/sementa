@@ -525,7 +525,7 @@ def test_field_briefing_stale_panel(store: Store) -> None:
     # Analysed 2025-05-10: 387 days old, past the 365-day window,
     # and no overdue schedule to mask the stale reading.
     assert briefing["reading"] == (
-        "latest verified panel PNL-OLD is stale (387 days);" " resample before the next seed crop"
+        "latest verified panel PNL-OLD is stale (387 days); resample before the next seed crop"
     )
     standing = briefing["standing"]
     assert isinstance(standing, dict)
@@ -549,7 +549,7 @@ def test_field_briefing_verdict_readings(store: Store) -> None:
         )
     }
     assert readings == {
-        "BAL": ("balanced on panel PNL-BAL; no amendment argued," " keep the resampling rhythm"),
+        "BAL": ("balanced on panel PNL-BAL; no amendment argued, keep the resampling rhythm"),
         "DEF": (
             "deficient in ph, organic_matter_percent, nitrogen_mg_kg,"
             " potassium_mg_kg, zinc_mg_kg on panel PNL-DEF;"

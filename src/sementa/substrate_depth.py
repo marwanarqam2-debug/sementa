@@ -52,7 +52,7 @@ def _media_reading(
 ) -> str:
     """The one-sentence version of the substrate position."""
     if not (quarantined or at_risk or expired or untreated or untested):
-        return "no batch quarantined, expired, or owing proof;" " the media shelf is current"
+        return "no batch quarantined, expired, or owing proof; the media shelf is current"
     if at_risk:
         return (
             f"{at_risk} allocation(s) promise media from batches no"
@@ -133,7 +133,7 @@ def batch_briefing(
         reading = "ready but fully promised; every litre is allocated or used"
     else:
         days = standing["days_to_expiry"] if isinstance(standing, dict) else "?"
-        reading = f"ready with {available} litres unpromised," f" {days} day(s) of shelf life left"
+        reading = f"ready with {available} litres unpromised, {days} day(s) of shelf life left"
     return {**summary, "reading": reading}
 
 
@@ -194,8 +194,7 @@ def batch_quality(
     failed_runs = [row for row in treatments if row.status == "failed"]
     grade.deduct(
         6.0,
-        f"{len(failed_runs)} failed treatment run(s) on record;"
-        " check rig, core probe, and diary",
+        f"{len(failed_runs)} failed treatment run(s) on record; check rig, core probe, and diary",
         when=bool(failed_runs),
     )
     days_left = (batch.expiry_date - as_of).days
@@ -208,7 +207,7 @@ def batch_quality(
             ),
             (
                 5.0,
-                "no storage location recorded; a batch nobody can find" " cannot be allocated",
+                "no storage location recorded; a batch nobody can find cannot be allocated",
                 batch.live and not batch.storage_location,
             ),
             (

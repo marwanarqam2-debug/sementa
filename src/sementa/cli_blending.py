@@ -101,7 +101,7 @@ _BLENDING_COMMANDS = (
     (
         "run-complete",
         "complete blending, draws in tolerance, output weighed",
-        "run_id:int --output-kg!:float --completed-date" " --additive-kg:float",
+        "run_id:int --output-kg!:float --completed-date --additive-kg:float",
     ),
     ("run-quarantine", "quarantine a run, reason kept", "run_id:int --reason!"),
     (
@@ -112,7 +112,7 @@ _BLENDING_COMMANDS = (
     (
         "draw-list",
         "list blend draws",
-        "--status@BLEND_DRAW_STATUSES --run-id:int" " --component-id:int --seed-lot-id:int ...page",
+        "--status@BLEND_DRAW_STATUSES --run-id:int --component-id:int --seed-lot-id:int ...page",
     ),
     ("draw-show", "one blend draw by id", "draw_id:int"),
     (

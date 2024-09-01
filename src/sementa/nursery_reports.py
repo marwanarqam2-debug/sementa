@@ -102,8 +102,9 @@ def awaiting_counts(store: Store, *, today: nursery.StatedDay = None) -> nursery
     """Sown batches whose verified counts cannot yet prick."""
     return _queue(
         store,
-        lambda tray_batch, _day: tray_batch.status == "sown"
-        and bool(nursery.pricking_blockers(store, tray_batch.id)),
+        lambda tray_batch, _day: (
+            tray_batch.status == "sown" and bool(nursery.pricking_blockers(store, tray_batch.id))
+        ),
         today,
     )
 
@@ -112,8 +113,9 @@ def awaiting_pricking(store: Store, *, today: nursery.StatedDay = None) -> nurse
     """Sown batches cleared to prick, still sitting on the bench."""
     return _queue(
         store,
-        lambda tray_batch, _day: tray_batch.status == "sown"
-        and not nursery.pricking_blockers(store, tray_batch.id),
+        lambda tray_batch, _day: (
+            tray_batch.status == "sown" and not nursery.pricking_blockers(store, tray_batch.id)
+        ),
         today,
     )
 
@@ -153,8 +155,9 @@ def awaiting_dispatch(store: Store, *, today: nursery.StatedDay = None) -> nurse
     """Ready batches whose dispatch gate passes: the decider's queue."""
     return _queue(
         store,
-        lambda tray_batch, _day: tray_batch.status == "ready"
-        and not nursery.dispatch_blockers(store, tray_batch.id),
+        lambda tray_batch, _day: (
+            tray_batch.status == "ready" and not nursery.dispatch_blockers(store, tray_batch.id)
+        ),
         today,
     )
 

@@ -27,18 +27,14 @@ _GLOSSARY: dict[str, str] = {
     "method, one season, one history.",
     "parent line": "A named mother, father, or both-role line standing in a block, "
     "counted in plants.",
-    "mother": "The parent line receiving pollen and bearing the harvested "
-    "seed of a combination.",
-    "father": "The parent line supplying pollen to a combination, named even "
-    "in a polycross set.",
+    "mother": "The parent line receiving pollen and bearing the harvested seed of a combination.",
+    "father": "The parent line supplying pollen to a combination, named even in a polycross set.",
     "both-role parent": "A line supplying and receiving pollen, usual in cages and in "
     "controlled selfing.",
-    "combination": "One mother by father pairing, the unit seed set is assessed "
-    "and reported over.",
+    "combination": "One mother by father pairing, the unit seed set is assessed and reported over.",
     "isolation": "The barrier, distance, or technique keeping stray pollen out "
     "of a crossing block.",
-    "cage": "A mesh enclosure where named insect pollinators move pollen "
-    "between standing parents.",
+    "cage": "A mesh enclosure where named insect pollinators move pollen between standing parents.",
     "bagging": "Covering a flower or inflorescence to exclude stray pollen "
     "before and after pollination.",
     "distance isolation": "Separation from compatible pollen by space, inspected through "
@@ -51,11 +47,9 @@ _GLOSSARY: dict[str, str] = {
     "pollen can reach it.",
     "anthesis": "The moment a flower opens and its anthers and stigma become "
     "functional for crossing.",
-    "stigma": "The receptive surface of the female flower part, where applied " "pollen must land.",
-    "receptivity": "The period a stigma can accept pollen and set seed, ending the "
-    "need for bags.",
-    "pollen": "The male contribution to a cross, viable for a limited window "
-    "after anthers shed.",
+    "stigma": "The receptive surface of the female flower part, where applied pollen must land.",
+    "receptivity": "The period a stigma can accept pollen and set seed, ending the need for bags.",
+    "pollen": "The male contribution to a cross, viable for a limited window after anthers shed.",
     "pollinator": "The insect carrying pollen in a cage, named before the block opens to it.",
     "flowering window": "First to last flowering dates of a parent line, recorded as a "
     "pair or not at all.",
@@ -73,8 +67,7 @@ _GLOSSARY: dict[str, str] = {
     "seed set, inspection.",
     "flowers treated": "Flowers emasculated, bagged, or pollinated in an event, the "
     "seed-set denominator.",
-    "seed set": "Share of assessed pollinated flowers that set seed, counted "
-    "later on the mother.",
+    "seed set": "Share of assessed pollinated flowers that set seed, counted later on the mother.",
     "assessed flowers": "Pollinated flowers examined for seed set, never "
     "more than were pollinated.",
     "roguing": "Removing off-type or diseased parents with a reason, never "
@@ -91,39 +84,33 @@ _GLOSSARY: dict[str, str] = {
     "season": "The crossing period a block belongs to, carried on every packet it produces.",
     "harvest": "Collecting mature seed from mother lines, separately where "
     "parentage must stay known.",
-    "close": "Finishing a harvested block cleanly, keeping its seed-set and " "parentage record.",
+    "close": "Finishing a harvested block cleanly, keeping its seed-set and parentage record.",
     "cancel": "Ending a block before harvest, always with a reason, history kept readable.",
-    "quiet block": "A pollinating block with no recent bench events, usually a "
-    "cross being missed.",
+    "quiet block": "A pollinating block with no recent bench events, usually a cross being missed.",
     "attention list": "Blocks needing action now, severity ranked, from shortfall to stale events.",
-    "briefing": "One block as the curator reads it before signing the season "
-    "off, blockers first.",
+    "briefing": "One block as the curator reads it before signing the season off, blockers first.",
     "preview": "Consequences of cancelling or adding parents, stated before anyone commits.",
     "quality grade": "A score from record hygiene ranking blocks for attention, not "
     "breeding merit.",
     "method guidance": "Working notes for one isolation method: cage, bagging, distance, or hand.",
     "wide cross": "A cross whose parent accession differs from the block "
     "accession, deliberate and named.",
-    "selfing": "Pollinating a line with its own pollen under isolation, a "
-    "both-role combination.",
+    "selfing": "Pollinating a line with its own pollen under isolation, a both-role combination.",
     "incompatibility": "Genetic refusal of pollen by the stigma, seen as repeated low seed set.",
     "pollen viability": "How long shed pollen can still fertilise, "
     "deciding hand-pollination timing.",
     "stigma receptivity": "How long a stigma accepts pollen, deciding when "
     "bags can safely come off.",
-    "bag": "The cover excluding stray pollen from a flower, labelled with " "mother and date.",
+    "bag": "The cover excluding stray pollen from a flower, labelled with mother and date.",
     "unbagging": "Removing bags after receptivity ends, recorded and inspected for mould.",
-    "mesh": "Cage netting fine enough to exclude outside pollinators and " "stray pollen carriers.",
-    "seam": "A cage join where gaps appear first, inspected at isolation " "and weekly after.",
-    "edge plant": "A parent at the isolation boundary, first exposed to any "
-    "outside pollen leak.",
+    "mesh": "Cage netting fine enough to exclude outside pollinators and stray pollen carriers.",
+    "seam": "A cage join where gaps appear first, inspected at isolation and weekly after.",
+    "edge plant": "A parent at the isolation boundary, first exposed to any outside pollen leak.",
     "spare parent": "Extra parent plants held against losses so the floor survives the season.",
     "parent adequacy": "Standing plants and roles judged against floor and plan for one block.",
-    "seed packet": "Harvested seed labelled with block, mother, father, and season "
-    "before storage.",
+    "seed packet": "Harvested seed labelled with block, mother, father, and season before storage.",
     "germination sample": "Seed drawn from a harvest for viability testing beside the main lot.",
-    "operator": "The named person who performed a bench event, accountable for "
-    "hand work quality.",
+    "operator": "The named person who performed a bench event, accountable for hand work quality.",
     "inspection": "A recorded check of isolation, parents, or bags, dated like any other event.",
     "flowering ending": "Parents whose window closes within days, flagged before overlap is lost.",
     "low seed set": "Combinations setting below the threshold, investigated by "
@@ -137,14 +124,12 @@ _GLOSSARY: dict[str, str] = {
     "isolation exists to exclude.",
     "contamination": "Seed whose parentage includes unnamed pollen, undetectable in "
     "the packet afterwards.",
-    "anther": "The pollen-producing part of the stamen, removed in "
-    "emasculation before it sheds.",
-    "stamen": "The male flower part carrying anthers, whose timing decides "
-    "emasculation deadlines.",
-    "pistil": "The female flower part bearing stigma, style, and ovary where " "seed will form.",
+    "anther": "The pollen-producing part of the stamen, removed in emasculation before it sheds.",
+    "stamen": "The male flower part carrying anthers, whose timing decides emasculation deadlines.",
+    "pistil": "The female flower part bearing stigma, style, and ovary where seed will form.",
     "ovary": "The part of the pistil containing ovules, becoming fruit and "
     "seed after fertilisation.",
-    "ovule": "The structure inside the ovary that becomes a seed once pollen " "fertilises it.",
+    "ovule": "The structure inside the ovary that becomes a seed once pollen fertilises it.",
     "fruit set": "Share of pollinated flowers forming fruit, related to but "
     "distinct from seed set.",
     "pollen shed": "Release of mature pollen from anthers, the moment emasculation "

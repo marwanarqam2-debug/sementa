@@ -186,8 +186,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Compare area against length times width as a rough shape check.",
         "Flag roundness near 1.0 for elongated species as a settings error.",
         "Read colour score only against a card photographed in the same light.",
-        "Separate cracked coats from boreholes in notes even though one " "trait counts both.",
-        "Check stddev against the range; a huge stddev with tight " "min-max is impossible.",
+        "Separate cracked coats from boreholes in notes even though one trait counts both.",
+        "Check stddev against the range; a huge stddev with tight min-max is impossible.",
         "Keep the analysis settings file with the image set it measured.",
         "Inspect the segmentation overlay against the original frame "
         "for merged pairs and split seed before trusting any mean.",

@@ -171,8 +171,7 @@ def test_climate_cli_refusals(db: str) -> None:
     assert (
         run_line(
             db,
-            "climate plan --code RUN-1 --protocol-id 1 --accession-id 99"
-            " --planned-date 2022-05-01",
+            "climate plan --code RUN-1 --protocol-id 1 --accession-id 99 --planned-date 2022-05-01",
         )
         == 1
     )

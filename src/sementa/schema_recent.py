@@ -215,10 +215,8 @@ RECENT_MIGRATIONS: tuple[Migration, ...] = (
                 CHECK (expires_date IS NULL OR expires_date >= assessed_date)
             )
             """,
-            "CREATE INDEX idx_competencies_operator"
-            " ON operator_competencies(operator_id, status)",
-            "CREATE INDEX idx_competencies_expiry"
-            " ON operator_competencies(status, expires_date)",
+            "CREATE INDEX idx_competencies_operator ON operator_competencies(operator_id, status)",
+            "CREATE INDEX idx_competencies_expiry ON operator_competencies(status, expires_date)",
             "ALTER TABLE access_policy ADD COLUMN competency_enforced"
             " INTEGER NOT NULL DEFAULT 0 CHECK (competency_enforced IN (0, 1))",
         ),

@@ -306,8 +306,7 @@ def test_briefing_overdue_run_only(store: Store) -> None:
     make_run(store, zone_id, tank_id, code="RUN-OLD", run_date="2026-05-29")
     briefing = irrigation_depth.briefing(store)
     assert briefing["reading"] == (
-        "1 watering run(s) are past their date still open; "
-        "deliver them or close them with reasons"
+        "1 watering run(s) are past their date still open; deliver them or close them with reasons"
     )
     assert briefing["overdue_runs"] == 1
     assert briefing["dry_zones"] == []
@@ -369,7 +368,7 @@ def test_zone_briefing_in_range_but_leak_open(store: Store) -> None:
     make_leak(store, zone_id=zone_id, severity="low")
     zone = irrigation_depth.zone_briefing(store, zone_id)
     assert zone["reading"] == (
-        "active regeneration zone, latest reading in_range, " "but 1 leak(s) still open against it"
+        "active regeneration zone, latest reading in_range, but 1 leak(s) still open against it"
     )
     assert zone["open_leaks"] == 1
     assert zone["out_of_range_readings"] == 0
@@ -390,7 +389,7 @@ def test_zone_briefing_current_in_range_and_wet(store: Store) -> None:
     make_reading(store, zone_id, moisture_percent=25.0)
     zone = irrigation_depth.zone_briefing(store, zone_id)
     assert zone["reading"] == (
-        "active regeneration zone, latest reading in_range, " "no open leaks; the water is current"
+        "active regeneration zone, latest reading in_range, no open leaks; the water is current"
     )
     assert zone["open_leaks"] == 0
     assert zone["readings"] == 1

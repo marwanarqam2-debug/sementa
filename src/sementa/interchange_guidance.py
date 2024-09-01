@@ -664,7 +664,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "visible when correction cycles start to pay off.",
     ),
     (
-        "The same collecting number appears at two institutes. Are the " "accessions duplicates?",
+        "The same collecting number appears at two institutes. Are the accessions duplicates?",
         "Possibly, not certainly. Collecting number with matching "
         "taxon, site, and date is strong evidence of one gathering "
         "split between holders, but seed lots diverge through "
@@ -673,7 +673,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "genetic or provenance evidence settles identity.",
     ),
     (
-        "What country code serves material collected in a state that no " "longer exists?",
+        "What country code serves material collected in a state that no longer exists?",
         "Keep the historic origin as collected and map it to modern "
         "successors for reporting, with the mapping named in any "
         "waiver. Rewriting ORIGCTY to a present-day code invents a "
@@ -681,7 +681,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "the field book and donor records.",
     ),
     (
-        "A taxon was reidentified after the partner accepted our " "package. What changes?",
+        "A taxon was reidentified after the partner accepted our package. What changes?",
         "The accepted artefact and verdict stand; the correction "
         "travels as a new package or formal notification naming old and "
         "new determinations, determiner, and date. The DOI persists "
@@ -689,7 +689,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "must not rest on taxon alone.",
     ),
     (
-        "A partner asks us to redact localities after acceptance. Can " "the record be edited?",
+        "A partner asks us to redact localities after acceptance. Can the record be edited?",
         "Future publication and onward sharing are restricted at once "
         "and the restriction is filed with the package, but the "
         "archived artefact and checksum are never rewritten. Redaction "

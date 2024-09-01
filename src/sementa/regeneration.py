@@ -105,7 +105,7 @@ def plan_cycle(
     lot = get_lot(store, source_lot_id)
     if lot.accession_id != accession_id:
         raise ValidationError(
-            f"source lot {lot.code} belongs to accession {lot.accession_id}, " f"not {accession_id}"
+            f"source lot {lot.code} belongs to accession {lot.accession_id}, not {accession_id}"
         )
     method = str(values["isolation_method"])
     distance = values["isolation_distance_m"]

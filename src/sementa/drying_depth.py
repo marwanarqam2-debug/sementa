@@ -188,8 +188,8 @@ def method_notes(store: Store) -> dict[str, object]:
         "stale_days": declarations.DRYING_STALE_DAYS,
         "reading_stale_days": declarations.DRYING_READING_STALE_DAYS,
         "thresholds": {
-            "equilibration": "two readings agreeing within tolerance," " latest at or under target",
-            "stalled": "active past the stale ceiling or unmeasured" " inside the reading window",
+            "equilibration": "two readings agreeing within tolerance, latest at or under target",
+            "stalled": "active past the stale ceiling or unmeasured inside the reading window",
             "above_target": "latest reading exceeds the batch target",
             "release": "equilibrated only, final moisture from latest reading",
         },

@@ -237,8 +237,7 @@ def transition_request(
             and valid_permit_for(store, "export", "request_id", request_id, effective_today) is None
         ):
             raise RuleRefusedError(
-                f"request {request.code} ships to {recipient.country} without a"
-                " valid export permit"
+                f"request {request.code} ships to {recipient.country} without a valid export permit"
             )
         store.execute(
             "UPDATE distribution_requests SET shipped_date = ? WHERE id = ?",

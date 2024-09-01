@@ -34,7 +34,7 @@ def _checked_prices(prices: PriceBook) -> dict[str, float]:
         value = float(cents)
         if value < 0:
             raise ValidationError(
-                f"price for {kind} is {value} cents per litre; prices " "must not be negative"
+                f"price for {kind} is {value} cents per litre; prices must not be negative"
             )
         book[kind] = value
     return book
@@ -132,10 +132,12 @@ def recipe_cost_per_litre(
                 }
             )
         breakdown.sort(
-            key=lambda row: -(
-                float(str(row["contribution_cents_per_litre"]))
-                if row["contribution_cents_per_litre"] is not None
-                else -1.0
+            key=lambda row: (
+                -(
+                    float(str(row["contribution_cents_per_litre"]))
+                    if row["contribution_cents_per_litre"] is not None
+                    else -1.0
+                )
             )
         )
         normalised = (
@@ -192,7 +194,7 @@ def recipe_price_tornado(
     """
     if shock_percent <= -100.0:
         raise ValidationError(
-            f"shock_percent {shock_percent} would price an ingredient " "at or below zero"
+            f"shock_percent {shock_percent} would price an ingredient at or below zero"
         )
     book = _checked_prices(prices)
     components = _components_by_recipe(store)

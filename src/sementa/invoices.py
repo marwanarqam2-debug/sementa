@@ -96,8 +96,7 @@ payments_for = make_child_lister(
 
 def paid_cents(store: Store, invoice_id: int) -> int:
     row = store.fetch_one(
-        "SELECT COALESCE(SUM(amount_cents), 0) AS paid FROM invoice_payments"
-        " WHERE invoice_id = ?",
+        "SELECT COALESCE(SUM(amount_cents), 0) AS paid FROM invoice_payments WHERE invoice_id = ?",
         (invoice_id,),
     )
     return int(row["paid"]) if row is not None else 0

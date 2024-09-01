@@ -15,7 +15,7 @@ from sementa.store import Store
 
 # Stored units joined to their accession: the shape two reports share.
 _UNIT_ACCESSION = (
-    " FROM cryo_units AS unit" " JOIN accessions AS accession ON accession.id = unit.accession_id"
+    " FROM cryo_units AS unit JOIN accessions AS accession ON accession.id = unit.accession_id"
 )
 
 

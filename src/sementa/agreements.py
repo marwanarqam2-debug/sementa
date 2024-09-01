@@ -169,7 +169,7 @@ def sign_agreement(
         agreement_id,
         "signed",
         action="agreement.sign",
-        detail=f"signed {signed.isoformat() if signed else '' }",
+        detail=f"signed {signed.isoformat() if signed else ''}",
         extra=extra,
     )
 

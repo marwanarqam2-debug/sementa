@@ -231,8 +231,7 @@ def registration_blockers(
             blockers.append(f"a {kind} source carries no fuel tank; fuel fields must be empty")
     if fuel_level_litres > fuel_capacity_litres + _EPSILON:
         blockers.append(
-            f"fuel_level_litres {fuel_level_litres} exceeds tank"
-            f" capacity {fuel_capacity_litres}"
+            f"fuel_level_litres {fuel_level_litres} exceeds tank capacity {fuel_capacity_litres}"
         )
     if fuel_low_litres > fuel_capacity_litres + _EPSILON:
         blockers.append(
@@ -465,8 +464,7 @@ def _live_source(store: Store, source_id: int, what: str) -> EnergySource:
     source = get_source(store, source_id)
     if source.retired:
         raise RuleRefusedError(
-            f"energy source {source.code} is retired ({source.status_reason});"
-            f" it records no {what}"
+            f"energy source {source.code} is retired ({source.status_reason}); it records no {what}"
         )
     return source
 
@@ -800,7 +798,7 @@ def outage_open_blockers(store: Store, source_id: int) -> list[str]:
         blockers.append(f"source is retired ({source.status_reason})")
     for event in open_outages(store, source_id):
         blockers.append(
-            f"outage {event.code} is already open since" f" {event.event_date} {event.event_time}"
+            f"outage {event.code} is already open since {event.event_date} {event.event_time}"
         )
     return blockers
 

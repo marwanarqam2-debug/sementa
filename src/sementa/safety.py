@@ -125,7 +125,7 @@ def plan_deposit(
         )
     if quantity > lot.quantity_seeds:
         raise ValidationError(
-            f"quantity {quantity} exceeds lot {lot.code}" f" stock {lot.quantity_seeds}"
+            f"quantity {quantity} exceeds lot {lot.code} stock {lot.quantity_seeds}"
         )
     site = get_site(store, site_id)
     if site.agreement_status != "signed":

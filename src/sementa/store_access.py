@@ -93,7 +93,7 @@ class AccessMixin:
         if not self.strict_actor:
             return
         row = self.fetch_one(
-            "SELECT actor FROM audit_log WHERE action = ? AND entity_id = ?" " ORDER BY id LIMIT 1",
+            "SELECT actor FROM audit_log WHERE action = ? AND entity_id = ? ORDER BY id LIMIT 1",
             (creation_action, entity_id),
         )
         if row is None:

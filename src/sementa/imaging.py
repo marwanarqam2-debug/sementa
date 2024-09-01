@@ -168,8 +168,7 @@ def plan_session(
     if lot.status == "discarded":
         raise RuleRefusedError(f"lot {lot.code} is discarded and cannot be imaged")
     values = validation.field_values(
-        "device_name:text160 operator:text80 purpose@IMAGING_PURPOSES"
-        " seeds_imaged:int1 notes:opt",
+        "device_name:text160 operator:text80 purpose@IMAGING_PURPOSES seeds_imaged:int1 notes:opt",
         locals(),
     )
     if int(str(values["seeds_imaged"])) > lot.quantity_seeds:

@@ -407,7 +407,7 @@ list_panels = _make_lister(
     "soil_nutrient_panels",
     NutrientPanel,
     "analysis_date, code, id",
-    "status@SOIL_PANEL_STATUSES sample_id batch_id" " crop_group@SOIL_CROP_GROUPS analyst",
+    "status@SOIL_PANEL_STATUSES sample_id batch_id crop_group@SOIL_CROP_GROUPS analyst",
 )
 get_plan = make_getter("soil_amendment_plans", "amendment plan", AmendmentPlan)
 get_plan_by_code = make_code_getter("soil_amendment_plans", "amendment plan", AmendmentPlan)
@@ -422,7 +422,7 @@ list_lines = _make_lister(
     "soil_amendment_lines",
     AmendmentLine,
     "plan_id, amendment_kind, id",
-    "plan_id amendment_kind@SOIL_AMENDMENT_KINDS" " target_analyte@SOIL_TARGET_ANALYTES",
+    "plan_id amendment_kind@SOIL_AMENDMENT_KINDS target_analyte@SOIL_TARGET_ANALYTES",
 )
 get_schedule = make_getter("soil_resampling_schedules", "resampling schedule", ResamplingSchedule)
 get_schedule_by_code = make_code_getter(
@@ -646,8 +646,7 @@ def plan_approval_blockers(store: Store, plan_id: int) -> list[str]:
     panel = get_panel(store, plan.panel_id)
     if panel.status != "verified":
         blockers.append(
-            f"panel {panel.code} is {panel.status};"
-            " only a verified panel carries an approved plan"
+            f"panel {panel.code} is {panel.status}; only a verified panel carries an approved plan"
         )
     field = get_field(store, plan.field_id)
     if not field.live:
@@ -826,8 +825,7 @@ def receive_sample(
     )
     if received < sample.sampled_date:
         raise ValidationError(
-            f"received_date {received} predates sample {sample.code}"
-            f" sampled {sample.sampled_date}"
+            f"received_date {received} predates sample {sample.code} sampled {sample.sampled_date}"
         )
     return _move_sample(
         store,
@@ -932,16 +930,16 @@ def add_sample_to_batch(
     sample = get_sample(store, sample_id)
     if batch.status != "planned":
         raise RuleRefusedError(
-            f"batch {batch.code} is {batch.status};" " samples join only a planned batch"
+            f"batch {batch.code} is {batch.status}; samples join only a planned batch"
         )
     if sample.status != "received":
         raise RuleRefusedError(
-            f"sample {sample.code} is {sample.status};" " only a received sample joins a batch"
+            f"sample {sample.code} is {sample.status}; only a received sample joins a batch"
         )
     assignments = batch_assignments(store, batch_id)
     if len(assignments) >= batch.capacity_samples:
         raise RuleRefusedError(
-            f"batch {batch.code} is at capacity" f" {batch.capacity_samples} samples"
+            f"batch {batch.code} is at capacity {batch.capacity_samples} samples"
         )
     if any(row.sample_id == sample_id for row in assignments):
         raise RuleRefusedError(f"sample {sample.code} is already in batch {batch.code}")
@@ -949,7 +947,7 @@ def add_sample_to_batch(
         other = get_batch(store, row.batch_id)
         if other.open:
             raise RuleRefusedError(
-                f"sample {sample.code} is already assigned to open" f" batch {other.code}"
+                f"sample {sample.code} is already assigned to open batch {other.code}"
             )
     values = validation.field_values("notes:opt", locals())
     position = max((row.position for row in assignments), default=0) + 1
@@ -972,7 +970,7 @@ def remove_sample_from_batch(store: Store, batch_sample_id: int, *, reason: str)
     recorded = validation.require_reason(reason)
     if batch.status != "planned":
         raise RuleRefusedError(
-            f"batch {batch.code} is {batch.status};" " assignments change only while planned"
+            f"batch {batch.code} is {batch.status}; assignments change only while planned"
         )
     store.execute("DELETE FROM soil_batch_samples WHERE id = ?", (batch_sample_id,))
     store.audit(
@@ -1002,7 +1000,7 @@ def start_batch(
     )
     if started < batch.planned_date:
         raise ValidationError(
-            f"started_date {started} predates batch {batch.code}" f" planned {batch.planned_date}"
+            f"started_date {started} predates batch {batch.code} planned {batch.planned_date}"
         )
     moved = _move_batch(
         store,
@@ -1061,8 +1059,7 @@ def complete_batch(
     )
     if batch.started_date is not None and completed < batch.started_date:
         raise ValidationError(
-            f"completed_date {completed} predates batch {batch.code}"
-            f" started {batch.started_date}"
+            f"completed_date {completed} predates batch {batch.code} started {batch.started_date}"
         )
     moved = _move_batch(
         store,
@@ -1174,7 +1171,7 @@ def record_panel(
     batch = get_batch(store, batch_id)
     if batch.status != "running":
         raise RuleRefusedError(
-            f"batch {batch.code} is {batch.status};" " panels record only while the batch runs"
+            f"batch {batch.code} is {batch.status}; panels record only while the batch runs"
         )
     if sample_id not in batch_sample_ids(store, batch_id):
         raise RuleRefusedError(f"sample {sample.code} is not assigned to batch {batch.code}")
@@ -1194,8 +1191,7 @@ def record_panel(
     )
     if analysed < sample.sampled_date:
         raise ValidationError(
-            f"analysis_date {analysed} predates sample {sample.code}"
-            f" sampled {sample.sampled_date}"
+            f"analysis_date {analysed} predates sample {sample.code} sampled {sample.sampled_date}"
         )
     values = validation.field_values(
         "analyst:text80 ph:num0..14 ec_ds_m:num0..50"
@@ -1316,8 +1312,7 @@ def create_plan(
     panel = get_panel(store, panel_id)
     if panel.status != "verified":
         raise RuleRefusedError(
-            f"panel {panel.code} is {panel.status};"
-            " only a verified panel carries an amendment plan"
+            f"panel {panel.code} is {panel.status}; only a verified panel carries an amendment plan"
         )
     field = _require_live_field(store, panel_field(store, panel).id, "amendment")
     planned = validation.parse_date("planned_date", planned_date)
@@ -1414,7 +1409,7 @@ def remove_line(store: Store, line_id: int) -> AmendmentPlan:
         "soil.plan_line_removed",
         "soil_amendment_line",
         line_id,
-        f"plan={plan.code} kind={line.amendment_kind}" f" target={line.target_analyte}",
+        f"plan={plan.code} kind={line.amendment_kind} target={line.target_analyte}",
     )
     return plan
 
@@ -1432,7 +1427,7 @@ def approve_plan(store: Store, plan_id: int) -> AmendmentPlan:
         plan,
         "approved",
         action="soil.plan_approved",
-        detail=f"lines={len(plan_lines(store, plan_id))}" f" estimated_cost_cents={estimate}",
+        detail=f"lines={len(plan_lines(store, plan_id))} estimated_cost_cents={estimate}",
         extra={"estimated_cost_cents": estimate, "closed_reason": ""},
     )
 
@@ -1457,7 +1452,7 @@ def apply_plan(
     )
     if applied < plan.planned_date:
         raise ValidationError(
-            f"applied_date {applied} predates plan {plan.code}" f" planned {plan.planned_date}"
+            f"applied_date {applied} predates plan {plan.code} planned {plan.planned_date}"
         )
     addition = validation.optional_text("notes", notes)
     extra: dict[str, object] = {
@@ -1472,7 +1467,7 @@ def apply_plan(
         plan,
         "applied",
         action="soil.plan_applied",
-        detail=f"actual_cost_cents={actual}" f" estimated_cost_cents={plan.estimated_cost_cents}",
+        detail=f"actual_cost_cents={actual} estimated_cost_cents={plan.estimated_cost_cents}",
         extra=extra,
     )
 
@@ -1499,7 +1494,7 @@ def verify_plan(
         raise RuleRefusedError(f"plan {plan.code} is {plan.status}; only an applied plan verifies")
     if panel.status != "verified":
         raise RuleRefusedError(
-            f"panel {panel.code} is {panel.status};" " only a verified panel verifies a plan"
+            f"panel {panel.code} is {panel.status}; only a verified panel verifies a plan"
         )
     if panel_field(store, panel).id != plan.field_id:
         raise RuleRefusedError(
@@ -1644,8 +1639,7 @@ def complete_schedule(
     completed = validation.resolve_today(today)
     if completed < sample.sampled_date:
         raise ValidationError(
-            f"completion {completed} predates sample {sample.code}"
-            f" sampled {sample.sampled_date}"
+            f"completion {completed} predates sample {sample.code} sampled {sample.sampled_date}"
         )
     moved = _move_schedule(
         store,

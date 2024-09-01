@@ -41,8 +41,7 @@ _COMMUNITY_COMMANDS = (
 _COMMUNITY_HANDLERS: dict[str, cli.Handler] = {
     "register": cli.record(
         community.register_bank,
-        "code name country region contact_name contact_email founded_year"
-        " member_households notes",
+        "code name country region contact_name contact_email founded_year member_households notes",
     ),
     "list": cli.listing(community.list_banks, "status limit offset"),
     "status": cli.record(community.set_bank_status, "reason", by="bank_id", pos="status"),

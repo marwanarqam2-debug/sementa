@@ -120,8 +120,7 @@ def document_briefing(
         )
     elif document.status == "superseded":
         reading = (
-            f"superseded by {summary['superseded_by_code']};"
-            f" {signed} signature(s) stand as history"
+            f"superseded by {summary['superseded_by_code']}; {signed} signature(s) stand as history"
         )
     else:
         reading = f"withdrawn; the reason stands in its notes, {signed} signature(s) kept"

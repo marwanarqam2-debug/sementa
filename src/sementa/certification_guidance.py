@@ -84,8 +84,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Keep one scheme per authority and crop group where possible; "
         "parallel schemes invite applicants to shop for the loosest "
         "bar.",
-        "Record who approved activation in notes; standards are policy "
-        "and policy has an author.",
+        "Record who approved activation in notes; standards are policy and policy has an author.",
         "Verify units once -- metres, per 10,000, per square metre, "
         "percent, per kilogram -- and never let a report restate them "
         "differently.",
@@ -317,8 +316,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "and re-walk, so the correction itself is auditable.",
         "Have a second person verify every inspection; the inspector "
         "never verifies their own walk.",
-        "Verify promptly: unverified evidence blocks decisions and ages "
-        "in the queue oldest first.",
+        "Verify promptly: unverified evidence blocks decisions and ages in the queue oldest first.",
         "Supersede a verified inspection only for stated cause -- wrong "
         "field, wrong variety description, counting error found -- "
         "never because it failed.",
@@ -413,8 +411,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Measure moisture on the sample as received and state it "
         "plainly; drying the sample first certifies the dryer, not the "
         "lot.",
-        "Count weed seeds per kilogram in the working sample and name "
-        "pernicious species in notes.",
+        "Count weed seeds per kilogram in the working sample and name pernicious species in notes.",
         "State other crop seed percentage separately from inert matter; "
         "a mixed variety and a dirty lot are different failures.",
         "Let the verdict compute against the snapshotted standard: "
@@ -544,8 +541,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Cap labelled kilograms against declared quantity; a label "
         "without seed behind it is the fraud certification exists to "
         "prevent.",
-        "Price labels at count times the scheme's per-label fee in " "cents, stated on the batch.",
-        "Record package size honestly; the cap arithmetic is only as " "true as the bag weight.",
+        "Price labels at count times the scheme's per-label fee in cents, stated on the batch.",
+        "Record package size honestly; the cap arithmetic is only as true as the bag weight.",
         "Void spoiled or surplus labels by count with the reason, "
         "promptly; unvoided surplus is tomorrow's mislabelled lot.",
         "Never void used labels; seed sold under them stays sold and "
@@ -631,8 +628,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "counting error, new evidence -- not disappointment in general.",
         "Freeze label issue while an appeal stands; seed waits for the "
         "argument, which is why review delay is reported.",
-        "Assign review to a fresh person: neither decider nor checker "
-        "reviews their own decision.",
+        "Assign review to a fresh person: neither decider nor checker reviews their own decision.",
         "Review the evidence as recorded first, before hearing new "
         "claims; most appeals are settled by the file.",
         "Order re-inspection or retest from retained samples where the "
@@ -650,18 +646,18 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "decision exactly as upholding does.",
         "Tell the applicant the outcome, resolution, and any fresh "
         "decision path in one communication.",
-        "Keep appellant identity on record; anonymous appeals cannot be " "answered or audited.",
+        "Keep appellant identity on record; anonymous appeals cannot be answered or audited.",
         "Record lodged and resolved dates honestly; the window and "
         "review clocks judge by date, not by memory.",
         "Where an appeal exposes a scheme error, fix the successor "
         "scheme in draft; do not rewrite the standard mid-season.",
         "Audit appeal outcomes by decider and inspector each season; "
         "patterns are training needs, not blame.",
-        "Retain retained samples until the appeal window and any open " "appeal both close.",
+        "Retain retained samples until the appeal window and any open appeal both close.",
         "Keep the whole file -- application, evidence, decision, "
         "labels, appeal -- attributable by codes without the database "
         "open.",
-        "Export-shaped rows state codes beside ids for exactly that " "printed-file audit.",
+        "Export-shaped rows state codes beside ids for exactly that printed-file audit.",
         "Read the census each season: classes and statuses at zero are "
         "findings about the programme, not gaps in the report.",
         "Read fee summary by stream and quote inspection and lab "
@@ -673,11 +669,10 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "queue.",
         "Grade portfolio quality worst first and work the call list "
         "from the top; the worst application is the season's risk.",
-        "Keep notes contemporaneous; a reason reconstructed at audit " "time reads like one.",
+        "Keep notes contemporaneous; a reason reconstructed at audit time reads like one.",
         "Supersede, void, withdraw, and expire with reasons always; "
         "silent endings are where registers lose trust.",
-        "Review unverified evidence ageing weekly; verification is "
-        "cheap and decisions wait on it.",
+        "Review unverified evidence ageing weekly; verification is cheap and decisions wait on it.",
         "Close the season by retiring schemes no application depends on "
         "and drafting successors with revised standards.",
         "Train new inspectors and analysts on the guidance phases in "

@@ -86,7 +86,7 @@ CERT_DEFAULT_STANDARDS: dict[str, dict[str, float]] = {
 # no open application depends on it.
 CERT_SCHEME_STATUSES = tuple("draft active suspended retired".split())
 CERT_SCHEME_TRANSITIONS = transitions(
-    "draft>active,retired active>suspended,retired" " suspended>active,retired retired>"
+    "draft>active,retired active>suspended,retired suspended>active,retired retired>"
 )
 # An application is drafted, submitted (the decision clock
 # starts), in progress once evidence arrives, and decided by a
@@ -131,8 +131,7 @@ CERT_DECISION_TRANSITIONS = transitions(
 CERT_LABEL_KINDS = tuple("official supplier".split())
 CERT_LABEL_STATUSES = tuple("issued partially_voided voided exhausted".split())
 CERT_LABEL_TRANSITIONS = transitions(
-    "issued>partially_voided,voided,exhausted"
-    " partially_voided>voided,exhausted voided> exhausted>"
+    "issued>partially_voided,voided,exhausted partially_voided>voided,exhausted voided> exhausted>"
 )
 # An appeal is lodged inside the window, taken under review by a
 # reviewer who did not decide, and upheld, overturned, or
@@ -173,8 +172,7 @@ CERT_EVIDENCE_STALE_DAYS = 180
 # restoration mix is drawn to an ecological recipe where the
 # proportions, not any single lot, are the product.
 BLEND_KINDS = tuple(
-    "variety_mixture species_mixture lot_consolidation"
-    " formulated_coating restoration_mix".split()
+    "variety_mixture species_mixture lot_consolidation formulated_coating restoration_mix".split()
 )
 # Why the blended lot exists. Purpose gates nothing by itself; it
 # is stated so reports can separate commercial production from
@@ -206,7 +204,7 @@ BLEND_USABLE_LOT_STATUSES = tuple("available reserved".split())
 # depends on it. A changed formulation is a new recipe.
 BLEND_RECIPE_STATUSES = tuple("draft active suspended retired".split())
 BLEND_RECIPE_TRANSITIONS = transitions(
-    "draft>active,retired active>suspended,retired" " suspended>active,retired retired>"
+    "draft>active,retired active>suspended,retired suspended>active,retired retired>"
 )
 # A component is included in the formulation or removed from it
 # while the recipe is draft, reason kept. Removal is a status,

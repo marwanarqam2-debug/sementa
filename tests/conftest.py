@@ -208,12 +208,11 @@ def seed_cli_accession(db: str) -> None:
     )
     run_ok_line(
         db,
-        "donor add --code DNR-1 --name Institute --type institution" " --agreement-status signed",
+        "donor add --code DNR-1 --name Institute --type institution --agreement-status signed",
     )
     run_ok_line(
         db,
-        "accession add --number ACC-0001 --taxon-id 1 --donor-id 1"
-        " --acquisition-date 2022-01-15",
+        "accession add --number ACC-0001 --taxon-id 1 --donor-id 1 --acquisition-date 2022-01-15",
     )
 
 

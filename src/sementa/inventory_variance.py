@@ -181,20 +181,18 @@ def resolve_variance(
     lot = get_lot(store, lot_id)
     if count.resolution in ("accepted", "adjusted"):
         raise ConflictError(
-            f"lot {lot.code} variance in audit {audit.code}" f" is already {count.resolution}"
+            f"lot {lot.code} variance in audit {audit.code} is already {count.resolution}"
         )
     if decision == count.resolution:
-        raise ConflictError(f"lot {lot.code} in audit {audit.code}" " is already awaiting recount")
+        raise ConflictError(f"lot {lot.code} in audit {audit.code} is already awaiting recount")
     if count.counted_seeds is None:
         raise RuleRefusedError(
-            f"lot {lot.code} was not counted in audit"
-            f" {audit.code}; there is no variance to resolve"
+            f"lot {lot.code} was not counted in audit {audit.code}; there is no variance to resolve"
         )
     variance = count.counted_seeds - count.expected_seeds
     if variance == 0:
         raise RuleRefusedError(
-            f"lot {lot.code} counted exactly in audit"
-            f" {audit.code}; there is no variance to resolve"
+            f"lot {lot.code} counted exactly in audit {audit.code}; there is no variance to resolve"
         )
     detail = f"lot {lot.code} variance {variance:+d} {decision}: {reason}"
     if decision == "adjusted":

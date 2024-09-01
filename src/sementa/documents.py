@@ -215,7 +215,7 @@ def effective_blockers(
     blockers: list[str] = []
     if document.status != "in_review":
         blockers.append(
-            f"document is {document.status}; only a document in review" " can become effective"
+            f"document is {document.status}; only a document in review can become effective"
         )
     if effective > as_of:
         blockers.append(f"effective_date {effective} is in the future")
@@ -287,7 +287,7 @@ def acknowledgement_blockers(
         blockers.append(f"training_completed_date {completed} is in the future")
     if completed is not None and completed < acknowledged:
         blockers.append(
-            f"training_completed_date {completed} predates" f" acknowledged_date {acknowledged}"
+            f"training_completed_date {completed} predates acknowledged_date {acknowledged}"
         )
     name = staff_name.strip()
     if name:

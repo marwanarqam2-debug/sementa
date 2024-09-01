@@ -132,7 +132,7 @@ _BUDGET_COMMANDS = (
 _BUDGET_HANDLERS: dict[str, cli.Handler] = {
     "add-grant": cli.record(
         budget.create_grant,
-        "code title funder funder_reference award start_date end_date" " final_report_due notes",
+        "code title funder funder_reference award start_date end_date final_report_due notes",
     ),
     "grants": cli.listing(budget.list_grants, "status funder limit offset"),
     "grant": cli.answer(budget_reports.grant_summary, by="grant_id"),

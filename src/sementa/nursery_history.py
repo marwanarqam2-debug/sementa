@@ -286,7 +286,7 @@ def protocol_trace(
             + ("ready to activate" if not holds else "; ".join(holds))
         )
     elif traced_protocol.status == "suspended":
-        reading = f"suspended: {traced_protocol.status_reason};" " no new batches until reinstated"
+        reading = f"suspended: {traced_protocol.status_reason}; no new batches until reinstated"
     elif traced_protocol.status == "retired":
         reading = f"retired: {traced_protocol.status_reason}; its batches remain history"
     else:
@@ -366,7 +366,7 @@ def batch_trace(store: Store, batch_id: int, *, today: nursery.StatedDay = None)
         )
     elif tray_batch.status == "hardening":
         reading = (
-            f"hardening since {tray_batch.hardening_started_date};" " the checked count out is owed"
+            f"hardening since {tray_batch.hardening_started_date}; the checked count out is owed"
         )
     elif tray_batch.status == "quarantined":
         reading = f"quarantined: {tray_batch.status_reason}; resume or reject on the record"
@@ -436,7 +436,7 @@ def transplant_trace(
         f" {transplant.seedlings_moved} seedlings to"
         f" {transplant.destination_kind} on batch {tray_batch.code}"
         + (
-            f"; {transplant.survivors_count} survivors at" f" {transplant.survival_percent:g}%"
+            f"; {transplant.survivors_count} survivors at {transplant.survival_percent:g}%"
             if transplant.survival_checked
             else "; survival not yet checked"
         )

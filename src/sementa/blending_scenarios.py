@@ -150,8 +150,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
     scenarios = [
         guidance.worked_scenario(
             "Marker endpoints pass",
-            "Samples at 55% and 65% marker against a 60% target"
-            " with a 5-point maximum deviation.",
+            "Samples at 55% and 65% marker against a 60% target with a 5-point maximum deviation.",
             "the sample standard includes its endpoints",
             "recorded" if not endpoints else "refused",
             "Pass on both. The deviation band is where homogeneity"

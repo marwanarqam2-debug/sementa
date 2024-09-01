@@ -192,8 +192,7 @@ def activation_blockers(
     blockers: list[str] = []
     if contract.status != "draft":
         blockers.append(
-            f"contract {contract.code} is {contract.status};"
-            " only a draft contract can be activated"
+            f"contract {contract.code} is {contract.status}; only a draft contract can be activated"
         )
     if signed_date is not None:
         signed = validation.parse_date("signed_date", signed_date)
@@ -582,7 +581,7 @@ def return_growout(
         "returned",
         action="growout.returned",
         detail=(
-            f"returned_grams={grams} germination={germination}" f" sent={planting.seed_sent_grams}"
+            f"returned_grams={grams} germination={germination} sent={planting.seed_sent_grams}"
         ),
         extra=extra,
     )

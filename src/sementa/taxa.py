@@ -50,8 +50,7 @@ def create_taxon(
     )
     if duplicate is not None:
         raise ConflictError(
-            f"taxon already exists: {values['genus']} {values['species']}"
-            f" (id {duplicate['id']})"
+            f"taxon already exists: {values['genus']} {values['species']} (id {duplicate['id']})"
         )
     taxon_id = store.create_record(
         "taxa", values, "taxon.create", "taxon", f"{values['genus']} {values['species']}"

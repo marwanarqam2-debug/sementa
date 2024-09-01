@@ -281,8 +281,7 @@ def test_csv_rendering_exact_and_no_none_cells(store: Store) -> None:
         "2026-05-01,2026-12-01,dry_store,Bay 2\n"
     )
     assert substrate_export.quality_csv(store).splitlines()[1] == (
-        "1,QC-1,BAT-1,RCP-1,seedlings,2026-05-22,6.0,5.5,6.2,in_range,"
-        "1.0,0.5,1.2,in_range,True,sam"
+        "1,QC-1,BAT-1,RCP-1,seedlings,2026-05-22,6.0,5.5,6.2,in_range,1.0,0.5,1.2,in_range,True,sam"
     )
     registers = (
         (substrate_export.recipe_register(store), substrate_export.recipes_csv(store)),

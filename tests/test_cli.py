@@ -241,7 +241,7 @@ def test_regeneration_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) 
     code, payload = run_json_line(
         db,
         capsys,
-        "regeneration" " harvest 1 --harvested-seeds 20000 --new-lot-code LOT-REG-1 --chamber-id 1",
+        "regeneration harvest 1 --harvested-seeds 20000 --new-lot-code LOT-REG-1 --chamber-id 1",
     )
     assert code == 0
     assert isinstance(payload, dict) and payload["multiplication_ratio"] == 100.0

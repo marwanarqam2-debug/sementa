@@ -73,8 +73,7 @@ def test_validate_rows_line_numbers() -> None:
 
 def test_import_rejects_out_of_range_coordinates(store) -> None:  # type: ignore[no-untyped-def]
     text = (
-        "number,genus,species,acquisition_date,latitude,longitude\n"
-        "ACC-1,Zea,mays,2026-01-01,91,0\n"
+        "number,genus,species,acquisition_date,latitude,longitude\nACC-1,Zea,mays,2026-01-01,91,0\n"
     )
     result = transfer.import_accessions_csv(store, text)
     assert result.imported == 0

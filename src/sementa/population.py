@@ -129,8 +129,7 @@ def establish_population(
     accession = get_accession(store, accession_id)
     if accession.status == "deaccessioned":
         raise RuleRefusedError(
-            f"accession {accession.number} is deaccessioned; monitoring"
-            " follows living accessions"
+            f"accession {accession.number} is deaccessioned; monitoring follows living accessions"
         )
     established = validation.parse_past_date("established_date", established_date, today)
     lat, lon = validation.require_coordinates(latitude, longitude)
@@ -139,7 +138,7 @@ def establish_population(
     )
     values = {
         **validation.field_values(
-            "site_name:text160 country:opt-country" " target_breeding_size:int1..1000000 notes:opt",
+            "site_name:text160 country:opt-country target_breeding_size:int1..1000000 notes:opt",
             locals(),
         ),
         "accession_id": accession_id,

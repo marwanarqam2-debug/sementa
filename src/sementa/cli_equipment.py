@@ -49,7 +49,7 @@ def _due(store: Store, args: argparse.Namespace) -> cli.HandlerResult:
 _EQUIPMENT_HANDLERS: dict[str, cli.Handler] = {
     "register": cli.record(
         equipment.register_equipment,
-        "code name kind location chamber_id acquired_date" " calibration_interval_days notes",
+        "code name kind location chamber_id acquired_date calibration_interval_days notes",
     ),
     "list": cli.listing(equipment.list_equipment, "status kind chamber_id limit offset"),
     "show": cli.record(equipment.get_equipment, by="equipment_id"),

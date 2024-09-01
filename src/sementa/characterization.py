@@ -186,8 +186,7 @@ def record_observation(
         cycle = store.require_row("regeneration cycle", "regeneration_cycles", cycle_id)
         if int(cycle["accession_id"]) != accession_id:
             raise ValidationError(
-                f"cycle {cycle['code']} grew accession {cycle['accession_id']},"
-                f" not {accession_id}"
+                f"cycle {cycle['code']} grew accession {cycle['accession_id']}, not {accession_id}"
             )
     duplicate = store.count(
         "characterization_observations",

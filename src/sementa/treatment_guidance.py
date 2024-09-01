@@ -405,8 +405,7 @@ _GLOSSARY: dict[str, str] = {
     "scarification": "Breaching a hard seed coat, mechanically or chemically, so water can enter.",
     "stratification": "A moist cold period that breaks physiological "
     "dormancy in temperate species.",
-    "protocol": "The named, written recipe a batch follows: concentration, "
-    "temperature, duration.",
+    "protocol": "The named, written recipe a batch follows: concentration, temperature, duration.",
     "post-treatment germination": "Germination percent measured on the aliquot after "
     "the protocol ends.",
     "baseline": "The parent lot's latest viability result, against which uplift is measured.",
@@ -415,8 +414,7 @@ _GLOSSARY: dict[str, str] = {
     "contamination limit": "The contamination percent above which release needs a waiver.",
     "waiver": "A written reason releasing a batch that missed a gate; stored on the batch.",
     "awaiting decision": "Completed but neither released nor rejected; bench seed ageing.",
-    "stale batch": "In progress beyond the stale ceiling; forgotten, lost, or "
-    "finished unrecorded.",
+    "stale batch": "In progress beyond the stale ceiling; forgotten, lost, or finished unrecorded.",
     "control sample": "Untreated seed from the same lot, kept to judge treatment effect honestly.",
     "bench window": "The started-to-completed span observations must be dated inside.",
     "decision reason": "The stored waiver or rejection wording on a judged batch.",
@@ -440,8 +438,7 @@ _GLOSSARY: dict[str, str] = {
     "physiological block, needing warm then cold periods.",
     "secondary dormancy": "Dormancy induced after dispersal by unfavourable conditions, "
     "such as warmth during stratification.",
-    "hard seed": "Seed remaining unswollen after imbibition because its coat "
-    "still excludes water.",
+    "hard seed": "Seed remaining unswollen after imbibition because its coat still excludes water.",
     "normal seedling": "A seedling with the essential structures to become a "
     "satisfactory plant under favourable conditions.",
     "abnormal seedling": "A germinated seedling lacking or deforming essential "
@@ -596,7 +593,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "choices are a waiver or rejection.",
     ),
     (
-        "The release preview with my waiver text says it would land. Is " "the batch released?",
+        "The release preview with my waiver text says it would land. Is the batch released?",
         "No. Previews write nothing and store no waiver. Release itself "
         "rechecks both gates, so you must supply the waiver reason "
         "again on the actual release for it to be stored in "
@@ -611,8 +608,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "because starting both can overdraw the lot.",
     ),
     (
-        "A stratification batch is on day 46, past the 45-day stale "
-        "ceiling. Must it be cancelled?",
+        "A stratification batch is on day 46, past the 45-day stale ceiling. Must it be cancelled?",
         "No. Passing 45 days flags it overdue and costs quality points, "
         "but it is not a hard stop. Find the tray, record what state it "
         "is in, and complete it honestly if the protocol genuinely ran "
@@ -654,15 +650,14 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "coating before either seals the problem in.",
     ),
     (
-        "The cabinet failed warm over a weekend mid-stratification. " "Start the clock again?",
+        "The cabinet failed warm over a weekend mid-stratification. Start the clock again?",
         "Not automatically. Log the excursion from the trace, inspect "
         "for premature germination or mould, and extend or restart by "
         "species sensitivity; some seed tolerates a warm spell, some "
         "enters secondary dormancy because of it.",
     ),
     (
-        "Germination rose after treatment but field emergence did not. "
-        "Was the protocol useless?",
+        "Germination rose after treatment but field emergence did not. Was the protocol useless?",
         "Not proven either way until sowing depth, soil temperature, "
         "and hard-seed flushes are checked against the instructions "
         "sent. Record the field result on the batch; repeated lab-field "

@@ -41,7 +41,7 @@ def check_approvable(
         accession = get_accession(store, lot.accession_id)
         if accession.status != "active":
             raise RuleRefusedError(
-                f"accession {accession.number} is {accession.status}" " and cannot be distributed"
+                f"accession {accession.number} is {accession.status} and cannot be distributed"
             )
         if accession.donor_id is not None:
             donor = get_donor(store, accession.donor_id)

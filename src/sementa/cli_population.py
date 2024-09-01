@@ -50,7 +50,7 @@ _POPULATION_COMMANDS = (
     (
         "capture-plan",
         "sampling effort to capture a rare allele",
-        "--allele-frequency=0.05:float --confidence=0.95:float" " --seeds-per-mother=20:int",
+        "--allele-frequency=0.05:float --confidence=0.95:float --seeds-per-mother=20:int",
     ),
     (
         "feasibility",
@@ -81,8 +81,7 @@ _POPULATION_HANDLERS: dict[str, cli.Handler] = {
     "status": cli.record(population.set_population_status, "status reason", by="population_id"),
     "census": cli.record(
         population.record_census,
-        "census_date counted_plants flowering_plants seedling_count area_m2"
-        " method observer notes",
+        "census_date counted_plants flowering_plants seedling_count area_m2 method observer notes",
         by="population_id",
     ),
     "censuses": cli.listing(population.list_censuses, by="population_id"),

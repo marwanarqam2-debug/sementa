@@ -77,11 +77,11 @@ CURRENT_MIGRATIONS: tuple[Migration, ...] = (
                 CHECK (returned_date IS NULL OR returned_date >= loan_date)
             )
             """,
-            "CREATE INDEX idx_vouchers_accession" " ON herbarium_vouchers(accession_id, status)",
-            "CREATE INDEX idx_vouchers_type" " ON herbarium_vouchers(type_status, status)",
+            "CREATE INDEX idx_vouchers_accession ON herbarium_vouchers(accession_id, status)",
+            "CREATE INDEX idx_vouchers_type ON herbarium_vouchers(type_status, status)",
             "CREATE INDEX idx_determinations_voucher"
             " ON voucher_determinations(voucher_id, determination_date)",
-            "CREATE INDEX idx_voucher_loans_due" " ON voucher_loans(status, due_date)",
+            "CREATE INDEX idx_voucher_loans_due ON voucher_loans(status, due_date)",
         ),
     ),
     (
@@ -139,8 +139,7 @@ CURRENT_MIGRATIONS: tuple[Migration, ...] = (
                 UNIQUE (population_id, sample_date, locus, allele)
             )
             """,
-            "CREATE INDEX idx_populations_accession"
-            " ON monitored_populations(accession_id, status)",
+            "CREATE INDEX idx_populations_accession ON monitored_populations(accession_id, status)",
             "CREATE INDEX idx_censuses_population"
             " ON population_censuses(population_id, census_date)",
             "CREATE INDEX idx_snapshots_population"
@@ -233,10 +232,10 @@ CURRENT_MIGRATIONS: tuple[Migration, ...] = (
                 notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
             )
             """,
-            "CREATE INDEX idx_protocols_stress" " ON screening_protocols(stress_type, status)",
-            "CREATE INDEX idx_screening_runs_accession" " ON screening_runs(accession_id, status)",
-            "CREATE INDEX idx_screening_runs_protocol" " ON screening_runs(protocol_id, status)",
-            "CREATE INDEX idx_screening_runs_open" " ON screening_runs(status, started_date)",
+            "CREATE INDEX idx_protocols_stress ON screening_protocols(stress_type, status)",
+            "CREATE INDEX idx_screening_runs_accession ON screening_runs(accession_id, status)",
+            "CREATE INDEX idx_screening_runs_protocol ON screening_runs(protocol_id, status)",
+            "CREATE INDEX idx_screening_runs_open ON screening_runs(status, started_date)",
             "CREATE UNIQUE INDEX idx_screening_score_slot"
             " ON screening_scores(run_id, replicate_no, trait)",
         ),
@@ -340,12 +339,12 @@ CURRENT_MIGRATIONS: tuple[Migration, ...] = (
             )
             """,
             "CREATE INDEX idx_grants_status ON grants(status, end_date)",
-            "CREATE INDEX idx_deadlines_due" " ON grant_report_deadlines(status, due_date)",
-            "CREATE INDEX idx_budget_lines_grant" " ON budget_lines(grant_id, category)",
-            "CREATE INDEX idx_reallocations_grant" " ON budget_reallocations(grant_id, moved_date)",
-            "CREATE INDEX idx_commitments_line" " ON commitments(line_id, status)",
-            "CREATE INDEX idx_expenditures_line" " ON expenditures(line_id, status)",
-            "CREATE INDEX idx_expenditures_commitment" " ON expenditures(commitment_id, status)",
+            "CREATE INDEX idx_deadlines_due ON grant_report_deadlines(status, due_date)",
+            "CREATE INDEX idx_budget_lines_grant ON budget_lines(grant_id, category)",
+            "CREATE INDEX idx_reallocations_grant ON budget_reallocations(grant_id, moved_date)",
+            "CREATE INDEX idx_commitments_line ON commitments(line_id, status)",
+            "CREATE INDEX idx_expenditures_line ON expenditures(line_id, status)",
+            "CREATE INDEX idx_expenditures_commitment ON expenditures(commitment_id, status)",
         ),
     ),
     (
@@ -467,16 +466,16 @@ CURRENT_MIGRATIONS: tuple[Migration, ...] = (
                 note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
             )
             """,
-            "CREATE INDEX idx_federation_nodes_status" " ON federation_nodes(status, scope)",
-            "CREATE INDEX idx_sync_packages_node" " ON sync_packages(node_id, status)",
-            "CREATE INDEX idx_sync_packages_pipeline" " ON sync_packages(status, prepared_date)",
+            "CREATE INDEX idx_federation_nodes_status ON federation_nodes(status, scope)",
+            "CREATE INDEX idx_sync_packages_node ON sync_packages(node_id, status)",
+            "CREATE INDEX idx_sync_packages_pipeline ON sync_packages(status, prepared_date)",
             "CREATE UNIQUE INDEX idx_sync_packages_checksum"
             " ON sync_packages(node_id, checksum)"
             " WHERE status NOT IN ('failed', 'rejected')",
-            "CREATE INDEX idx_sync_counts_package" " ON sync_package_counts(package_id, entity)",
-            "CREATE INDEX idx_sync_conflicts_package" " ON sync_conflicts(package_id, state)",
-            "CREATE INDEX idx_sync_conflicts_open" " ON sync_conflicts(state, detected_date)",
-            "CREATE INDEX idx_node_heartbeats_node" " ON node_heartbeats(node_id, seen_date)",
+            "CREATE INDEX idx_sync_counts_package ON sync_package_counts(package_id, entity)",
+            "CREATE INDEX idx_sync_conflicts_package ON sync_conflicts(package_id, state)",
+            "CREATE INDEX idx_sync_conflicts_open ON sync_conflicts(state, detected_date)",
+            "CREATE INDEX idx_node_heartbeats_node ON node_heartbeats(node_id, seen_date)",
         ),
     ),
 )

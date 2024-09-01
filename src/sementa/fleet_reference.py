@@ -28,7 +28,7 @@ GLOSSARY: dict[str, str] = {
     "anomalous segment": "a segment burning far above expected: leak, siphoning, load, "
     "or a mislogged fill",
     "odometer discipline": (
-        "readings move forward only, at start, completion, fuel, " "and correction alike"
+        "readings move forward only, at start, completion, fuel, and correction alike"
     ),
     "vehicle kind": "motorcycle, pickup, van, truck, minibus, or bus; the kind, not "
     "the seat count on the day, fixes the licence category required",
@@ -483,7 +483,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "absence of a blocker is not a blessing.",
     ),
     (
-        "A critical job is in progress at the workshop, and a high job " "is open. Approve?",
+        "A critical job is in progress at the workshop, and a high job is open. Approve?",
         "No. Open means open or in progress, and any open critical job "
         "blocks approval and starting, wherever the vehicle physically "
         "is. The high job alone would not block, which is why critical "
@@ -523,7 +523,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "accusation that a mission is already illegal.",
     ),
     (
-        "A suspended driver's licence is expiring. Why is he in the " "queue if he cannot drive?",
+        "A suspended driver's licence is expiring. Why is he in the queue if he cannot drive?",
         "Suspended drivers stay live for expiry reporting because their "
         "licence clock runs whether or not they drive, and "
         "reinstatement into an expired licence helps nobody. Booking "
@@ -558,14 +558,14 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "not hear about the lapsed licence until rostering.",
     ),
     (
-        "The renewal card expires today. Will recording it be refused " "as already past?",
+        "The renewal card expires today. Will recording it be refused as already past?",
         "No: renewal refuses an expiry before today, so expiry today "
         "records, though it buys no driving beyond today. A plain "
         "renewal also keeps the existing category; the category changes "
         "only when a new one is stated with the renewal.",
     ),
     (
-        "The crew is ready a day early. Can the trip start before its " "booked start date?",
+        "The crew is ready a day early. Can the trip start before its booked start date?",
         "The start gate refuses a start date after the window ends and "
         "rechecks every approval gate, but it does not refuse starting "
         "before the booked start. That is still a diary decision, not a "
@@ -574,14 +574,14 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "another hold.",
     ),
     (
-        "The trip is approved but the mission is called off. Cancel it, " "or must it run?",
+        "The trip is approved but the mission is called off. Cancel it, or must it run?",
         "Cancel it with the reason: booked and approved trips may both "
         "cancel, freeing vehicle and driver. Once in progress a trip "
         "cannot cancel at all; it must complete against an end odometer "
         "and actual hours, even if the collecting came to nothing.",
     ),
     (
-        "We returned three days after the window ended. Can completion " "still record it?",
+        "We returned three days after the window ended. Can completion still record it?",
         "Yes. Completion refuses a completed date before the started "
         "date or in the future, but not one after the booked end; the "
         "late return records honestly and the trip leaves the overdue "
@@ -596,8 +596,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "full-tank flag is 0 or 1, nothing between.",
     ),
     (
-        "The fuel receipt names a different driver from the trip's "
-        "driver. Will the log refuse it?",
+        "The fuel receipt names a different driver from the trip's driver. Will the log refuse it?",
         "No. A fuel log naming a trip must name that trip's own "
         "vehicle, and that is checked; the driver named is only checked "
         "to exist. Crediting fuel to the driver who actually bought it "
@@ -615,7 +614,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "cleared by a person, not by the calendar.",
     ),
     (
-        "Can I schedule a workshop hold to begin the moment a " "collecting vehicle gets back?",
+        "Can I schedule a workshop hold to begin the moment a collecting vehicle gets back?",
         "Not by hand: the maintenance hold refuses a vehicle with a "
         "trip in progress and tells you to hold it when it returns. A "
         "failed roadworthiness inspection recorded meanwhile does hold "
@@ -624,7 +623,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "person to clear.",
     ),
     (
-        "The pickup has a booking next month but we are selling it now. " "Can I retire it?",
+        "The pickup has a booking next month but we are selling it now. Can I retire it?",
         "No. Retirement refuses while any open trip -- booked, "
         "approved, or in progress -- still holds the vehicle, and names "
         "those trips. Cancel or complete them first; the same rule "
@@ -675,7 +674,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "trips meanwhile.",
     ),
     (
-        "Licence horizon puts a driver under expired though licence " "runs to 2027. Why?",
+        "Licence horizon puts a driver under expired though licence runs to 2027. Why?",
         "The bucket uses the earlier of licence and medical expiry. A "
         "medical that lapsed grounds the driver exactly as a licence "
         "does, so the horizon names the earlier date.",
@@ -690,7 +689,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "then book.",
     ),
     (
-        "We suspended a driver who already holds an approved trip. Did " "the trip cancel itself?",
+        "We suspended a driver who already holds an approved trip. Did the trip cancel itself?",
         "No. Suspension changes the driver only; the trip stays open, "
         "still holding vehicle and driver against overlapping bookings, "
         "but approval and starting now refuse because the driver is not "
@@ -734,7 +733,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "ground anyone.",
     ),
     (
-        "Can I log fuel against a cancelled trip, or name a retired " "driver on the log?",
+        "Can I log fuel against a cancelled trip, or name a retired driver on the log?",
         "Both record. A fuel log naming a trip is checked only that the "
         "trip drove that vehicle, not that the trip ran or that the "
         "date falls inside it, and a named driver is checked only to "

@@ -202,8 +202,7 @@ def _require_consumable(store: Store, request_id: int) -> DistributionRequest:
     request = get_request(store, request_id)
     if request.status not in _CONSUMABLE_REQUEST_STATUSES:
         raise RuleRefusedError(
-            f"request {request.code} is {request.status}; holds consume at dispatch,"
-            " after approval"
+            f"request {request.code} is {request.status}; holds consume at dispatch, after approval"
         )
     return request
 
@@ -256,8 +255,7 @@ def sweep_expired(store: Store, *, today: datetime.date | None = None) -> dict[s
     ]
     for backorder in overdue:
         wording = (
-            f"needed-by {backorder.needed_by} passed with"
-            f" {backorder.remaining_seeds} seed unfilled"
+            f"needed-by {backorder.needed_by} passed with {backorder.remaining_seeds} seed unfilled"
         )
         store.transition_record(
             "backorders",

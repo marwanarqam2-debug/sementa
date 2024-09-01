@@ -127,8 +127,7 @@ def order_briefing(
         )
     elif order.status == "certified":
         reading = (
-            f"certified under {order.certificate_reference};"
-            f" {seeds} seed(s) destroyed and proved"
+            f"certified under {order.certificate_reference}; {seeds} seed(s) destroyed and proved"
         )
     else:
         reading = f"{order.status}; {seeds} seed(s) remain in stock and on the manifest"

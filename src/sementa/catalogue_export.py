@@ -157,8 +157,7 @@ def edition_text(store: Store, edition_id: int, *, today: datetime.date | None =
         if not edition.public:
             availability = f"{availability} ({row['snapshot_seeds']} seeds at snapshot)"
         line = (
-            f"{marker}{row['accession_number']} {row['display_name']}"
-            f" -- {detail}; {availability}"
+            f"{marker}{row['accession_number']} {row['display_name']} -- {detail}; {availability}"
         )
         if row["public_note"]:
             line = f"{line}. {row['public_note']}"

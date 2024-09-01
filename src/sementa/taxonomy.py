@@ -46,7 +46,7 @@ def add_synonym(
     """
     accepted = get_taxon(store, taxon_id)
     values = validation.field_values(
-        "genus:latin species:epithet authority:opt80 kind@SYNONYM_KINDS" " source:opt160 notes:opt",
+        "genus:latin species:epithet authority:opt80 kind@SYNONYM_KINDS source:opt160 notes:opt",
         locals(),
     )
     if (values["genus"], values["species"]) == (accepted.genus, accepted.species):
@@ -58,8 +58,7 @@ def add_synonym(
             " merge the registry rows instead of synonymising"
         )
     existing = store.fetch_one(
-        "SELECT id, taxon_id FROM taxon_synonyms"
-        " WHERE genus = ? AND species = ? AND authority = ?",
+        "SELECT id, taxon_id FROM taxon_synonyms WHERE genus = ? AND species = ? AND authority = ?",
         (values["genus"], values["species"], values["authority"]),
     )
     if existing is not None:

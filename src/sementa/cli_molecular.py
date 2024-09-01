@@ -31,8 +31,7 @@ _MOLECULAR_COMMANDS = (
     (
         "panel-list",
         "list marker panels",
-        "--status@MOLECULAR_PANEL_STATUSES --marker-type@MOLECULAR_MARKER_TYPES"
-        " --family ...page",
+        "--status@MOLECULAR_PANEL_STATUSES --marker-type@MOLECULAR_MARKER_TYPES --family ...page",
     ),
     ("panel-show", "one panel with sample census and yield", "panel_id:int"),
     ("panel-activate", "activate a draft panel for sampling", "panel_id:int"),
@@ -58,7 +57,7 @@ _MOLECULAR_COMMANDS = (
     (
         "call",
         "record or correct one locus allele call",
-        "sample_id:int --locus! --allele-a= --allele-b=" " --call-quality=1.0:float ...notes",
+        "sample_id:int --locus! --allele-a= --allele-b= --call-quality=1.0:float ...notes",
     ),
     ("calls", "every allele call on one sample", "sample_id:int"),
     ("coverage", "called loci against the fingerprint minimum", "sample_id:int"),

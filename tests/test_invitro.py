@@ -204,7 +204,7 @@ def test_invitro_cli_round_trip(db: str, capsys: pytest.CaptureFixture[str]) -> 
     )
     run_ok_line(
         db,
-        "invitro complete-batch 1 --plantlets-survived 9" " --completed-date 2022-06-01",
+        "invitro complete-batch 1 --plantlets-survived 9 --completed-date 2022-06-01",
     )
     code, payload = run_json_line(db, capsys, "invitro show 1")
     assert code == 0

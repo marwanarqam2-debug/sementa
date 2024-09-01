@@ -93,7 +93,7 @@ def set_chamber_status(store: Store, chamber_id: int, status: str) -> Chamber:
         used, _capacity = chamber_occupancy(store, chamber_id)
         if used:
             raise RuleRefusedError(
-                f"chamber {chamber.code} still holds {used} lots and cannot" " be decommissioned"
+                f"chamber {chamber.code} still holds {used} lots and cannot be decommissioned"
             )
     store.status_update(
         "chambers", target, chamber_id, "chamber.status", "chamber", f"{chamber.status} -> {target}"

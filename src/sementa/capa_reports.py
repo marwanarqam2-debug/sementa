@@ -367,7 +367,7 @@ def capa_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[
         (len(overdue), "{n} finding(s) overdue awaiting a verified fix"),
         (
             len(due_soon),
-            "{n} finding(s) due within" f" {declarations.AUDIT_DUE_WARNING_DAYS} days",
+            f"{{n}} finding(s) due within {declarations.AUDIT_DUE_WARNING_DAYS} days",
         ),
         (
             guidance.count_of(ageing["stale_findings"]),

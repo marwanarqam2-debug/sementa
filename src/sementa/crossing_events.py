@@ -74,8 +74,7 @@ def _parent_by_label(
     parent = record_from_row(CrossingParent, row)
     if parent.removed:
         raise RuleRefusedError(
-            f"parent {clean} was removed from {block.code}"
-            f" ({parent.removed_reason}); no new events"
+            f"parent {clean} was removed from {block.code} ({parent.removed_reason}); no new events"
         )
     return parent
 
@@ -113,9 +112,7 @@ def _check_event_shape(
         if seed_set > flowers:
             raise ValidationError(f"seed_set_count {seed_set} exceeds flowers assessed {flowers}")
     elif seed_set is not None:
-        raise ValidationError(
-            f"seed_set_count belongs on a later seed_set event," f" not on {kind}"
-        )
+        raise ValidationError(f"seed_set_count belongs on a later seed_set event, not on {kind}")
     if mother is not None and kind != "inspection" and not mother.mother_capable:
         raise ValidationError(f"parent {mother.label} is {mother.role} and cannot be a mother")
     if father is not None and not father.father_capable:
@@ -161,7 +158,7 @@ def record_event(
         for parent in (mother, father):
             if parent.flowering_start is None:
                 raise RuleRefusedError(
-                    f"parent {parent.label} has no flowering window" " recorded; not taken on trust"
+                    f"parent {parent.label} has no flowering window recorded; not taken on trust"
                 )
             if not parent.flowering_on(day):
                 raise RuleRefusedError(

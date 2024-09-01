@@ -60,11 +60,9 @@ GLOSSARY: dict[str, str] = {
     "current round": "the round whose draws and samples count toward completion and release",
     "quarantined run": "a run stopped with its reason kept, awaiting reblend, "
     "investigation, or rejection",
-    "resume": "returning a quarantined or blended run to a further round with "
-    "fresh draws seeded",
+    "resume": "returning a quarantined or blended run to a further round with fresh draws seeded",
     "cancelled run": "a planned or in-progress run ended with its reason, reservations released",
-    "homogeneity": "uniformity of composition across the blended lot, judged by "
-    "samples, not hope",
+    "homogeneity": "uniformity of composition across the blended lot, judged by samples, not hope",
     "homogeneity sample": "one sample taken at a stated point of a blended run and "
     "measured for the marker",
     "sample point": "where in the run a sample was taken: start, quarter, middle, "
@@ -90,13 +88,13 @@ GLOSSARY: dict[str, str] = {
     "transport, undoing the mixer",
     "retained sample": "a sealed sample kept from a run or component for later dispute or retest",
     "release decision": "the checked record that releases, quarantines, or rejects a blended run",
-    "release": "the decision that the blended lot may go to its stated " "purpose, with an expiry",
+    "release": "the decision that the blended lot may go to its stated purpose, with an expiry",
     "quarantine decision": "the checked decision holding a blended run for a further round "
     "or investigation",
     "reject decision": "the checked decision refusing a blended run, rationale stated",
     "standing release": "the release decision currently in force; superseded decisions are history",
     "superseded release": "a decision retired with its reason, returning the run to blended",
-    "checker": "the second person who checks a release decision, neither " "decider nor operator",
+    "checker": "the second person who checks a release decision, neither decider nor operator",
     "decider": "the person who takes the release decision on the evidence",
     "release expiry": "the date after which a released blend wants fresh homogeneity evidence",
     "release blockers": "the named gates refusing a release decision, "
@@ -231,7 +229,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "tolerance. Output is weighed as it is.",
     ),
     (
-        "One component drew 58 percent against a 50 target with a " "2-point tolerance. Complete?",
+        "One component drew 58 percent against a 50 target with a 2-point tolerance. Complete?",
         "No. Completion refuses and names the component, its actual "
         "proportion, and the tolerance. Correct the draw or reblend; do "
         "not edit the weight.",
@@ -392,7 +390,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "draws or samples.",
     ),
     (
-        "The primary component is only 2 percent. Can the marker still " "judge homogeneity?",
+        "The primary component is only 2 percent. Can the marker still judge homogeneity?",
         "Only with a method whose detection limit and counted sample "
         "size suit a 2 percent share. Binomial error is unforgiving "
         "near the extremes; count far more seed, choose a more "

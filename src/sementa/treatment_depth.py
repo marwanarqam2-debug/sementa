@@ -99,7 +99,7 @@ def batch_quality(
     summary = treatment.contamination_summary(store, batch_id)
     grade.deduct(
         35.0,
-        "contamination over the limit; isolate, re-read, and decide " "waiver or rejection",
+        "contamination over the limit; isolate, re-read, and decide waiver or rejection",
         when=bool(summary["flagged"]),
     )
     running = (as_of - batch.started_date).days if batch.started_date is not None else 0
@@ -272,9 +272,9 @@ def method_notes(store: Store) -> dict[str, object]:
         },
         "notes": [
             "Treatment prepares a stored lot for sowing; processing makes seed storable.",
-            "The aliquot does not deduct from the lot; dispatch and sowing " "move the ledger.",
+            "The aliquot does not deduct from the lot; dispatch and sowing move the ledger.",
             "Priming, coating, and pelleting must report germination at completion.",
-            "Disinfection, scarification, and stratification may finish on " "other evidence.",
+            "Disinfection, scarification, and stratification may finish on other evidence.",
             "A measured germination under the floor blocks release whatever the type.",
             "Contamination flags on the worst single reading, never on an average.",
             "Exactly at the contamination limit does not flag; strictly over does.",
@@ -284,7 +284,7 @@ def method_notes(store: Store) -> dict[str, object]:
             "Uplift states its baseline date; old baselines flatter the gain.",
             "Unmeasured uplift is null, never zero; absence is not failure.",
             "Release rates exclude cancelled batches but counts still show them.",
-            "Protocol performance groups by name and type; one label can " "hide two recipes.",
+            "Protocol performance groups by name and type; one label can hide two recipes.",
             "Overdue counts from the started date; planned slips are reported apart.",
             "The stale ceiling covers the longest stratification the bench runs.",
             "Quality grades live batches; terminal batches are history.",

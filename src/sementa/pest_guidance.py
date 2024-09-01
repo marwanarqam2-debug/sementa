@@ -718,7 +718,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "devices would rewrite the monitoring history auditors read.",
     ),
     (
-        "Can I date a check before the trap was installed, or tomorrow " "to save a trip?",
+        "Can I date a check before the trap was installed, or tomorrow to save a trip?",
         "Neither. A checked date earlier than the installed date is "
         "refused, and future dates are refused as well. Enter the day "
         "the trap was actually read; late typing is fine, invented "
@@ -734,7 +734,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "nobody acted on.",
     ),
     (
-        "A trap marked lost last month turned up behind a shelf. Can it " "go back into service?",
+        "A trap marked lost last month turned up behind a shelf. Can it go back into service?",
         "Not under its old code. Lost and retired are both terminal; "
         "there is no reactivation transition. Install the found device "
         "as a new trap with a new code and note the rediscovery, so the "

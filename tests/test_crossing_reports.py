@@ -99,7 +99,7 @@ def test_crossing_cli_refusals(db: str) -> None:
     seed_cli_accession(db)
     run_ok_line(
         db,
-        "crossing create --code X-1 --accession-id 1 --season 2022-spring" " --planned-parents 40",
+        "crossing create --code X-1 --accession-id 1 --season 2022-spring --planned-parents 40",
     )
     assert run_line(db, "crossing add-parent 1 --label M1 --role mother") == 0
     assert run_line(db, "crossing add-parent 1 --label F1 --role father") == 0
@@ -116,8 +116,7 @@ def test_crossing_cli_refusals(db: str) -> None:
     assert (
         run_line(
             db,
-            "crossing create --code X-2 --accession-id 1 --season 2022-spring"
-            " --planned-parents 1",
+            "crossing create --code X-2 --accession-id 1 --season 2022-spring --planned-parents 1",
         )
         == 2
     )  # validation error

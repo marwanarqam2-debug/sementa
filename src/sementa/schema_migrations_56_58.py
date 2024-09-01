@@ -287,25 +287,23 @@ MIGRATIONS_56_58: tuple[Migration, ...] = (
                     = (closed_reason != ''))
             )
             """,
-            "CREATE INDEX idx_soil_fields_status" " ON soil_fields(status, crop_group)",
-            "CREATE INDEX idx_soil_samples_field"
-            " ON soil_samples(field_id, status, sampled_date)",
-            "CREATE INDEX idx_soil_samples_status" " ON soil_samples(status, sampled_date)",
-            "CREATE INDEX idx_soil_batches_status" " ON soil_lab_batches(status, planned_date)",
-            "CREATE INDEX idx_soil_batch_samples_batch"
-            " ON soil_batch_samples(batch_id, position)",
-            "CREATE INDEX idx_soil_batch_samples_sample" " ON soil_batch_samples(sample_id)",
+            "CREATE INDEX idx_soil_fields_status ON soil_fields(status, crop_group)",
+            "CREATE INDEX idx_soil_samples_field ON soil_samples(field_id, status, sampled_date)",
+            "CREATE INDEX idx_soil_samples_status ON soil_samples(status, sampled_date)",
+            "CREATE INDEX idx_soil_batches_status ON soil_lab_batches(status, planned_date)",
+            "CREATE INDEX idx_soil_batch_samples_batch ON soil_batch_samples(batch_id, position)",
+            "CREATE INDEX idx_soil_batch_samples_sample ON soil_batch_samples(sample_id)",
             "CREATE INDEX idx_soil_panels_sample"
             " ON soil_nutrient_panels(sample_id, analysis_date, id)",
-            "CREATE INDEX idx_soil_panels_batch" " ON soil_nutrient_panels(batch_id, status)",
-            "CREATE INDEX idx_soil_panels_status" " ON soil_nutrient_panels(status, analysis_date)",
+            "CREATE INDEX idx_soil_panels_batch ON soil_nutrient_panels(batch_id, status)",
+            "CREATE INDEX idx_soil_panels_status ON soil_nutrient_panels(status, analysis_date)",
             "CREATE INDEX idx_soil_plans_field"
             " ON soil_amendment_plans(field_id, status, target_date)",
-            "CREATE INDEX idx_soil_plans_panel" " ON soil_amendment_plans(panel_id)",
-            "CREATE INDEX idx_soil_lines_plan" " ON soil_amendment_lines(plan_id, amendment_kind)",
+            "CREATE INDEX idx_soil_plans_panel ON soil_amendment_plans(panel_id)",
+            "CREATE INDEX idx_soil_lines_plan ON soil_amendment_lines(plan_id, amendment_kind)",
             "CREATE INDEX idx_soil_schedules_field"
             " ON soil_resampling_schedules(field_id, status, due_date)",
-            "CREATE INDEX idx_soil_schedules_due" " ON soil_resampling_schedules(status, due_date)",
+            "CREATE INDEX idx_soil_schedules_due ON soil_resampling_schedules(status, due_date)",
         ),
     ),
     (
@@ -583,28 +581,28 @@ MIGRATIONS_56_58: tuple[Migration, ...] = (
             CHECK (resolved_date IS NULL OR resolved_date >= lodged_date)
         )
         """,
-            "CREATE INDEX idx_cert_schemes_status" " ON cert_schemes(status, crop_group)",
-            "CREATE INDEX idx_cert_standards" " ON cert_class_standards(scheme_id, seed_class)",
+            "CREATE INDEX idx_cert_schemes_status ON cert_schemes(status, crop_group)",
+            "CREATE INDEX idx_cert_standards ON cert_class_standards(scheme_id, seed_class)",
             "CREATE INDEX idx_cert_applications_status"
             " ON cert_applications(status, decision_due_date)",
             "CREATE INDEX idx_cert_applications_scheme"
             " ON cert_applications(scheme_id, status, requested_class)",
-            "CREATE INDEX idx_cert_applications_lot" " ON cert_applications(seed_lot_id, status)",
+            "CREATE INDEX idx_cert_applications_lot ON cert_applications(seed_lot_id, status)",
             "CREATE INDEX idx_cert_inspections_application"
             " ON cert_field_inspections(application_id, inspection_date, id)",
             "CREATE INDEX idx_cert_inspections_status"
             " ON cert_field_inspections(status, verdict, inspection_date)",
             "CREATE INDEX idx_cert_lab_tests_application"
             " ON cert_lab_tests(application_id, test_date, id)",
-            "CREATE INDEX idx_cert_lab_status" " ON cert_lab_tests(status, verdict, test_date)",
+            "CREATE INDEX idx_cert_lab_status ON cert_lab_tests(status, verdict, test_date)",
             "CREATE INDEX idx_cert_decisions_application"
             " ON cert_decisions(application_id, decision_date, id)",
             "CREATE INDEX idx_cert_decisions_status"
             " ON cert_decisions(status, decision, expiry_date)",
-            "CREATE INDEX idx_cert_labels_decision" " ON cert_labels(decision_id, status)",
-            "CREATE INDEX idx_cert_labels_application" " ON cert_labels(application_id, status)",
-            "CREATE INDEX idx_cert_appeals_decision" " ON cert_appeals(decision_id, status)",
-            "CREATE INDEX idx_cert_appeals_status" " ON cert_appeals(status, lodged_date)",
+            "CREATE INDEX idx_cert_labels_decision ON cert_labels(decision_id, status)",
+            "CREATE INDEX idx_cert_labels_application ON cert_labels(application_id, status)",
+            "CREATE INDEX idx_cert_appeals_decision ON cert_appeals(decision_id, status)",
+            "CREATE INDEX idx_cert_appeals_status ON cert_appeals(status, lodged_date)",
         ),
     ),
     (
@@ -806,21 +804,18 @@ MIGRATIONS_56_58: tuple[Migration, ...] = (
                 CHECK (expiry_date IS NULL OR expiry_date >= decision_date)
             )
             """,
-            "CREATE INDEX idx_blend_recipes_status"
-            " ON blend_recipes(status, blend_kind, purpose)",
+            "CREATE INDEX idx_blend_recipes_status ON blend_recipes(status, blend_kind, purpose)",
             "CREATE INDEX idx_blend_components_recipe"
             " ON blend_components(recipe_id, status, sequence)",
-            "CREATE INDEX idx_blend_components_lot" " ON blend_components(seed_lot_id, status)",
-            "CREATE INDEX idx_blend_runs_recipe" " ON blend_runs(recipe_id, status, planned_date)",
-            "CREATE INDEX idx_blend_runs_status" " ON blend_runs(status, due_date)",
-            "CREATE INDEX idx_blend_draws_run" " ON blend_draws(run_id, blend_round, status)",
-            "CREATE INDEX idx_blend_draws_lot" " ON blend_draws(seed_lot_id, status)",
+            "CREATE INDEX idx_blend_components_lot ON blend_components(seed_lot_id, status)",
+            "CREATE INDEX idx_blend_runs_recipe ON blend_runs(recipe_id, status, planned_date)",
+            "CREATE INDEX idx_blend_runs_status ON blend_runs(status, due_date)",
+            "CREATE INDEX idx_blend_draws_run ON blend_draws(run_id, blend_round, status)",
+            "CREATE INDEX idx_blend_draws_lot ON blend_draws(seed_lot_id, status)",
             "CREATE INDEX idx_blend_samples_run"
             " ON blend_samples(run_id, blend_round, status, verdict)",
-            "CREATE INDEX idx_blend_samples_status"
-            " ON blend_samples(status, verdict, sample_date)",
-            "CREATE INDEX idx_blend_releases_run"
-            " ON blend_releases(run_id, status, decision_date)",
+            "CREATE INDEX idx_blend_samples_status ON blend_samples(status, verdict, sample_date)",
+            "CREATE INDEX idx_blend_releases_run ON blend_releases(run_id, status, decision_date)",
             "CREATE INDEX idx_blend_releases_status"
             " ON blend_releases(status, decision, expiry_date)",
         ),

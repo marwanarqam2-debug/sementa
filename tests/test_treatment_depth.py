@@ -172,7 +172,7 @@ def test_cli_treatment_lifecycle(db: str, capsys: pytest.CaptureFixture[str]) ->
         " --kind moisture --value 32 --observer bench-a",
     )
     run_ok_line(
-        db, "treatment complete 1 --completed-date 2022-05-28" " --post-germination-percent 88"
+        db, "treatment complete 1 --completed-date 2022-05-28 --post-germination-percent 88"
     )
     code, payload = run_json(db, capsys, "treatment", "preview-release", "1")
     assert code == 0 and payload["would_release"] is True  # type: ignore[index]

@@ -155,7 +155,7 @@ def record_expenditure(
     budget.require_spendable(grant, spent, "expenditure")
     values = {
         **validation.field_values(
-            "payee:text160 description:opt300 reference:opt120" " amount_cents:money notes:opt",
+            "payee:text160 description:opt300 reference:opt120 amount_cents:money notes:opt",
             locals(),
             amount_cents=amount,
         ),
@@ -172,7 +172,7 @@ def record_expenditure(
         commitment = get_commitment(store, commitment_id)
         if commitment.line_id != line_id or commitment.status != "open":
             raise RuleRefusedError(
-                f"commitment {commitment.code} is {commitment.status}" " or on another budget line"
+                f"commitment {commitment.code} is {commitment.status} or on another budget line"
             )
         held = store.fetch_one(
             "SELECT COALESCE(SUM(amount_cents), 0) AS used FROM expenditures"

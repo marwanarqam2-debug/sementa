@@ -267,7 +267,7 @@ list_schedules = make_lister(
     "watering_schedules",
     WateringSchedule,
     "start_date, code, id",
-    "status@IRRIGATION_SCHEDULE_STATUSES zone_id tank_id" " method@IRRIGATION_METHODS",
+    "status@IRRIGATION_SCHEDULE_STATUSES zone_id tank_id method@IRRIGATION_METHODS",
 )
 get_run = make_getter("watering_runs", "watering run", WateringRun)
 get_run_by_code = make_code_getter("watering_runs", "watering run", WateringRun)
@@ -293,7 +293,7 @@ list_leaks = make_lister(
     "leak_incidents",
     LeakIncident,
     "reported_date, code, id",
-    "status@IRRIGATION_LEAK_STATUSES severity@IRRIGATION_LEAK_SEVERITIES" " zone_id tank_id",
+    "status@IRRIGATION_LEAK_STATUSES severity@IRRIGATION_LEAK_SEVERITIES zone_id tank_id",
 )
 zone_schedules = make_child_lister(
     "watering_schedules",
@@ -425,7 +425,7 @@ def schedule_blockers(
     blockers: list[str] = []
     if zone.status != "active":
         blockers.append(
-            f"zone {zone.code} is {zone.status};" " only an active zone takes a watering schedule"
+            f"zone {zone.code} is {zone.status}; only an active zone takes a watering schedule"
         )
     blockers.extend(
         f"schedule {other.code} ({other.status}, {other.method})"
@@ -537,7 +537,7 @@ def leak_close_blockers(
         blockers.append(f"leak {leak.code} is already closed")
     if not leak.repair_note and not repair_note.strip():
         blockers.append(
-            f"leak {leak.code} has no repair note;" " closing demands what was done, in words"
+            f"leak {leak.code} has no repair note; closing demands what was done, in words"
         )
     return blockers
 
@@ -942,8 +942,7 @@ def plan_run(
             )
         if not schedule.open:
             raise RuleRefusedError(
-                f"schedule {schedule.code} is {schedule.status};"
-                " only an open schedule takes runs"
+                f"schedule {schedule.code} is {schedule.status}; only an open schedule takes runs"
             )
     blockers = run_blockers(store, zone_id, tank_id, planned_volume_litres)
     if blockers:

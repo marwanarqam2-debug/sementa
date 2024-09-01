@@ -83,7 +83,7 @@ ENERGY_LIVE_SOURCE_STATUSES = tuple("active maintenance".split())
 # load reading is a snapshot of demand against rated capacity. A
 # battery replacement resets the UPS replacement clock.
 ENERGY_EVENT_KINDS = tuple(
-    "fuel_delivery fuel_use generator_test outage load_reading" " battery_replacement".split()
+    "fuel_delivery fuel_use generator_test outage load_reading battery_replacement".split()
 )
 
 # Recorded events are complete on entry; outages are open until
@@ -104,7 +104,7 @@ ENERGY_TEST_RESULTS = tuple("pass fail".split())
 # the outage closable while flagging itself in quality grading --
 # but an empty cause is not: closure refuses it.
 ENERGY_OUTAGE_CAUSES = tuple(
-    "grid_failure equipment_fault fuel_exhaustion maintenance" " weather unknown other".split()
+    "grid_failure equipment_fault fuel_exhaustion maintenance weather unknown other".split()
 )
 
 # Generators are test-run monthly under load. Thirty days matches
@@ -243,7 +243,7 @@ IRRIGATION_LEAK_SEVERITY_RANK: dict[str, int] = {
 IRRIGATION_LEAK_STATUSES = tuple("open investigating repaired closed".split())
 
 IRRIGATION_LEAK_TRANSITIONS = transitions(
-    "open>investigating,repaired,closed investigating>repaired,closed " "repaired>closed closed>"
+    "open>investigating,repaired,closed investigating>repaired,closed repaired>closed closed>"
 )
 
 # Leaks still losing water or still owing a repair note.
@@ -387,7 +387,7 @@ FLEET_JOB_PRIORITY_RANK: dict[str, int] = {
 FLEET_JOB_STATUSES = tuple("open in_progress completed cancelled".split())
 
 FLEET_JOB_TRANSITIONS = transitions(
-    "open>in_progress,completed,cancelled " "in_progress>completed,cancelled completed> cancelled>"
+    "open>in_progress,completed,cancelled in_progress>completed,cancelled completed> cancelled>"
 )
 
 FLEET_OPEN_JOB_STATUSES = tuple("open in_progress".split())

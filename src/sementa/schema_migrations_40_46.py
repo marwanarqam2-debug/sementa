@@ -60,9 +60,9 @@ MIGRATIONS_40_46: tuple[Migration, ...] = (
             notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
         )
         """,
-            "CREATE INDEX idx_seed_packets_lot" " ON seed_packets(lot_id, status)",
-            "CREATE INDEX idx_seed_packets_chamber" " ON seed_packets(chamber_id, status)",
-            "CREATE INDEX idx_seed_packets_status" " ON seed_packets(status, sealed_date)",
+            "CREATE INDEX idx_seed_packets_lot ON seed_packets(lot_id, status)",
+            "CREATE INDEX idx_seed_packets_chamber ON seed_packets(chamber_id, status)",
+            "CREATE INDEX idx_seed_packets_status ON seed_packets(status, sealed_date)",
             "CREATE INDEX idx_packet_inspections_packet"
             " ON packet_inspections(packet_id, inspected_date, id)",
             "CREATE INDEX idx_packet_inspections_condition"
@@ -143,16 +143,16 @@ MIGRATIONS_40_46: tuple[Migration, ...] = (
             CHECK ((status = 'cancelled') = (closed_reason != ''))
         )
         """,
-            "CREATE INDEX idx_pest_traps_chamber" " ON pest_traps(chamber_id, status)",
-            "CREATE INDEX idx_pest_traps_lure" " ON pest_traps(status, lure_expires_date)",
-            "CREATE INDEX idx_trap_checks_trap" " ON trap_checks(trap_id, checked_date, id)",
-            "CREATE INDEX idx_trap_checks_date" " ON trap_checks(checked_date, catch_count)",
+            "CREATE INDEX idx_pest_traps_chamber ON pest_traps(chamber_id, status)",
+            "CREATE INDEX idx_pest_traps_lure ON pest_traps(status, lure_expires_date)",
+            "CREATE INDEX idx_trap_checks_trap ON trap_checks(trap_id, checked_date, id)",
+            "CREATE INDEX idx_trap_checks_date ON trap_checks(checked_date, catch_count)",
             "CREATE UNIQUE INDEX idx_pest_treatments_running"
             " ON pest_treatments(chamber_id)"
             " WHERE status = 'in_progress'",
             "CREATE INDEX idx_pest_treatments_chamber"
             " ON pest_treatments(chamber_id, status, planned_date)",
-            "CREATE INDEX idx_pest_treatments_status" " ON pest_treatments(status, planned_date)",
+            "CREATE INDEX idx_pest_treatments_status ON pest_treatments(status, planned_date)",
         ),
     ),
     (
@@ -229,17 +229,14 @@ MIGRATIONS_40_46: tuple[Migration, ...] = (
         """,
             "CREATE INDEX idx_treatment_batches_lot"
             " ON treatment_batches(lot_id, status, planned_date)",
-            "CREATE INDEX idx_treatment_batches_status"
-            " ON treatment_batches(status, planned_date)",
-            "CREATE INDEX idx_treatment_batches_operator" " ON treatment_batches(operator, status)",
-            "CREATE INDEX idx_treatment_batches_type"
-            " ON treatment_batches(treatment_type, status)",
+            "CREATE INDEX idx_treatment_batches_status ON treatment_batches(status, planned_date)",
+            "CREATE INDEX idx_treatment_batches_operator ON treatment_batches(operator, status)",
+            "CREATE INDEX idx_treatment_batches_type ON treatment_batches(treatment_type, status)",
             "CREATE INDEX idx_treatment_batches_protocol"
             " ON treatment_batches(protocol_name, treatment_type)",
             "CREATE INDEX idx_treatment_observations_batch"
             " ON treatment_observations(batch_id, observed_date, kind)",
-            "CREATE INDEX idx_treatment_observations_kind"
-            " ON treatment_observations(kind, value)",
+            "CREATE INDEX idx_treatment_observations_kind ON treatment_observations(kind, value)",
         ),
     ),
     # - Date/status coupling mirrors the domain transitions, so a row
@@ -310,10 +307,10 @@ MIGRATIONS_40_46: tuple[Migration, ...] = (
             " start_date, end_date)",
             "CREATE INDEX idx_bench_bookings_window"
             " ON bench_bookings(status, start_date, end_date)",
-            "CREATE INDEX idx_bench_bookings_accession" " ON bench_bookings(accession_id, status)",
+            "CREATE INDEX idx_bench_bookings_accession ON bench_bookings(accession_id, status)",
             "CREATE INDEX idx_bench_bookings_requester"
             " ON bench_bookings(requester, status, start_date)",
-            "CREATE INDEX idx_bench_bookings_purpose" " ON bench_bookings(purpose, status)",
+            "CREATE INDEX idx_bench_bookings_purpose ON bench_bookings(purpose, status)",
         ),
     ),
     (
@@ -377,12 +374,12 @@ MIGRATIONS_40_46: tuple[Migration, ...] = (
         """,
             "CREATE INDEX idx_imaging_sessions_lot"
             " ON imaging_sessions(lot_id, status, session_date)",
-            "CREATE INDEX idx_imaging_sessions_status" " ON imaging_sessions(status, session_date)",
-            "CREATE INDEX idx_imaging_sessions_purpose" " ON imaging_sessions(purpose, status)",
-            "CREATE INDEX idx_imaging_sessions_device" " ON imaging_sessions(device_name, status)",
-            "CREATE INDEX idx_imaging_sessions_operator" " ON imaging_sessions(operator, status)",
-            "CREATE INDEX idx_seed_measurements_session" " ON seed_measurements(session_id, trait)",
-            "CREATE INDEX idx_seed_measurements_trait" " ON seed_measurements(trait, mean_value)",
+            "CREATE INDEX idx_imaging_sessions_status ON imaging_sessions(status, session_date)",
+            "CREATE INDEX idx_imaging_sessions_purpose ON imaging_sessions(purpose, status)",
+            "CREATE INDEX idx_imaging_sessions_device ON imaging_sessions(device_name, status)",
+            "CREATE INDEX idx_imaging_sessions_operator ON imaging_sessions(operator, status)",
+            "CREATE INDEX idx_seed_measurements_session ON seed_measurements(session_id, trait)",
+            "CREATE INDEX idx_seed_measurements_trait ON seed_measurements(trait, mean_value)",
         ),
     ),
     (
@@ -449,13 +446,13 @@ MIGRATIONS_40_46: tuple[Migration, ...] = (
                 OR verified_date >= resolved_date)
         )
         """,
-            "CREATE INDEX idx_quality_audits_status" " ON quality_audits(status, scheduled_date)",
-            "CREATE INDEX idx_quality_audits_type" " ON quality_audits(audit_type, outcome)",
-            "CREATE INDEX idx_quality_audits_scope" " ON quality_audits(scope_area, status)",
-            "CREATE INDEX idx_audit_findings_audit" " ON audit_findings(audit_id, status)",
-            "CREATE INDEX idx_audit_findings_due" " ON audit_findings(status, due_date)",
-            "CREATE INDEX idx_audit_findings_owner" " ON audit_findings(owner, status)",
-            "CREATE INDEX idx_audit_findings_area" " ON audit_findings(area, severity, status)",
+            "CREATE INDEX idx_quality_audits_status ON quality_audits(status, scheduled_date)",
+            "CREATE INDEX idx_quality_audits_type ON quality_audits(audit_type, outcome)",
+            "CREATE INDEX idx_quality_audits_scope ON quality_audits(scope_area, status)",
+            "CREATE INDEX idx_audit_findings_audit ON audit_findings(audit_id, status)",
+            "CREATE INDEX idx_audit_findings_due ON audit_findings(status, due_date)",
+            "CREATE INDEX idx_audit_findings_owner ON audit_findings(owner, status)",
+            "CREATE INDEX idx_audit_findings_area ON audit_findings(area, severity, status)",
         ),
     ),
     (
@@ -507,11 +504,10 @@ MIGRATIONS_40_46: tuple[Migration, ...] = (
             notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
         )
         """,
-            "CREATE INDEX idx_drying_batches_status" " ON drying_batches(status, started_date)",
+            "CREATE INDEX idx_drying_batches_status ON drying_batches(status, started_date)",
             "CREATE INDEX idx_drying_batches_lot ON drying_batches(lot_id, status)",
-            "CREATE INDEX idx_drying_batches_method" " ON drying_batches(method, status)",
-            "CREATE INDEX idx_moisture_readings_batch"
-            " ON moisture_readings(batch_id, reading_date)",
+            "CREATE INDEX idx_drying_batches_method ON drying_batches(method, status)",
+            "CREATE INDEX idx_moisture_readings_batch ON moisture_readings(batch_id, reading_date)",
         ),
     ),
 )

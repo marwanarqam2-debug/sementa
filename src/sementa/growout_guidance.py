@@ -524,7 +524,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "into acceptance.",
     ),
     (
-        "Off-types were found already flowering at the last roguing. Is " "the lot ruined?",
+        "Off-types were found already flowering at the last roguing. Is the lot ruined?",
         "Not automatically, but its pollen has already travelled. "
         "Remove and bag the plants, record how many flowered and for "
         "how long, and judge against the species' outcrossing rate and "
@@ -534,7 +534,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "the return cannot be trusted as the accession.",
     ),
     (
-        "The grower asks to keep part of the harvest as payment in " "kind. Can we agree?",
+        "The grower asks to keep part of the harvest as payment in kind. Can we agree?",
         "Only where the contract, material-transfer terms and any "
         "access and benefit-sharing conditions explicitly allow it, "
         "agreed before sowing rather than at the threshing floor. "

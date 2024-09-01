@@ -40,7 +40,7 @@ EXPANSION_MIGRATIONS: tuple[Migration, ...] = (
                 CHECK (threshold_percent < initial_viability_percent)
             )
             """,
-            "CREATE INDEX idx_longevity_lot" " ON longevity_assessments(lot_id, assessed_date)",
+            "CREATE INDEX idx_longevity_lot ON longevity_assessments(lot_id, assessed_date)",
             "CREATE INDEX idx_longevity_threshold"
             " ON longevity_assessments(predicted_threshold_date)",
         ),
@@ -168,8 +168,7 @@ EXPANSION_MIGRATIONS: tuple[Migration, ...] = (
             )
             """,
             "CREATE INDEX idx_trials_accession ON field_trials(accession_id, season_year)",
-            "CREATE INDEX idx_observations_trial"
-            " ON trial_observations(trial_id, observation_date)",
+            "CREATE INDEX idx_observations_trial ON trial_observations(trial_id, observation_date)",
         ),
     ),
     (
@@ -199,7 +198,7 @@ EXPANSION_MIGRATIONS: tuple[Migration, ...] = (
                 notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
             )
             """,
-            "CREATE INDEX idx_feedback_request" " ON distribution_feedback(request_id, stage)",
+            "CREATE INDEX idx_feedback_request ON distribution_feedback(request_id, stage)",
         ),
     ),
 )

@@ -65,23 +65,22 @@ _ENERGY_COMMANDS = (
     (
         "outage-close",
         "close an outage with cause and restored time",
-        "event_id:int --cause=@ENERGY_OUTAGE_CAUSES" " --restored-date --restored-time= ...notes",
+        "event_id:int --cause=@ENERGY_OUTAGE_CAUSES --restored-date --restored-time= ...notes",
     ),
     (
         "load-record",
         "snapshot demand against rated capacity",
-        "--code! --source-id!:int --load-kw!:float" " --event-date --event-time= ...notes",
+        "--code! --source-id!:int --load-kw!:float --event-date --event-time= ...notes",
     ),
     (
         "battery-replace",
         "replace a UPS battery and reset its clock",
-        "--code! --source-id!:int --event-date --battery-due-date"
-        " --supplier-reference= ...notes",
+        "--code! --source-id!:int --event-date --battery-due-date --supplier-reference= ...notes",
     ),
     (
         "event-list",
         "list energy events, newest first",
-        "--status@ENERGY_EVENT_STATUSES --kind@ENERGY_EVENT_KINDS" " --source-id:int ...page",
+        "--status@ENERGY_EVENT_STATUSES --kind@ENERGY_EVENT_KINDS --source-id:int ...page",
     ),
     ("event-show", "one energy event by id", "event_id:int"),
     ("outage-queue", "open outages, oldest first (exit 1 if any)"),
@@ -121,7 +120,7 @@ _ENERGY_COMMANDS = (
     (
         "preview-outage-close",
         "whether an outage closure would land, gate checked",
-        "event_id:int --cause=@ENERGY_OUTAGE_CAUSES" " --restored-date --restored-time=",
+        "event_id:int --cause=@ENERGY_OUTAGE_CAUSES --restored-date --restored-time=",
     ),
     ("methods", "energy definitions and thresholds"),
     ("horizon", "test and battery clocks by due month"),

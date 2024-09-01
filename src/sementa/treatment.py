@@ -291,8 +291,7 @@ def release_blockers(store: Store, batch: TreatmentBatch) -> list[str]:
     floor = declarations.SEED_TREATMENT_RELEASE_FLOOR_PERCENT
     if germination is not None and germination < floor:
         blockers.append(
-            f"post-treatment germination {germination:.1f}% is under"
-            f" the {floor:.0f}% release floor"
+            f"post-treatment germination {germination:.1f}% is under the {floor:.0f}% release floor"
         )
     summary = contamination_summary(store, batch.id)
     if summary["flagged"]:

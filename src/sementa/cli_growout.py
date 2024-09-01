@@ -44,7 +44,7 @@ _GROWOUT_COMMANDS = (
     (
         "growout-list",
         "list contract grow-outs",
-        "--status@GROWOUT_STATUSES --contract-id:int --accession-id:int" " --crop-name ...page",
+        "--status@GROWOUT_STATUSES --contract-id:int --accession-id:int --crop-name ...page",
     ),
     ("growout-show", "one grow-out by id", "growout_id:int"),
     ("sow", "seed into soil; contract must be active", "growout_id:int --sowing-date"),
@@ -83,7 +83,7 @@ _GROWOUT_COMMANDS = (
     (
         "preview-return",
         "whether a return would bank, floor checked",
-        "growout_id:int --returned-grams:float --germination-percent:float" " --waiver-reason=",
+        "growout_id:int --returned-grams:float --germination-percent:float --waiver-reason=",
     ),
     ("methods", "grow-out definitions and thresholds"),
     ("trend", "returned multiplication by season year"),

@@ -134,9 +134,7 @@ def field_briefing(
             " before the next seed crop"
         )
     elif panel.verdict == "balanced":
-        reading = (
-            f"balanced on panel {panel.code}; no amendment argued," " keep the resampling rhythm"
-        )
+        reading = f"balanced on panel {panel.code}; no amendment argued, keep the resampling rhythm"
     elif panel.verdict == "deficient":
         reading = (
             f"deficient in {', '.join(panel.low_analytes)} on panel"
@@ -232,7 +230,7 @@ def field_quality(
             ),
             (
                 5.0,
-                "no location recorded; a field nobody can find cannot be" " sampled on schedule",
+                "no location recorded; a field nobody can find cannot be sampled on schedule",
                 field.live and not field.location,
             ),
             (
@@ -366,7 +364,7 @@ def resampling_preview(
         blockers.append(f"field {field.code} is {field.status}; no resampling owed")
     if depth_bottom_cm <= depth_top_cm:
         blockers.append(
-            f"depth_bottom_cm {depth_bottom_cm} must exceed" f" depth_top_cm {depth_top_cm}"
+            f"depth_bottom_cm {depth_bottom_cm} must exceed depth_top_cm {depth_top_cm}"
         )
     due = (
         validation.parse_date("due_date", due_date)

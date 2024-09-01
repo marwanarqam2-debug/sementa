@@ -76,8 +76,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
     thirds = _activation_blockers(round(33.33 * 3, 2))
     sixty = _activation_blockers(60.0)
     mixing = [
-        f"{kind} short {round(needed - usable, 2)} litres"
-        f" (needs {needed}, usable stock {usable})"
+        f"{kind} short {round(needed - usable, 2)} litres (needs {needed}, usable stock {usable})"
         for kind, needed, usable in (("coir", 300.0, 250.0), ("perlite", 200.0, 100.0))
     ]
     too_hot = substrate.treatment_shortfall("pasteurisation", 90.0, 45)
@@ -165,7 +164,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
         ),
         guidance.worked_scenario(
             "Promises never exceed the batch",
-            "Ready batch of 500 litres, 200 already allocated;" " a bench asks for 301 more.",
+            "Ready batch of 500 litres, 200 already allocated; a bench asks for 301 more.",
             "allocation against unpromised volume",
             "refused",
             "Refused naming the 300 litres actually unpromised."
@@ -192,7 +191,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
         ),
         guidance.worked_scenario(
             "Stale quality evidence does not block allocation",
-            "Ready batch, latest passing test 40 days ago, inside" " expiry, volume unpromised.",
+            "Ready batch, latest passing test 40 days ago, inside expiry, volume unpromised.",
             "allocation gate checks status, expiry, and volume only",
             "allowed",
             "Allowed by the gate, but the dashboard flags stale"
@@ -486,7 +485,7 @@ def lot_briefing(
             " are paperwork and disposal, not stock"
         )
     elif lot.status == "depleted":
-        reading = "depleted; every litre drawn or corrected away," " reorder before mixing needs it"
+        reading = "depleted; every litre drawn or corrected away, reorder before mixing needs it"
     elif lot.status == "quarantined":
         reading = (
             f"quarantined ({lot.status_reason}); {remaining} litre(s)"

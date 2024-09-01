@@ -33,7 +33,7 @@ _IMAGING_COMMANDS = (
     (
         "session-list",
         "list imaging sessions",
-        "--status@IMAGING_STATUSES --purpose@IMAGING_PURPOSES --lot-id:int" " --operator ...page",
+        "--status@IMAGING_STATUSES --purpose@IMAGING_PURPOSES --lot-id:int --operator ...page",
     ),
     ("session-show", "one imaging session by id", "session_id:int"),
     ("capture", "record the image set checksum", "session_id:int --image-checksum!"),

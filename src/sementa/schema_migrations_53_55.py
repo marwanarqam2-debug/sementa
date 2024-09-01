@@ -170,22 +170,22 @@ MIGRATIONS_53_55: tuple[Migration, ...] = (
                 OR closed_date >= reported_date)
         )
         """,
-            "CREATE INDEX idx_irrigation_zones_status" " ON irrigation_zones(status, site_kind)",
-            "CREATE INDEX idx_irrigation_tanks_status" " ON irrigation_tanks(status, source_kind)",
+            "CREATE INDEX idx_irrigation_zones_status ON irrigation_zones(status, site_kind)",
+            "CREATE INDEX idx_irrigation_tanks_status ON irrigation_tanks(status, source_kind)",
             "CREATE INDEX idx_watering_schedules_zone"
             " ON watering_schedules(zone_id, status,"
             " start_date, end_date)",
-            "CREATE INDEX idx_watering_schedules_tank" " ON watering_schedules(tank_id, status)",
-            "CREATE INDEX idx_watering_schedules_window" " ON watering_schedules(status, end_date)",
-            "CREATE INDEX idx_watering_runs_zone" " ON watering_runs(zone_id, status, run_date)",
-            "CREATE INDEX idx_watering_runs_tank" " ON watering_runs(tank_id, status, run_date)",
-            "CREATE INDEX idx_watering_runs_schedule" " ON watering_runs(schedule_id, status)",
+            "CREATE INDEX idx_watering_schedules_tank ON watering_schedules(tank_id, status)",
+            "CREATE INDEX idx_watering_schedules_window ON watering_schedules(status, end_date)",
+            "CREATE INDEX idx_watering_runs_zone ON watering_runs(zone_id, status, run_date)",
+            "CREATE INDEX idx_watering_runs_tank ON watering_runs(tank_id, status, run_date)",
+            "CREATE INDEX idx_watering_runs_schedule ON watering_runs(schedule_id, status)",
             "CREATE INDEX idx_irrigation_moisture_readings_zone"
             " ON irrigation_moisture_readings(zone_id, reading_date, id)",
             "CREATE INDEX idx_leak_incidents_queue"
             " ON leak_incidents(status, severity, reported_date)",
-            "CREATE INDEX idx_leak_incidents_zone" " ON leak_incidents(zone_id, status)",
-            "CREATE INDEX idx_leak_incidents_tank" " ON leak_incidents(tank_id, status)",
+            "CREATE INDEX idx_leak_incidents_zone ON leak_incidents(zone_id, status)",
+            "CREATE INDEX idx_leak_incidents_tank ON leak_incidents(tank_id, status)",
         ),
     ),
     (
@@ -386,18 +386,17 @@ MIGRATIONS_53_55: tuple[Migration, ...] = (
             CHECK (result != 'fail' OR defects != '')
         )
         """,
-            "CREATE INDEX idx_fleet_vehicles_status" " ON fleet_vehicles(status, kind)",
-            "CREATE INDEX idx_fleet_drivers_status"
-            " ON fleet_drivers(status, licence_expiry_date)",
+            "CREATE INDEX idx_fleet_vehicles_status ON fleet_vehicles(status, kind)",
+            "CREATE INDEX idx_fleet_drivers_status ON fleet_drivers(status, licence_expiry_date)",
             "CREATE INDEX idx_fleet_trips_vehicle"
             " ON fleet_trips(vehicle_id, status, start_date, end_date)",
             "CREATE INDEX idx_fleet_trips_driver"
             " ON fleet_trips(driver_id, status, start_date, end_date)",
-            "CREATE INDEX idx_fleet_trips_window" " ON fleet_trips(status, start_date, end_date)",
-            "CREATE INDEX idx_fleet_trips_mission" " ON fleet_trips(mission_id, status)",
+            "CREATE INDEX idx_fleet_trips_window ON fleet_trips(status, start_date, end_date)",
+            "CREATE INDEX idx_fleet_trips_mission ON fleet_trips(mission_id, status)",
             "CREATE INDEX idx_fleet_fuel_logs_vehicle"
             " ON fleet_fuel_logs(vehicle_id, fuel_date, odometer_km)",
-            "CREATE INDEX idx_fleet_fuel_logs_trip" " ON fleet_fuel_logs(trip_id)",
+            "CREATE INDEX idx_fleet_fuel_logs_trip ON fleet_fuel_logs(trip_id)",
             "CREATE INDEX idx_fleet_jobs_vehicle"
             " ON fleet_maintenance_jobs(vehicle_id, status, priority)",
             "CREATE INDEX idx_fleet_jobs_queue"
@@ -591,14 +590,13 @@ MIGRATIONS_53_55: tuple[Migration, ...] = (
                 = (closed_reason != ''))
         )
         """,
-            "CREATE INDEX idx_substrate_recipes_status" " ON substrate_recipes(status, crop_group)",
+            "CREATE INDEX idx_substrate_recipes_status ON substrate_recipes(status, crop_group)",
             "CREATE INDEX idx_substrate_components_recipe"
             " ON substrate_recipe_components(recipe_id, ingredient_kind)",
             "CREATE INDEX idx_substrate_lots_stock"
             " ON substrate_ingredient_lots(ingredient_kind, status,"
             " expiry_date)",
-            "CREATE INDEX idx_substrate_batches_status"
-            " ON substrate_batches(status, expiry_date)",
+            "CREATE INDEX idx_substrate_batches_status ON substrate_batches(status, expiry_date)",
             "CREATE INDEX idx_substrate_batches_recipe"
             " ON substrate_batches(recipe_id, status, mixed_date)",
             "CREATE INDEX idx_substrate_batch_ingredients_batch"

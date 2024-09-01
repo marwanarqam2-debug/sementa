@@ -105,7 +105,7 @@ _CROSSING_HANDLERS: dict[str, cli.Handler] = {
     ),
     "list": cli.listing(
         crossing.list_blocks,
-        "status isolation_method season accession_id regeneration_cycle_id" " limit offset",
+        "status isolation_method season accession_id regeneration_cycle_id limit offset",
     ),
     "show": cli.answer(crossing_reports.block_summary, by="block_id"),
     "add-parent": cli.record(
@@ -126,8 +126,7 @@ _CROSSING_HANDLERS: dict[str, cli.Handler] = {
     "cancel": cli.record(crossing.cancel_block, "reason", by="block_id"),
     "record-event": cli.record(
         crossing_events.record_event,
-        "kind event_date mother_label father_label flowers_treated"
-        " seed_set_count operator notes",
+        "kind event_date mother_label father_label flowers_treated seed_set_count operator notes",
         by="block_id",
     ),
     "events": cli.listing(crossing.list_events, by="block_id"),

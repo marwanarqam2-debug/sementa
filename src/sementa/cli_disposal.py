@@ -113,13 +113,12 @@ _DISPOSAL_COMMANDS = (
     (
         "method-route",
         "destruction route cost per method, orders and evidenced kilograms",
-        "--method-cents-per-destroyed-order:int" " --method-cents-per-kilogram-destroyed:int",
+        "--method-cents-per-destroyed-order:int --method-cents-per-kilogram-destroyed:int",
     ),
     (
         "reason-writeoff",
         "seed value written off per destruction reason",
-        "--reason-cents-per-thousand-seeds-written-off:int"
-        " --reason-cents-per-destroyed-order:int",
+        "--reason-cents-per-thousand-seeds-written-off:int --reason-cents-per-destroyed-order:int",
     ),
     (
         "witness-chain",
@@ -129,12 +128,12 @@ _DISPOSAL_COMMANDS = (
     (
         "queue-holding",
         "condemned seed waiting at each gate, priced by the wait",
-        "--holding-cents-per-thousand-seed-days:int" " --holding-cents-per-open-order:int",
+        "--holding-cents-per-thousand-seed-days:int --holding-cents-per-open-order:int",
     ),
     (
         "certificate-proof",
         "proof filed against proof owing, forward closing priced",
-        "--certificate-cents-per-order:int" " --certificate-cents-per-thousand-seeds:int",
+        "--certificate-cents-per-order:int --certificate-cents-per-thousand-seeds:int",
     ),
     (
         "spared-seed",

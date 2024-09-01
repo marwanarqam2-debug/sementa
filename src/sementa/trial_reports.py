@@ -14,8 +14,7 @@ from sementa.store import Store
 from sementa.trials import list_trials, trial_summary
 
 _TRIAL_ACCESSION = (
-    " FROM field_trials AS trial"
-    " JOIN accessions AS accession ON accession.id = trial.accession_id"
+    " FROM field_trials AS trial JOIN accessions AS accession ON accession.id = trial.accession_id"
 )
 
 

@@ -205,8 +205,7 @@ def adjust_lot_quantity(store: Store, lot_id: int, *, delta: int, reason: str) -
     new_quantity = lot.quantity_seeds + change
     if new_quantity < 0:
         raise ValidationError(
-            f"adjustment {change} would take lot {lot.code} below zero"
-            f" ({lot.quantity_seeds} seeds)"
+            f"adjustment {change} would take lot {lot.code} below zero ({lot.quantity_seeds} seeds)"
         )
     new_status = status_after_quantity(lot, new_quantity)
     store.execute(

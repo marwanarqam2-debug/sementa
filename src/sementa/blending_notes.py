@@ -146,8 +146,7 @@ _NOTES: tuple[str, ...] = (
     "evidence.",
     "Retained samples from run and components are filed by code so "
     "a later dispute can retest the actual material.",
-    "Equipment is stated on every run so homogeneity failures can "
-    "be traced to a mixer over time.",
+    "Equipment is stated on every run so homogeneity failures can be traced to a mixer over time.",
     "Operator is stated at planning because the operator is barred "
     "from checking the release, and the register must know who that "
     "is.",

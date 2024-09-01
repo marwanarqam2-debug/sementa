@@ -106,7 +106,7 @@ def _parse_envelope(
     missing = sorted(_ENVELOPE_KEYS - set(envelope))
     if unknown or missing:
         raise ValidationError(
-            f"import envelope keys wrong (unknown: {unknown}, " f"missing: {missing})"
+            f"import envelope keys wrong (unknown: {unknown}, missing: {missing})"
         )
     if envelope["format"] != "sementa-accessions":
         raise ValidationError(f"unknown import format: {envelope['format']!r}")
@@ -166,7 +166,7 @@ def _find_taxon_id(store: Store, genus: str, species: str, authority: str) -> in
         return int(row["id"])
     # Donor paperwork under a synonym name lands on the accepted taxon.
     synonym = store.fetch_one(
-        "SELECT taxon_id FROM taxon_synonyms" " WHERE genus = ? AND species = ? AND authority = ?",
+        "SELECT taxon_id FROM taxon_synonyms WHERE genus = ? AND species = ? AND authority = ?",
         (genus, species, authority),
     )
     return int(synonym["taxon_id"]) if synonym is not None else None

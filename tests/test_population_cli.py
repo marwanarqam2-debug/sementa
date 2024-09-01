@@ -19,13 +19,11 @@ def test_population_cli_round_trip(db: str, capsys: pytest.CaptureFixture[str]) 
     assert payload["status"] == "active"  # type: ignore[index]
     run_ok_line(
         db,
-        "population census 1 --census-date 2016-04-15"
-        " --counted-plants 400 --flowering-plants 240",
+        "population census 1 --census-date 2016-04-15 --counted-plants 400 --flowering-plants 240",
     )
     run_ok_line(
         db,
-        "population census 1 --census-date 2022-04-15"
-        " --counted-plants 120 --flowering-plants 40",
+        "population census 1 --census-date 2022-04-15 --counted-plants 120 --flowering-plants 40",
     )
     run_ok_line(
         db,

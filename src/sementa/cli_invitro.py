@@ -42,7 +42,7 @@ _INVITRO_COMMANDS = (
     (
         "acclimatise",
         "move rooted plantlets to soil",
-        "line_id:int --code! --started-date! --plantlets-moved!:int" " --location= ...notes",
+        "line_id:int --code! --started-date! --plantlets-moved!:int --location= ...notes",
     ),
     ("batches", "acclimatisation batches of one line", "line_id:int"),
     (

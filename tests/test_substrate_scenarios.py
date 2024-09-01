@@ -58,7 +58,7 @@ def test_worked_scenarios_empty_store_and_stable(store: Store) -> None:
     by_title = {row["title"]: row for row in scenarios}  # type: ignore[union-attr]
     assert by_title["Thirds activate at 99.99 percent"]["blockers"] == []
     assert by_title["Sixty percent is not a recipe yet"]["blockers"] == [
-        "proportions sum to 60.0 percent, not 100;" " adjust components before activating"
+        "proportions sum to 60.0 percent, not 100; adjust components before activating"
     ]
     assert by_title["Mixing names every short ingredient at once"]["blockers"] == [
         "coir short 50.0 litres (needs 300.0, usable stock 250.0)",
@@ -74,7 +74,7 @@ def test_worked_scenarios_empty_store_and_stable(store: Store) -> None:
         " pH 5.0 (acid, band 5.5-6.2), EC 1.0 (in_range, band 0.5-1.2)"
     ]
     assert by_title["Promises never exceed the batch"]["blockers"] == [
-        "volume 301.0 litres exceeds batch BAT-1" " unpromised volume 300.0 litres of 500.0 litres"
+        "volume 301.0 litres exceeds batch BAT-1 unpromised volume 300.0 litres of 500.0 litres"
     ]
     # Training answers do not change with register contents.
     seed_trouble(store)
@@ -232,7 +232,7 @@ def test_recipe_briefing_draft_and_retired(store: Store) -> None:
     make_component(store, recipe_id, ingredient_kind="perlite", proportion_percent=40.0)
     complete = substrate_scenarios.recipe_briefing(store, recipe_id)
     assert complete["reading"] == (
-        "draft for seedlings; proportions sum to 100.0 percent" " and activation would pass"
+        "draft for seedlings; proportions sum to 100.0 percent and activation would pass"
     )
 
     substrate.activate_recipe(store, recipe_id)
@@ -376,15 +376,14 @@ def test_lot_briefing_quarantined_expired_and_depleted(store: Store) -> None:
     substrate.quarantine_lot(store, lot_id, reason="bale soaked through")
     held = substrate_scenarios.lot_briefing(store, lot_id)
     assert held["reading"] == (
-        "quarantined (bale soaked through); 150.0 litre(s)" " held out of mixing until released"
+        "quarantined (bale soaked through); 150.0 litre(s) held out of mixing until released"
     )
     assert held["usable_for_mixing"] is False
 
     substrate.expire_lot(store, lot_id, reason="past use, gnats throughout")
     expired = substrate_scenarios.lot_briefing(store, lot_id)
     assert expired["reading"] == (
-        "expired (past use, gnats throughout); 150.0 litre(s)"
-        " are paperwork and disposal, not stock"
+        "expired (past use, gnats throughout); 150.0 litre(s) are paperwork and disposal, not stock"
     )
     assert expired["status"] == "expired"
 
@@ -393,7 +392,7 @@ def test_lot_briefing_quarantined_expired_and_depleted(store: Store) -> None:
     depleted = substrate_scenarios.lot_briefing(store, depleted_id)
     assert depleted["status"] == "depleted"
     assert depleted["reading"] == (
-        "depleted; every litre drawn or corrected away," " reorder before mixing needs it"
+        "depleted; every litre drawn or corrected away, reorder before mixing needs it"
     )
     assert depleted["usable_for_mixing"] is False
     assert depleted["drawn_litres"] == 0.0

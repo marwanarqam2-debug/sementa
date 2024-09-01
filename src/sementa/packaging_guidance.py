@@ -21,15 +21,14 @@ from sementa import guidance
 
 _CHECKLISTS: dict[str, tuple[str, ...]] = {
     "drying_and_moisture": (
-        "Dry to the accession's target before any packet is filled; "
-        "sealing is not a drying step.",
+        "Dry to the accession's target before any packet is filled; sealing is not a drying step.",
         "Measure moisture from the actual seed to be sealed, on the "
         "day, not from last week's batch average.",
         "Above the sealing ceiling, keep drying or record a waiver "
         "reason naming why this packet cannot wait.",
         "Let seed equilibrate after drying before sealing; warm seed in "
         "a cold chamber condenses inside the packet.",
-        "Note the drying method and final reading where the packet " "notes will carry them.",
+        "Note the drying method and final reading where the packet notes will carry them.",
         "Recalcitrant or rescue material sealed wet gets its waiver and "
         "a short inspection interval from day one.",
         "Log the drying room humidity beside the final moisture reading.",
@@ -91,8 +90,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "leaving a large air pocket.",
         "One accession, one lot per packet; never top up a packet from "
         "a second lot to round the number.",
-        "Reject containers with damaged gaskets, chipped rims, or caps "
-        "that spin without biting.",
+        "Reject containers with damaged gaskets, chipped rims, or caps that spin without biting.",
         "Match packet size to expected withdrawals, not just lot size.",
         "Keep one container type per chamber shelf for visual audits.",
         "Stock spare containers before harvest season peaks.",
@@ -143,10 +141,10 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "session; record the setting if it changed.",
         "Keep the seam zone clean: a single seed or dust in the seal is "
         "a channel leak with a date on it.",
-        "Seal, then pull-test a sample seam from the same run before " "the tray leaves the bench.",
-        "For caps, torque to the maker's mark and check the gasket " "seats evenly all round.",
-        "Wax seals are inspected for cracks after cooling, not while " "still soft and forgiving.",
-        "Record code, quantity, method, moisture, and date before the " "next packet is filled.",
+        "Seal, then pull-test a sample seam from the same run before the tray leaves the bench.",
+        "For caps, torque to the maker's mark and check the gasket seats evenly all round.",
+        "Wax seals are inspected for cracks after cooling, not while still soft and forgiving.",
+        "Record code, quantity, method, moisture, and date before the next packet is filled.",
         "Weigh a sample packet from each sealing run and record it.",
         "Initial the seam test result; anonymous quality checks drift.",
         "Test the sealer after every film roll change.",
@@ -197,8 +195,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "abrade, inner labels survive.",
         "Write accession number, lot code, packet code, quantity, and "
         "seal date; nothing from memory.",
-        "Use the position label the shelf actually carries, and update "
-        "it the day a packet moves.",
+        "Use the position label the shelf actually carries, and update it the day a packet moves.",
         "A packet without a position is unassigned, and the census will "
         "say so until it is shelved.",
         "Check label legibility under chamber lighting, with gloves on, "
@@ -252,8 +249,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
     "chamber_placement": (
         "Shelve only in operational chambers; a packet parked during "
         "maintenance gets moved twice and lost once.",
-        "Keep quarantined packets physically apart from sound stock, in "
-        "the marked quarantine box.",
+        "Keep quarantined packets physically apart from sound stock, in the marked quarantine box.",
         "Base-collection packets go deep and undisturbed; working "
         "packets where hands reach without climbing.",
         "Do not overfill trays: crushed foil seams fail silently under "
@@ -309,13 +305,12 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
     "inspection_rounds": (
         "Work the due list longest-overdue first; the order is the "
         "priority, do not cherry-pick tidy shelves.",
-        "Look at seam, cap, wax, and label before touching the packet; " "handling hides evidence.",
+        "Look at seam, cap, wax, and label before touching the packet; handling hides evidence.",
         "Weigh where a baseline exists and record the weight even when "
         "unchanged -- drift needs endpoints.",
         "Compromised or failed seals quarantine on the spot; the "
         "register does it, you do the carrying.",
-        "Record inspector and date for every packet looked at, "
-        "including the boring intact ones.",
+        "Record inspector and date for every packet looked at, including the boring intact ones.",
         "A cluster of bad seals from one session or method is a sealer "
         "problem: stop and report it as one.",
         "Inspect oldest seals first when the round cannot cover all.",
@@ -422,8 +417,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
     "quarantine_and_discard": (
         "Quarantine is a hold, not a verdict: inspect, then reseal or "
         "discard with the evidence in hand.",
-        "A failed seal on old seed means a viability test before any "
-        "reseal decision, not after.",
+        "A failed seal on old seed means a viability test before any reseal decision, not after.",
         "Discard needs a reason on the record: mould, insect damage, "
         "identity lost, seed exhausted.",
         "Discarded seed leaves by the hazardous-waste route if treated "
@@ -749,7 +743,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "the physical evidence identifies each packet.",
     ),
     (
-        "The indicator card has turned pink but packet weight is " "unchanged. Trust which?",
+        "The indicator card has turned pink but packet weight is unchanged. Trust which?",
         "Treat the card as the earlier warning: it reads headspace "
         "humidity, while weight drift needs enough exchange to move a "
         "scale. Quarantine, inspect the seam, and let a moisture "
@@ -777,7 +771,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "equilibrates negligibly. Record the decision either way.",
     ),
     (
-        "Count and hundred-seed weight disagree on a packet's contents. " "Which figure stands?",
+        "Count and hundred-seed weight disagree on a packet's contents. Which figure stands?",
         "The direct count, once recounted by a second person. Weight "
         "conversions inherit every error in the calibration sample; "
         "keep the discrepancy in the notes, since it may indict the "

@@ -166,7 +166,7 @@ IMAGING_PURPOSES = tuple("sizing colour damage purity identification".split())
 IMAGING_STATUSES = tuple("planned captured analysed accepted rejected".split())
 
 IMAGING_TRANSITIONS = transitions(
-    "planned>captured captured>analysed,rejected analysed>accepted,rejected " "accepted> rejected>"
+    "planned>captured captured>analysed,rejected analysed>accepted,rejected accepted> rejected>"
 )
 
 # Sessions still owing work: a plan awaiting its photograph, a
@@ -293,7 +293,7 @@ AUDIT_SCOPE_AREAS = tuple("storage viability documentation distribution safety f
 AUDIT_STATUSES = tuple("planned in_progress completed cancelled".split())
 
 AUDIT_TRANSITIONS = transitions(
-    "planned>in_progress,cancelled in_progress>completed,cancelled " "completed> cancelled>"
+    "planned>in_progress,cancelled in_progress>completed,cancelled completed> cancelled>"
 )
 
 # The judgement recorded at completion. Pass means the scope met
@@ -516,7 +516,7 @@ DESTRUCTION_REASONS = tuple(
 # recorded at request time so approval judges the pairing of reason
 # and method, not merely the wish to be rid of the seed.
 DESTRUCTION_METHODS = tuple(
-    "incineration autoclave deep_burial chemical_devitalisation" " composting_heat".split()
+    "incineration autoclave deep_burial chemical_devitalisation composting_heat".split()
 )
 
 # An order is asked for, approved, carried out, and certified, in
@@ -748,7 +748,7 @@ POLLINATOR_STRENGTH_RANK: dict[str, int] = {"weak": 0, "moderate": 1, "strong": 
 POLLINATOR_COLONY_STATUSES = tuple("ordered installed active removed dead".split())
 
 POLLINATOR_COLONY_TRANSITIONS = transitions(
-    "ordered>installed installed>active,removed,dead " "active>removed,dead removed> dead>"
+    "ordered>installed installed>active,removed,dead active>removed,dead removed> dead>"
 )
 
 # Colonies that may still work, and colonies that never will.

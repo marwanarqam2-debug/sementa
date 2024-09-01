@@ -510,8 +510,7 @@ def inspection_failures(
         failures.append(f"isolation {isolation_distance_m:g} m below minimum {min_isolation_m:g} m")
     if off_types_per_10000 > max_off_types_per_10000:
         failures.append(
-            f"off-types {off_types_per_10000:g} per 10000 above"
-            f" maximum {max_off_types_per_10000:g}"
+            f"off-types {off_types_per_10000:g} per 10000 above maximum {max_off_types_per_10000:g}"
         )
     if weeds_per_m2 > max_weeds_per_m2:
         failures.append(f"weeds {weeds_per_m2:g} per m2 above maximum {max_weeds_per_m2:g}")
@@ -550,7 +549,7 @@ def lab_failures(
         failures.append(f"purity {purity_percent:g}% below minimum {min_purity_percent:g}%")
     if germination_percent < min_germination_percent:
         failures.append(
-            f"germination {germination_percent:g}% below" f" minimum {min_germination_percent:g}%"
+            f"germination {germination_percent:g}% below minimum {min_germination_percent:g}%"
         )
     if moisture_percent > max_moisture_percent:
         failures.append(f"moisture {moisture_percent:g}% above maximum {max_moisture_percent:g}%")
@@ -1306,7 +1305,7 @@ def record_lab_test(
     )
     if purity_percent + other_seed_percent + inert_percent > 100.5:
         raise ValidationError(
-            "purity, other seed, and inert percentages sum past 100;" " the analysis does not close"
+            "purity, other seed, and inert percentages sum past 100; the analysis does not close"
         )
     failures = lab_failures(
         purity_percent=purity_percent,
@@ -1416,7 +1415,7 @@ def record_decision(
     checker = validation.require_text("checked_by", checked_by, max_length=80)
     if checker == decider:
         raise RuleRefusedError(
-            f"decision on {application.code} was taken by {decider};" " checking is a second person"
+            f"decision on {application.code} was taken by {decider}; checking is a second person"
         )
     recorded_rationale = validation.require_text("rationale", rationale, max_length=1000)
     blockers = decision_blockers(
@@ -1694,8 +1693,7 @@ def lodge_appeal(
         )
     if lodged < decision.decision_date:
         raise ValidationError(
-            f"lodged_date {lodged} predates decision {decision.code}"
-            f" on {decision.decision_date}"
+            f"lodged_date {lodged} predates decision {decision.code} on {decision.decision_date}"
         )
     values = validation.field_values("appellant:text120 grounds:text1000 notes:opt", locals())
     appeal_id = store.create_coded_record(
@@ -1776,8 +1774,7 @@ def resolve_appeal(
     )
     if resolved < appeal.lodged_date:
         raise ValidationError(
-            f"resolved_date {resolved} predates appeal {appeal.code}"
-            f" lodged {appeal.lodged_date}"
+            f"resolved_date {resolved} predates appeal {appeal.code} lodged {appeal.lodged_date}"
         )
     resolved_appeal = _move_appeal(
         store,

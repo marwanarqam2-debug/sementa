@@ -84,9 +84,7 @@ PAYMENT_STATUSES = ("unpaid", "paid", "waived")
 
 
 REGENERATION_REASONS = tuple(
-    (
-        "low_viability low_stock initial_multiplication safety_duplication " "characterization"
-    ).split()
+    ("low_viability low_stock initial_multiplication safety_duplication characterization").split()
 )
 REGENERATION_STATUSES = ("planned", "sown", "growing", "harvested", "failed", "cancelled")
 REGENERATION_TRANSITIONS: dict[str, tuple[str, ...]] = transitions(
@@ -180,7 +178,7 @@ TASK_TRANSITIONS = transitions(
     "open>in_progress,done,cancelled in_progress>open,done,cancelled done> cancelled>"
 )
 TASK_ENTITY_KINDS = tuple(
-    ("seed_lot accession safety_deposit partner_agreement permit inventory_audit " "none").split()
+    ("seed_lot accession safety_deposit partner_agreement permit inventory_audit none").split()
 )
 
 # Operations-era vocabularies live in declarations_operations.py and

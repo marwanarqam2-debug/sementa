@@ -56,7 +56,7 @@ SOIL_TYPES = tuple(
 )
 
 LAND_USES = tuple(
-    ("cropland grassland forest shrubland wetland desert urban protected fallow " "unknown").split()
+    ("cropland grassland forest shrubland wetland desert urban protected fallow unknown").split()
 )
 
 PROFILE_SOURCES = tuple(
@@ -190,7 +190,7 @@ SCREENING_PROTOCOL_STATUSES = ("active", "retired")
 SCREENING_RUN_STATUSES = ("planned", "running", "scored", "failed", "cancelled")
 
 SCREENING_RUN_TRANSITIONS = transitions(
-    "planned>running,cancelled running>scored,failed,cancelled scored> failed> " "cancelled>"
+    "planned>running,cancelled running>scored,failed,cancelled scored> failed> cancelled>"
 )
 
 SCREENING_ENVIRONMENTS = ("growth_chamber", "greenhouse", "field", "laboratory")
@@ -254,7 +254,7 @@ EXPENDITURE_STALE_DAYS = 30
 FEDERATION_NODE_STATUSES = ("invited", "active", "suspended", "retired")
 
 FEDERATION_NODE_TRANSITIONS = transitions(
-    "invited>active,retired active>suspended,retired suspended>active,retired " "retired>"
+    "invited>active,retired active>suspended,retired suspended>active,retired retired>"
 )
 
 FEDERATION_TRUST_LEVELS = ("provisional", "standard", "full")

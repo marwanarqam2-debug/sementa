@@ -88,8 +88,7 @@ def block_briefing(store: Store, block_id: int, *, today: datetime.date | None =
         )
     elif seed_set["flowers_pollinated"]:
         lines.append(
-            f"{seed_set['flowers_pollinated']} flowers pollinated,"
-            " none assessed for seed set yet."
+            f"{seed_set['flowers_pollinated']} flowers pollinated, none assessed for seed set yet."
         )
     if block.waiver_reason:
         lines.append(f"Population waiver: {block.waiver_reason}")

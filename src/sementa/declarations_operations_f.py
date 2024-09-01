@@ -402,7 +402,7 @@ PEST_TREATMENT_STATUSES = ("planned", "in_progress", "completed", "cancelled")
 # a planned fumigation quietly abandoned is how a chamber ends
 # up believed treated when it never was.
 PEST_TREATMENT_TRANSITIONS = transitions(
-    "planned>in_progress,cancelled in_progress>completed,cancelled completed> " "cancelled>"
+    "planned>in_progress,cancelled in_progress>completed,cancelled completed> cancelled>"
 )
 
 # Gas and low-oxygen work needs a named, accountable operator on

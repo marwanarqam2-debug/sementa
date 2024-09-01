@@ -191,7 +191,7 @@ def create_edition(
         )
         if rival is not None:
             raise ConflictError(
-                f"edition {rival['code']} is already the draft successor" f" to {predecessor.code}"
+                f"edition {rival['code']} is already the draft successor to {predecessor.code}"
             )
     edition_id = store.create_coded_record(
         "catalogue_editions",
@@ -329,7 +329,7 @@ def publish_edition(
     included = [entry for entry in entries if entry.included]
     if not included:
         raise RuleRefusedError(
-            f"edition {edition.code} includes no accessions;" " an empty catalogue is not published"
+            f"edition {edition.code} includes no accessions; an empty catalogue is not published"
         )
     unexplained = [e for e in entries if not e.included and not e.exclusion_reason]
     if unexplained:
@@ -365,8 +365,7 @@ def publish_edition(
             for field, value in snapshot.items():
                 store.update_field("catalogue_entries", field, value, entry.id)
         store.execute(
-            "UPDATE catalogue_editions SET status = 'published', published_date = ?"
-            " WHERE id = ?",
+            "UPDATE catalogue_editions SET status = 'published', published_date = ? WHERE id = ?",
             (day.isoformat(), edition_id),
         )
         store.audit(
@@ -402,8 +401,7 @@ def withdraw_edition(store: Store, edition_id: int, *, reason: str) -> Catalogue
     )
     with store.transaction():
         store.execute(
-            "UPDATE catalogue_editions SET status = 'withdrawn', withdrawn_reason = ?"
-            " WHERE id = ?",
+            "UPDATE catalogue_editions SET status = 'withdrawn', withdrawn_reason = ? WHERE id = ?",
             (checked, edition_id),
         )
         store.audit("catalogue.withdraw", "catalogue_edition", edition_id, checked)

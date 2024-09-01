@@ -125,7 +125,7 @@ def verify_manifest(text: str, manifest: Mapping[str, object]) -> dict[str, obje
         raise ValidationError(f"manifest keys wrong (unknown: {unknown}, missing: {missing})")
     if manifest["format_version"] != FORMAT_VERSION:
         raise ValidationError(
-            f"unsupported manifest format_version: " f"{manifest['format_version']!r}"
+            f"unsupported manifest format_version: {manifest['format_version']!r}"
         )
     data = text.encode("utf-8")
     if hashlib.sha256(data).hexdigest() != manifest["sha256"]:

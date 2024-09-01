@@ -457,8 +457,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
     ),
     (
         "Should established plants be fingerprinted?",
-        "Where identity matters, yes: culture is exactly where labels "
-        "can drift between vessels.",
+        "Where identity matters, yes: culture is exactly where labels can drift between vessels.",
     ),
     (
         "How often should mother plants be replaced?",

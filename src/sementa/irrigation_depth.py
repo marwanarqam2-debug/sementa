@@ -110,7 +110,7 @@ def zone_briefing(
     flag = str(standing["flag"]) if isinstance(standing, dict) else "unmeasured"
     open_leaks = int(str(summary["open_leaks"]))
     if zone.status == "retired":
-        reading = f"retired ({zone.status_reason});" f" {open_leaks} open leak(s) still name it"
+        reading = f"retired ({zone.status_reason}); {open_leaks} open leak(s) still name it"
     elif zone.status == "paused":
         reading = (
             f"paused ({zone.status_reason}) at"
@@ -368,9 +368,9 @@ def method_notes(store: Store) -> dict[str, object]:
         "thresholds": {
             "capacity_gate": "planned and actual draws no more than"
             " capacity, and no more than today's level",
-            "overlap": "open schedules for one zone touching," " endpoints included",
+            "overlap": "open schedules for one zone touching, endpoints included",
             "dry": "latest reading below the zone band snapshot",
-            "unmeasured": "no reading inside the stale window," " named apart from dry",
+            "unmeasured": "no reading inside the stale window, named apart from dry",
             "low_tank": "active source at or below the low percent",
             "leak_close": "repair note on record or in the call",
         },

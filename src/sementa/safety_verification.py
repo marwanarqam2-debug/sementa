@@ -232,7 +232,7 @@ def plan_round(
     """Plan a round and draw its sample in the same transaction."""
     site = safety.get_site(store, partner_site_id)
     values = validation.field_values(
-        "scheduled_date:date method@SAFETY_VERIFICATION_METHODS" " verifier:opt160 notes:opt",
+        "scheduled_date:date method@SAFETY_VERIFICATION_METHODS verifier:opt160 notes:opt",
         locals(),
     )
     sample = select_sample(store, partner_site_id, sample_size)

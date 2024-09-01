@@ -339,8 +339,7 @@ def documents_dashboard(store: Store, *, today: datetime.date | None = None) -> 
         (len(overdue), "{n} effective document(s) past their review date"),
         (
             len(due_soon),
-            "{n} document review(s) due within"
-            f" {declarations.DOCUMENT_REVIEW_WARNING_DAYS} days",
+            f"{{n}} document review(s) due within {declarations.DOCUMENT_REVIEW_WARNING_DAYS} days",
         ),
         (len(unacknowledged), "{n} effective document(s) with no acknowledgements"),
         (len(training), "{n} acknowledgement(s) still owing training"),

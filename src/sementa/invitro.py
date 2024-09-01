@@ -268,7 +268,7 @@ def record_subculture(
             f"event_date {when} predates last subculture {line.last_subculture_date}"
         )
     values = validation.field_values(
-        "vessels_after:int0..100000 contaminated_vessels:int0..10000" " operator:opt120 notes:opt",
+        "vessels_after:int0..100000 contaminated_vessels:int0..10000 operator:opt120 notes:opt",
         locals(),
     )
     contaminated = int(str(values["contaminated_vessels"]))

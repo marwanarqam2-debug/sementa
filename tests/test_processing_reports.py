@@ -95,8 +95,7 @@ def test_processing_cli_reports(db: str, capsys: pytest.CaptureFixture[str]) -> 
     run_ok_line(db, "processing start 1 --started-date 2022-05-21")
     run_ok_line(
         db,
-        "processing complete 1 --output-seeds 7000 --purity-after 98"
-        " --completed-date 2022-05-22",
+        "processing complete 1 --output-seeds 7000 --purity-after 98 --completed-date 2022-05-22",
     )
     code, payload = run_json(db, capsys, "processing", "timeline", "1")
     assert code == 0 and payload["steps_completed"] == ["cleaning"]

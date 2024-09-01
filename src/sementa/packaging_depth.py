@@ -257,7 +257,7 @@ def method_notes(store: Store) -> dict[str, object]:
             " plus the interval, strictly past today",
             "weight_drift": "first weighed inspection against latest,"
             " endpoints rather than consecutive pairs",
-            "moisture_risk": "over-ceiling and unmeasured kept as" " separate tags, never merged",
+            "moisture_risk": "over-ceiling and unmeasured kept as separate tags, never merged",
         },
         "quality_deductions": {
             "quarantined": 40,

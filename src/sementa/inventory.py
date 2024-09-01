@@ -198,7 +198,7 @@ def start_audit(
         "inventory.start",
         "inventory_audit",
         audit_id,
-        f"{audit.status} -> counting: {cursor.rowcount} lots snapshotted" f" scope={audit.scope}",
+        f"{audit.status} -> counting: {cursor.rowcount} lots snapshotted scope={audit.scope}",
     )
     return get_audit(store, audit_id)
 

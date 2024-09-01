@@ -157,8 +157,7 @@ _DWC_MAP: ColumnMap = {
     "eventDate": "acquisition_date",
     "recordNumber": "collecting_number",
     "occurrenceRemarks": lambda row: (
-        f"eventDate is acquisition date; source={row['acquisition_source']};"
-        f" status={row['status']}"
+        f"eventDate is acquisition date; source={row['acquisition_source']}; status={row['status']}"
     ),
 }
 DWC_COLUMNS = tuple(_DWC_MAP)

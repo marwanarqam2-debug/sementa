@@ -37,7 +37,7 @@ _SUBSTRATE_COMMANDS = (
     (
         "recipe-list",
         "list substrate recipes",
-        "--status@SUBSTRATE_RECIPE_STATUSES" " --crop-group@SUBSTRATE_CROP_GROUPS ...page",
+        "--status@SUBSTRATE_RECIPE_STATUSES --crop-group@SUBSTRATE_CROP_GROUPS ...page",
     ),
     (
         "component-add",
@@ -104,8 +104,7 @@ _SUBSTRATE_COMMANDS = (
     (
         "treatment-complete",
         "close a run on measured temperature and duration",
-        "treatment_id:int --temperature-c!:float"
-        " --duration-minutes!:int --completed-date ...notes",
+        "treatment_id:int --temperature-c!:float --duration-minutes!:int --completed-date ...notes",
     ),
     ("treatment-fail", "record a run that broke down", "treatment_id:int --reason!"),
     ("treatment-cancel", "call a planned run off", "treatment_id:int --reason!"),

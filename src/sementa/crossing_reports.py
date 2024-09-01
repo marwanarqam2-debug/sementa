@@ -310,7 +310,7 @@ def _block_attention(
             add(
                 "flowering_ending",
                 "high",
-                f"earliest parent finishes flowering {min(endings)};" " pollination has not begun",
+                f"earliest parent finishes flowering {min(endings)}; pollination has not begun",
             )
         synchrony = flowering_synchrony(store, block.id)
         if parents and not synchrony["synchrony_possible"]:

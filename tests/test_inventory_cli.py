@@ -92,7 +92,7 @@ def test_inventory_cli_flow(
     assert get_lot(store, seeded_ids["lot"]).quantity_seeds == 4900
 
     code, late = run_json_line(
-        db, capsys, "inventory" " plan --code AUD-LATE --planned-date 2022-05-01 --auditor curator"
+        db, capsys, "inventory plan --code AUD-LATE --planned-date 2022-05-01 --auditor curator"
     )
     assert code == 0 and isinstance(late, dict)
     code, overdue = run_json(db, capsys, "inventory", "overdue")

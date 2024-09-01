@@ -561,7 +561,7 @@ def soil_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[
         (len(unreceived), "{n} collected sample(s) never received"),
         (
             len(due),
-            "{n} resampling schedule(s) due within" f" {declarations.SOIL_DUE_WARNING_DAYS} days",
+            f"{{n}} resampling schedule(s) due within {declarations.SOIL_DUE_WARNING_DAYS} days",
         ),
         as_of=as_of.isoformat(),
         census=soil_census(store),

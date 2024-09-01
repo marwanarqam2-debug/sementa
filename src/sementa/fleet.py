@@ -276,8 +276,7 @@ list_trips = _make_lister(
     "fleet_trips",
     FleetTrip,
     "start_date, code, id",
-    "status@FLEET_TRIP_STATUSES vehicle_id driver_id mission_id"
-    " purpose_kind@FLEET_TRIP_PURPOSES",
+    "status@FLEET_TRIP_STATUSES vehicle_id driver_id mission_id purpose_kind@FLEET_TRIP_PURPOSES",
 )
 get_fuel_log = make_getter("fleet_fuel_logs", "fleet fuel log", FleetFuelLog)
 get_fuel_log_by_code = make_code_getter("fleet_fuel_logs", "fleet fuel log", FleetFuelLog)
@@ -292,7 +291,7 @@ list_jobs = _make_lister(
     "fleet_maintenance_jobs",
     FleetMaintenanceJob,
     "reported_date, code, id",
-    "status@FLEET_JOB_STATUSES vehicle_id kind@FLEET_JOB_KINDS" " priority@FLEET_JOB_PRIORITIES",
+    "status@FLEET_JOB_STATUSES vehicle_id kind@FLEET_JOB_KINDS priority@FLEET_JOB_PRIORITIES",
 )
 get_inspection = make_getter("fleet_inspections", "fleet inspection", FleetInspection)
 get_inspection_by_code = make_code_getter("fleet_inspections", "fleet inspection", FleetInspection)

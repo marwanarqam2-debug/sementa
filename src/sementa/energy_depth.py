@@ -180,8 +180,7 @@ def source_quality(
         )
     grade.deduct(
         15.0,
-        f"fuel {source.fuel_level_litres} litres at or below low"
-        f" level {source.fuel_low_litres}",
+        f"fuel {source.fuel_level_litres} litres at or below low level {source.fuel_low_litres}",
         when=bool(summary["fuel_low"]),
     )
     grade.deduct(

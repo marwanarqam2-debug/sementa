@@ -129,7 +129,7 @@ def record_test(
     )
     if sum(counts.values()) > tested:
         raise ValidationError(
-            f"outcome counts sum to {sum(counts.values())}, more than" f" seeds_tested {tested}"
+            f"outcome counts sum to {sum(counts.values())}, more than seeds_tested {tested}"
         )
     values = {
         **sample_record_values(lot_id, tested_on, analyst, notes),
@@ -160,8 +160,7 @@ list_tests = make_lister("viability_tests", ViabilityTest, "test_date DESC, id D
 def latest_test(store: Store, lot_id: int) -> ViabilityTest | None:
     get_lot(store, lot_id)
     row = store.fetch_one(
-        "SELECT * FROM viability_tests WHERE lot_id = ?"
-        " ORDER BY test_date DESC, id DESC LIMIT 1",
+        "SELECT * FROM viability_tests WHERE lot_id = ? ORDER BY test_date DESC, id DESC LIMIT 1",
         (lot_id,),
     )
     return record_from_row(ViabilityTest, row) if row is not None else None

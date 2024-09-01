@@ -237,14 +237,14 @@ list_recipes = _make_lister(
     "blend_recipes",
     BlendRecipe,
     "code, id",
-    "status@BLEND_RECIPE_STATUSES blend_kind@BLEND_KINDS" " purpose@BLEND_PURPOSES crop_name",
+    "status@BLEND_RECIPE_STATUSES blend_kind@BLEND_KINDS purpose@BLEND_PURPOSES crop_name",
 )
 get_component = make_getter("blend_components", "blend component", BlendComponent)
 list_components = _make_lister(
     "blend_components",
     BlendComponent,
     "recipe_id, sequence, id",
-    "status@BLEND_COMPONENT_STATUSES recipe_id seed_lot_id" " component_role@BLEND_COMPONENT_ROLES",
+    "status@BLEND_COMPONENT_STATUSES recipe_id seed_lot_id component_role@BLEND_COMPONENT_ROLES",
 )
 get_run = make_getter("blend_runs", "blending run", BlendRun)
 get_run_by_code = make_code_getter("blend_runs", "blending run", BlendRun)
@@ -276,7 +276,7 @@ list_releases = _make_lister(
     "blend_releases",
     BlendRelease,
     "decision_date, code, id",
-    "status@BLEND_RELEASE_STATUSES decision@BLEND_RELEASE_DECISIONS" " run_id decided_by",
+    "status@BLEND_RELEASE_STATUSES decision@BLEND_RELEASE_DECISIONS run_id decided_by",
 )
 recipe_components = make_child_lister(
     "blend_components",
@@ -649,7 +649,7 @@ def release_blockers(store: Store, run_id: int, *, decision: str = "release") ->
     moisture = stats["mean_moisture_percent"]
     if moisture is not None and float(str(moisture)) > recipe.max_moisture_percent:
         blockers.append(
-            f"mean moisture {moisture:g}% above recipe ceiling" f" {recipe.max_moisture_percent:g}%"
+            f"mean moisture {moisture:g}% above recipe ceiling {recipe.max_moisture_percent:g}%"
         )
     return blockers
 
@@ -1527,8 +1527,7 @@ def record_release(
         )
     if checker == run.operator:
         raise RuleRefusedError(
-            f"run {run.code} was blended by {run.operator};"
-            " the operator does not check its release"
+            f"run {run.code} was blended by {run.operator}; the operator does not check its release"
         )
     recorded_rationale = validation.require_text("rationale", rationale, max_length=1000)
     standing = standing_release(store, run_id)

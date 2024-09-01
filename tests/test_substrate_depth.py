@@ -270,8 +270,7 @@ def test_briefing_expired_only_then_expired_batch(store: Store) -> None:
     assert briefing["awaiting_quality"] == 0
     batch = substrate_depth.batch_briefing(store, batch_id)
     assert batch["reading"] == (
-        "ready but past expiry 2022-05-27; allocation already refuses it, "
-        "expire or dispose of it"
+        "ready but past expiry 2022-05-27; allocation already refuses it, expire or dispose of it"
     )
     assert batch["available_litres"] == 100.0
     standing = batch["standing"]
@@ -294,8 +293,7 @@ def test_briefing_untreated_only_and_preview_needs_figures(store: Store) -> None
     batch_id = make_batch(store, recipe_id)
     briefing = substrate_depth.briefing(store)
     assert briefing["reading"] == (
-        "1 mixed batch(es) await treatment; book the steam rig "
-        "before mixing more than it can clear"
+        "1 mixed batch(es) await treatment; book the steam rig before mixing more than it can clear"
     )
     assert briefing["awaiting_treatment"] == 1
     assert briefing["awaiting_quality"] == 0

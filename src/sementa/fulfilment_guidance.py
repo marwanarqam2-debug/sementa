@@ -833,7 +833,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "and fairness does not require exposing them.",
     ),
     (
-        "Harvest seed arrived but viability results are pending and " "windows close. Fill?",
+        "Harvest seed arrived but viability results are pending and windows close. Fill?",
         "Not on hope. Expedite the germination test, tell waiting "
         "requesters the result date, and prepare fills so seed moves "
         "the day results pass. Filling untested seed to beat a window "

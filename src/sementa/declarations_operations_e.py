@@ -15,7 +15,7 @@ SOIL_CROP_GROUPS = tuple(
 # engine; nitrogen, phosphorus, and potassium are the macronutrient
 # triad seed crops are fed on.
 SOIL_CORE_ANALYTES = tuple(
-    "ph ec_ds_m organic_matter_percent nitrogen_mg_kg" " phosphorus_mg_kg potassium_mg_kg".split()
+    "ph ec_ds_m organic_matter_percent nitrogen_mg_kg phosphorus_mg_kg potassium_mg_kg".split()
 )
 
 # Secondary and micronutrients a comprehensive suite adds. They are
@@ -201,7 +201,7 @@ SOIL_LAB_SUITES = tuple("basic standard comprehensive salinity".split())
 SOIL_BATCH_STATUSES = tuple("planned running completed failed cancelled".split())
 
 SOIL_BATCH_TRANSITIONS = transitions(
-    "planned>running,failed,cancelled running>completed,failed " "completed> failed> cancelled>"
+    "planned>running,failed,cancelled running>completed,failed completed> failed> cancelled>"
 )
 
 # One nutrient panel: recorded by the analyst, verified by a
@@ -242,7 +242,7 @@ SOIL_TARGET_ANALYTES = (*SOIL_ANALYTES, "structure")
 SOIL_PLAN_STATUSES = tuple("draft approved applied verified cancelled".split())
 
 SOIL_PLAN_TRANSITIONS = transitions(
-    "draft>approved,cancelled approved>applied,cancelled " "applied>verified verified> cancelled>"
+    "draft>approved,cancelled approved>applied,cancelled applied>verified verified> cancelled>"
 )
 
 SOIL_OPEN_PLAN_STATUSES = tuple("draft approved applied".split())
@@ -319,7 +319,7 @@ NURSERY_DESTINATION_KINDS = tuple("larger_cell pot soil_block grow_bag field_bed
 # a dispatch failure traced to a regime nobody named cannot be
 # repeated or avoided next season.
 NURSERY_HARDENING_REGIMES = tuple(
-    "shade_cloth wind_exposure reduced_watering cold_frame" " outdoor_yard combined".split()
+    "shade_cloth wind_exposure reduced_watering cold_frame outdoor_yard combined".split()
 )
 
 # Cell bands per tray kind. A plug tray stated at 12 cells is
@@ -380,7 +380,7 @@ NURSERY_PROTOCOL_TRANSITIONS: dict[str, tuple[str, ...]] = {
 # evidence still justifies. Dispatched and rejected return to
 # ready only when their decision is superseded.
 NURSERY_BATCH_STATUSES = tuple(
-    "planned sown pricking hardening ready dispatched" " quarantined rejected cancelled".split()
+    "planned sown pricking hardening ready dispatched quarantined rejected cancelled".split()
 )
 NURSERY_BATCH_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "planned": ("sown", "cancelled"),

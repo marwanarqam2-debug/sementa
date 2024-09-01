@@ -37,7 +37,7 @@ _DOCUMENTS_COMMANDS = (
     (
         "revise",
         "revise draft document metadata",
-        "document_id:int --title --version-label --owner" " --review-due-date --notes",
+        "document_id:int --title --version-label --owner --review-due-date --notes",
     ),
     ("submit", "send a draft for review", "document_id:int"),
     ("return", "send a document back to draft", "document_id:int --reason="),

@@ -123,7 +123,7 @@ def open_issue_count(store: Store, package_id: int, severity: str = "error") -> 
     """Open issues of one severity standing against a package."""
     return store.count(
         "interchange_issues",
-        "package_id = ? AND status = 'open'" " AND severity = ?",
+        "package_id = ? AND status = 'open' AND severity = ?",
         (package_id, severity),
     )
 

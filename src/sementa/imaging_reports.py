@@ -382,7 +382,7 @@ def imaging_dashboard(store: Store, *, today: datetime.date | None = None) -> di
     return validation.checked_dashboard(
         (
             len(stale),
-            "{n} imaging session(s) stale past" f" {declarations.IMAGING_STALE_DAYS} days",
+            f"{{n}} imaging session(s) stale past {declarations.IMAGING_STALE_DAYS} days",
         ),
         (len(damage), "{n} analysed session(s) over the damage ceiling"),
         (len(flags), "{n} open trait(s) flagged non-uniform"),

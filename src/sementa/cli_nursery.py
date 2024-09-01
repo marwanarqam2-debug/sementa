@@ -87,7 +87,7 @@ _COMMANDS = (
     (
         "batch-list",
         "list nursery batches",
-        "--status@NURSERY_BATCH_STATUSES --protocol-id:int" " --seed-lot-id:int --grower ...page",
+        "--status@NURSERY_BATCH_STATUSES --protocol-id:int --seed-lot-id:int --grower ...page",
     ),
     ("batch-show", "one nursery batch by id", "batch_id:int"),
     ("batch-sow", "sow a planned batch, lot and substrate rechecked", "batch_id:int --sown-date"),
@@ -168,7 +168,7 @@ _COMMANDS = (
     (
         "hardening-finish",
         "complete hardening: minimum days, checked count out",
-        "hardening_id:int --seedlings-out!:int --checked-by!" " --losses=0:int --finished-date",
+        "hardening_id:int --seedlings-out!:int --checked-by! --losses=0:int --finished-date",
     ),
     (
         "hardening-supersede",
@@ -473,8 +473,7 @@ _HANDLERS["dashboard"] = cli.dashboard(nursery_reports.nursery_dashboard)
 
 GROUP = cli.Group(
     "nursery",
-    "nursery transplant production: protocols, batches, counts, "
-    "transplants, hardening, dispatch",
+    "nursery transplant production: protocols, batches, counts, transplants, hardening, dispatch",
     _COMMANDS,
     _HANDLERS,
 )

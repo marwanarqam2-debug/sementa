@@ -405,7 +405,7 @@ def energy_dashboard(store: Store, *, today: datetime.date | None = None) -> dic
         (len(overdue_tests), "{n} generator test(s) overdue"),
         (
             len(tests) - len(overdue_tests),
-            "{n} generator test(s) due within" f" {declarations.ENERGY_TEST_WARNING_DAYS} days",
+            f"{{n}} generator test(s) due within {declarations.ENERGY_TEST_WARNING_DAYS} days",
         ),
         (
             len(batteries),

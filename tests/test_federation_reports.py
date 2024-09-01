@@ -180,9 +180,7 @@ def test_federation_cli_flow(db: str, capsys: pytest.CaptureFixture[str]) -> Non
     code, payload = run_json_line(db, capsys, "federation unresolved")
     assert code == 1
     assert len(typing.cast(list[object], payload)) == 1
-    assert (
-        run_line(db, "federation resolve 1 --resolution keep_local" " --resolved-by curator") == 0
-    )
+    assert run_line(db, "federation resolve 1 --resolution keep_local --resolved-by curator") == 0
     assert run_line(db, "federation apply 1 --applied-accessions 9 --applied-taxa 2") == 0
     code, payload = run_json_line(db, capsys, "federation package 1")
     assert code == 0

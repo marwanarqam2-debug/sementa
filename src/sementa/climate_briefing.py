@@ -139,9 +139,7 @@ def accession_briefing(store: Store, accession_id: int) -> str:
         if row["accession_id"] == accession_id
     ]
     for gap in gaps:
-        lines.append(
-            f"Origin argues for {gap['stress_type']} screening" " that has never been done"
-        )
+        lines.append(f"Origin argues for {gap['stress_type']} screening that has never been done")
     if profile["classification"] == "broadly_tolerant":
         lines.append("Donor candidate where breadth matters more than one stress")
     elif profile["classification"] == "unscreened":

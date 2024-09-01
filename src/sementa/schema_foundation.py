@@ -226,7 +226,7 @@ FOUNDATION_MIGRATIONS: tuple[Migration, ...] = (
             """,
             "CREATE INDEX idx_items_request ON distribution_items(request_id)",
             "CREATE INDEX idx_items_lot ON distribution_items(lot_id)",
-            "CREATE INDEX idx_requests_recipient" " ON distribution_requests(recipient_id)",
+            "CREATE INDEX idx_requests_recipient ON distribution_requests(recipient_id)",
         ),
     ),
     (

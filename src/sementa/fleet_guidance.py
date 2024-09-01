@@ -612,7 +612,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "between full tanks are the measured truth.",
         "Log litres, cost, station, and odometer at the pump, not from "
         "a fistful of receipts at month end.",
-        "Name the trip and driver where known, so fuel credits the " "journey that burned it.",
+        "Name the trip and driver where known, so fuel credits the journey that burned it.",
         "Investigate an anomalous segment promptly: leak, siphoning, "
         "heavy load, or a fill logged to the wrong vehicle each want a "
         "different answer.",

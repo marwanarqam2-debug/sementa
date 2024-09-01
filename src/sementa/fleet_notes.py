@@ -23,7 +23,7 @@ def method_notes(store: Store) -> dict[str, object]:
         "thresholds": {
             "licence": "category must satisfy the vehicle kind and"
             " expiry must cover the trip end date",
-            "overlap": "open trips for one vehicle or driver touching," " endpoints included",
+            "overlap": "open trips for one vehicle or driver touching, endpoints included",
             "roadworthiness": "latest inspection passed and valid"
             " through the trip end date, checked at approval",
             "service_overdue": "kilometres since service at the interval,"
@@ -329,7 +329,7 @@ def method_notes(store: Store) -> dict[str, object]:
             "before consumption segments turn it into an accusation.",
             "Generator fuel drawn from a vehicle tank must be noted, or the "
             "vehicle's consumption segment absorbs it.",
-            "Parts shelf lists per model turn service from courier-waiting " "into workshop work.",
+            "Parts shelf lists per model turn service from courier-waiting into workshop work.",
             "Repeat defects by kind ask a system question: driving pattern, "
             "load, terrain, or workshop quality.",
             "Waste oil, tyres, and batteries leave through recorded "
@@ -416,8 +416,7 @@ def method_notes(store: Store) -> dict[str, object]:
             "unrecorded-cost kinds looking efficient.",
             "Driver load sorts by distance, then code, so concentration "
             "arguments start from the busiest driver.",
-            "Fuel economy sorts by litres bought, putting the main fuel "
-            "first regardless of price.",
+            "Fuel economy sorts by litres bought, putting the main fuel first regardless of price.",
             "Licence horizon categories count drivers by held category, not "
             "by kinds they could drive.",
             "Booking judges driver standing immediately but vehicle "

@@ -155,7 +155,7 @@ def latest_tests_by_organism(store: Store, lot_id: int) -> list[HealthTest]:
     """
     get_lot(store, lot_id)
     rows = store.fetch_all(
-        "SELECT * FROM health_tests WHERE lot_id = ?" " ORDER BY test_date DESC, id DESC", (lot_id,)
+        "SELECT * FROM health_tests WHERE lot_id = ? ORDER BY test_date DESC, id DESC", (lot_id,)
     )
     latest: dict[str, HealthTest] = {}
     for row in rows:

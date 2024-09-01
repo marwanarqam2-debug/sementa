@@ -99,7 +99,7 @@ def mission_readiness(
             check(
                 "permit",
                 "blocker",
-                "no permit reference or collecting permit valid on" f" {permit_day.isoformat()}",
+                f"no permit reference or collecting permit valid on {permit_day.isoformat()}",
             )
         elif permit[1] < mission.end_date:
             check(
@@ -134,8 +134,7 @@ def mission_readiness(
         check(
             "lead",
             "blocker",
-            f"lead participant {leads[0].name} is not the lead_collector"
-            f" {mission.lead_collector}",
+            f"lead participant {leads[0].name} is not the lead_collector {mission.lead_collector}",
         )
     else:
         check("lead", "ok", f"{leads[0].name} leads a team of {len(roster)}")

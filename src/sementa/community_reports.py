@@ -12,11 +12,9 @@ from sementa import validation
 from sementa.community import get_bank, list_loans
 from sementa.store import Store
 
-_BANK_LOANS = (
-    " FROM community_banks AS bank" " LEFT JOIN seed_loans AS loan ON loan.bank_id = bank.id"
-)
+_BANK_LOANS = " FROM community_banks AS bank LEFT JOIN seed_loans AS loan ON loan.bank_id = bank.id"
 _LOAN_ACCESSION = (
-    " FROM seed_loans AS loan" " JOIN accessions AS accession ON accession.id = loan.accession_id"
+    " FROM seed_loans AS loan JOIN accessions AS accession ON accession.id = loan.accession_id"
 )
 
 

@@ -128,13 +128,10 @@ def main(argv: list[str] | None = None) -> int:
     print(f"lines measured: {len(texts)}")
     print(f"duplicate lines raw: {raw_percent:.2f}% (ceiling {args.max_duplicate_percent}%)")
     print(
-        f"duplicate lines filtered: {filtered_percent:.2f}%"
-        f" (ceiling {args.max_filtered_percent}%)"
+        f"duplicate lines filtered: {filtered_percent:.2f}% (ceiling {args.max_filtered_percent}%)"
     )
     print(f"repeated 6-line blocks: {blocks} (ceiling {args.max_repeated_blocks})")
-    print(
-        f"near-duplicate function pairs: {len(pairs)}" f" (ceiling {args.max_near_duplicate_pairs})"
-    )
+    print(f"near-duplicate function pairs: {len(pairs)} (ceiling {args.max_near_duplicate_pairs})")
     for name_a, name_b, ratio in pairs:
         print(f"  {ratio:.2f}  {name_a}  ~  {name_b}")
     failed = (

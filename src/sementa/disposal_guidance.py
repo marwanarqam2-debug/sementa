@@ -69,8 +69,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "permission drifting without a plan.",
         "Check manifest quantities against current lot holdings.",
         "Ask what happens to the remainder of any partly destroyed lot.",
-        "Reject with grounds recorded rather than leaving the request "
-        "to age in the pending queue.",
+        "Reject with grounds recorded rather than leaving the request to age in the pending queue.",
         "Read the manifest against lot stock before signing approval.",
         "Confirm the scheduled date has crew, equipment, and witness.",
         "Refuse vague reasons; the certificate inherits the wording.",
@@ -141,7 +140,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "the method requires it, logging what was taken out.",
     ),
     "execution": (
-        "Witness from the start: the witness watches seed go in, not " "ash or steam coming out.",
+        "Witness from the start: the witness watches seed go in, not ash or steam coming out.",
         "Destroy exactly the manifest; extra packets need their own "
         "order, however convenient the fire looks.",
         "Record the true executed date, early or late against the "
@@ -191,7 +190,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "stay queued and ageing until it lands.",
         "File the underlying evidence where the reference points: "
         "quarantine notice, test result, contractor certificate.",
-        "Append closing notes while the witness still remembers " "anything unusual about the day.",
+        "Append closing notes while the witness still remembers anything unusual about the day.",
         "Confirm partly destroyed lots have their remainders' fates "
         "recorded through lot adjustments or discards.",
         "Close the loop with whoever requested the destruction.",
@@ -277,13 +276,12 @@ _GLOSSARY: dict[str, str] = {
     "than released or treated",
     "devitalisation": "rendering seed incapable of germination by heat, burial, or "
     "chemical treatment, short of burning it",
-    "approver": "the second person who authorises a destruction; never the "
-    "person who requested it",
+    "approver": "the second person who authorises a destruction; never the person who requested it",
     "witness": "the independent person present while destruction happens; "
     "never the requester, and there from the start",
     "certificate reference": "the identifier of the document proving destruction, whose "
     "recording closes the order",
-    "executed": "the physical act is done and witnessed, but the certificate " "may still be owed",
+    "executed": "the physical act is done and witnessed, but the certificate may still be owed",
     "certified": "executed and proved on paper; the order is closed and its seed "
     "counts as destroyed with evidence",
     "pending approval": "a request ageing in the queue while condemned "

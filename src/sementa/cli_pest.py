@@ -78,7 +78,7 @@ _PEST_COMMANDS = (
     (
         "preview-treatment",
         "whether a treatment could run here, writing nothing",
-        "--chamber-id!:int --treatment-type!@PEST_TREATMENT_TYPES" " --planned-date --operator=",
+        "--chamber-id!:int --treatment-type!@PEST_TREATMENT_TYPES --planned-date --operator=",
     ),
     (
         "preview-check",
@@ -100,8 +100,7 @@ _PEST_HANDLERS: dict[str, cli.Handler] = {
     "trap-lose": cli.record(pest.lose_trap, "reason", by="trap_id"),
     "check": cli.record(
         pest.record_check,
-        "checker catch_count checked_date species_identified action"
-        " lure_expires_date reason notes",
+        "checker catch_count checked_date species_identified action lure_expires_date reason notes",
         by="trap_id",
     ),
     "checks": cli.listing(pest.list_checks, by="trap_id"),

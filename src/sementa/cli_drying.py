@@ -25,7 +25,7 @@ _DRYING_COMMANDS = (
     (
         "batch-list",
         "list drying batches",
-        "--status@DRYING_STATUSES --method@DRYING_METHODS --lot-id:int" " --operator ...page",
+        "--status@DRYING_STATUSES --method@DRYING_METHODS --lot-id:int --operator ...page",
     ),
     ("batch-show", "one drying batch by id", "batch_id:int"),
     (
@@ -91,7 +91,7 @@ _DRYING_COMMANDS = (
     (
         "room-occupancy",
         "session-days and rent per drying method",
-        "--occupancy-cents-per-session-day:int" " --occupancy-reading-cents-each:int",
+        "--occupancy-cents-per-session-day:int --occupancy-reading-cents-each:int",
     ),
     (
         "moisture-removal",

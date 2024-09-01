@@ -214,8 +214,7 @@ def latest_check(store: Store, trap_id: int) -> TrapCheck | None:
     """The most recent reading of one trap, or None if never read."""
     get_trap(store, trap_id)
     row = store.fetch_one(
-        "SELECT id FROM trap_checks WHERE trap_id = ?"
-        " ORDER BY checked_date DESC, id DESC LIMIT 1",
+        "SELECT id FROM trap_checks WHERE trap_id = ? ORDER BY checked_date DESC, id DESC LIMIT 1",
         (trap_id,),
     )
     return get_check(store, int(row["id"])) if row is not None else None
@@ -250,8 +249,7 @@ def record_check(
     checked = validation.optional_past_date("checked_date", checked_date, today)
     if checked < trap.installed_date:
         raise ValidationError(
-            f"checked_date {checked} predates trap {trap.code}"
-            f" installed_date {trap.installed_date}"
+            f"checked_date {checked} predates trap {trap.code} installed_date {trap.installed_date}"
         )
     values = validation.field_values(
         "checker:text120 catch_count:int0 species_identified:opt160"

@@ -77,8 +77,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "draw costs snapshot from them at recording.",
         "Preview activation before attempting it; the blockers list "
         "names every gate, including unusable lots.",
-        "Suspend a recipe when a component lot is questioned rather "
-        "than editing around the doubt.",
+        "Suspend a recipe when a component lot is questioned rather than editing around the doubt.",
         "Reinstate only when the suspension reason is answered and "
         "every component lot is usable again.",
         "Retire a recipe only when no open run depends on it; retiring "
@@ -88,8 +87,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "argument.",
         "Review house defaults against mixer performance each season, "
         "in draft of the successor recipe, never in place.",
-        "Name who approved activation in notes; a formulation is policy "
-        "and policy has an author.",
+        "Name who approved activation in notes; a formulation is policy and policy has an author.",
         "Verify units once -- percent, kilograms, cents -- and never "
         "let a report restate them differently.",
         "Enter the recipe before component lots are reserved for other "
@@ -167,7 +165,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "carrier share so it can disperse instead of clumping.",
         "Record thousand-seed weight where proportions by weight must "
         "translate to plants in the field.",
-        "Check that reserved lots are reserved for this run and " "released if the run cancels.",
+        "Check that reserved lots are reserved for this run and released if the run cancels.",
         "If a component lot is depleted or discarded after activation, "
         "suspend the recipe until the formulation is remade.",
         "Substitute lots only through a new recipe; a same-variety lot "
@@ -220,7 +218,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
     "blending_runs": (
         "Plan the run against an active recipe only; runs on draft or "
         "suspended recipes refuse by design.",
-        "State the operator by name at planning; the operator cannot " "later check the release.",
+        "State the operator by name at planning; the operator cannot later check the release.",
         "State the equipment -- mixer, auger, drum -- so homogeneity "
         "failures can be traced to a machine.",
         "Set the planned batch weight from the recipe target or the "
@@ -248,13 +246,12 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "plus additive, because no blend gains seed from the mixer.",
         "State process loss at completion -- drawn plus additive minus "
         "output -- and investigate loss beyond the house norm.",
-        "Complete the run only when every current-round draw is " "recorded inside tolerance.",
+        "Complete the run only when every current-round draw is recorded inside tolerance.",
         "Quarantine the run immediately when identity, equipment, or "
         "proportion doubt arises; the stop button needs no committee.",
         "Resume a quarantined run as a new blending round with fresh "
         "draws; last round's evidence stops counting.",
-        "Clean the mixer between runs and record the cleanout; "
-        "carryover is an unlisted component.",
+        "Clean the mixer between runs and record the cleanout; carryover is an unlisted component.",
         "Keep the blended lot segregated and labelled quarantined until "
         "release, however confident the operator feels.",
         "Watch segregation after blending: vibration in transport sorts "
@@ -263,7 +260,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "can be tied to positions in the run.",
         "Record ambient conditions where coating or moisture uptake "
         "could change weights during the run.",
-        "Note every stoppage, spillage, and rework in run notes while " "the shift remembers them.",
+        "Note every stoppage, spillage, and rework in run notes while the shift remembers them.",
         "Cancel a planned or in-progress run with its reason and "
         "release component reservations the same day.",
         "Chase overdue runs by due date; component lots were reserved "
@@ -308,16 +305,15 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "proportion.",
     ),
     "homogeneity_sampling": (
-        "Sample only a blended run; sampling mid-blend measures the " "mixer, not the blend.",
+        "Sample only a blended run; sampling mid-blend measures the mixer, not the blend.",
         "Take at least the recipe's minimum verified samples, spread "
         "across start, quarter, middle, three-quarter, and end.",
-        "Sample the discharge and the bags, not only the convenient top " "of the first container.",
+        "Sample the discharge and the bags, not only the convenient top of the first container.",
         "Use a sampling probe or thief that reaches the full depth; a "
         "surface scoop judges the surface.",
         "State the sample point on every sample so a rich start and "
         "lean end cannot hide in an average.",
-        "Record sample weight; a marker percent from a pinch of seed is "
-        "an opinion with decimals.",
+        "Record sample weight; a marker percent from a pinch of seed is an opinion with decimals.",
         "Measure the marker the recipe named, by the method the recipe "
         "assumed, and note any method change.",
         "Record germination, purity, and moisture beside the marker; "
@@ -340,13 +336,12 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "samples describe a blend that no longer exists.",
         "Retain a sealed sample from every run beside the component "
         "retains, labelled with run and round.",
-        "Date samples honestly; stale uniformity does not release a " "later run or a later round.",
+        "Date samples honestly; stale uniformity does not release a later run or a later round.",
         "Calibrate the marker assay or dye reading against known "
         "proportions before judging unknowns.",
         "Blind the verifier to the expected verdict where practical; "
         "verification is checking, not agreeing.",
-        "Record sampler and verifier names distinctly; the register "
-        "refuses the same person twice.",
+        "Record sampler and verifier names distinctly; the register refuses the same person twice.",
         "Chase unverified samples oldest first; verification delay is "
         "release delay with bags in quarantine.",
         "Report failed samples with the standard missed named, so the "
@@ -361,7 +356,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "sample releases the wrong blend.",
         "Compare sample means with component evidence; a blend "
         "germination above every component wants explaining.",
-        "File bench sheets by sample code so any verdict can be " "re-derived from its own row.",
+        "File bench sheets by sample code so any verdict can be re-derived from its own row.",
         "Teach new samplers the phases in order; seed travels recipe to "
         "release and so should they.",
         "Insert the sampling thief at varied angles and depths and use "
@@ -404,12 +399,12 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "variation against its ceiling; both gates must pass.",
         "Judge mean germination, purity, and moisture against the "
         "recipe floors and ceiling stated at formulation.",
-        "Check the release by a second person who is neither the " "decider nor the run operator.",
+        "Check the release by a second person who is neither the decider nor the run operator.",
         "State the rationale in words the disappointed can read, for "
         "release, quarantine, and reject alike.",
         "Give a release an expiry; after it the lot wants fresh "
         "homogeneity evidence, not a memory.",
-        "Quarantine when a further blending round or investigation can " "honestly save the lot.",
+        "Quarantine when a further blending round or investigation can honestly save the lot.",
         "Reject when identity, proportion, or quality failure cannot be "
         "blended away; refusing must never be harder than releasing.",
         "Supersede a standing decision with its reason before deciding "
@@ -442,10 +437,10 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "independent reading of the same rows.",
         "Record dissent in notes where decider and checker disagreed "
         "before settling; unanimity theatre teaches nothing.",
-        "Time decisions against dispatch deadlines without letting the " "lorry set the standard.",
+        "Time decisions against dispatch deadlines without letting the lorry set the standard.",
         "Report release outcomes from standing decisions only; "
         "superseded decisions are history, not second votes.",
-        "State release fees and sample fees in cents in cost reports, " "stream by stream.",
+        "State release fees and sample fees in cents in cost reports, stream by stream.",
         "Close the loop with component lots: quantity adjustments "
         "recorded, retains filed, reservations released.",
         "Review every rejection for a recipe, equipment, or training "
@@ -496,8 +491,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "purchase of a heavily drawn component.",
         "Quote cost per stream -- run fees, sample fees, draw costs -- "
         "never one blended total that hides the driver.",
-        "Grade open runs on draws, samples, variance, and due date; "
-        "worst first is the call list.",
+        "Grade open runs on draws, samples, variance, and due date; worst first is the call list.",
         "Preview recipes, draws, homogeneity, and releases before "
         "committing; previews share the operations' blocker logic.",
         "Keep method notes beside the reports so denominators and "
@@ -506,8 +500,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "drifts announces itself in the variance first.",
         "Track proportion deviation by component role; small shares "
         "systematically short point at the draw method.",
-        "Track process loss by kind; coating loss and consolidation "
-        "loss have different remedies.",
+        "Track process loss by kind; coating loss and consolidation loss have different remedies.",
         "Review tolerance and CV defaults against achieved performance "
         "each season, in successor recipes.",
         "Audit a sample of releases back to scale tickets, bench "

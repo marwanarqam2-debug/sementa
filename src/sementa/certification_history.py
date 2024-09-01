@@ -342,7 +342,7 @@ def application_trace(
         if verified_lab is None:
             missing.append("verified lab test")
         reading = (
-            f"open, owing {' and '.join(missing)};" f" decision due {application.decision_due_date}"
+            f"open, owing {' and '.join(missing)}; decision due {application.decision_due_date}"
         )
     else:
         reading = (

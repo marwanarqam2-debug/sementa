@@ -132,8 +132,7 @@ _NOTES: tuple[str, ...] = (
     "including the panel-still-verified and field-still-live gates.",
     "Resampling preview states due standing and depth discipline "
     "for a proposed schedule without creating the obligation.",
-    "Money is integer cents in every report; means are stated for "
-    "days and rates, never for money.",
+    "Money is integer cents in every report; means are stated for days and rates, never for money.",
     "Rates are kilograms per hectare as floats because agronomy "
     "states them so; costs derived from them are still cents.",
     "Area is hectares as a float; total kilograms round to one "

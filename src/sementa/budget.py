@@ -179,7 +179,7 @@ def require_spendable(grant: Grant, on: datetime.date, verb: str) -> None:
 
 def _allocated_total(store: Store, grant_id: int) -> int:
     row = store.fetch_one(
-        "SELECT COALESCE(SUM(allocated_cents), 0) AS total" " FROM budget_lines WHERE grant_id = ?",
+        "SELECT COALESCE(SUM(allocated_cents), 0) AS total FROM budget_lines WHERE grant_id = ?",
         (grant_id,),
     )
     return int(row["total"]) if row is not None else 0
@@ -333,8 +333,7 @@ def amend_award(store: Store, grant_id: int, *, new_award: str, reason: str) -> 
         grant_id,
         "budget.amend",
         "grant",
-        f"{validation.format_money(grant.award_cents)} ->"
-        f" {validation.format_money(cents)}: {note}",
+        f"{validation.format_money(grant.award_cents)} -> {validation.format_money(cents)}: {note}",
     )
     return get_grant(store, grant_id)
 

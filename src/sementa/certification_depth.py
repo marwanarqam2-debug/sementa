@@ -243,13 +243,12 @@ def application_quality(
             ),
             (
                 5.0,
-                "no field location recorded; an inspector cannot walk a field" " nobody can find",
+                "no field location recorded; an inspector cannot walk a field nobody can find",
                 application.open and not application.field_location,
             ),
             (
                 5.0,
-                "no declared quantity; labels cannot be capped against seed"
-                " that was never weighed",
+                "no declared quantity; labels cannot be capped against seed that was never weighed",
                 application.open and application.declared_quantity_kg <= 0,
             ),
             (

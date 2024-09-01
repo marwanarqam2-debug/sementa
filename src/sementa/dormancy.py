@@ -82,7 +82,7 @@ def record_dormancy_treatment(
     )
     if checked_method == "none" and (duration != 0 or temperature is not None):
         raise ValidationError(
-            "method 'none' is the untreated control; it takes no" " duration_days or temperature_c"
+            "method 'none' is the untreated control; it takes no duration_days or temperature_c"
         )
     if checked_method in _TEMPERATURE_REQUIRED and temperature is None:
         raise ValidationError(f"temperature_c is required for {checked_method}")

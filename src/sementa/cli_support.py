@@ -341,8 +341,7 @@ class Group:
             raise ValueError(f"duplicate commands in group {name}: {names}")
         if set(names) != set(handlers):
             raise ValueError(
-                f"group {name} handlers {sorted(handlers)}"
-                f" do not match commands {sorted(names)}"
+                f"group {name} handlers {sorted(handlers)} do not match commands {sorted(names)}"
             )
 
     @property

@@ -160,7 +160,7 @@ def test_safety_deposit_requires_live_tracked_agreement(
 def test_agreement_cli_round_trip(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     run_ok(db, "donor", "add", "--code", "DNR-1", "--name", "Institute", "--type", "institution")
     run_ok_line(
-        db, "agreement" " add --code AGR-1 --party-kind donor --party-id 1 --kind material_transfer"
+        db, "agreement add --code AGR-1 --party-kind donor --party-id 1 --kind material_transfer"
     )
     code, payload = run_json(db, capsys, "agreement", "show", "1")
     assert code == 0 and payload["status"] == "draft"

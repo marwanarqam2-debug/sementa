@@ -79,7 +79,7 @@ def test_catalogue_depth_cli(db: str, capsys: pytest.CaptureFixture[str]) -> Non
     seed_cli_accession(db)
     run_ok_line(
         db,
-        "catalogue create --code CAT-CLI --title Cli --version-label 1" " --editor Curator",
+        "catalogue create --code CAT-CLI --title Cli --version-label 1 --editor Curator",
     )
     run_ok_line(db, "catalogue curate 1 --accession-id 1")
     code, payload = run_json_line(db, capsys, "catalogue briefing 1")

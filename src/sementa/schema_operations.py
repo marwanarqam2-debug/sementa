@@ -93,7 +93,7 @@ OPERATIONS_MIGRATIONS: tuple[Migration, ...] = (
             " ON mission_participants(mission_id) WHERE role = 'lead'",
             "CREATE INDEX idx_sites_mission ON mission_sites(mission_id, planned_date)",
             "CREATE INDEX idx_sites_taxon ON mission_sites(target_taxon_id)",
-            "CREATE INDEX idx_participants_mission" " ON mission_participants(mission_id)",
+            "CREATE INDEX idx_participants_mission ON mission_participants(mission_id)",
         ),
     ),
     (
@@ -157,9 +157,9 @@ OPERATIONS_MIGRATIONS: tuple[Migration, ...] = (
                 CHECK (method != 'stratification' OR duration_days >= 1)
             )
             """,
-            "CREATE INDEX idx_health_tests_lot" " ON health_tests(lot_id, test_date)",
-            "CREATE INDEX idx_health_tests_result" " ON health_tests(result, lot_id)",
-            "CREATE INDEX idx_dormancy_lot" " ON dormancy_treatments(lot_id, treatment_date)",
+            "CREATE INDEX idx_health_tests_lot ON health_tests(lot_id, test_date)",
+            "CREATE INDEX idx_health_tests_result ON health_tests(result, lot_id)",
+            "CREATE INDEX idx_dormancy_lot ON dormancy_treatments(lot_id, treatment_date)",
         ),
     ),
     (
@@ -191,7 +191,7 @@ OPERATIONS_MIGRATIONS: tuple[Migration, ...] = (
             # single-operator databases migrate without behaviour
             # change, and the singleton row always exists to read.
             "INSERT INTO access_policy (id, strict_actor) VALUES (1, 0)",
-            "CREATE INDEX idx_operators_role_status" " ON operators(role, status)",
+            "CREATE INDEX idx_operators_role_status ON operators(role, status)",
             # Segregation lookups read audit_log by (action,
             # entity_id); the existing idx_audit_entity covers
             # (entity, entity_id), and creation actions are unique
@@ -263,10 +263,10 @@ OPERATIONS_MIGRATIONS: tuple[Migration, ...] = (
                         AND resolution_note != ''))
             )
             """,
-            "CREATE INDEX idx_audits_status_planned" " ON inventory_audits(status, planned_date)",
+            "CREATE INDEX idx_audits_status_planned ON inventory_audits(status, planned_date)",
             "CREATE INDEX idx_audits_chamber"
             " ON inventory_audits(chamber_id, status, completed_date)",
-            "CREATE INDEX idx_audit_counts_audit" " ON audit_counts(audit_id, resolution)",
+            "CREATE INDEX idx_audit_counts_audit ON audit_counts(audit_id, resolution)",
             "CREATE INDEX idx_audit_counts_lot ON audit_counts(lot_id)",
         ),
     ),
@@ -311,8 +311,7 @@ OPERATIONS_MIGRATIONS: tuple[Migration, ...] = (
             """,
             "CREATE INDEX idx_agreements_party"
             " ON partner_agreements(party_kind, donor_id, recipient_id, partner_site_id)",
-            "CREATE INDEX idx_agreements_status_expiry"
-            " ON partner_agreements(status, expiry_date)",
+            "CREATE INDEX idx_agreements_status_expiry ON partner_agreements(status, expiry_date)",
         ),
     ),
     (

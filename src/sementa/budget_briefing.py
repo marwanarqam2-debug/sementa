@@ -57,8 +57,7 @@ def grant_briefing(store: Store, grant_id: int, *, today: datetime.date | None =
         lines.append(f"Report {deadline['kind']} due {deadline['due_date']}: {deadline['status']}")
     for move in _rows(summary, "reallocations"):
         lines.append(
-            f"Reallocated {_usd(move['amount_cents'])} on {move['moved_date']}:"
-            f" {move['reason']}"
+            f"Reallocated {_usd(move['amount_cents'])} on {move['moved_date']}: {move['reason']}"
         )
     if grant.status == "terminated":
         lines.append(f"Terminated: {grant.termination_reason}")

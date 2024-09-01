@@ -122,7 +122,7 @@ def record_calibration(
     """
     calibrated = validation.parse_past_date("calibrated_date", calibrated_date, today)
     values = validation.field_values(
-        "result@CALIBRATION_RESULTS performed_by:opt120" " certificate_reference:opt120 notes:opt",
+        "result@CALIBRATION_RESULTS performed_by:opt120 certificate_reference:opt120 notes:opt",
         locals(),
     )
     equipment = get_equipment(store, equipment_id)

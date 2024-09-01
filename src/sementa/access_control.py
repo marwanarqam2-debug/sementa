@@ -152,7 +152,7 @@ def set_strict_actor(store: Store, enabled: bool) -> dict[str, object]:
     if current == enabled:
         raise ConflictError(f"strict-actor mode is already {'on' if enabled else 'off'}")
     store.execute(
-        "UPDATE access_policy SET strict_actor = ?, updated_by = ?," " updated_at = ? WHERE id = 1",
+        "UPDATE access_policy SET strict_actor = ?, updated_by = ?, updated_at = ? WHERE id = 1",
         (1 if enabled else 0, store.actor, utc_now()),
     )
     store.audit(

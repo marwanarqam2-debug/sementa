@@ -241,7 +241,7 @@ def record_reading(
     measured = validation.optional_past_date("reading_date", reading_date, today)
     if measured < batch.started_date:
         raise ValidationError(
-            f"reading_date {measured} predates batch {batch.code}" f" started {batch.started_date}"
+            f"reading_date {measured} predates batch {batch.code} started {batch.started_date}"
         )
     values = validation.field_values(
         "moisture_percent:num0..70 temperature_c:num-20..80"

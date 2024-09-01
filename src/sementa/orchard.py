@@ -285,7 +285,7 @@ def plant_tree(
         )
     values = {
         **validation.field_values(
-            "clone_code:opt80 rootstock:opt80" " health_status@ORCHARD_TREE_HEALTH_STATUSES",
+            "clone_code:opt80 rootstock:opt80 health_status@ORCHARD_TREE_HEALTH_STATUSES",
             locals(),
         ),
         "block_id": block_id,

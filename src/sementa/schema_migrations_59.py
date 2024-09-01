@@ -281,12 +281,10 @@ MIGRATIONS_59: tuple[Migration, ...] = (
             " ON nursery_protocols(status, tray_kind, purpose)",
             "CREATE INDEX idx_nursery_batches_protocol"
             " ON nursery_batches(protocol_id, status, planned_date)",
-            "CREATE INDEX idx_nursery_batches_lot" " ON nursery_batches(seed_lot_id, status)",
-            "CREATE INDEX idx_nursery_batches_status" " ON nursery_batches(status, due_date)",
-            "CREATE INDEX idx_nursery_counts_batch"
-            " ON nursery_counts(batch_id, status, count_date)",
-            "CREATE INDEX idx_nursery_counts_status"
-            " ON nursery_counts(status, verdict, count_date)",
+            "CREATE INDEX idx_nursery_batches_lot ON nursery_batches(seed_lot_id, status)",
+            "CREATE INDEX idx_nursery_batches_status ON nursery_batches(status, due_date)",
+            "CREATE INDEX idx_nursery_counts_batch ON nursery_counts(batch_id, status, count_date)",
+            "CREATE INDEX idx_nursery_counts_status ON nursery_counts(status, verdict, count_date)",
             "CREATE INDEX idx_nursery_transplants_batch"
             " ON nursery_transplants(batch_id, status, transplant_date)",
             "CREATE INDEX idx_nursery_hardening_batch"

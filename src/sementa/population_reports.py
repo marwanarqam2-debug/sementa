@@ -92,9 +92,7 @@ def _comparability_note(censuses: list[PopulationCensus]) -> str:
     if len(set(methods)) == 1:
         return f"all censuses by {methods[0]}; trend is like-for-like"
     if "estimate" in methods:
-        return (
-            "trend spans estimate and counted censuses;" " treat the rate as indicative, not exact"
-        )
+        return "trend spans estimate and counted censuses; treat the rate as indicative, not exact"
     return f"trend spans methods {', '.join(sorted(set(methods)))}; compare with care"
 
 

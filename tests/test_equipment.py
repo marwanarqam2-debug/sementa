@@ -106,9 +106,7 @@ def test_equipment_cli_round_trip(db: str, capsys: pytest.CaptureFixture[str]) -
     )
     assert run(db, "equipment", "due") == 1
     assert run(db, "equipment", "dashboard") == 1
-    run_ok_line(
-        db, "equipment calibrate 1 --calibrated-date 2022-05-01" " --performed-by metrology"
-    )
+    run_ok_line(db, "equipment calibrate 1 --calibrated-date 2022-05-01 --performed-by metrology")
     code, payload = run_json(db, capsys, "equipment", "calibration-status", "1")
     assert code == 0 and payload["next_due_date"] == "2026-10-28"
     assert run(db, "equipment", "dashboard") == 0

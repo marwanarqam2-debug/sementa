@@ -207,8 +207,7 @@ _GLOSSARY: dict[str, str] = {
     "back to stock or sent for disposal",
     "expired": "past the expiry date and unusable for bench work, however much "
     "remains in the bottle",
-    "depleted": "consumed to zero through recorded draws; the empty bottle's "
-    "record closes itself",
+    "depleted": "consumed to zero through recorded draws; the empty bottle's record closes itself",
     "withdrawn product": "a substance retired from bench use with a reason; its "
     "remaining stock awaits clearance, not use",
     "flammables cabinet": "Mandated home for flammable reagents.",
@@ -489,16 +488,15 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
     ),
     (
         "Why record lot reference separately?",
-        "Our batch code is ours; the supplier lot is what recalls name, "
-        "so both must be findable.",
+        "Our batch code is ours; the supplier lot is what recalls name, so both must be findable.",
     ),
     (
         "What if quantity remaining looks wrong?",
-        "Weigh the bottle at stocktake and investigate draws; never " "silently adjust the record.",
+        "Weigh the bottle at stocktake and investigate draws; never silently adjust the record.",
     ),
     (
         "Can expired stock be used for training?",
-        "No. Expired batches cannot open or draw; training uses in-date " "stock like real work.",
+        "No. Expired batches cannot open or draw; training uses in-date stock like real work.",
     ),
     (
         "Who may release a quarantine hold?",
@@ -507,7 +505,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
     ),
     (
         "How often should cabinets be walked?",
-        "Monthly against the hazard-by-zone inventory, weekly for " "desiccators and cold rooms.",
+        "Monthly against the hazard-by-zone inventory, weekly for desiccators and cold rooms.",
     ),
     (
         "What does cover multiple below one mean?",
@@ -515,7 +513,7 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
     ),
     (
         "Can a withdrawn product return?",
-        "Register a successor product openly; withdrawn records keep " "their retirement reason.",
+        "Register a successor product openly; withdrawn records keep their retirement reason.",
     ),
     (
         "Why let a cold bottle warm up before opening it?",

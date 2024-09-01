@@ -24,7 +24,7 @@ GLOSSARY: dict[str, str] = {
     "verification": "an independent check, by someone other than the owner, that "
     "the corrective action actually worked",
     "segregation": "the rule that owner and verifier differ, so no one marks their own homework",
-    "outcome": "the audit's judgement: pass, conditional on dated corrective " "actions, or fail",
+    "outcome": "the audit's judgement: pass, conditional on dated corrective actions, or fail",
     "conditional pass": "the scope met the bar subject to majors closing on schedule; "
     "never available beside a critical",
     "overdue": "unverified past the due date, resolved claims included; "
@@ -176,7 +176,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "self-verification even by spelling.",
     ),
     (
-        "The audit found a major problem but everything else was fine. " "Can it still pass?",
+        "The audit found a major problem but everything else was fine. Can it still pass?",
         "Not while that major finding is unverified. Record a "
         "conditional outcome with the corrective plan dated, or verify "
         "the fix first and then pass. A pass beside an open major is a "
@@ -319,7 +319,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "the cadence is failing.",
     ),
     (
-        "What is the difference between containment, correction, and " "corrective action?",
+        "What is the difference between containment, correction, and corrective action?",
         "Containment stops the defect spreading today, such as holding "
         "distributions from a suspect lot. Correction repairs the "
         "instances found. Corrective action removes the cause so new "
@@ -345,7 +345,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "different person.",
     ),
     (
-        "The real fix is a replacement chamber, nine months away. What " "due date do we set?",
+        "The real fix is a replacement chamber, nine months away. What due date do we set?",
         "Set staged dates: containment and interim controls within "
         "weeks, procurement and installation milestones across the nine "
         "months, and effectiveness verification after commissioning. "
@@ -353,8 +353,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "delay visible while recovery is still possible.",
     ),
     (
-        "Verification samples passed, but no harvest intake has run "
-        "since the fix. Can we verify?",
+        "Verification samples passed, but no harvest intake has run since the fix. Can we verify?",
         "Not yet, if intake load is where the defect occurred. "
         "Effectiveness criteria should name the operating conditions "
         "that must be observed. Extend the monitoring period to cover a "
@@ -362,7 +361,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "test as a dated follow-up finding.",
     ),
     (
-        "The owner believes the SOP itself is wrong, not the bench " "work. How is that handled?",
+        "The owner believes the SOP itself is wrong, not the bench work. How is that handled?",
         "Raise the finding against the procedure and route the rewrite "
         "through change control, with interim instruction to staff "
         "meanwhile. Auditing people against a defective SOP, or quietly "
@@ -410,7 +409,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "authoritative to follow.",
     ),
     (
-        "Evidence includes a partner's confidential agreement terms. " "Where does it go?",
+        "Evidence includes a partner's confidential agreement terms. Where does it go?",
         "Into the audit pack under restricted access, cited by clause "
         "rather than copied wholesale where possible. Findings must "
         "remain retestable, but confidentiality handling agreed at "

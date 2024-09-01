@@ -184,7 +184,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "to make the paperwork uniform.",
     ),
     (
-        "The partner offers their inventory spreadsheet instead of a " "shelf visit. Acceptable?",
+        "The partner offers their inventory spreadsheet instead of a shelf visit. Acceptable?",
         "As preparation, yes; as verification, no. A spreadsheet proves "
         "what the partner believes, and rounds exist to test belief "
         "against packets. Use the file to plan shelf order and spot "

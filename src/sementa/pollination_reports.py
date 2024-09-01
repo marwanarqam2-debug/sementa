@@ -323,7 +323,7 @@ def pollination_dashboard(store: Store, *, today: datetime.date | None = None) -
         (len(missed), "{n} planned assignment(s) missed their flowering window"),
         (
             len(soon),
-            "{n} assignment(s) ending within" f" {declarations.POLLINATION_ENDING_SOON_DAYS} days",
+            f"{{n}} assignment(s) ending within {declarations.POLLINATION_ENDING_SOON_DAYS} days",
         ),
         (len(weak), "{n} installed or active colony(ies) inspected weak"),
         (len(stranded), "{n} open assignment(s) held by removed or dead colonies"),

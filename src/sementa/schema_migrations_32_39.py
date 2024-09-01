@@ -162,10 +162,10 @@ MIGRATIONS_32_39: tuple[Migration, ...] = (
                 CHECK (allele_a != '' OR allele_b != '')
             )
             """,
-            "CREATE INDEX idx_samples_accession" " ON genotype_samples(accession_id, status)",
-            "CREATE INDEX idx_samples_panel" " ON genotype_samples(panel_id, status)",
-            "CREATE INDEX idx_calls_sample_locus" " ON allele_calls(sample_id, locus)",
-            "CREATE INDEX idx_panels_status" " ON marker_panels(status, marker_type)",
+            "CREATE INDEX idx_samples_accession ON genotype_samples(accession_id, status)",
+            "CREATE INDEX idx_samples_panel ON genotype_samples(panel_id, status)",
+            "CREATE INDEX idx_calls_sample_locus ON allele_calls(sample_id, locus)",
+            "CREATE INDEX idx_panels_status ON marker_panels(status, marker_type)",
         ),
     ),
     (
@@ -243,11 +243,10 @@ MIGRATIONS_32_39: tuple[Migration, ...] = (
                     OR plantlets_survived IS NOT NULL)
             )
             """,
-            "CREATE INDEX idx_culture_lines_accession" " ON culture_lines(accession_id, status)",
-            "CREATE INDEX idx_culture_lines_status"
-            " ON culture_lines(status, last_subculture_date)",
-            "CREATE INDEX idx_subculture_line" " ON subculture_events(line_id, event_date)",
-            "CREATE INDEX idx_acclimatisation_line" " ON acclimatisation_batches(line_id, status)",
+            "CREATE INDEX idx_culture_lines_accession ON culture_lines(accession_id, status)",
+            "CREATE INDEX idx_culture_lines_status ON culture_lines(status, last_subculture_date)",
+            "CREATE INDEX idx_subculture_line ON subculture_events(line_id, event_date)",
+            "CREATE INDEX idx_acclimatisation_line ON acclimatisation_batches(line_id, status)",
         ),
     ),
     (
@@ -340,14 +339,13 @@ MIGRATIONS_32_39: tuple[Migration, ...] = (
             "CREATE UNIQUE INDEX idx_orchard_tree_position"
             " ON orchard_trees(block_id, row_number, position)"
             " WHERE removed_date IS NULL",
-            "CREATE INDEX idx_orchard_trees_accession" " ON orchard_trees(accession_id, block_id)",
+            "CREATE INDEX idx_orchard_trees_accession ON orchard_trees(accession_id, block_id)",
             "CREATE INDEX idx_orchard_trees_block_health"
             " ON orchard_trees(block_id, health_status, removed_date)",
-            "CREATE INDEX idx_orchard_blocks_status"
-            " ON orchard_blocks(status, site, planting_year)",
+            "CREATE INDEX idx_orchard_blocks_status ON orchard_blocks(status, site, planting_year)",
             "CREATE INDEX idx_orchard_harvests_block"
             " ON orchard_harvests(block_id, season_year, status)",
-            "CREATE INDEX idx_orchard_harvests_status" " ON orchard_harvests(status, harvest_date)",
+            "CREATE INDEX idx_orchard_harvests_status ON orchard_harvests(status, harvest_date)",
         ),
     ),
     (
@@ -435,14 +433,12 @@ MIGRATIONS_32_39: tuple[Migration, ...] = (
         """,
             "CREATE INDEX idx_exchange_packages_status"
             " ON exchange_packages(status, direction, standard)",
-            "CREATE INDEX idx_exchange_packages_partner"
-            " ON exchange_packages(partner_name, status)",
+            "CREATE INDEX idx_exchange_packages_partner ON exchange_packages(partner_name, status)",
             "CREATE INDEX idx_interchange_records_package"
             " ON interchange_records(package_id, validation_status)",
             "CREATE INDEX idx_interchange_issues_package"
             " ON interchange_issues(package_id, status, severity)",
-            "CREATE INDEX idx_interchange_issues_record"
-            " ON interchange_issues(record_id, status)",
+            "CREATE INDEX idx_interchange_issues_record ON interchange_issues(record_id, status)",
         ),
     ),
     (
@@ -535,13 +531,11 @@ MIGRATIONS_32_39: tuple[Migration, ...] = (
             CHECK (kind != 'inspection' OR father_label IS NULL)
         )
         """,
-            "CREATE INDEX idx_crossing_blocks_accession"
-            " ON crossing_blocks(accession_id, status)",
-            "CREATE INDEX idx_crossing_blocks_season" " ON crossing_blocks(season, status)",
-            "CREATE INDEX idx_crossing_blocks_cycle" " ON crossing_blocks(regeneration_cycle_id)",
-            "CREATE INDEX idx_crossing_parents_accession" " ON crossing_parents(accession_id)",
-            "CREATE INDEX idx_crossing_events_block"
-            " ON crossing_events(block_id, event_date, kind)",
+            "CREATE INDEX idx_crossing_blocks_accession ON crossing_blocks(accession_id, status)",
+            "CREATE INDEX idx_crossing_blocks_season ON crossing_blocks(season, status)",
+            "CREATE INDEX idx_crossing_blocks_cycle ON crossing_blocks(regeneration_cycle_id)",
+            "CREATE INDEX idx_crossing_parents_accession ON crossing_parents(accession_id)",
+            "CREATE INDEX idx_crossing_events_block ON crossing_events(block_id, event_date, kind)",
             "CREATE INDEX idx_crossing_events_combination"
             " ON crossing_events(block_id, mother_label, father_label, kind)",
         ),
@@ -638,7 +632,7 @@ MIGRATIONS_32_39: tuple[Migration, ...] = (
             " ON verification_rounds(partner_site_id, status, scheduled_date)",
             "CREATE INDEX idx_verification_rounds_status"
             " ON verification_rounds(status, scheduled_date)",
-            "CREATE INDEX idx_verification_items_round" " ON verification_items(round_id, verdict)",
+            "CREATE INDEX idx_verification_items_round ON verification_items(round_id, verdict)",
             "CREATE INDEX idx_verification_items_deposit"
             " ON verification_items(safety_deposit_id, verdict, observed_date)",
             "CREATE INDEX idx_discrepancy_cases_status"
@@ -706,15 +700,15 @@ MIGRATIONS_32_39: tuple[Migration, ...] = (
             "CREATE UNIQUE INDEX idx_backorders_open_line"
             " ON backorders(request_id, accession_id)"
             " WHERE status IN ('waiting','partially_filled')",
-            "CREATE INDEX idx_backorders_queue" " ON backorders(status, needed_by, requested_date)",
-            "CREATE INDEX idx_backorders_request" " ON backorders(request_id, status)",
-            "CREATE INDEX idx_backorders_accession" " ON backorders(accession_id, status)",
+            "CREATE INDEX idx_backorders_queue ON backorders(status, needed_by, requested_date)",
+            "CREATE INDEX idx_backorders_request ON backorders(request_id, status)",
+            "CREATE INDEX idx_backorders_accession ON backorders(accession_id, status)",
             "CREATE UNIQUE INDEX idx_reservations_live_hold"
             " ON stock_reservations(lot_id, request_id)"
             " WHERE status = 'held'",
-            "CREATE INDEX idx_reservations_lot" " ON stock_reservations(lot_id, status)",
-            "CREATE INDEX idx_reservations_request" " ON stock_reservations(request_id, status)",
-            "CREATE INDEX idx_reservations_expiry" " ON stock_reservations(status, expires_date)",
+            "CREATE INDEX idx_reservations_lot ON stock_reservations(lot_id, status)",
+            "CREATE INDEX idx_reservations_request ON stock_reservations(request_id, status)",
+            "CREATE INDEX idx_reservations_expiry ON stock_reservations(status, expires_date)",
         ),
     ),
 )

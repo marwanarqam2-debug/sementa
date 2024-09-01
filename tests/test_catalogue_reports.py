@@ -240,8 +240,7 @@ def test_catalogue_cli_refusals_and_exit_codes(db: str) -> None:
     assert (
         run_line(
             db,
-            "catalogue create --code CAT-1 --title T --version-label 1"
-            " --embargo-until 2022-12-01",
+            "catalogue create --code CAT-1 --title T --version-label 1 --embargo-until 2022-12-01",
         )
         == 0
     )
@@ -258,7 +257,7 @@ def test_catalogue_cli_refusals_and_exit_codes(db: str) -> None:
     assert run_line(db, "catalogue show 9999") == 1  # not found
     assert (
         run_line(
-            db, "catalogue create --code CAT-2 --title T --version-label 2" " --audience internal"
+            db, "catalogue create --code CAT-2 --title T --version-label 2 --audience internal"
         )
         == 2
     )  # licence/audience mismatch

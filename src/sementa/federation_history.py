@@ -100,8 +100,7 @@ def annual_report(store: Store, year: int, *, today: datetime.date | None = None
     for node in federation.list_nodes(store, limit=10000):
         if node.invited_date.year == checked_year:
             lines.append(
-                f"New node {node.code} ({node.name}): trust {node.trust_level},"
-                f" scope {node.scope}."
+                f"New node {node.code} ({node.name}): trust {node.trust_level}, scope {node.scope}."
             )
     health = federation_reports.node_health(store, today=as_of)
     lines.append(f"Stale active nodes at report date: {health['stale_nodes']}.")

@@ -470,7 +470,7 @@ def substrate_dashboard(store: Store, *, today: datetime.date | None = None) -> 
         (len(low), "{n} ingredient lot(s) at or below the low-stock line"),
         (
             len(expiring_b),
-            "{n} batch(es) expiring within" f" {declarations.SUBSTRATE_EXPIRY_WARNING_DAYS} days",
+            f"{{n}} batch(es) expiring within {declarations.SUBSTRATE_EXPIRY_WARNING_DAYS} days",
         ),
         (len(stale), "{n} ready batch(es) with stale quality evidence"),
         as_of=as_of.isoformat(),

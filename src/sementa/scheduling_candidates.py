@@ -152,8 +152,7 @@ def task_candidates(store: Store, today: datetime.date, horizon_days: int) -> li
             candidates.append(
                 TaskCandidate(
                     "manual",
-                    f"Process batch {row['code']} ({row['step']})"
-                    f" for {row['accession_number']}",
+                    f"Process batch {row['code']} ({row['step']}) for {row['accession_number']}",
                     "accession",
                     int(str(row["accession_id"])),
                     datetime.date.fromisoformat(str(row["planned_date"])),

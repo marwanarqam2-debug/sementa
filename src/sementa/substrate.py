@@ -258,7 +258,7 @@ list_batches = _make_lister(
     "substrate_batches",
     SubstrateBatch,
     "mixed_date, code, id",
-    "status@SUBSTRATE_BATCH_STATUSES recipe_id" " storage_kind@SUBSTRATE_STORAGE_KINDS",
+    "status@SUBSTRATE_BATCH_STATUSES recipe_id storage_kind@SUBSTRATE_STORAGE_KINDS",
 )
 get_batch_ingredient = make_getter(
     "substrate_batch_ingredients", "batch ingredient", BatchIngredient
@@ -267,7 +267,7 @@ list_batch_ingredients = _make_lister(
     "substrate_batch_ingredients",
     BatchIngredient,
     "batch_id, ingredient_kind, id",
-    "batch_id ingredient_lot_id" " ingredient_kind@SUBSTRATE_INGREDIENT_KINDS",
+    "batch_id ingredient_lot_id ingredient_kind@SUBSTRATE_INGREDIENT_KINDS",
 )
 get_treatment = make_getter("substrate_treatment_runs", "treatment run", TreatmentRun)
 get_treatment_by_code = make_code_getter("substrate_treatment_runs", "treatment run", TreatmentRun)
@@ -275,7 +275,7 @@ list_treatments = _make_lister(
     "substrate_treatment_runs",
     TreatmentRun,
     "planned_date, code, id",
-    "status@SUBSTRATE_TREATMENT_STATUSES batch_id" " method@SUBSTRATE_TREATMENT_METHODS",
+    "status@SUBSTRATE_TREATMENT_STATUSES batch_id method@SUBSTRATE_TREATMENT_METHODS",
 )
 get_quality_test = make_getter("substrate_quality_tests", "quality test", QualityTest)
 get_quality_test_by_code = make_code_getter("substrate_quality_tests", "quality test", QualityTest)
@@ -409,9 +409,7 @@ def treatment_shortfall(method: str, temperature_c: float, duration_minutes: int
     if high is not None and temperature_c > high:
         misses.append(f"{temperature_c} C above the {high} C ceiling for {method}")
     if duration_minutes < minutes:
-        misses.append(
-            f"{duration_minutes} minutes below the {minutes} minute" f" minimum for {method}"
-        )
+        misses.append(f"{duration_minutes} minutes below the {minutes} minute minimum for {method}")
     return misses
 
 
@@ -514,7 +512,7 @@ def activation_blockers(store: Store, recipe_id: int) -> list[str]:
     total = recipe_proportion_total(store, recipe_id)
     if round(abs(total - 100.0), 2) > declarations.SUBSTRATE_RECIPE_TOTAL_TOLERANCE:
         blockers.append(
-            f"proportions sum to {total} percent, not 100;" " adjust components before activating"
+            f"proportions sum to {total} percent, not 100; adjust components before activating"
         )
     return blockers
 
@@ -588,7 +586,7 @@ def mixing_blockers(
     recipe = get_recipe(store, recipe_id)
     blockers: list[str] = []
     if recipe.status != "active":
-        blockers.append(f"recipe {recipe.code} is {recipe.status};" " only an active recipe mixes")
+        blockers.append(f"recipe {recipe.code} is {recipe.status}; only an active recipe mixes")
     volume = _volume_or_blocker(volume_litres, blockers)
     if volume is None:
         return blockers
@@ -635,7 +633,7 @@ def allocation_blockers(
     if batch.status != "ready":
         detail = f" ({batch.status_reason})" if batch.status_reason else ""
         blockers.append(
-            f"batch {batch.code} is {batch.status}{detail};" " only a ready batch takes allocations"
+            f"batch {batch.code} is {batch.status}{detail}; only a ready batch takes allocations"
         )
     if allocated_date > batch.expiry_date:
         blockers.append(
@@ -644,8 +642,7 @@ def allocation_blockers(
         )
     if allocated_date < batch.mixed_date:
         blockers.append(
-            f"allocated_date {allocated_date} predates batch"
-            f" {batch.code} mixed {batch.mixed_date}"
+            f"allocated_date {allocated_date} predates batch {batch.code} mixed {batch.mixed_date}"
         )
     volume = _volume_or_blocker(volume_litres, blockers)
     if volume is None:
@@ -672,7 +669,7 @@ def create_recipe(
 ) -> SubstrateRecipe:
     """Register one draft mix; proportions arrive as components."""
     values = validation.field_values(
-        "name:text120 crop_group@SUBSTRATE_CROP_GROUPS" " shelf_life_days:int1..1095 notes:opt",
+        "name:text120 crop_group@SUBSTRATE_CROP_GROUPS shelf_life_days:int1..1095 notes:opt",
         locals(),
     )
     recipe_id = store.create_coded_record(
@@ -708,7 +705,7 @@ def add_component(
             " components change only in draft, a revised mix is a new recipe"
         )
     values = validation.field_values(
-        "ingredient_kind@SUBSTRATE_INGREDIENT_KINDS" " proportion_percent:num0.01..100 notes:opt",
+        "ingredient_kind@SUBSTRATE_INGREDIENT_KINDS proportion_percent:num0.01..100 notes:opt",
         locals(),
     )
     existing = recipe_components(store, recipe_id)
@@ -744,7 +741,7 @@ def remove_component(store: Store, component_id: int) -> SubstrateRecipe:
     recipe = get_recipe(store, component.recipe_id)
     if recipe.status != "draft":
         raise RuleRefusedError(
-            f"recipe {recipe.code} is {recipe.status};" " components change only in draft"
+            f"recipe {recipe.code} is {recipe.status}; components change only in draft"
         )
     store.execute("DELETE FROM substrate_recipe_components WHERE id = ?", (component_id,))
     store.audit(
@@ -769,8 +766,7 @@ def activate_recipe(store: Store, recipe_id: int) -> SubstrateRecipe:
         recipe,
         "active",
         action="substrate.recipe_activated",
-        detail=f"crop_group={recipe.crop_group}"
-        f" total={recipe_proportion_total(store, recipe_id)}",
+        detail=f"crop_group={recipe.crop_group} total={recipe_proportion_total(store, recipe_id)}",
         extra={"status_reason": ""},
     )
 
@@ -1189,12 +1185,12 @@ def plan_treatment(
     batch = get_batch(store, batch_id)
     if batch.status in ("expired", "disposed"):
         raise RuleRefusedError(
-            f"batch {batch.code} is {batch.status};" " only a live batch takes a treatment plan"
+            f"batch {batch.code} is {batch.status}; only a live batch takes a treatment plan"
         )
     planned = validation.parse_date("planned_date", planned_date)
     if planned < batch.mixed_date:
         raise ValidationError(
-            f"planned_date {planned} predates batch {batch.code}" f" mixed {batch.mixed_date}"
+            f"planned_date {planned} predates batch {batch.code} mixed {batch.mixed_date}"
         )
     values = validation.field_values(
         "method@SUBSTRATE_TREATMENT_METHODS operator:opt80 notes:opt",
@@ -1243,12 +1239,11 @@ def complete_treatment(
     batch = get_batch(store, run.batch_id)
     if run.status != "planned":
         raise RuleRefusedError(
-            f"treatment {run.code} is {run.status};" " only a planned run can complete"
+            f"treatment {run.code} is {run.status}; only a planned run can complete"
         )
     if batch.status in ("expired", "disposed"):
         raise RuleRefusedError(
-            f"batch {batch.code} is {batch.status};"
-            " fail or cancel the run instead of completing it"
+            f"batch {batch.code} is {batch.status}; fail or cancel the run instead of completing it"
         )
     temperature, duration = treatment_figures(temperature_c, duration_minutes)
     completed = validation.optional_past_date(
@@ -1256,7 +1251,7 @@ def complete_treatment(
     )
     if completed < batch.mixed_date:
         raise ValidationError(
-            f"completed_date {completed} predates batch {batch.code}" f" mixed {batch.mixed_date}"
+            f"completed_date {completed} predates batch {batch.code} mixed {batch.mixed_date}"
         )
     misses = treatment_shortfall(run.method, temperature, duration)
     addition = validation.optional_text("notes", notes)
@@ -1289,7 +1284,7 @@ def complete_treatment(
         run,
         "completed",
         action="substrate.treatment_completed",
-        detail=f"method={run.method} temperature_c={temperature}" f" duration_minutes={duration}",
+        detail=f"method={run.method} temperature_c={temperature} duration_minutes={duration}",
         extra=extra,
     )
     if batch.status != "treated":
@@ -1298,7 +1293,7 @@ def complete_treatment(
             batch,
             "treated",
             action="substrate.batch_treated",
-            detail=f"treatment {run.code} passed at {temperature} C" f" for {duration} minutes",
+            detail=f"treatment {run.code} passed at {temperature} C for {duration} minutes",
             extra={"status_reason": ""},
         )
     return moved
@@ -1390,7 +1385,7 @@ def record_quality_test(
     tested = validation.optional_past_date("test_date", test_date, validation.resolve_today(today))
     if tested < batch.mixed_date:
         raise ValidationError(
-            f"test_date {tested} predates batch {batch.code}" f" mixed {batch.mixed_date}"
+            f"test_date {tested} predates batch {batch.code} mixed {batch.mixed_date}"
         )
     ph_min, ph_max, ec_min, ec_max = declarations.SUBSTRATE_CROP_BANDS[group]
     test_id = store.create_coded_record(
@@ -1418,8 +1413,7 @@ def record_quality_test(
                 batch,
                 "ready",
                 action="substrate.batch_ready",
-                detail=f"quality test {code} passed for {group}:"
-                f" pH {test.ph}, EC {test.ec_ms_cm}",
+                detail=f"quality test {code} passed for {group}: pH {test.ph}, EC {test.ec_ms_cm}",
                 extra={"status_reason": ""},
             )
     else:
@@ -1507,7 +1501,7 @@ def mark_allocation_used(
             )
         if used > batch.expiry_date:
             raise RuleRefusedError(
-                f"batch {batch.code} expired {batch.expiry_date};" f" use on {used} is too late"
+                f"batch {batch.code} expired {batch.expiry_date}; use on {used} is too late"
             )
     return _move_allocation(
         store,

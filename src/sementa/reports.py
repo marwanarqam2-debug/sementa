@@ -221,8 +221,7 @@ def compliance_dashboard(store: Store, *, today: datetime.date | None = None) ->
 
     count(
         "permits_expiring_30d",
-        "SELECT COUNT(*) AS n FROM permits WHERE status = 'active'"
-        " AND expiry_date BETWEEN ? AND ?",
+        "SELECT COUNT(*) AS n FROM permits WHERE status = 'active' AND expiry_date BETWEEN ? AND ?",
         (effective.isoformat(), horizon),
     )
     count(

@@ -184,7 +184,7 @@ def test_count_filter_clause_seam_is_checked(store: Store) -> None:
 def test_count_query_states_whole_subquery_count(store: Store) -> None:
     assert (
         store.count_query(
-            "SELECT COUNT(*) FROM accessions" " WHERE id IN (SELECT accession_id FROM seed_lots)"
+            "SELECT COUNT(*) FROM accessions WHERE id IN (SELECT accession_id FROM seed_lots)"
         )
         == 0
     )

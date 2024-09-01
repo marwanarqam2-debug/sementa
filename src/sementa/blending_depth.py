@@ -240,8 +240,7 @@ def run_quality(
             ),
             (
                 5.0,
-                "no output lot code stated; bags cannot be labelled"
-                " against a lot that has no name",
+                "no output lot code stated; bags cannot be labelled against a lot that has no name",
                 run.status == "blended" and not run.output_lot_code,
             ),
             (

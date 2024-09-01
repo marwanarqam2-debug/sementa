@@ -240,8 +240,7 @@ def batch_quality(store: Store, batch_id: int, *, today: nursery.StatedDay = Non
         (5.0, "no notes; sowing reasoning and deviations unrecorded", not tray_batch.notes),
         (
             5.0,
-            "no substrate named; a germination failure cannot be traced"
-            " to a bale nobody recorded",
+            "no substrate named; a germination failure cannot be traced to a bale nobody recorded",
             tray_batch.open and not tray_batch.substrate_name,
         ),
     ):

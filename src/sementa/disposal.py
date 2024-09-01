@@ -338,7 +338,7 @@ def add_item(
     quantity = validation.require_int("quantity_seeds", quantity_seeds, minimum=1)
     if quantity > lot.quantity_seeds:
         raise ValidationError(
-            f"quantity_seeds {quantity} exceeds lot {lot.code}" f" quantity {lot.quantity_seeds}"
+            f"quantity_seeds {quantity} exceeds lot {lot.code} quantity {lot.quantity_seeds}"
         )
     if any(item.lot_id == lot_id for item in order_items(store, order_id)):
         raise ConflictError(
@@ -470,8 +470,7 @@ def execute_order(
         order,
         "executed",
         action="disposal.order_executed",
-        detail=f"executed={executed} witness={watcher}"
-        f" seeds={order_seed_total(store, order_id)}",
+        detail=f"executed={executed} witness={watcher} seeds={order_seed_total(store, order_id)}",
         extra={"executed_date": executed.isoformat(), "witness": watcher},
     )
 

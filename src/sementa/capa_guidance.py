@@ -88,7 +88,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
     "preparation": (
         "Pull the register extracts the auditor will sample from and "
         "freeze them; evidence that moves mid-audit convinces nobody.",
-        "Brief the audited team on scope, dates, and escort duties " "without rehearsing answers.",
+        "Brief the audited team on scope, dates, and escort duties without rehearsing answers.",
         "Confirm access: vault keys, chamber logs, distribution "
         "paperwork, and the people who do the work daily.",
         "Read the previous audit of this area and its verified "
@@ -145,7 +145,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
     "fieldwork": (
         "Start the audit in the register on the day fieldwork begins; "
         "the conducted date anchors every due date after it.",
-        "Sample against the frozen extract, and record what was " "sampled, not only what failed.",
+        "Sample against the frozen extract, and record what was sampled, not only what failed.",
         "Write each finding as observed fact: what was seen, where, and "
         "which procedure or standard it breaks.",
         "Grade severity by consequence to seed, data, or trust, never "
@@ -261,8 +261,7 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Fix the cause the finding proved, not only the instance the auditor sampled.",
         "Write the corrective action as what changed, where, and from "
         "when, so verification is a check, not an interview.",
-        "Resolve with the date the fix actually landed; late and honest "
-        "beats backdated and tidy.",
+        "Resolve with the date the fix actually landed; late and honest beats backdated and tidy.",
         "If the due date will slip, renegotiate with the auditor before "
         "it passes, while it is still a conversation.",
         "Fix the cause, not only the instance the auditor sampled.",
@@ -317,9 +316,8 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "the one shortcut the register refuses outright.",
         "Re-sample the evidence the finding cited; a procedure "
         "rewritten on paper is not yet a procedure followed.",
-        "Check the fix survived contact with ordinary work, not only " "the week it was installed.",
-        "Record the verified date when the check happened, even if the "
-        "paperwork catches up later.",
+        "Check the fix survived contact with ordinary work, not only the week it was installed.",
+        "Record the verified date when the check happened, even if the paperwork catches up later.",
         "If the fix failed, say so and raise a new finding; recurrence "
         "recorded honestly is how systems improve.",
         "Verifier must differ from owner; self-verification proves nothing.",

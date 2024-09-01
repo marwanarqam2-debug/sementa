@@ -116,11 +116,11 @@ def test_verify_cli_round_trip(db: str, capsys: pytest.CaptureFixture[str]) -> N
     )
     run_ok_line(
         db,
-        "safety add-site --code PARTNER-1 --name Partner --country NO" " --agreement-status signed",
+        "safety add-site --code PARTNER-1 --name Partner --country NO --agreement-status signed",
     )
     run_ok_line(
         db,
-        "safety plan --code DEP-1 --accession-id 1 --lot-id 1 --site-id 1" " --quantity-seeds 1000",
+        "safety plan --code DEP-1 --accession-id 1 --lot-id 1 --site-id 1 --quantity-seeds 1000",
     )
     run_ok_line(db, "safety ship 1 --shipped-date 2022-05-01")
     run_ok_line(db, "safety store 1 --stored-date 2022-05-10")

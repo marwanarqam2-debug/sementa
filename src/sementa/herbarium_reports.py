@@ -92,7 +92,7 @@ def type_specimens(store: Store) -> list[dict[str, object]]:
             " voucher.herbarium_code AS herbarium_code,"
             " acc.number AS accession_number, taxon.genus AS genus,"
             " taxon.species AS species",
-            " WHERE voucher.type_status != 'none'" " ORDER BY voucher.type_status, voucher.code",
+            " WHERE voucher.type_status != 'none' ORDER BY voucher.type_status, voucher.code",
         )
     )
 

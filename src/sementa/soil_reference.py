@@ -16,7 +16,7 @@ GLOSSARY: dict[str, str] = {
     "depth interval": "the sampled layer stated as top and bottom centimetres, "
     "routine 0-20 cm; part of the sample's identity",
     "baseline sample": (
-        "the first sample opening a field's " "record, against which later panels trend"
+        "the first sample opening a field's record, against which later panels trend"
     ),
     "routine sample": "a scheduled monitoring sample keeping a field's chemistry current",
     "diagnostic sample": "a sample chasing a visible problem, ideally paired sick-patch "
@@ -55,12 +55,12 @@ GLOSSARY: dict[str, str] = {
     "organic matter": "the carbon fraction by loss on ignition, the field's engine "
     "for structure, water, and nutrient holding",
     "mineral nitrogen": (
-        "plant-available nitrogen in mg/kg, the " "most perishable figure on the panel"
+        "plant-available nitrogen in mg/kg, the most perishable figure on the panel"
     ),
     "Olsen phosphorus": "extractable phosphorus in mg/kg by the Olsen method, the house "
     "phosphorus figure",
     "exchangeable potassium": (
-        "potassium held on exchange sites in " "mg/kg, the reserve seed crops draw on"
+        "potassium held on exchange sites in mg/kg, the reserve seed crops draw on"
     ),
     "DTPA extraction": "the chelate extraction behind zinc, iron, manganese, and "
     "copper figures in mg/kg",
@@ -78,7 +78,7 @@ GLOSSARY: dict[str, str] = {
     "the ground needs feeding or building",
     "excess": "a verdict with at least one analyte above band and none below; "
     "the ground needs withholding, leaching, or restraint",
-    "mixed": "low and high flags on one panel, stated honestly instead of " "averaged into fair",
+    "mixed": "low and high flags on one panel, stated honestly instead of averaged into fair",
     "balanced": "every measured analyte inside its band; no amendment argued by this panel",
     "unjudged field": "a live field with no verified panel, counted openly rather "
     "than borrowing a neighbour's verdict",
@@ -121,8 +121,7 @@ GLOSSARY: dict[str, str] = {
     "leave; prescribed as a plan line, not a bag",
     "sodicity": "excess sodium dispersing soil structure, suspected when salty "
     "EC and alkaline pH arrive together",
-    "salinity": "excess soluble salts raising EC, cutting germination and "
-    "uniformity in seed crops",
+    "salinity": "excess soluble salts raising EC, cutting germination and uniformity in seed crops",
     "lockout": "a nutrient present but unavailable, usually high pH binding "
     "iron, manganese, or zinc",
     "antagonism": "one nutrient in excess suppressing another's uptake -- "
@@ -240,8 +239,7 @@ GLOSSARY: dict[str, str] = {
     "soil library": "archived air-dried portions kept by field and cycle so future "
     "methods can be bridged against past panels",
     "apparent electrical conductivity": (
-        "a field-mapped proxy for salinity, clay, and "
-        "moisture patterns used to draw sampling zones"
+        "a field-mapped proxy for salinity, clay, and moisture patterns used to draw sampling zones"
     ),
     "base saturation": "the share of exchange sites held by calcium, magnesium, "
     "potassium, and sodium rather than acidity; informative beside "
@@ -609,7 +607,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "germination-check treated seed either way.",
     ),
     (
-        "Calcium and magnesium are both adequate but their ratio looks " "wrong. Add lime?",
+        "Calcium and magnesium are both adequate but their ratio looks wrong. Add lime?",
         "No. Crops respond to sufficiency of each nutrient, not to an "
         "ideal ratio, provided neither is deficient or excessive enough "
         "to antagonise uptake. Spend on the analyte a flag actually "

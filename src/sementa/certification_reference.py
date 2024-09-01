@@ -78,15 +78,14 @@ GLOSSARY: dict[str, str] = {
     "working sample": "the prescribed weight of seed drawn from the submitted sample for analysis",
     "retained sample": "the portion kept until decision and appeal window pass, so a "
     "disputed result can be rerun",
-    "sample code": "the identifier tying the tested seed to the lot and "
-    "application it represents",
+    "sample code": "the identifier tying the tested seed to the lot and application it represents",
     "verdict": "pass or fail, computed from figures against the snapshotted "
     "standard, never asserted",
     "failure reasons": "every standard a failing verdict missed, named with figures, "
     "empty exactly when the verdict passes",
     "snapshot standard": "the standard copied onto an inspection or lab test row, so "
     "later revisions never rewrite the verdict",
-    "evidence": "inspections and lab tests together; only verified evidence " "carries a decision",
+    "evidence": "inspections and lab tests together; only verified evidence carries a decision",
     "verification": "a second person's check of recorded evidence; the recorder "
     "never verifies their own figures",
     "supersede": "to retire a record in favour of a rerun or fresh decision, "
@@ -101,8 +100,7 @@ GLOSSARY: dict[str, str] = {
     "awarded class": "the class a favourable decision grants; the requested class or "
     "one below it, never above",
     "decider": "the person taking the decision and signing its rationale",
-    "checker": "the second person checking the decision; never the decider, "
-    "enforced in the schema",
+    "checker": "the second person checking the decision; never the decider, enforced in the schema",
     "certificate number": "the unique number of a standing favourable "
     "decision, printed on its labels",
     "certificate expiry": "the date after which labels may no longer issue under a "
@@ -159,8 +157,7 @@ GLOSSARY: dict[str, str] = {
     "unverified, failed, or expired",
     "transect": "the systematic walk across a field on which plants are "
     "examined, chosen to represent the whole crop",
-    "quadrat": "the measured square in which weeds are counted to give the "
-    "per-square-metre figure",
+    "quadrat": "the measured square in which weeds are counted to give the per-square-metre figure",
     "bench sheet": "the analyst's raw counting record behind a lab test, kept by "
     "sample code for audit",
     "breeder seed": "seed produced under the breeder's direct control from which "
@@ -566,7 +563,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "unexplained half has unknown identity.",
     ),
     (
-        "A genetically modified crop of the same species neighbours the " "field. Now what?",
+        "A genetically modified crop of the same species neighbours the field. Now what?",
         "The coexistence buffer in the scheme governs, beyond ordinary "
         "isolation. Declare it at application, measure to that crop, "
         "and expect adventitious-presence testing where required.",
@@ -591,7 +588,7 @@ QUESTIONS: tuple[tuple[str, str], ...] = (
         "outcome, so neither side is surprised into silence.",
     ),
     (
-        "Germination and purity pass, but seed health finds the named " "pathogen. Certify?",
+        "Germination and purity pass, but seed health finds the named pathogen. Certify?",
         "No, where the scheme sets a health standard. Health is a "
         "separate gate: a lively, pure lot carrying the pathogen is "
         "exactly the lot certification must stop.",
