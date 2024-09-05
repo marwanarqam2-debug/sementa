@@ -11,7 +11,9 @@ SEED_TREATMENT_GERMINATION_REQUIRED_TYPES = ("priming", "coating", "pelleting")
 # distribution, or rejected with the reason on record. Cancellation
 # is the exit before judgement, from planned or in-progress only;
 # a completed batch must be judged, not quietly cancelled away.
-SEED_TREATMENT_STATUSES = tuple("planned in_progress completed released rejected cancelled".split())
+SEED_TREATMENT_STATUSES = tuple(
+    ["planned", "in_progress", "completed", "released", "rejected", "cancelled"]
+)
 
 SEED_TREATMENT_TRANSITIONS = transitions(
     "planned>in_progress,cancelled in_progress>completed,cancelled "
@@ -32,7 +34,7 @@ SEED_TREATMENT_TERMINAL_STATUSES = ("released", "rejected", "cancelled")
 # is degrees Celsius; visual is a written note with no number, so
 # a stray figure cannot masquerade as a measurement.
 SEED_TREATMENT_OBSERVATION_KINDS = tuple(
-    ("moisture temperature germination contamination visual").split()
+    ["moisture", "temperature", "germination", "contamination", "visual"]
 )
 
 # Release floor for post-treatment germination. Deliberately below
@@ -88,10 +90,10 @@ GLASSHOUSE_COMPARTMENT_TRANSITIONS = transitions(
 # stealth; nursery covers seedlings and stock plants with no single
 # accession behind them, which is why the accession link is optional.
 GLASSHOUSE_BOOKING_PURPOSES = tuple(
-    "regeneration characterization quarantine trial nursery".split()
+    ["regeneration", "characterization", "quarantine", "trial", "nursery"]
 )
 
-GLASSHOUSE_BOOKING_STATUSES = tuple("requested confirmed active completed cancelled".split())
+GLASSHOUSE_BOOKING_STATUSES = tuple(["requested", "confirmed", "active", "completed", "cancelled"])
 
 # A request is confirmed or withdrawn; a confirmed booking is
 # activated inside its window, cancelled, or -- only once its window
@@ -153,7 +155,7 @@ GLASSHOUSE_CROWDED_PERCENT = 90.0
 # fixed at planning because it decides which traits matter, and
 # relabelling afterwards would let a thin session borrow the
 # authority of a thorough one.
-IMAGING_PURPOSES = tuple("sizing colour damage purity identification".split())
+IMAGING_PURPOSES = tuple(["sizing", "colour", "damage", "purity", "identification"])
 
 # Lifecycle: planned on paper, captured once the image set exists
 # and its checksum is recorded, analysed once at least one trait
@@ -163,7 +165,7 @@ IMAGING_PURPOSES = tuple("sizing colour damage purity identification".split())
 # visible damage must sit under the ceiling (or carry a waiver).
 # Rejection is only reachable after capture, because a plan that
 # never happened is abandoned paperwork, not a verdict on seed.
-IMAGING_STATUSES = tuple("planned captured analysed accepted rejected".split())
+IMAGING_STATUSES = tuple(["planned", "captured", "analysed", "accepted", "rejected"])
 
 IMAGING_TRANSITIONS = transitions(
     "planned>captured captured>analysed,rejected analysed>accepted,rejected accepted> rejected>"
@@ -173,14 +175,14 @@ IMAGING_TRANSITIONS = transitions(
 # capture awaiting trait summaries, an analysis awaiting the
 # accept/reject judgement. Ageing and portfolio quality read this
 # one definition instead of restating the three statuses.
-IMAGING_OPEN_STATUSES = tuple("planned captured analysed".split())
+IMAGING_OPEN_STATUSES = tuple(["planned", "captured", "analysed"])
 
 # Trait summaries may be recorded (or re-recorded, replacing the
 # earlier summary for that trait) only while the session is
 # captured or analysed. Once accepted, the numbers are the
 # evidence other decisions cite and stop moving; a better analysis
 # is a new session, so the old verdict stays auditable.
-IMAGING_MEASURABLE_STATUSES = tuple("captured analysed".split())
+IMAGING_MEASURABLE_STATUSES = tuple(["captured", "analysed"])
 
 # The measured traits, in bench order: two linear dimensions, the
 # projected area the camera actually sees, a roundness index
@@ -189,14 +191,16 @@ IMAGING_MEASURABLE_STATUSES = tuple("captured analysed".split())
 # damage. One summary row per trait per session; the sample count
 # on each row says how many seeds that trait was read from, which
 # may be fewer than were photographed when segmentation fails.
-IMAGING_TRAITS = tuple("length_mm width_mm area_mm2 roundness colour_score damage_percent".split())
+IMAGING_TRAITS = tuple(
+    ["length_mm", "width_mm", "area_mm2", "roundness", "colour_score", "damage_percent"]
+)
 
 # Acceptance demands these three at minimum: length and width
 # together describe size (either alone flatters elongated or
 # squat seed), and damage is the trait with distribution
 # consequences. Area, roundness, and colour enrich a session but
 # cannot substitute for a missing required trait.
-IMAGING_REQUIRED_TRAITS = tuple("length_mm width_mm damage_percent".split())
+IMAGING_REQUIRED_TRAITS = tuple(["length_mm", "width_mm", "damage_percent"])
 
 # Plausible ranges per trait, enforced on mean, minimum, and
 # maximum alike. The bounds are deliberately wide -- a 100 mm seed
@@ -274,14 +278,16 @@ IMAGING_SMALL_SAMPLE_SEEDS = 50
 # can lose; a partner audit examines a safety-duplication or
 # regeneration partner's handling of this bank's material (or theirs
 # of ours, recorded here so the findings still get owners).
-AUDIT_TYPES = tuple("internal external accreditation partner".split())
+AUDIT_TYPES = tuple(["internal", "external", "accreditation", "partner"])
 
 # The six places seed-bank work can go wrong in ways an auditor can
 # walk, sample, and photograph. Findings reuse the same vocabulary
 # for their area, so a storage finding raised under a documentation
 # audit still lands in the storage column of the heatmap: scope is
 # what the audit set out to examine, area is where the defect lives.
-AUDIT_SCOPE_AREAS = tuple("storage viability documentation distribution safety facilities".split())
+AUDIT_SCOPE_AREAS = tuple(
+    ["storage", "viability", "documentation", "distribution", "safety", "facilities"]
+)
 
 # An audit is planned, then conducted, then judged. There is no
 # direct planned-to-completed move: starting stamps the conducted
@@ -290,7 +296,7 @@ AUDIT_SCOPE_AREAS = tuple("storage viability documentation distribution safety f
 # an auditor falls ill, a partner withdraws access -- with the
 # reason kept on the record. Completed and cancelled are terminal;
 # a re-audit is a new audit, so outcomes stay comparable over time.
-AUDIT_STATUSES = tuple("planned in_progress completed cancelled".split())
+AUDIT_STATUSES = tuple(["planned", "in_progress", "completed", "cancelled"])
 
 AUDIT_TRANSITIONS = transitions(
     "planned>in_progress,cancelled in_progress>completed,cancelled completed> cancelled>"
@@ -301,7 +307,7 @@ AUDIT_TRANSITIONS = transitions(
 # actions landing on schedule; fail means it did not. Which
 # unverified findings each outcome tolerates is stated below as
 # data, because that rule is the whole point of grading honestly.
-AUDIT_OUTCOMES = tuple("pass conditional fail".split())
+AUDIT_OUTCOMES = tuple(["pass", "conditional", "fail"])
 
 # Severity is consequence, not embarrassment. An observation is a
 # weakness worth naming before it bites; a minor finding is a
@@ -310,7 +316,7 @@ AUDIT_OUTCOMES = tuple("pass conditional fail".split())
 # was put at risk; a critical finding is harm done or imminent --
 # viability lost, identity doubted, material shipped that should
 # not have left. Auditors grade; owners do not re-grade their own.
-AUDIT_FINDING_SEVERITIES = tuple("observation minor major critical".split())
+AUDIT_FINDING_SEVERITIES = tuple(["observation", "minor", "major", "critical"])
 
 # Worst-first ordering for every queue and report, stated once so
 # overdue lists, heatmaps, and briefings cannot disagree about
@@ -328,7 +334,7 @@ AUDIT_SEVERITY_RANK: dict[str, int] = {
 # Verified is terminal: if the same defect recurs, that is a new
 # finding, and the repeat-area report is where recurrence shows.
 # Reopening would erase the evidence that verification once passed.
-AUDIT_FINDING_STATUSES = tuple("open in_progress resolved verified".split())
+AUDIT_FINDING_STATUSES = tuple(["open", "in_progress", "resolved", "verified"])
 
 AUDIT_FINDING_TRANSITIONS = transitions(
     "open>in_progress in_progress>resolved resolved>verified verified>"
@@ -337,7 +343,7 @@ AUDIT_FINDING_TRANSITIONS = transitions(
 # Everything not yet verified still owes the bank something: work,
 # a claim, or a check. Overdue, ageing, workload, and the outcome
 # gates all read this one definition of outstanding.
-AUDIT_UNVERIFIED_FINDING_STATUSES = tuple("open in_progress resolved".split())
+AUDIT_UNVERIFIED_FINDING_STATUSES = tuple(["open", "in_progress", "resolved"])
 
 # Which unverified severities each outcome refuses to sit beside.
 # A pass beside an unverified major or critical finding is a
@@ -375,14 +381,14 @@ AUDIT_REPEAT_AREA_MIN_AUDITS = 2
 # session itself -- method, target, and the dated readings that
 # show the seed stopped giving up water. A single low reading is
 # a sample; two readings that agree at or under target are proof.
-DRYING_METHODS = tuple("drying_room silica_gel oven freeze_dry ambient_shade".split())
+DRYING_METHODS = tuple(["drying_room", "silica_gel", "oven", "freeze_dry", "ambient_shade"])
 
 # Drying until proved stable, equilibrated until released to
 # storage, then released for good. An equilibrated batch whose
 # next reading climbs back over target returns to drying: the
 # register follows the seed, not the earlier optimism. Failed
 # (mould, heating, spilled) and cancelled close without release.
-DRYING_STATUSES = tuple("drying equilibrated released failed cancelled".split())
+DRYING_STATUSES = tuple(["drying", "equilibrated", "released", "failed", "cancelled"])
 
 DRYING_TRANSITIONS = transitions(
     "drying>equilibrated,failed,cancelled "
@@ -390,7 +396,7 @@ DRYING_TRANSITIONS = transitions(
     "released> failed> cancelled>"
 )
 
-DRYING_ACTIVE_STATUSES = tuple("drying equilibrated".split())
+DRYING_ACTIVE_STATUSES = tuple(["drying", "equilibrated"])
 
 # Equilibration proof: at least this many readings, the last two
 # within the tolerance of each other and the latest at or under
@@ -420,13 +426,13 @@ DRYING_READING_STALE_DAYS = 7
 # individual grower is visited; an institute or company reports
 # through its own quality system; a cooperative answers through its
 # members, so one contract may hide many small plots.
-GROWER_TYPES = tuple("farm institute company cooperative individual".split())
+GROWER_TYPES = tuple(["farm", "institute", "company", "cooperative", "individual"])
 
 # How the grower is paid shapes what the bank must measure. Per-kilo
 # terms make returned weight a financial figure, per-lot and fixed
 # fee make it merely an agronomic one, and in-kind terms settle in
 # seed or produce rather than cash.
-GROWER_PAYMENT_TERMS = tuple("per_kg per_lot fixed_fee in_kind".split())
+GROWER_PAYMENT_TERMS = tuple(["per_kg", "per_lot", "fixed_fee", "in_kind"])
 
 # A contract is drafted, signed into activity, then either runs its
 # season to completion or is terminated early with the reason kept.
@@ -434,7 +440,7 @@ GROWER_PAYMENT_TERMS = tuple("per_kg per_lot fixed_fee in_kind".split())
 # for cannot be reported as delivered. Completed and terminated are
 # terminal; next season is a new contract, so grower performance
 # stays comparable year over year.
-GROWER_CONTRACT_STATUSES = tuple("draft active completed terminated".split())
+GROWER_CONTRACT_STATUSES = tuple(["draft", "active", "completed", "terminated"])
 
 GROWER_CONTRACT_TRANSITIONS = transitions(
     "draft>active,terminated active>completed,terminated completed> terminated>"
@@ -449,7 +455,9 @@ GROWER_CONTRACT_TRANSITIONS = transitions(
 # is the earlier, deliberate stop and is not offered once a harvest
 # exists to account for. Returned, failed, and cancelled are
 # terminal: replanting the accession is a new grow-out.
-GROWOUT_STATUSES = tuple("planned sown growing harvested returned failed cancelled".split())
+GROWOUT_STATUSES = tuple(
+    ["planned", "sown", "growing", "harvested", "returned", "failed", "cancelled"]
+)
 
 GROWOUT_TRANSITIONS = transitions(
     "planned>sown,failed,cancelled sown>growing,failed,cancelled"
@@ -460,10 +468,10 @@ GROWOUT_TRANSITIONS = transitions(
 # Grow-outs that still owe the bank seed, news, or an explanation.
 # Completion gates, workload, and overdue queues all read this one
 # definition of outstanding.
-GROWOUT_OPEN_STATUSES = tuple("planned sown growing harvested".split())
+GROWOUT_OPEN_STATUSES = tuple(["planned", "sown", "growing", "harvested"])
 
 # Grow-outs whose story is finished, however it ended.
-GROWOUT_CLOSED_STATUSES = tuple("returned failed cancelled".split())
+GROWOUT_CLOSED_STATUSES = tuple(["returned", "failed", "cancelled"])
 
 # Returned seed below this germination is not bankable stock: the
 # return is refused unless a named waiver reason is recorded, so a
@@ -504,8 +512,14 @@ GROWOUT_MIN_MULTIPLICATION = 2.0
 # covers lots whose chemical dressing has aged past safe handling or
 # lawful sowing, so keeping them helps nobody.
 DESTRUCTION_REASONS = tuple(
-    "non_viable contaminated quarantine_condemned deaccessioned"
-    " duplicate_excess expired_treatment".split()
+    [
+        "non_viable",
+        "contaminated",
+        "quarantine_condemned",
+        "deaccessioned",
+        "duplicate_excess",
+        "expired_treatment",
+    ]
 )
 
 # How germination is ended, chosen for the material and the reason:
@@ -516,7 +530,7 @@ DESTRUCTION_REASONS = tuple(
 # recorded at request time so approval judges the pairing of reason
 # and method, not merely the wish to be rid of the seed.
 DESTRUCTION_METHODS = tuple(
-    "incineration autoclave deep_burial chemical_devitalisation composting_heat".split()
+    ["incineration", "autoclave", "deep_burial", "chemical_devitalisation", "composting_heat"]
 )
 
 # An order is asked for, approved, carried out, and certified, in
@@ -527,7 +541,7 @@ DESTRUCTION_METHODS = tuple(
 # cancelled after the event; certified, rejected, and cancelled are
 # terminal, and a fresh need is a fresh order.
 DESTRUCTION_ORDER_STATUSES = tuple(
-    "requested approved executed certified rejected cancelled".split()
+    ["requested", "approved", "executed", "certified", "rejected", "cancelled"]
 )
 
 DESTRUCTION_ORDER_TRANSITIONS = transitions(
@@ -537,14 +551,14 @@ DESTRUCTION_ORDER_TRANSITIONS = transitions(
 
 # Orders still open to having items attached or amended by adding
 # lines: nothing has been destroyed yet, so the manifest may grow.
-DESTRUCTION_ATTACHABLE_STATUSES = tuple("requested approved".split())
+DESTRUCTION_ATTACHABLE_STATUSES = tuple(["requested", "approved"])
 
 # Orders whose seed is already gone; their item quantities count as
 # destroyed in every report, certified or still awaiting paperwork.
-DESTRUCTION_DESTROYED_STATUSES = tuple("executed certified".split())
+DESTRUCTION_DESTROYED_STATUSES = tuple(["executed", "certified"])
 
 # Orders that will never move again.
-DESTRUCTION_TERMINAL_STATUSES = tuple("certified rejected cancelled".split())
+DESTRUCTION_TERMINAL_STATUSES = tuple(["certified", "rejected", "cancelled"])
 
 # A request nobody has approved inside a fortnight is either
 # contentious or forgotten; either way it is named as stale so the
@@ -578,14 +592,16 @@ DISPOSAL_CERTIFICATE_STALE_DAYS = 30
 # the instruction; a policy states a commitment management will
 # be held to; a manual gathers procedures into the reference a
 # new technician is handed on day one.
-DOCUMENT_TYPES = tuple("procedure work_instruction form policy manual".split())
+DOCUMENT_TYPES = tuple(["procedure", "work_instruction", "form", "policy", "manual"])
 
 # The same six areas audits scope and findings land in, restated
 # as this domain's own vocabulary so document reports can group
 # by where the instruction applies without borrowing audit words:
 # a storage procedure and a storage finding should meet in the
 # same column when a manager asks what governs the vault.
-DOCUMENT_AREAS = tuple("storage viability documentation distribution safety facilities".split())
+DOCUMENT_AREAS = tuple(
+    ["storage", "viability", "documentation", "distribution", "safety", "facilities"]
+)
 
 # Drafting, review, then force. Only an in-review document can
 # become effective: the review step is where a second reader
@@ -600,7 +616,7 @@ DOCUMENT_AREAS = tuple("storage viability documentation distribution safety faci
 # else is midway through. Superseded and withdrawn are terminal:
 # reviving either would rewrite which instruction staff followed
 # on a given date, and history is the point of the register.
-DOCUMENT_STATUSES = tuple("draft in_review effective superseded withdrawn".split())
+DOCUMENT_STATUSES = tuple(["draft", "in_review", "effective", "superseded", "withdrawn"])
 
 DOCUMENT_TRANSITIONS = transitions(
     "draft>in_review,withdrawn in_review>draft,effective "
@@ -610,7 +626,7 @@ DOCUMENT_TRANSITIONS = transitions(
 # The one status in which a document governs work and may collect
 # acknowledgements. Named as data so reports, quality grading,
 # and the acknowledgement gate read the same definition of live.
-DOCUMENT_LIVE_STATUSES = tuple("effective".split())
+DOCUMENT_LIVE_STATUSES = tuple(["effective"])
 
 # Effective documents whose review falls inside this window join
 # the review queue while re-reading is still a diary entry rather
@@ -637,7 +653,7 @@ DOCUMENT_TRAINING_STALE_DAYS = 30
 # recorded explicitly so an unassessed reagent cannot masquerade as
 # a safe one.
 CHEMICAL_HAZARD_CLASSES = tuple(
-    "flammable corrosive toxic oxidising irritant environmental none".split()
+    ["flammable", "corrosive", "toxic", "oxidising", "irritant", "environmental", "none"]
 )
 
 # Worst-first ordering for expiry queues and inventory grids, so a
@@ -658,7 +674,7 @@ CHEMICAL_HAZARD_RANK: dict[str, int] = {
 # dedicated cabinets, cold-room stock is temperature-sensitive, and
 # the desiccator holds hygroscopic powders that spoil in damp air.
 CHEMICAL_STORAGE_ZONES = tuple(
-    "flammables_cabinet acids_cabinet general_store cold_room desiccator".split()
+    ["flammables_cabinet", "acids_cabinet", "general_store", "cold_room", "desiccator"]
 )
 
 # Hazard/storage compatibility, stated as data so registration, the
@@ -675,13 +691,13 @@ CHEMICAL_REQUIRED_ZONE: dict[str, str] = {
 # Stock is counted in the unit the bench measures in. No conversion
 # is attempted between units: a product's reorder level, batches,
 # and consumption all speak its one declared unit.
-CHEMICAL_UNITS = tuple("ml g litre kg".split())
+CHEMICAL_UNITS = tuple(["ml", "g", "litre", "kg"])
 
 # A product is active until withdrawn -- discontinued, superseded by
 # a safer reagent, or banned by a revised protocol. Withdrawal is
 # terminal and reasoned; a reagent that returns is a new product
 # record, so the withdrawal stays readable in the history.
-CHEMICAL_PRODUCT_STATUSES = tuple("active withdrawn".split())
+CHEMICAL_PRODUCT_STATUSES = tuple(["active", "withdrawn"])
 
 CHEMICAL_PRODUCT_TRANSITIONS = transitions("active>withdrawn withdrawn>")
 
@@ -692,7 +708,9 @@ CHEMICAL_PRODUCT_TRANSITIONS = transitions("active>withdrawn withdrawn>")
 # is released back to the shelf or disposed of. Consumption is
 # allowed only from opened, so an unopened bottle's seal is itself
 # evidence nobody has drawn from it.
-CHEMICAL_BATCH_STATUSES = tuple("in_stock opened depleted expired_disposed quarantined".split())
+CHEMICAL_BATCH_STATUSES = tuple(
+    ["in_stock", "opened", "depleted", "expired_disposed", "quarantined"]
+)
 
 CHEMICAL_BATCH_TRANSITIONS = transitions(
     "in_stock>opened,quarantined,expired_disposed"
@@ -703,7 +721,7 @@ CHEMICAL_BATCH_TRANSITIONS = transitions(
 # Batches that count as usable stock for reorder arithmetic and
 # expiry queues. Quarantined stock is physically present but must
 # not reassure anyone: it cannot be drawn from until released.
-CHEMICAL_USABLE_BATCH_STATUSES = tuple("in_stock opened".split())
+CHEMICAL_USABLE_BATCH_STATUSES = tuple(["in_stock", "opened"])
 
 # Usable batches expiring inside this window are named in the
 # expiring-soon queue while there is still time to use, return, or
@@ -725,13 +743,13 @@ CHEMICAL_OPENED_STALE_DAYS = 180
 # flowering, and hoverflies or blowflies where bees forage too
 # widely or the crop wants flies. Species is stated, never
 # inferred from the supplier's name.
-POLLINATOR_SPECIES = tuple("honey_bee bumble_bee mason_bee hoverfly blowfly".split())
+POLLINATOR_SPECIES = tuple(["honey_bee", "bumble_bee", "mason_bee", "hoverfly", "blowfly"])
 
 # Colony strength as inspected, weakest word first. Strength is
 # an observation, not a purchase specification: ordering records
 # the supplier's expectation, inspection overwrites it with what
 # was seen in the cage, and only inspected colonies may change.
-POLLINATOR_STRENGTHS = tuple("weak moderate strong".split())
+POLLINATOR_STRENGTHS = tuple(["weak", "moderate", "strong"])
 
 # Weakest-first ordering for queues that should read worst news
 # first, stated once so reports cannot disagree on the order.
@@ -745,7 +763,7 @@ POLLINATOR_STRENGTH_RANK: dict[str, int] = {"weak": 0, "moderate": 1, "strong": 
 # likewise needs an installed date to anchor to. Removed and
 # dead are terminal: a replacement colony is a new record, so
 # seed set stays attributable to the insects that earned it.
-POLLINATOR_COLONY_STATUSES = tuple("ordered installed active removed dead".split())
+POLLINATOR_COLONY_STATUSES = tuple(["ordered", "installed", "active", "removed", "dead"])
 
 POLLINATOR_COLONY_TRANSITIONS = transitions(
     "ordered>installed installed>active,removed,dead active>removed,dead removed> dead>"
@@ -755,9 +773,9 @@ POLLINATOR_COLONY_TRANSITIONS = transitions(
 # Assignment creation reads the terminal set; activation reads
 # the live set minus ordered, because paper colonies pollinate
 # nothing.
-POLLINATOR_LIVE_COLONY_STATUSES = tuple("ordered installed active".split())
+POLLINATOR_LIVE_COLONY_STATUSES = tuple(["ordered", "installed", "active"])
 
-POLLINATOR_TERMINAL_COLONY_STATUSES = tuple("removed dead".split())
+POLLINATOR_TERMINAL_COLONY_STATUSES = tuple(["removed", "dead"])
 
 # One colony, one accession, one cage, one flowering window.
 # Planned assignments reserve the colony; active ones say the
@@ -765,7 +783,7 @@ POLLINATOR_TERMINAL_COLONY_STATUSES = tuple("removed dead".split())
 # count and seed set that justify the exercise; cancelled ones
 # keep the reason the plan changed. Completed and cancelled
 # are terminal -- a second flowering is a second assignment.
-POLLINATION_ASSIGNMENT_STATUSES = tuple("planned active completed cancelled".split())
+POLLINATION_ASSIGNMENT_STATUSES = tuple(["planned", "active", "completed", "cancelled"])
 
 POLLINATION_ASSIGNMENT_TRANSITIONS = transitions(
     "planned>active,cancelled active>completed,cancelled completed> cancelled>"

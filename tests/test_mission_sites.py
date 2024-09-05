@@ -86,7 +86,7 @@ def test_site_code_unique_per_mission_not_globally(store: Store) -> None:
 
 def test_site_validation_window_coordinates_and_taxon(store: Store) -> None:
     mission_id = make_mission(store)
-    with pytest.raises(ValidationError, match="outside mission .* window"):
+    with pytest.raises(ValidationError, match=r"outside mission .* window"):
         make_site(store, mission_id, planned_date="2026-04-01")
     with pytest.raises(ValidationError, match="given together"):
         make_site(store, mission_id, longitude=None)
@@ -115,7 +115,7 @@ def test_visit_site_rules_and_yield_recording(store: Store) -> None:
     transition_mission(store, mission_id, "active", today=DURING)
     with pytest.raises(ValidationError, match="in the future"):
         visit_site(store, site_id, visited_date="2026-03-20", today=DURING)
-    with pytest.raises(ValidationError, match="outside mission .* window"):
+    with pytest.raises(ValidationError, match=r"outside mission .* window"):
         visit_site(store, site_id, visited_date="2026-02-20", today=DURING)
     with pytest.raises(ValidationError, match="collections_made must be at least 0"):
         visit_site(store, site_id, visited_date="2026-03-05", collections_made=-1, today=DURING)

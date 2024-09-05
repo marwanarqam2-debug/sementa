@@ -193,7 +193,7 @@ def test_distribution_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) 
     assert run(db, "distribution", "transition", "1", "shipped") == 1  # no phyto cert yet
     run_ok(
         db,
-        *"phyto issue --code PHYTO-1 --request-id 1".split(),
+        *["phyto", "issue", "--code", "PHYTO-1", "--request-id", "1"],
         "--issuing-authority",
         "Plant Health Authority",
         "--issued-date",
@@ -204,7 +204,7 @@ def test_distribution_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) 
     assert run(db, "distribution", "transition", "1", "shipped") == 1  # no export permit yet
     run_ok(
         db,
-        *"permit create --code EXPORT-1 --type export".split(),
+        *["permit", "create", "--code", "EXPORT-1", "--type", "export"],
         "--issuing-authority",
         "Ministry",
         "--country",

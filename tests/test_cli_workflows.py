@@ -24,7 +24,7 @@ def test_characterization_cli_workflow(db: str, capsys: pytest.CaptureFixture[st
     seed(db)
     run_ok(
         db,
-        *"characterization define-trait --code PLANT-HEIGHT".split(),
+        *["characterization", "define-trait", "--code", "PLANT-HEIGHT"],
         "--name",
         "Plant height",
         "--type",
@@ -39,7 +39,7 @@ def test_characterization_cli_workflow(db: str, capsys: pytest.CaptureFixture[st
     )
     run_ok(
         db,
-        *"characterization define-trait --code AWN-COLOUR".split(),
+        *["characterization", "define-trait", "--code", "AWN-COLOUR"],
         "--name",
         "Awn colour",
         "--type",
@@ -52,7 +52,7 @@ def test_characterization_cli_workflow(db: str, capsys: pytest.CaptureFixture[st
     assert code == 1 and isinstance(payload, list) and len(payload) == 1
     run_ok(
         db,
-        *"characterization observe --accession-id 1 --trait-id 1".split(),
+        *["characterization", "observe", "--accession-id", "1", "--trait-id", "1"],
         "--observed-date",
         "2026-05-20",
         "--numeric-value",
@@ -65,7 +65,7 @@ def test_characterization_cli_workflow(db: str, capsys: pytest.CaptureFixture[st
     assert (
         run(
             db,
-            *"characterization observe --accession-id 1 --trait-id 2".split(),
+            *["characterization", "observe", "--accession-id", "1", "--trait-id", "2"],
             "--observed-date",
             "2026-05-20",
             "--text-value",
@@ -77,7 +77,7 @@ def test_characterization_cli_workflow(db: str, capsys: pytest.CaptureFixture[st
     )
     run_ok(
         db,
-        *"characterization observe --accession-id 1 --trait-id 2".split(),
+        *["characterization", "observe", "--accession-id", "1", "--trait-id", "2"],
         "--observed-date",
         "2026-05-20",
         "--text-value",
@@ -101,7 +101,7 @@ def test_quarantine_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) ->
     seed(db)
     run_ok(
         db,
-        *"quarantine open --code Q-1 --accession-id 1 --lot-id 1".split(),
+        *["quarantine", "open", "--code", "Q-1", "--accession-id", "1", "--lot-id", "1"],
         "--reason",
         "pest",
         "--organism",
@@ -116,7 +116,7 @@ def test_quarantine_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) ->
     assert run(db, "quarantine", "clear", "1", "--cleared-date", "2026-04-05") == 1
     run_ok(
         db,
-        *"quarantine inspect 1 --inspection-date 2022-04-10".split(),
+        *["quarantine", "inspect", "1", "--inspection-date", "2022-04-10"],
         "--inspector",
         "inspector-a",
         "--method",
@@ -126,7 +126,7 @@ def test_quarantine_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) ->
     )
     run_ok(
         db,
-        *"quarantine treat 1 --treatment-date 2022-04-12 --type fumigation".split(),
+        *["quarantine", "treat", "1", "--treatment-date", "2022-04-12", "--type", "fumigation"],
         "--details",
         "phosphine",
         "--applied-by",
@@ -136,7 +136,7 @@ def test_quarantine_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) ->
     )
     run_ok(
         db,
-        *"quarantine inspect 1 --inspection-date 2022-04-20".split(),
+        *["quarantine", "inspect", "1", "--inspection-date", "2022-04-20"],
         "--inspector",
         "inspector-a",
         "--method",
@@ -150,14 +150,14 @@ def test_quarantine_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) ->
     run_ok(db, "quarantine", "list", "--status", "cleared")
     code, payload = run_json(db, capsys, "quarantine", "stale", "--older-than-days", "0")
     assert code == 0 and payload == []
-    run_ok(db, *"phyto list --request-id 1".split())
+    run_ok(db, *["phyto", "list", "--request-id", "1"])
 
 
 def test_safety_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     seed(db)
     run_ok(
         db,
-        *"safety add-site --code PARTNER-1 --name Partner --country NO".split(),
+        *["safety", "add-site", "--code", "PARTNER-1", "--name", "Partner", "--country", "NO"],
         "--agreement-status",
         "signed",
         "--storage-conditions",
@@ -167,7 +167,7 @@ def test_safety_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) -> Non
     assert code == 1 and isinstance(payload, dict) and payload["without_deposit"] == ["ACC-0001"]
     run_ok(
         db,
-        *"safety plan --code DEP-1 --accession-id 1 --lot-id 1".split(),
+        *["safety", "plan", "--code", "DEP-1", "--accession-id", "1", "--lot-id", "1"],
         "--site-id",
         "1",
         "--quantity-seeds",
@@ -191,7 +191,7 @@ def test_permit_invoice_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]
     seed(db)
     run_ok(
         db,
-        *"permit create --code RES-1 --type research".split(),
+        *["permit", "create", "--code", "RES-1", "--type", "research"],
         "--issuing-authority",
         "Authority",
         "--country",
@@ -223,7 +223,7 @@ def test_monitoring_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) ->
     assert code == 1 and isinstance(payload, list) and payload[0]["chamber_code"] == "BASE-1"
     run_ok(
         db,
-        *"monitoring record --chamber-id 1 --recorded-date 2022-05-01".split(),
+        *["monitoring", "record", "--chamber-id", "1", "--recorded-date", "2022-05-01"],
         "--temperature-c",
         "-10",
         "--relative-humidity",
@@ -238,7 +238,7 @@ def test_monitoring_cli_workflow(db: str, capsys: pytest.CaptureFixture[str]) ->
     run_ok(db, "monitoring", "streaks", "1")
     run_ok(
         db,
-        *"monitoring acknowledge 1 --acknowledged-date 2022-05-02".split(),
+        *["monitoring", "acknowledge", "1", "--acknowledged-date", "2022-05-02"],
         "--acknowledged-by",
         "curator",
         "--action-taken",

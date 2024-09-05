@@ -75,7 +75,7 @@ def test_run_complete_deducts_actual(store: Store) -> None:
     assert done.variance_percent == 20.0
     assert done.completed_date == _base.TODAY and "hot afternoon" in done.notes
     assert irrigation.get_tank(store, tank_id).level_litres == 680.0
-    with pytest.raises(RuleRefusedError, match="cannot move|only a running"):
+    with pytest.raises(RuleRefusedError, match=r"cannot move|only a running"):
         irrigation.complete_run(store, run_id, actual_volume_litres=1.0)
 
 

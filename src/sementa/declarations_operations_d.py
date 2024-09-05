@@ -5,7 +5,7 @@ from sementa.declarations import transitions
 # Assignments that still hold the colony against overlapping
 # windows. Completed and cancelled windows are history and
 # block nothing, however their dates read.
-POLLINATION_OPEN_ASSIGNMENT_STATUSES = tuple("planned active".split())
+POLLINATION_OPEN_ASSIGNMENT_STATUSES = tuple(["planned", "active"])
 
 # Flowering ending inside this window is named while there is
 # still time to count visits, extend the cage, or book the
@@ -28,7 +28,7 @@ POLLINATION_LOW_SEED_SET_PERCENT = 30.0
 # Kind is stated, never inferred from the name: a box labelled
 # GEN-1 that is registered as solar gets no fuel tank and no test
 # clock, however its name reads.
-ENERGY_SOURCE_KINDS = tuple("grid generator ups solar".split())
+ENERGY_SOURCE_KINDS = tuple(["grid", "generator", "ups", "solar"])
 
 # Worst-first ordering for resilience queues: the grid failing is
 # the incident, the generator failing is the emergency, the UPS is
@@ -43,7 +43,9 @@ ENERGY_KIND_RANK: dict[str, int] = {
 # Where the power goes. A source feeding the base vault outranks
 # one feeding the office in every queue, so the served zone is
 # declared on the source rather than guessed from its location.
-ENERGY_SERVED_ZONES = tuple("base_vault active_vault drying_room laboratory whole_site".split())
+ENERGY_SERVED_ZONES = tuple(
+    ["base_vault", "active_vault", "drying_room", "laboratory", "whole_site"]
+)
 
 ENERGY_ZONE_RANK: dict[str, int] = {
     "base_vault": 0,
@@ -56,7 +58,7 @@ ENERGY_ZONE_RANK: dict[str, int] = {
 # Fuel a generator burns. "none" is a real answer for grid, UPS and
 # solar, recorded explicitly so a generator registered without a
 # fuel type cannot masquerade as one that needs no deliveries.
-ENERGY_FUEL_TYPES = tuple("diesel petrol lpg none".split())
+ENERGY_FUEL_TYPES = tuple(["diesel", "petrol", "lpg", "none"])
 
 # A source is active until it is taken into maintenance or retired.
 # Maintenance is a hold with a reason -- failed test, repair,
@@ -64,7 +66,7 @@ ENERGY_FUEL_TYPES = tuple("diesel petrol lpg none".split())
 # Retirement is terminal and reasoned; a replacement generator is a
 # new source record, so outage history stays attributable to the
 # machine that actually failed.
-ENERGY_SOURCE_STATUSES = tuple("active maintenance retired".split())
+ENERGY_SOURCE_STATUSES = tuple(["active", "maintenance", "retired"])
 
 ENERGY_SOURCE_TRANSITIONS = transitions(
     "active>maintenance,retired maintenance>active,retired retired>"
@@ -72,7 +74,7 @@ ENERGY_SOURCE_TRANSITIONS = transitions(
 
 # Sources that may still take events. Retired plant records
 # nothing new: its history is evidence, not a live log.
-ENERGY_LIVE_SOURCE_STATUSES = tuple("active maintenance".split())
+ENERGY_LIVE_SOURCE_STATUSES = tuple(["active", "maintenance"])
 
 # What happened to a source. Fuel deliveries and fuel use move the
 # tank level in opposite directions and are kept apart so burn rate
@@ -83,28 +85,36 @@ ENERGY_LIVE_SOURCE_STATUSES = tuple("active maintenance".split())
 # load reading is a snapshot of demand against rated capacity. A
 # battery replacement resets the UPS replacement clock.
 ENERGY_EVENT_KINDS = tuple(
-    "fuel_delivery fuel_use generator_test outage load_reading battery_replacement".split()
+    ["fuel_delivery", "fuel_use", "generator_test", "outage", "load_reading", "battery_replacement"]
 )
 
 # Recorded events are complete on entry; outages are open until
 # closed with cause and restored time. No other moves exist: a
 # closed outage is never reopened -- a second failure is a second
 # outage, so durations stay honest.
-ENERGY_EVENT_STATUSES = tuple("recorded open closed".split())
+ENERGY_EVENT_STATUSES = tuple(["recorded", "open", "closed"])
 
 ENERGY_EVENT_TRANSITIONS = transitions("recorded> open>closed closed>")
 
 # A test result is pass or fail, nothing between: a generator that
 # started but could not hold load failed the only question that
 # matters. Marginal running belongs in the notes of a fail.
-ENERGY_TEST_RESULTS = tuple("pass fail".split())
+ENERGY_TEST_RESULTS = tuple(["pass", "fail"])
 
 # Why power was lost, stated at closure when it is known rather
 # than guessed at opening. "unknown" is a real answer -- it keeps
 # the outage closable while flagging itself in quality grading --
 # but an empty cause is not: closure refuses it.
 ENERGY_OUTAGE_CAUSES = tuple(
-    "grid_failure equipment_fault fuel_exhaustion maintenance weather unknown other".split()
+    [
+        "grid_failure",
+        "equipment_fault",
+        "fuel_exhaustion",
+        "maintenance",
+        "weather",
+        "unknown",
+        "other",
+    ]
 )
 
 # Generators are test-run monthly under load. Thirty days matches
@@ -154,7 +164,7 @@ ENERGY_LOAD_WARNING_PERCENT = 85.0
 # promises water over a window, the run that actually delivered
 # it, the moisture readings that judge whether it worked, and
 # the leaks that explain why it did not.
-IRRIGATION_SITE_KINDS = tuple("glasshouse orchard regeneration nursery field".split())
+IRRIGATION_SITE_KINDS = tuple(["glasshouse", "orchard", "regeneration", "nursery", "field"])
 
 # A zone is active until paused (fallow, crop lifted, line being
 # reworked) and retired when the plot stops being irrigated at
@@ -162,24 +172,24 @@ IRRIGATION_SITE_KINDS = tuple("glasshouse orchard regeneration nursery field".sp
 # but take no new schedules or runs; retired is terminal, so a
 # replanted plot is a new zone and its moisture history never
 # mixes with the old crop's.
-IRRIGATION_ZONE_STATUSES = tuple("active paused retired".split())
+IRRIGATION_ZONE_STATUSES = tuple(["active", "paused", "retired"])
 
 IRRIGATION_ZONE_TRANSITIONS = transitions("active>paused,retired paused>active,retired retired>")
 
 # Zones that may still be watered or read. Quality grading and
 # the dry-zone queue read this set; retired zones are history.
-IRRIGATION_LIVE_ZONE_STATUSES = tuple("active paused".split())
+IRRIGATION_LIVE_ZONE_STATUSES = tuple(["active", "paused"])
 
 # Where the water sits before it is drawn. A tank and a reservoir
 # have a level that falls; borehole and mains are drawn against a
 # notional capacity (the daily abstraction limit), recorded the
 # same way so the run gate needs one rule, not four.
-IRRIGATION_SOURCE_KINDS = tuple("tank rainwater borehole mains reservoir".split())
+IRRIGATION_SOURCE_KINDS = tuple(["tank", "rainwater", "borehole", "mains", "reservoir"])
 
 # A source is active, taken out for maintenance (cleaning, pump
 # repair, liner work), or retired. Maintenance sources refuse
 # runs but keep their level; retiring is terminal and reasoned.
-IRRIGATION_TANK_STATUSES = tuple("active maintenance retired".split())
+IRRIGATION_TANK_STATUSES = tuple(["active", "maintenance", "retired"])
 
 IRRIGATION_TANK_TRANSITIONS = transitions(
     "active>maintenance,retired maintenance>active,retired retired>"
@@ -189,45 +199,45 @@ IRRIGATION_TANK_TRANSITIONS = transitions(
 # mist wets leaves, drip wets roots, flood wets everything
 # including the path, so water-use reports group by method
 # rather than pretending litres compare across them.
-IRRIGATION_METHODS = tuple("drip sprinkler mist flood hand".split())
+IRRIGATION_METHODS = tuple(["drip", "sprinkler", "mist", "flood", "hand"])
 
 # One schedule is one zone's promise over one inclusive window:
 # planned, then active while the window runs, then completed or
 # cancelled with the reason. Two open schedules for one zone may
 # not touch, endpoints included -- a zone cannot follow two
 # watering regimes on the boundary day either.
-IRRIGATION_SCHEDULE_STATUSES = tuple("planned active completed cancelled".split())
+IRRIGATION_SCHEDULE_STATUSES = tuple(["planned", "active", "completed", "cancelled"])
 
 IRRIGATION_SCHEDULE_TRANSITIONS = transitions(
     "planned>active,cancelled active>completed,cancelled completed> cancelled>"
 )
 
 # Schedules that still hold the zone against overlapping windows.
-IRRIGATION_OPEN_SCHEDULE_STATUSES = tuple("planned active".split())
+IRRIGATION_OPEN_SCHEDULE_STATUSES = tuple(["planned", "active"])
 
 # One run is one watering: planned against a zone and a source,
 # started when the valve opens, completed with the volume that
 # actually flowed (which is deducted from the source level), or
 # failed/cancelled with the reason. Planned volume is a promise
 # checked against capacity; actual volume is the draw itself.
-IRRIGATION_RUN_STATUSES = tuple("planned running completed failed cancelled".split())
+IRRIGATION_RUN_STATUSES = tuple(["planned", "running", "completed", "failed", "cancelled"])
 
 IRRIGATION_RUN_TRANSITIONS = transitions(
     "planned>running,cancelled running>completed,failed cancelled> completed> failed>"
 )
 
 # Runs still owed water, news, or an explanation.
-IRRIGATION_OPEN_RUN_STATUSES = tuple("planned running".split())
+IRRIGATION_OPEN_RUN_STATUSES = tuple(["planned", "running"])
 
 # How soil moisture was judged. Probe and sensor readings are
 # volumetric percents at a stated depth; gravimetric is weighed
 # and dried, the slow truth the probes are calibrated against.
-IRRIGATION_MOISTURE_METHODS = tuple("probe sensor gravimetric".split())
+IRRIGATION_MOISTURE_METHODS = tuple(["probe", "sensor", "gravimetric"])
 
 # Leak severity, worst word last in the tuple and first in the
 # queue via the rank: a critical leak is water leaving faster
 # than the crop receives it, low is a weeping joint to watch.
-IRRIGATION_LEAK_SEVERITIES = tuple("low medium high critical".split())
+IRRIGATION_LEAK_SEVERITIES = tuple(["low", "medium", "high", "critical"])
 
 IRRIGATION_LEAK_SEVERITY_RANK: dict[str, int] = {
     "critical": 0,
@@ -240,14 +250,14 @@ IRRIGATION_LEAK_SEVERITY_RANK: dict[str, int] = {
 # Closing demands a repair note on the record -- what was done,
 # not merely that somebody looked -- so a leak closed straight
 # from open must carry the note in the closing call itself.
-IRRIGATION_LEAK_STATUSES = tuple("open investigating repaired closed".split())
+IRRIGATION_LEAK_STATUSES = tuple(["open", "investigating", "repaired", "closed"])
 
 IRRIGATION_LEAK_TRANSITIONS = transitions(
     "open>investigating,repaired,closed investigating>repaired,closed repaired>closed closed>"
 )
 
 # Leaks still losing water or still owing a repair note.
-IRRIGATION_OPEN_LEAK_STATUSES = tuple("open investigating repaired".split())
+IRRIGATION_OPEN_LEAK_STATUSES = tuple(["open", "investigating", "repaired"])
 
 # A source at or below this share of capacity is low: named in
 # reports while there is still time to refill, order, or ration,
@@ -277,7 +287,7 @@ IRRIGATION_SCHEDULE_ENDING_SOON_DAYS = 7
 # the fuel that trip burned, the maintenance jobs that keep the
 # vehicle honest, and the roadworthiness inspections that say it
 # may go at all.
-FLEET_VEHICLE_KINDS = tuple("motorcycle pickup van truck minibus bus".split())
+FLEET_VEHICLE_KINDS = tuple(["motorcycle", "pickup", "van", "truck", "minibus", "bus"])
 
 # The licence category each kind demands. Stated as data, never
 # inferred from seats or payload at call time: a minibus with two
@@ -294,7 +304,7 @@ FLEET_REQUIRED_LICENCE: dict[str, str] = {
 # Licence categories a driver may hold, smallest vehicle first
 # within each branch. "a" (motorcycle) is its own branch: no car
 # or truck category covers it, and it covers nothing else.
-FLEET_LICENCE_CATEGORIES = tuple("a b c1 c d1 d".split())
+FLEET_LICENCE_CATEGORIES = tuple(["a", "b", "c1", "c", "d1", "d"])
 
 # For each required category, the held categories that satisfy
 # it. Higher categories in a branch cover lower ones (a full
@@ -313,38 +323,40 @@ FLEET_LICENCE_SATISFIES: dict[str, tuple[str, ...]] = {
 # What the tank burns. No electric kind: a fuel log in litres
 # cannot describe a charge, and pretending otherwise would poison
 # the consumption figures. Charging belongs to a later domain.
-FLEET_FUEL_TYPES = tuple("diesel petrol hybrid lpg".split())
+FLEET_FUEL_TYPES = tuple(["diesel", "petrol", "hybrid", "lpg"])
 
 # A vehicle is active, held in maintenance (workshop, awaiting
 # parts, failed inspection), or retired. Maintenance and retired
 # both carry a status_reason; returning to active clears it.
 # Retired is terminal: a replacement vehicle is a new record, so
 # trip and fuel history stays with the machine that earned it.
-FLEET_VEHICLE_STATUSES = tuple("active maintenance retired".split())
+FLEET_VEHICLE_STATUSES = tuple(["active", "maintenance", "retired"])
 
 FLEET_VEHICLE_TRANSITIONS = transitions(
     "active>maintenance,retired maintenance>active,retired retired>"
 )
 
 # Vehicles that may still be inspected, fuelled, or worked on.
-FLEET_LIVE_VEHICLE_STATUSES = tuple("active maintenance".split())
+FLEET_LIVE_VEHICLE_STATUSES = tuple(["active", "maintenance"])
 
 # A driver is active, suspended (licence held, medical lapsed,
 # under review), or retired from driving. Suspended and retired
 # both carry a status_reason; reinstatement clears it. A driver
 # whose licence merely expires stays active and is flagged by
 # the expiry queue -- expiry is a date, suspension is a decision.
-FLEET_DRIVER_STATUSES = tuple("active suspended retired".split())
+FLEET_DRIVER_STATUSES = tuple(["active", "suspended", "retired"])
 
 FLEET_DRIVER_TRANSITIONS = transitions("active>suspended,retired suspended>active,retired retired>")
 
 # Drivers still on the roster for expiry reporting.
-FLEET_LIVE_DRIVER_STATUSES = tuple("active suspended".split())
+FLEET_LIVE_DRIVER_STATUSES = tuple(["active", "suspended"])
 
 # Why the vehicle is going. Collecting and field work are the
 # seed bank's own journeys; delivery and maintenance runs explain
 # the kilometres that collected nothing.
-FLEET_TRIP_PURPOSES = tuple("collecting field_work delivery maintenance_run training other".split())
+FLEET_TRIP_PURPOSES = tuple(
+    ["collecting", "field_work", "delivery", "maintenance_run", "training", "other"]
+)
 
 # One trip is one booking of one vehicle and one driver over an
 # inclusive date window: booked, approved once every gate holds,
@@ -353,7 +365,7 @@ FLEET_TRIP_PURPOSES = tuple("collecting field_work delivery maintenance_run trai
 # approved trips both hold vehicle and driver against overlapping
 # windows, endpoints included -- a vehicle returning Monday is
 # not free Monday morning.
-FLEET_TRIP_STATUSES = tuple("booked approved in_progress completed cancelled".split())
+FLEET_TRIP_STATUSES = tuple(["booked", "approved", "in_progress", "completed", "cancelled"])
 
 FLEET_TRIP_TRANSITIONS = transitions(
     "booked>approved,cancelled approved>in_progress,cancelled "
@@ -361,18 +373,20 @@ FLEET_TRIP_TRANSITIONS = transitions(
 )
 
 # Trips that still hold vehicle and driver against overlap.
-FLEET_OPEN_TRIP_STATUSES = tuple("booked approved in_progress".split())
+FLEET_OPEN_TRIP_STATUSES = tuple(["booked", "approved", "in_progress"])
 
 # What kind of work a maintenance job is. Only "service" resets
 # the vehicle's service clocks on completion; a brake repair,
 # however thorough, is not a service.
-FLEET_JOB_KINDS = tuple("service repair tyre brake engine electrical body other".split())
+FLEET_JOB_KINDS = tuple(
+    ["service", "repair", "tyre", "brake", "engine", "electrical", "body", "other"]
+)
 
 # Job urgency, worst word last in the tuple and first in the
 # queue via the rank. An open critical job blocks trip approval:
 # critical means the vehicle should not carry collectors, and
 # the register says so before the road does.
-FLEET_JOB_PRIORITIES = tuple("low normal high critical".split())
+FLEET_JOB_PRIORITIES = tuple(["low", "normal", "high", "critical"])
 
 FLEET_JOB_PRIORITY_RANK: dict[str, int] = {
     "critical": 0,
@@ -384,24 +398,24 @@ FLEET_JOB_PRIORITY_RANK: dict[str, int] = {
 # A job is open, in progress at the workshop, completed with
 # date and odometer, or cancelled with the reason (duplicate
 # report, fault not found, vehicle retired first).
-FLEET_JOB_STATUSES = tuple("open in_progress completed cancelled".split())
+FLEET_JOB_STATUSES = tuple(["open", "in_progress", "completed", "cancelled"])
 
 FLEET_JOB_TRANSITIONS = transitions(
     "open>in_progress,completed,cancelled in_progress>completed,cancelled completed> cancelled>"
 )
 
-FLEET_OPEN_JOB_STATUSES = tuple("open in_progress".split())
+FLEET_OPEN_JOB_STATUSES = tuple(["open", "in_progress"])
 
 # Inspections that judge whether the vehicle may go: the annual
 # roadworthiness test, a pre-mission safety check, and emissions.
 # Only roadworthiness gates trips; the others are evidence.
-FLEET_INSPECTION_KINDS = tuple("roadworthiness safety emissions".split())
+FLEET_INSPECTION_KINDS = tuple(["roadworthiness", "safety", "emissions"])
 
 # Pass or fail, nothing between: an advisory pass is a pass with
 # defects recorded, a fail is a vehicle that stays in the yard.
 # The latest roadworthiness result governs -- a fail supersedes
 # an earlier pass however much validity that pass had left.
-FLEET_INSPECTION_RESULTS = tuple("pass fail".split())
+FLEET_INSPECTION_RESULTS = tuple(["pass", "fail"])
 
 # A licence (or medical) expiring inside this window joins the
 # expiry queue while renewal is still a diary entry, not a
@@ -442,7 +456,7 @@ FLEET_FUEL_ANOMALY_PERCENT = 25.0
 # trial. Failed treatment or quality quarantines the batch instead
 # of quietly letting it through.
 SUBSTRATE_INGREDIENT_KINDS = tuple(
-    "peat coir bark perlite vermiculite sand loam compost grit".split()
+    ["peat", "coir", "bark", "perlite", "vermiculite", "sand", "loam", "compost", "grit"]
 )
 
 # Crop groups carry different pH/EC expectations: seedlings scorch at
@@ -450,7 +464,7 @@ SUBSTRATE_INGREDIENT_KINDS = tuple(
 # material sulks at a pH general compost calls perfect. The group is
 # chosen on the recipe and snapshotted, via its band, onto each
 # quality test.
-SUBSTRATE_CROP_GROUPS = tuple("general seedlings acid_loving salt_tolerant orchids".split())
+SUBSTRATE_CROP_GROUPS = tuple(["general", "seedlings", "acid_loving", "salt_tolerant", "orchids"])
 
 # Acceptable bands per crop group as (ph_min, ph_max, ec_min, ec_max),
 # EC in mS/cm by saturated-media extract. Endpoints pass. These are
@@ -471,14 +485,14 @@ SUBSTRATE_CROP_BANDS: dict[str, tuple[float, float, float, float]] = {
 # under batches already mixed would rewrite their traceability -- so
 # a revised mix is a new recipe. Retiring is terminal and reasoned;
 # draft and active carry no status_reason.
-SUBSTRATE_RECIPE_STATUSES = tuple("draft active retired".split())
+SUBSTRATE_RECIPE_STATUSES = tuple(["draft", "active", "retired"])
 
 SUBSTRATE_RECIPE_TRANSITIONS = transitions("draft>active,retired active>retired retired>")
 
 # Where media and ingredients sit. Storage is recorded because a
 # batch under a leaking gutter and a batch in the dry store age
 # differently, and expiry queues are worked by walking to a place.
-SUBSTRATE_STORAGE_KINDS = tuple("dry_store glasshouse cold_store outdoor covered_bay".split())
+SUBSTRATE_STORAGE_KINDS = tuple(["dry_store", "glasshouse", "cold_store", "outdoor", "covered_bay"])
 
 # One delivered lot of one ingredient. Available lots feed mixing,
 # first-expiry-first-out; quarantined lots (wet, contaminated, pest
@@ -487,7 +501,9 @@ SUBSTRATE_STORAGE_KINDS = tuple("dry_store glasshouse cold_store outdoor covered
 # carrying no reason; expired and retired are reasoned endings.
 # status_reason is therefore present exactly for quarantined,
 # expired, and retired, and the schema CHECK says so.
-SUBSTRATE_INGREDIENT_LOT_STATUSES = tuple("available quarantined depleted expired retired".split())
+SUBSTRATE_INGREDIENT_LOT_STATUSES = tuple(
+    ["available", "quarantined", "depleted", "expired", "retired"]
+)
 
 SUBSTRATE_INGREDIENT_LOT_TRANSITIONS = transitions(
     "available>quarantined,depleted,expired,retired "
@@ -502,7 +518,9 @@ SUBSTRATE_INGREDIENT_LOT_TRANSITIONS = transitions(
 # quarantined batch to mixed for adjustment and retreatment; nothing
 # leaves expired except disposal. status_reason is present exactly
 # for quarantined, expired, and disposed.
-SUBSTRATE_BATCH_STATUSES = tuple("mixed treated ready quarantined expired disposed".split())
+SUBSTRATE_BATCH_STATUSES = tuple(
+    ["mixed", "treated", "ready", "quarantined", "expired", "disposed"]
+)
 
 SUBSTRATE_BATCH_TRANSITIONS = transitions(
     "mixed>treated,quarantined,expired,disposed "
@@ -514,7 +532,7 @@ SUBSTRATE_BATCH_TRANSITIONS = transitions(
 
 # Batches that still owe work or may still be allocated; quality
 # grading and the expiry queues read this set.
-SUBSTRATE_LIVE_BATCH_STATUSES = tuple("mixed treated ready quarantined".split())
+SUBSTRATE_LIVE_BATCH_STATUSES = tuple(["mixed", "treated", "ready", "quarantined"])
 
 # Heat treatments. Steam sterilisation aims to kill nearly
 # everything; pasteurisation deliberately stops short, because
@@ -522,7 +540,7 @@ SUBSTRATE_LIVE_BATCH_STATUSES = tuple("mixed treated ready quarantined".split())
 # damage seedlings worse than the fungi would have. Solarisation is
 # the slow outdoor option, judged at core temperature.
 SUBSTRATE_TREATMENT_METHODS = tuple(
-    "steam_sterilisation pasteurisation solarisation hot_water".split()
+    ["steam_sterilisation", "pasteurisation", "solarisation", "hot_water"]
 )
 
 # Pass thresholds per method as (min_temp_c, max_temp_c, min_minutes),
@@ -541,7 +559,7 @@ SUBSTRATE_TREATMENT_THRESHOLDS: dict[str, tuple[float, float | None, int]] = {
 # its threshold window, or failed/cancelled with the reason. A run
 # that completes below threshold is recorded failed with the measured
 # figures in the reason, and quarantines its batch.
-SUBSTRATE_TREATMENT_STATUSES = tuple("planned completed failed cancelled".split())
+SUBSTRATE_TREATMENT_STATUSES = tuple(["planned", "completed", "failed", "cancelled"])
 
 SUBSTRATE_TREATMENT_TRANSITIONS = transitions(
     "planned>completed,failed,cancelled completed> failed> cancelled>"
@@ -551,20 +569,20 @@ SUBSTRATE_TREATMENT_TRANSITIONS = transitions(
 # plot, or the glasshouse/nursery floor generally. Destination is a
 # kind plus a free-text code matching the bench sign, not a foreign
 # key into glasshouse or trial registers.
-SUBSTRATE_DESTINATION_KINDS = tuple("bench trial regeneration glasshouse nursery".split())
+SUBSTRATE_DESTINATION_KINDS = tuple(["bench", "trial", "regeneration", "glasshouse", "nursery"])
 
 # One allocation reserves volume from one ready batch. Allocated and
 # used volume both count against the batch; returned and cancelled
 # release it, with the reason kept. closed_reason is present exactly
 # for returned and cancelled.
-SUBSTRATE_ALLOCATION_STATUSES = tuple("allocated used returned cancelled".split())
+SUBSTRATE_ALLOCATION_STATUSES = tuple(["allocated", "used", "returned", "cancelled"])
 
 SUBSTRATE_ALLOCATION_TRANSITIONS = transitions(
     "allocated>used,returned,cancelled used> returned> cancelled>"
 )
 
 # Allocations still holding batch volume against other promises.
-SUBSTRATE_HOLDING_ALLOCATION_STATUSES = tuple("allocated used".split())
+SUBSTRATE_HOLDING_ALLOCATION_STATUSES = tuple(["allocated", "used"])
 
 # Recipe proportions must land within this many percentage points of
 # 100 to activate: a third each of three ingredients is 33.33 thrice,

@@ -136,7 +136,7 @@ def test_tank_create_refill_and_level(store: Store) -> None:
 def test_tank_maintenance_and_retire(store: Store) -> None:
     zone_id, tank_id = make_pair(store)
     irrigation.tank_maintenance(store, tank_id, reason="pump seal")
-    with pytest.raises(RuleRefusedError, match="not an active source|is maintenance"):
+    with pytest.raises(RuleRefusedError, match=r"not an active source|is maintenance"):
         make_run(store, zone_id, tank_id)
     # Refilling during maintenance is ordinary; drawing is not.
     irrigation.refill_tank(store, tank_id, amount_litres=100.0)

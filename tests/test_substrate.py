@@ -110,7 +110,7 @@ def test_recipe_activation_requires_hundred_percent(store: Store) -> None:
         substrate.activate_recipe(store, recipe_id)
     make_component(store, recipe_id)
     assert substrate.recipe_proportion_total(store, recipe_id) == 60.0
-    with pytest.raises(RuleRefusedError, match="sum to 60.0 percent"):
+    with pytest.raises(RuleRefusedError, match=r"sum to 60.0 percent"):
         substrate.activate_recipe(store, recipe_id)
     make_component(store, recipe_id, ingredient_kind="perlite", proportion_percent=40.0)
     active = substrate.activate_recipe(store, recipe_id)

@@ -118,7 +118,7 @@ def test_observation_validation(
     observe(store, accession, height_id, numeric_value=120.5, sample_size=20)
     with pytest.raises(ConflictError, match="identical observation"):
         observe(store, accession, height_id, numeric_value=120.5, sample_size=20)
-    with pytest.raises(ValidationError, match="between 10.0 and 300.0"):
+    with pytest.raises(ValidationError, match=r"between 10.0 and 300.0"):
         observe(store, accession, height_id, numeric_value=1200.0)  # metres typed as cm
     with pytest.raises(ValidationError, match="give numeric_value"):
         observe(store, accession, height_id, text_value="tall")

@@ -84,9 +84,9 @@ def test_mix_draws_expiry_first_and_depletes(store: Store) -> None:
 def test_mix_refuses_shortfall_and_deducts_nothing(store: Store) -> None:
     recipe_id = make_active_recipe(store)
     coir_id = make_lot(store, volume_litres=100.0)
-    with pytest.raises(RuleRefusedError, match="coir short 200.0"):
+    with pytest.raises(RuleRefusedError, match=r"coir short 200.0"):
         make_batch(store, recipe_id)
-    with pytest.raises(RuleRefusedError, match="perlite short 200.0"):
+    with pytest.raises(RuleRefusedError, match=r"perlite short 200.0"):
         make_batch(store, recipe_id)
     assert substrate.get_lot(store, coir_id).remaining_volume_litres == 100.0
     assert substrate.list_batches(store) == []
@@ -95,7 +95,7 @@ def test_mix_refuses_shortfall_and_deducts_nothing(store: Store) -> None:
 def test_mix_ignores_quarantined_and_expired_lots(store: Store) -> None:
     recipe_id, coir_id, _perlite_id = make_stocked(store)
     substrate.quarantine_lot(store, coir_id, reason="soaked")
-    with pytest.raises(RuleRefusedError, match="coir short 300.0"):
+    with pytest.raises(RuleRefusedError, match=r"coir short 300.0"):
         make_batch(store, recipe_id)
     substrate.release_lot(store, coir_id)
     expired_id = make_lot(

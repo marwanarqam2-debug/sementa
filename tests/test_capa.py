@@ -166,7 +166,7 @@ def test_raise_finding_validation(store: Store) -> None:
         make_finding(store, audit_id, severity="spicy")
     with pytest.raises(ValidationError, match="area"):
         make_finding(store, audit_id, area="roof")
-    with pytest.raises(ValidationError, match="due_date .* predates"):
+    with pytest.raises(ValidationError, match=r"due_date .* predates"):
         make_finding(store, audit_id, due_date="2026-05-17")  # conducted 05-18
     overdue_at_birth = make_finding(store, audit_id, code="FND-PAST", due_date="2026-05-25")
     finding = capa.get_finding_by_code(store, "FND-PAST")

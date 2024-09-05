@@ -13,10 +13,10 @@ from test_budget import approved_spend, funded_grant, make_grant, spend
 
 def test_overspend_and_period_rules(store: Store) -> None:
     grant_id, lines = funded_grant(store)
-    with pytest.raises(RuleRefusedError, match="exceeds the 20000.00 unclaimed"):
+    with pytest.raises(RuleRefusedError, match=r"exceeds the 20000.00 unclaimed"):
         spend(store, lines["equipment"], amount="20000.01")
     spend(store, lines["equipment"], amount="20000.00")
-    with pytest.raises(RuleRefusedError, match="exceeds the 0.00 unclaimed"):
+    with pytest.raises(RuleRefusedError, match=r"exceeds the 0.00 unclaimed"):
         spend(store, lines["equipment"], "EXP-2", "0.01")
     with pytest.raises(RuleRefusedError, match="outside grant GRT-1 period"):
         spend(store, lines["staff"], "EXP-3", spent_date="2025-12-15")
@@ -50,7 +50,7 @@ def test_commitment_reserves_then_settles(store: Store) -> None:
         description="germinator cabinet",
     )
     assert budget.line_balance(store, lines["equipment"])["reserved_cents"] == 1_500_000
-    with pytest.raises(RuleRefusedError, match="exceeds the 5000.00 unclaimed"):
+    with pytest.raises(RuleRefusedError, match=r"exceeds the 5000.00 unclaimed"):
         spend(store, lines["equipment"], "EXP-1", "6000.00")
     with pytest.raises(RuleRefusedError, match="left on commitment PO-1"):
         spend(store, lines["equipment"], "EXP-2", "15000.01", commitment_id=commitment.id)
@@ -105,7 +105,7 @@ def test_commitment_cancel_frees_reservation(store: Store) -> None:
 def test_reallocation_moves_only_unclaimed(store: Store) -> None:
     grant_id, lines = funded_grant(store)
     approved_spend(store, lines["fieldwork"], "EXP-1", "35000.00")
-    with pytest.raises(RuleRefusedError, match="only 5000.00 is unclaimed"):
+    with pytest.raises(RuleRefusedError, match=r"only 5000.00 is unclaimed"):
         budget_lines.reallocate(
             store,
             from_line_id=lines["fieldwork"],
@@ -146,7 +146,7 @@ def test_reallocation_moves_only_unclaimed(store: Store) -> None:
 
 def test_amend_and_extend(store: Store) -> None:
     grant_id, _lines = funded_grant(store)
-    with pytest.raises(RuleRefusedError, match="below the 120000.00 allocated"):
+    with pytest.raises(RuleRefusedError, match=r"below the 120000.00 allocated"):
         budget.amend_award(store, grant_id, new_award="119999.99", reason="funder cut")
     amended = budget.amend_award(
         store, grant_id, new_award="135000.00", reason="supplement for a second season"

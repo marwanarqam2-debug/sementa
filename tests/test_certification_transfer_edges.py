@@ -149,7 +149,7 @@ def test_certification_seed_lot_and_certificate_gates(
     evidence(store, second_id, "TWO")
     with pytest.raises(RuleRefusedError, match="already stands on decision DEC-1"):
         cert_tests.make_decision(store, second_id, code="DEC-2")
-    with pytest.raises(ValidationError, match="expiry_date .* predates decision_date"):
+    with pytest.raises(ValidationError, match=r"expiry_date .* predates decision_date"):
         cert_tests.make_decision(
             store, second_id, code="DEC-3", certificate_number="CERT-2", expiry_date="2026-05-01"
         )

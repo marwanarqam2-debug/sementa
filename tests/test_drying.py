@@ -76,7 +76,7 @@ def test_equilibration_needs_two_agreeing_readings(
         drying.mark_equilibrated(store, batch_id)
     add_reading(store, batch_id, "MR-1", 9.5, reading_date="2026-05-24")
     add_reading(store, batch_id, "MR-2", 7.8, reading_date="2026-05-27")
-    with pytest.raises(RuleRefusedError, match="differ by 1.70"):
+    with pytest.raises(RuleRefusedError, match=r"differ by 1.70"):
         drying.mark_equilibrated(store, batch_id)
     add_reading(store, batch_id, "MR-3", 7.9, reading_date="2026-05-30")
     batch = drying.mark_equilibrated(store, batch_id)
@@ -139,7 +139,7 @@ def test_fail_and_cancel_keep_reason(store: Store, seeded_ids: dict[str, int]) -
     other = make_batch(store, seeded_ids["lot"], code="DRY-2")
     cancelled = drying.cancel_batch(store, other, reason="room needed for harvest")
     assert cancelled.status == "cancelled"
-    with pytest.raises(Exception, match="cancelled|transition|not allowed"):
+    with pytest.raises(Exception, match=r"cancelled|transition|not allowed"):
         drying.fail_batch(store, other, reason="again")
 
 

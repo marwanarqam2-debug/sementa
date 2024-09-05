@@ -48,7 +48,7 @@ def test_sow_under_terminated_contract_refused(store: Store, seeded_ids: dict[st
 
 
 def test_growing_and_harvest_gates(store: Store, seeded_ids: dict[str, int]) -> None:
-    contract_id, planting = active_planting(store, seeded_ids["accession"])
+    _contract_id, planting = active_planting(store, seeded_ids["accession"])
     with pytest.raises(RuleRefusedError, match="cannot move"):
         growout.mark_growing(store, planting)
     with pytest.raises(RuleRefusedError, match="cannot move"):
@@ -84,7 +84,7 @@ def test_return_happy_path_and_derived(store: Store, seeded_ids: dict[str, int])
 
 
 def test_return_gates(store: Store, seeded_ids: dict[str, int]) -> None:
-    contract_id, planting = active_planting(store, seeded_ids["accession"])
+    _contract_id, planting = active_planting(store, seeded_ids["accession"])
     with pytest.raises(RuleRefusedError, match="only a harvested"):
         growout.return_growout(store, planting, returned_grams=100.0, germination_percent=90.0)
     drive_to_harvested(store, planting)  # 9000g harvested 2022-05-20

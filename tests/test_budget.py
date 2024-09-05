@@ -86,7 +86,7 @@ def test_create_lines_and_activate(store: Store) -> None:
         store, grant_id, category="staff", allocated="5000.00", label="technician post"
     )
     assert labelled.label == "technician post"
-    with pytest.raises(RuleRefusedError, match="above the 120000.00 award"):
+    with pytest.raises(RuleRefusedError, match=r"above the 120000.00 award"):
         budget_lines.add_budget_line(store, grant_id, category="travel", allocated="60000.00")
     with pytest.raises(ValidationError, match="category"):
         budget_lines.add_budget_line(store, grant_id, category="catering", allocated="1.00")

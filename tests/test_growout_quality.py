@@ -201,7 +201,7 @@ def test_briefing_reading_variants(store: Store, seeded_ids: dict[str, int]) -> 
 
 
 def test_return_blocker_numeric_edges(store: Store, seeded_ids: dict[str, int]) -> None:
-    contract_id, planting = active_planting(store, seeded_ids["accession"])
+    _contract_id, planting = active_planting(store, seeded_ids["accession"])
     growout.sow_growout(store, planting, sowing_date="2026-03-01")
     growout.mark_growing(store, planting)
     growout.harvest_growout(store, planting, harvested_grams=9000.0, harvested_date="2026-05-20")

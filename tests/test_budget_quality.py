@@ -34,7 +34,7 @@ def test_budget_depth_cli(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     assert "GRANT FINANCE ANNUAL REPORT 2022" in str(payload)
     code, payload = run_json_line(db, capsys, "budget certificate 1")
     assert "GRANT POSITION CERTIFICATE" in str(payload)
-    code, payload = run_json_line(db, capsys, "budget preview-amend 1 --award 150000.00")
+    _code, payload = run_json_line(db, capsys, "budget preview-amend 1 --award 150000.00")
     assert payload["feasible"] is True  # type: ignore[index]
 
 

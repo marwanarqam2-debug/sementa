@@ -41,25 +41,72 @@ _SAMPSTAT = {
 # is the acquisition date (the collecting date is not recorded) and
 # occurrenceRemarks says so, rather than letting consumers assume.
 LOT_COLUMNS = tuple(
-    "code accession_number chamber_code parent_lot_code harvest_year "
-    "quantity_seeds thousand_seed_weight_g moisture_percent container_type status ".split()
+    [
+        "code",
+        "accession_number",
+        "chamber_code",
+        "parent_lot_code",
+        "harvest_year",
+        "quantity_seeds",
+        "thousand_seed_weight_g",
+        "moisture_percent",
+        "container_type",
+        "status",
+    ]
 )
 # Counts are authoritative; the two percentages are derived here for
 # spreadsheet consumers and rounded to 2dp, as in ViabilityTest.
 VIABILITY_COLUMNS = tuple(
-    "lot_code accession_number test_date method purpose replicates seeds_tested "
-    "normal_seedlings abnormal_seedlings dormant_seeds dead_seeds "
-    "germination_percent viable_percent analyst notes ".split()
+    [
+        "lot_code",
+        "accession_number",
+        "test_date",
+        "method",
+        "purpose",
+        "replicates",
+        "seeds_tested",
+        "normal_seedlings",
+        "abnormal_seedlings",
+        "dormant_seeds",
+        "dead_seeds",
+        "germination_percent",
+        "viable_percent",
+        "analyst",
+        "notes",
+    ]
 )
 TAXON_FIELDS = tuple(
-    "genus species authority family common_name life_form mating_system storage_behaviour".split()
+    [
+        "genus",
+        "species",
+        "authority",
+        "family",
+        "common_name",
+        "life_form",
+        "mating_system",
+        "storage_behaviour",
+    ]
 )
 # Donor and mission travel as codes, not ids: ids are local to one
 # database, codes are the identifiers curators already exchange.
 ACCESSION_FIELDS = tuple(
-    "number genus species authority donor_code mission_code acquisition_source "
-    "acquisition_date origin_country biological_status collecting_number latitude "
-    "longitude status deaccession_reason ".split()
+    [
+        "number",
+        "genus",
+        "species",
+        "authority",
+        "donor_code",
+        "mission_code",
+        "acquisition_source",
+        "acquisition_date",
+        "origin_country",
+        "biological_status",
+        "collecting_number",
+        "latitude",
+        "longitude",
+        "status",
+        "deaccession_reason",
+    ]
 )
 
 

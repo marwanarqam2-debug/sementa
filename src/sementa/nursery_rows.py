@@ -96,11 +96,25 @@ def dispatch_identity(dispatch: NurseryDispatch) -> Row:
 
 
 _PROTOCOL_BARS = tuple(
-    "cells_per_tray seeds_per_cell bench_capacity_cells min_emergence_percent "
-    "min_count_coverage_percent max_abnormal_percent germination_min_days "
-    "germination_max_days min_survival_percent survival_check_days min_hardening_days "
-    "dispatch_validity_days target_height_cm batch_fee_cents per_tray_cost_cents "
-    "count_fee_cents dispatch_fee_cents".split()
+    [
+        "cells_per_tray",
+        "seeds_per_cell",
+        "bench_capacity_cells",
+        "min_emergence_percent",
+        "min_count_coverage_percent",
+        "max_abnormal_percent",
+        "germination_min_days",
+        "germination_max_days",
+        "min_survival_percent",
+        "survival_check_days",
+        "min_hardening_days",
+        "dispatch_validity_days",
+        "target_height_cm",
+        "batch_fee_cents",
+        "per_tray_cost_cents",
+        "count_fee_cents",
+        "dispatch_fee_cents",
+    ]
 )
 
 
@@ -127,8 +141,17 @@ def geometry_figures(trays: int, cells_per_tray: int, seeds_per_cell: int) -> Ro
 
 
 _COUNT_FIGURES = tuple(
-    "cells_checked cells_with_seedling empty_cells abnormal_cells emerged_seedlings "
-    "emergence_percent abnormal_percent verdict failure_reasons".split()
+    [
+        "cells_checked",
+        "cells_with_seedling",
+        "empty_cells",
+        "abnormal_cells",
+        "emerged_seedlings",
+        "emergence_percent",
+        "abnormal_percent",
+        "verdict",
+        "failure_reasons",
+    ]
 )
 
 
@@ -138,8 +161,16 @@ def count_figures(count: NurseryCount) -> Row:
 
 
 _TRANSPLANT_FIGURES = tuple(
-    "destination_kind destination_location destination_capacity seedlings_moved "
-    "pots_filled handling_losses survivors_count survival_percent".split()
+    [
+        "destination_kind",
+        "destination_location",
+        "destination_capacity",
+        "seedlings_moved",
+        "pots_filled",
+        "handling_losses",
+        "survivors_count",
+        "survival_percent",
+    ]
 )
 
 
@@ -149,7 +180,15 @@ def transplant_figures(transplant: NurseryTransplant) -> Row:
 
 
 _HARDENING_FIGURES = tuple(
-    "seedlings_in seedlings_out losses min_days days_hardened finished_date checked_by".split()
+    [
+        "seedlings_in",
+        "seedlings_out",
+        "losses",
+        "min_days",
+        "days_hardened",
+        "finished_date",
+        "checked_by",
+    ]
 )
 
 

@@ -164,7 +164,7 @@ def test_count_verify_pricking_transplant_refusals(store: Store) -> None:
     with pytest.raises(ValidationError, match="predates count"):
         n.verify_count(store, world.count_id, verified_by="pat", verified_date="2026-04-30")
     n.verify_count(store, world.count_id, verified_by="pat", verified_date="2026-05-01")
-    with pytest.raises(ValidationError, match="predates batch .* sown"):
+    with pytest.raises(ValidationError, match=r"predates batch .* sown"):
         n.begin_pricking(store, world.batch_id, started_date="2026-04-20")
     n.begin_pricking(store, world.batch_id, started_date="2026-05-02")
     with pytest.raises(ValidationError, match="predates pricking started"):
@@ -328,7 +328,7 @@ def test_dispatch_refusals_hold_reject_and_supersede(store: Store) -> None:
         world.dispatch(quantity=0)
     with pytest.raises(ValidationError, match="predates decision_date"):
         world.dispatch(expiry_date="2026-05-19")
-    with pytest.raises(ValidationError, match="predates batch .* ready"):
+    with pytest.raises(ValidationError, match=r"predates batch .* ready"):
         world.dispatch(decision_date="2026-05-15")
     with pytest.raises(ValidationError, match="carries no quantity or expiry"):
         world.dispatch(decision="hold", quantity=10)

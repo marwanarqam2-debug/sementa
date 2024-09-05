@@ -101,7 +101,7 @@ def test_depth_cli_round_trip(db: str, capsys: pytest.CaptureFixture[str]) -> No
 def test_similarity_private_alleles_and_core(store: Store) -> None:
     from sementa import molecular_analysis
 
-    panel_id, first, second, third = seeded_trio(store)
+    panel_id, first, second, _third = seeded_trio(store)
     matrix = molecular_analysis.similarity_matrix(store, panel_id)
     assert matrix["accessions"] == 3
     assert matrix["pairs"][0]["similarity_percent"] == 80.0

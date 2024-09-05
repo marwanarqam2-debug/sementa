@@ -37,49 +37,194 @@ from sementa.lots import get_lot
 from sementa.store import Store
 
 _PROTOCOL_COLUMNS = tuple(
-    "protocol_id protocol_code tray_kind purpose bench_kind crop_name name cells_per_tray "
-    "seeds_per_cell bench_capacity_cells trays_on_bench min_emergence_percent "
-    "min_count_coverage_percent max_abnormal_percent germination_min_days "
-    "germination_max_days min_survival_percent survival_check_days min_hardening_days "
-    "dispatch_validity_days target_height_cm batch_fee_cents per_tray_cost_cents "
-    "count_fee_cents dispatch_fee_cents status_reason status accepting batch_count "
-    "open_batch_count dispatched_batch_count cells_sown_total notes".split()
+    [
+        "protocol_id",
+        "protocol_code",
+        "tray_kind",
+        "purpose",
+        "bench_kind",
+        "crop_name",
+        "name",
+        "cells_per_tray",
+        "seeds_per_cell",
+        "bench_capacity_cells",
+        "trays_on_bench",
+        "min_emergence_percent",
+        "min_count_coverage_percent",
+        "max_abnormal_percent",
+        "germination_min_days",
+        "germination_max_days",
+        "min_survival_percent",
+        "survival_check_days",
+        "min_hardening_days",
+        "dispatch_validity_days",
+        "target_height_cm",
+        "batch_fee_cents",
+        "per_tray_cost_cents",
+        "count_fee_cents",
+        "dispatch_fee_cents",
+        "status_reason",
+        "status",
+        "accepting",
+        "batch_count",
+        "open_batch_count",
+        "dispatched_batch_count",
+        "cells_sown_total",
+        "notes",
+    ]
 )
 _BATCH_COLUMNS = tuple(
-    "batch_id batch_code grower bench_location protocol_code tray_kind purpose bench_kind "
-    "crop_name seed_lot_id seed_lot_code substrate_name substrate_expiry_date trays_sown "
-    "cells_per_tray seeds_per_cell cells_sown seeds_sown planned_date due_date sown_date "
-    "pricking_started_date hardening_started_date ready_date dispatched_date "
-    "dispatched_count verified_counts coverage_percent emergence_percent abnormal_percent "
-    "estimated_emerged_seedlings transplant_events seedlings_moved pots_filled survivors "
-    "survival_percent hardened_seedlings days_hardened standing_dispatch_code "
-    "standing_dispatch_decision standing_dispatch_expiry_date cost_cents status_reason "
-    "status open notes".split()
+    [
+        "batch_id",
+        "batch_code",
+        "grower",
+        "bench_location",
+        "protocol_code",
+        "tray_kind",
+        "purpose",
+        "bench_kind",
+        "crop_name",
+        "seed_lot_id",
+        "seed_lot_code",
+        "substrate_name",
+        "substrate_expiry_date",
+        "trays_sown",
+        "cells_per_tray",
+        "seeds_per_cell",
+        "cells_sown",
+        "seeds_sown",
+        "planned_date",
+        "due_date",
+        "sown_date",
+        "pricking_started_date",
+        "hardening_started_date",
+        "ready_date",
+        "dispatched_date",
+        "dispatched_count",
+        "verified_counts",
+        "coverage_percent",
+        "emergence_percent",
+        "abnormal_percent",
+        "estimated_emerged_seedlings",
+        "transplant_events",
+        "seedlings_moved",
+        "pots_filled",
+        "survivors",
+        "survival_percent",
+        "hardened_seedlings",
+        "days_hardened",
+        "standing_dispatch_code",
+        "standing_dispatch_decision",
+        "standing_dispatch_expiry_date",
+        "cost_cents",
+        "status_reason",
+        "status",
+        "open",
+        "notes",
+    ]
 )
 _COUNT_COLUMNS = tuple(
-    "count_id count_code batch_code counted_by count_date protocol_code cells_checked "
-    "cells_with_seedling empty_cells abnormal_cells occupied_cells emerged_seedlings "
-    "emergence_percent abnormal_percent min_emergence_percent max_abnormal_percent passed "
-    "verdict failure_reasons verified_by verified_date verification_lag_days notes "
-    "status_reason status".split()
+    [
+        "count_id",
+        "count_code",
+        "batch_code",
+        "counted_by",
+        "count_date",
+        "protocol_code",
+        "cells_checked",
+        "cells_with_seedling",
+        "empty_cells",
+        "abnormal_cells",
+        "occupied_cells",
+        "emerged_seedlings",
+        "emergence_percent",
+        "abnormal_percent",
+        "min_emergence_percent",
+        "max_abnormal_percent",
+        "passed",
+        "verdict",
+        "failure_reasons",
+        "verified_by",
+        "verified_date",
+        "verification_lag_days",
+        "notes",
+        "status_reason",
+        "status",
+    ]
 )
 _TRANSPLANT_COLUMNS = tuple(
-    "transplant_id transplant_code batch_code transplanted_by transplant_date "
-    "protocol_code destination_kind destination_location destination_capacity "
-    "seedlings_moved pots_filled handling_losses net_moved survivors_count "
-    "survival_percent checked_by checked_date check_lag_days cost_cents status_reason "
-    "status survival_checked notes".split()
+    [
+        "transplant_id",
+        "transplant_code",
+        "batch_code",
+        "transplanted_by",
+        "transplant_date",
+        "protocol_code",
+        "destination_kind",
+        "destination_location",
+        "destination_capacity",
+        "seedlings_moved",
+        "pots_filled",
+        "handling_losses",
+        "net_moved",
+        "survivors_count",
+        "survival_percent",
+        "checked_by",
+        "checked_date",
+        "check_lag_days",
+        "cost_cents",
+        "status_reason",
+        "status",
+        "survival_checked",
+        "notes",
+    ]
 )
 _HARDENING_COLUMNS = tuple(
-    "hardening_id hardening_code batch_code regime location started_by started_date "
-    "protocol_code seedlings_in seedlings_out losses retention_percent min_days "
-    "days_hardened finished_date checked_by cost_cents status_reason status completed "
-    "notes".split()
+    [
+        "hardening_id",
+        "hardening_code",
+        "batch_code",
+        "regime",
+        "location",
+        "started_by",
+        "started_date",
+        "protocol_code",
+        "seedlings_in",
+        "seedlings_out",
+        "losses",
+        "retention_percent",
+        "min_days",
+        "days_hardened",
+        "finished_date",
+        "checked_by",
+        "cost_cents",
+        "status_reason",
+        "status",
+        "completed",
+        "notes",
+    ]
 )
 _DISPATCH_COLUMNS = tuple(
-    "dispatch_id dispatch_code decision decided_by checked_by decision_date batch_code "
-    "protocol_code grower recipient_name quantity expiry_date validity_days rationale "
-    "status_reason status standing notes".split()
+    [
+        "dispatch_id",
+        "dispatch_code",
+        "decision",
+        "decided_by",
+        "checked_by",
+        "decision_date",
+        "batch_code",
+        "protocol_code",
+        "grower",
+        "recipient_name",
+        "quantity",
+        "expiry_date",
+        "validity_days",
+        "rationale",
+        "status_reason",
+        "status",
+        "standing",
+        "notes",
+    ]
 )
 
 

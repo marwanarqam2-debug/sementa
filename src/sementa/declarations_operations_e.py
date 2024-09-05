@@ -7,7 +7,7 @@ from sementa.declarations import transitions
 # judged for next season's crop), and selects the interpretation
 # bands the panel is flagged against.
 SOIL_CROP_GROUPS = tuple(
-    "cereals pulses oilseeds vegetables root_tubers forage fibre general".split()
+    ["cereals", "pulses", "oilseeds", "vegetables", "root_tubers", "forage", "fibre", "general"]
 )
 
 # Core analytes every panel must report, in report order. pH and EC
@@ -15,7 +15,14 @@ SOIL_CROP_GROUPS = tuple(
 # engine; nitrogen, phosphorus, and potassium are the macronutrient
 # triad seed crops are fed on.
 SOIL_CORE_ANALYTES = tuple(
-    "ph ec_ds_m organic_matter_percent nitrogen_mg_kg phosphorus_mg_kg potassium_mg_kg".split()
+    [
+        "ph",
+        "ec_ds_m",
+        "organic_matter_percent",
+        "nitrogen_mg_kg",
+        "phosphorus_mg_kg",
+        "potassium_mg_kg",
+    ]
 )
 
 # Secondary and micronutrients a comprehensive suite adds. They are
@@ -24,8 +31,16 @@ SOIL_CORE_ANALYTES = tuple(
 # crop-group snapshot, because deficiency thresholds for these move
 # far less between crop groups than pH or nitrogen demand does.
 SOIL_MICRO_ANALYTES = tuple(
-    "calcium_mg_kg magnesium_mg_kg sulphur_mg_kg zinc_mg_kg"
-    " boron_mg_kg iron_mg_kg manganese_mg_kg copper_mg_kg".split()
+    [
+        "calcium_mg_kg",
+        "magnesium_mg_kg",
+        "sulphur_mg_kg",
+        "zinc_mg_kg",
+        "boron_mg_kg",
+        "iron_mg_kg",
+        "manganese_mg_kg",
+        "copper_mg_kg",
+    ]
 )
 
 SOIL_ANALYTES = SOIL_CORE_ANALYTES + SOIL_MICRO_ANALYTES
@@ -144,32 +159,34 @@ SOIL_MICRO_BANDS: dict[str, tuple[float, float]] = {
 # Soil texture classes as the field crew names them. Texture
 # travels with the field because the same potassium figure means
 # different reserves in a sand and in a clay.
-SOIL_TEXTURES = tuple("sand loamy_sand sandy_loam loam silt_loam clay_loam clay peat".split())
+SOIL_TEXTURES = tuple(
+    ["sand", "loamy_sand", "sandy_loam", "loam", "silt_loam", "clay_loam", "clay", "peat"]
+)
 
 # How the field is watered; salinity interpretation is meaningless
 # without knowing whether salts arrive by irrigation and leave by
 # drainage or simply accumulate under rainfed cropping.
-SOIL_IRRIGATION_KINDS = tuple("rainfed flood drip sprinkler furrow none".split())
+SOIL_IRRIGATION_KINDS = tuple(["rainfed", "flood", "drip", "sprinkler", "furrow", "none"])
 
 # A production field: active (in the seed rotation), resting
 # (fallow or cover-cropped, still sampled), retired (out of seed
 # production for good, reason kept). Retired fields refuse new
 # samples, plans, and schedules; their history stays readable.
-SOIL_FIELD_STATUSES = tuple("active resting retired".split())
+SOIL_FIELD_STATUSES = tuple(["active", "resting", "retired"])
 
 SOIL_FIELD_TRANSITIONS = transitions("active>resting,retired resting>active,retired retired>")
 
-SOIL_LIVE_FIELD_STATUSES = tuple("active resting".split())
+SOIL_LIVE_FIELD_STATUSES = tuple(["active", "resting"])
 
 # Why a sample was taken. Baseline opens a field's record, routine
 # keeps it current, diagnostic chases a visible problem, resample
 # answers a schedule, and verification proves an amendment worked.
-SOIL_SAMPLE_KINDS = tuple("baseline routine diagnostic resample verification".split())
+SOIL_SAMPLE_KINDS = tuple(["baseline", "routine", "diagnostic", "resample", "verification"])
 
 # Moisture at sampling, because a sample pulled from saturated soil
 # after irrigation reads nitrogen and EC differently from one
 # pulled at field capacity, and the panel deserves that context.
-SOIL_MOISTURE_CONDITIONS = tuple("dry moist field_capacity saturated frozen".split())
+SOIL_MOISTURE_CONDITIONS = tuple(["dry", "moist", "field_capacity", "saturated", "frozen"])
 
 # One composite sample: collected in the field, received at the
 # lab, in_analysis while its batch runs, reported once the batch
@@ -177,7 +194,9 @@ SOIL_MOISTURE_CONDITIONS = tuple("dry moist field_capacity saturated frozen".spl
 # it (unlabelled, contaminated, too little soil -- reason kept),
 # archived when the retained portion is finally discarded.
 # status_reason is present exactly for rejected.
-SOIL_SAMPLE_STATUSES = tuple("collected received in_analysis reported rejected archived".split())
+SOIL_SAMPLE_STATUSES = tuple(
+    ["collected", "received", "in_analysis", "reported", "rejected", "archived"]
+)
 
 SOIL_SAMPLE_TRANSITIONS = transitions(
     "collected>received,rejected "
@@ -191,14 +210,14 @@ SOIL_SAMPLE_TRANSITIONS = transitions(
 # the suite names the bench protocol and price, not a licence to
 # leave nitrogen blank. Comprehensive adds the micronutrients;
 # salinity adds the EC-focused workup for suspect fields.
-SOIL_LAB_SUITES = tuple("basic standard comprehensive salinity".split())
+SOIL_LAB_SUITES = tuple(["basic", "standard", "comprehensive", "salinity"])
 
 # One laboratory run: planned with its samples assigned, running
 # once the bench starts, completed only when every assigned sample
 # has a panel, failed when the run breaks down (samples return to
 # received for a fresh batch), cancelled before it starts.
 # closed_reason is present exactly for failed and cancelled.
-SOIL_BATCH_STATUSES = tuple("planned running completed failed cancelled".split())
+SOIL_BATCH_STATUSES = tuple(["planned", "running", "completed", "failed", "cancelled"])
 
 SOIL_BATCH_TRANSITIONS = transitions(
     "planned>running,failed,cancelled running>completed,failed completed> failed> cancelled>"
@@ -209,7 +228,7 @@ SOIL_BATCH_TRANSITIONS = transitions(
 # replaces it (reason kept). Only a verified panel may carry an
 # amendment plan or verify one; an unverified panel is evidence
 # still being checked, not a basis for spending money.
-SOIL_PANEL_STATUSES = tuple("recorded verified superseded".split())
+SOIL_PANEL_STATUSES = tuple(["recorded", "verified", "superseded"])
 
 SOIL_PANEL_TRANSITIONS = transitions("recorded>verified,superseded verified>superseded superseded>")
 
@@ -218,15 +237,30 @@ SOIL_PANEL_TRANSITIONS = transitions("recorded>verified,superseded verified>supe
 # drainage, not by a bag, and the plan should say so in the same
 # list as the lime.
 SOIL_AMENDMENT_KINDS = tuple(
-    "lime dolomitic_lime gypsum elemental_sulphur compost manure"
-    " cover_crop nitrogen_fertiliser phosphate_fertiliser"
-    " potash_fertiliser zinc_sulphate borax epsom_salt"
-    " leaching_irrigation drainage_work".split()
+    [
+        "lime",
+        "dolomitic_lime",
+        "gypsum",
+        "elemental_sulphur",
+        "compost",
+        "manure",
+        "cover_crop",
+        "nitrogen_fertiliser",
+        "phosphate_fertiliser",
+        "potash_fertiliser",
+        "zinc_sulphate",
+        "borax",
+        "epsom_salt",
+        "leaching_irrigation",
+        "drainage_work",
+    ]
 )
 
 # How a line is applied; banded phosphate and broadcast phosphate
 # at the same rate are different recommendations.
-SOIL_AMENDMENT_METHODS = tuple("broadcast incorporated banded foliar fertigation surface".split())
+SOIL_AMENDMENT_METHODS = tuple(
+    ["broadcast", "incorporated", "banded", "foliar", "fertigation", "surface"]
+)
 
 # What a line is trying to move: one analyte, or soil structure
 # where the prescription is organic matter and tilth rather than
@@ -239,20 +273,20 @@ SOIL_TARGET_ANALYTES = (*SOIL_ANALYTES, "structure")
 # when a later verified panel from the same field proves the
 # ground answered, cancelled with the reason. Lines change only
 # in draft; an approved plan is a spending commitment.
-SOIL_PLAN_STATUSES = tuple("draft approved applied verified cancelled".split())
+SOIL_PLAN_STATUSES = tuple(["draft", "approved", "applied", "verified", "cancelled"])
 
 SOIL_PLAN_TRANSITIONS = transitions(
     "draft>approved,cancelled approved>applied,cancelled applied>verified verified> cancelled>"
 )
 
-SOIL_OPEN_PLAN_STATUSES = tuple("draft approved applied".split())
+SOIL_OPEN_PLAN_STATUSES = tuple(["draft", "approved", "applied"])
 
 # One resampling obligation: scheduled with a due date, completed
 # by naming the sample that answered it, missed when the season
 # passed without sampling (reason kept), cancelled when the field
 # left the rotation. Overdue is judged by date against today,
 # never stored as a status somebody must remember to set.
-SOIL_SCHEDULE_STATUSES = tuple("scheduled completed missed cancelled".split())
+SOIL_SCHEDULE_STATUSES = tuple(["scheduled", "completed", "missed", "cancelled"])
 
 SOIL_SCHEDULE_TRANSITIONS = transitions(
     "scheduled>completed,missed,cancelled completed> missed> cancelled>"
@@ -288,7 +322,7 @@ SOIL_DUE_WARNING_DAYS = 30
 # seeds-per-cell ceiling are judged against the kind: a
 # 288-cell plug tray and a seed flat are different promises
 # about root volume, however their arithmetic overlaps.
-NURSERY_TRAY_KINDS = tuple("plug_tray seed_flat cell_pack root_trainer soil_block".split())
+NURSERY_TRAY_KINDS = tuple(["plug_tray", "seed_flat", "cell_pack", "root_trainer", "soil_block"])
 
 # Why the seedlings exist. Purpose gates little by itself; it
 # separates dispatch work, whose plants are promised to a
@@ -297,21 +331,27 @@ NURSERY_TRAY_KINDS = tuple("plug_tray seed_flat cell_pack root_trainer soil_bloc
 # additionally states a target height at activation, because a
 # buyer is promised a plant of a size, not a tray of hope.
 NURSERY_PURPOSES = tuple(
-    "regeneration grow_out restoration research_trial"
-    " conservation_distribution commercial_dispatch".split()
+    [
+        "regeneration",
+        "grow_out",
+        "restoration",
+        "research_trial",
+        "conservation_distribution",
+        "commercial_dispatch",
+    ]
 )
 
 # Where germination happens. The bench kind is declared on the
 # protocol so a count taken on a mist bench is never read as
 # evidence about a heated bench, and so bench capacity means
 # the same surface in every queue that totals it.
-NURSERY_BENCH_KINDS = tuple("germination_bench heated_bench mist_bench shade_bench".split())
+NURSERY_BENCH_KINDS = tuple(["germination_bench", "heated_bench", "mist_bench", "shade_bench"])
 
 # Where pricked-out seedlings go. Destination kind travels with
 # each transplant event because survival in a larger cell and
 # survival in a field bed are different claims, and the
 # survival profile splits on exactly this word.
-NURSERY_DESTINATION_KINDS = tuple("larger_cell pot soil_block grow_bag field_bed".split())
+NURSERY_DESTINATION_KINDS = tuple(["larger_cell", "pot", "soil_block", "grow_bag", "field_bed"])
 
 # How seedlings are hardened off. The regime is stated on the
 # hardening record, not inferred from the location name: a
@@ -319,7 +359,7 @@ NURSERY_DESTINATION_KINDS = tuple("larger_cell pot soil_block grow_bag field_bed
 # a dispatch failure traced to a regime nobody named cannot be
 # repeated or avoided next season.
 NURSERY_HARDENING_REGIMES = tuple(
-    "shade_cloth wind_exposure reduced_watering cold_frame outdoor_yard combined".split()
+    ["shade_cloth", "wind_exposure", "reduced_watering", "cold_frame", "outdoor_yard", "combined"]
 )
 
 # Cell bands per tray kind. A plug tray stated at 12 cells is
@@ -353,7 +393,7 @@ NURSERY_MAX_SEEDS_PER_CELL: dict[str, int] = {
 # the counted seed against the tray geometry: trays times
 # cells times seeds per cell may not promise seed the lot
 # does not hold.
-NURSERY_USABLE_LOT_STATUSES = tuple("available reserved".split())
+NURSERY_USABLE_LOT_STATUSES = tuple(["available", "reserved"])
 
 # A protocol is drafted (geometry and bars editable),
 # activated once its geometry sits inside its tray kind's
@@ -362,7 +402,7 @@ NURSERY_USABLE_LOT_STATUSES = tuple("available reserved".split())
 # suspended when a substrate or bench is questioned,
 # reinstated, or retired once no open batch depends on it. A
 # changed geometry is a new protocol.
-NURSERY_PROTOCOL_STATUSES = tuple("draft active suspended retired".split())
+NURSERY_PROTOCOL_STATUSES = tuple(["draft", "active", "suspended", "retired"])
 NURSERY_PROTOCOL_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "draft": ("active", "retired"),
     "active": ("suspended", "retired"),
@@ -380,7 +420,17 @@ NURSERY_PROTOCOL_TRANSITIONS: dict[str, tuple[str, ...]] = {
 # evidence still justifies. Dispatched and rejected return to
 # ready only when their decision is superseded.
 NURSERY_BATCH_STATUSES = tuple(
-    "planned sown pricking hardening ready dispatched quarantined rejected cancelled".split()
+    [
+        "planned",
+        "sown",
+        "pricking",
+        "hardening",
+        "ready",
+        "dispatched",
+        "quarantined",
+        "rejected",
+        "cancelled",
+    ]
 )
 NURSERY_BATCH_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "planned": ("sown", "cancelled"),
@@ -393,34 +443,36 @@ NURSERY_BATCH_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "rejected": ("ready",),
     "cancelled": (),
 }
-NURSERY_BATCH_OPEN_STATUSES = tuple("planned sown pricking hardening ready quarantined".split())
+NURSERY_BATCH_OPEN_STATUSES = tuple(
+    ["planned", "sown", "pricking", "hardening", "ready", "quarantined"]
+)
 
 # Stages a quarantined batch may resume into, each earned by
 # evidence already on record: sown by its sowing date,
 # pricking by verified counts, hardening by checked survival,
 # ready by a completed hardening. Resuming is never a free
 # choice of label.
-NURSERY_RESUME_STAGES = tuple("sown pricking hardening ready".split())
+NURSERY_RESUME_STAGES = tuple(["sown", "pricking", "hardening", "ready"])
 
 # A germination count partitions the cells it checked into
 # healthy, empty, and abnormal, and states the seedlings that
 # emerged. It is recorded, verified by a second person, or
 # superseded by a recount with the reason kept. Only verified
 # counts carry the pricking and dispatch gates.
-NURSERY_COUNT_STATUSES = tuple("recorded verified superseded".split())
+NURSERY_COUNT_STATUSES = tuple(["recorded", "verified", "superseded"])
 NURSERY_COUNT_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "recorded": ("verified", "superseded"),
     "verified": ("superseded",),
     "superseded": (),
 }
-NURSERY_VERDICTS = tuple("pass fail".split())
+NURSERY_VERDICTS = tuple(["pass", "fail"])
 
 # A transplant event moves seedlings from the sowing tray to
 # their destination. It stands moved until survival is checked
 # by a second person after the protocol's settling days, or is
 # superseded when the move itself was misrecorded. Hardening
 # waits for every live transplant to be survival-checked.
-NURSERY_TRANSPLANT_STATUSES = tuple("moved survival_checked superseded".split())
+NURSERY_TRANSPLANT_STATUSES = tuple(["moved", "survival_checked", "superseded"])
 NURSERY_TRANSPLANT_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "moved": ("survival_checked", "superseded"),
     "survival_checked": ("superseded",),
@@ -432,7 +484,7 @@ NURSERY_TRANSPLANT_TRANSITIONS: dict[str, tuple[str, ...]] = {
 # have run and a second person checks the count out, or
 # superseded when the record itself is wrong -- which returns
 # the batch to the stage its remaining evidence justifies.
-NURSERY_HARDENING_STATUSES = tuple("under_way completed superseded".split())
+NURSERY_HARDENING_STATUSES = tuple(["under_way", "completed", "superseded"])
 NURSERY_HARDENING_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "under_way": ("completed", "superseded"),
     "completed": ("superseded",),
@@ -444,8 +496,8 @@ NURSERY_HARDENING_TRANSITIONS: dict[str, tuple[str, ...]] = {
 # until superseded with a reason, which returns the batch to
 # ready for a fresh decision; there is no quiet edit of a
 # dispatch that already left.
-NURSERY_DISPATCH_DECISIONS = tuple("dispatch hold reject".split())
-NURSERY_DISPATCH_STATUSES = tuple("issued superseded".split())
+NURSERY_DISPATCH_DECISIONS = tuple(["dispatch", "hold", "reject"])
+NURSERY_DISPATCH_STATUSES = tuple(["issued", "superseded"])
 NURSERY_DISPATCH_TRANSITIONS: dict[str, tuple[str, ...]] = {
     "issued": ("superseded",),
     "superseded": (),

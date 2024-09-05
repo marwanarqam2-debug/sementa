@@ -21,7 +21,7 @@ DRYING_TARGET_MOISTURE = 8.0
 # calibration clock, so a dryer running past its calibration due
 # date is visible before its moisture readings are trusted.
 EQUIPMENT_KINDS = tuple(
-    ("dryer cleaner sorter balance germinator chamber_sensor freezer other").split()
+    ["dryer", "cleaner", "sorter", "balance", "germinator", "chamber_sensor", "freezer", "other"]
 )
 
 EQUIPMENT_STATUSES = ("active", "maintenance", "retired")
@@ -36,10 +36,20 @@ SYNONYM_KINDS = ("homotypic", "heterotypic", "misapplied")
 # Risk register vocabularies: hazards a seed bank actually plans
 # against, the scope a risk attaches to, and its lifecycle.
 RISK_CATEGORIES = tuple(
-    (
-        "equipment_failure power_loss fire flood pest disease funding staffing "
-        "permit_lapse genetic_erosion data_loss supply_chain"
-    ).split()
+    [
+        "equipment_failure",
+        "power_loss",
+        "fire",
+        "flood",
+        "pest",
+        "disease",
+        "funding",
+        "staffing",
+        "permit_lapse",
+        "genetic_erosion",
+        "data_loss",
+        "supply_chain",
+    ]
 )
 
 RISK_SCOPES = ("collection", "chamber", "accession", "partner_site", "equipment")
@@ -52,26 +62,57 @@ RISK_ACTION_STATUSES = ("open", "done", "dropped")
 # use are closed so envelope and coverage reports group cleanly;
 # free-text detail belongs in profile notes.
 SOIL_TYPES = tuple(
-    ("clay silt sand loam clay_loam sandy_loam peat chalk volcanic saline unknown").split()
+    [
+        "clay",
+        "silt",
+        "sand",
+        "loam",
+        "clay_loam",
+        "sandy_loam",
+        "peat",
+        "chalk",
+        "volcanic",
+        "saline",
+        "unknown",
+    ]
 )
 
 LAND_USES = tuple(
-    ("cropland grassland forest shrubland wetland desert urban protected fallow unknown").split()
+    [
+        "cropland",
+        "grassland",
+        "forest",
+        "shrubland",
+        "wetland",
+        "desert",
+        "urban",
+        "protected",
+        "fallow",
+        "unknown",
+    ]
 )
 
 PROFILE_SOURCES = tuple(
-    ("field_observation climate_database soil_survey literature estimated").split()
+    ["field_observation", "climate_database", "soil_survey", "literature", "estimated"]
 )
 
 # Operator competencies: assessed skills tied to operations. Level
 # order matters -- an assessor may sign off others, a trainee may
 # only work supervised, and expired assessments stop counting.
 COMPETENCIES = tuple(
-    (
-        "viability_testing seed_health_testing seed_processing quarantine_inspection "
-        "distribution_approval shipment_dispatch chamber_monitoring inventory_audit "
-        "regeneration equipment_calibration data_import"
-    ).split()
+    [
+        "viability_testing",
+        "seed_health_testing",
+        "seed_processing",
+        "quarantine_inspection",
+        "distribution_approval",
+        "shipment_dispatch",
+        "chamber_monitoring",
+        "inventory_audit",
+        "regeneration",
+        "equipment_calibration",
+        "data_import",
+    ]
 )
 
 COMPETENCY_LEVELS = ("trainee", "competent", "assessor")
@@ -129,10 +170,16 @@ TRIAL_TRANSITIONS = REGENERATION_TRANSITIONS
 # checks each active accession is judged against, the base-storage
 # moisture ceiling, and the minimum live seed quantity.
 COMPLIANCE_STANDARDS = tuple(
-    (
-        "base_storage cryo_backup seed_moisture viability safety_duplication "
-        "minimum_quantity documentation regeneration_population"
-    ).split()
+    [
+        "base_storage",
+        "cryo_backup",
+        "seed_moisture",
+        "viability",
+        "safety_duplication",
+        "minimum_quantity",
+        "documentation",
+        "regeneration_population",
+    ]
 )
 
 BASE_MOISTURE_CEILING = 8.0
@@ -146,7 +193,7 @@ FEEDBACK_STAGES = ("arrival", "growing", "final")
 FEEDBACK_CONDITIONS = ("good", "damaged", "poor", "not_received")
 
 FEEDBACK_OUTCOMES = tuple(
-    ("not_yet_used research breeding conservation education commercial failed").split()
+    ["not_yet_used", "research", "breeding", "conservation", "education", "commercial", "failed"]
 )
 
 # Herbarium vouchers: the pressed specimens that anchor an
@@ -155,7 +202,9 @@ FEEDBACK_OUTCOMES = tuple(
 # status move together and neither is edited independently.
 VOUCHER_STATUSES = ("unmounted", "mounted", "on_loan", "damaged", "lost", "deaccessioned")
 
-VOUCHER_TYPE_STATUSES = tuple("none holotype isotype paratype lectotype neotype topotype".split())
+VOUCHER_TYPE_STATUSES = tuple(
+    ["none", "holotype", "isotype", "paratype", "lectotype", "neotype", "topotype"]
+)
 
 DETERMINATION_CONFIDENCES = ("certain", "probable", "possible")
 
@@ -196,10 +245,18 @@ SCREENING_RUN_TRANSITIONS = transitions(
 SCREENING_ENVIRONMENTS = ("growth_chamber", "greenhouse", "field", "laboratory")
 
 SCREENING_TRAITS = tuple(
-    (
-        "survival biomass height leaf_damage chlorophyll germination yield root_length "
-        "wilting flowering_delay"
-    ).split()
+    [
+        "survival",
+        "biomass",
+        "height",
+        "leaf_damage",
+        "chlorophyll",
+        "germination",
+        "yield",
+        "root_length",
+        "wilting",
+        "flowering_delay",
+    ]
 )
 
 # Index at or above this reads "tolerant"; below the sensitive
@@ -231,7 +288,9 @@ GRANT_REPORT_KINDS = ("interim", "final", "financial", "technical")
 
 GRANT_REPORT_STATUSES = ("pending", "submitted", "waived")
 
-BUDGET_CATEGORIES = tuple("staff fieldwork equipment consumables travel overhead other".split())
+BUDGET_CATEGORIES = tuple(
+    ["staff", "fieldwork", "equipment", "consumables", "travel", "overhead", "other"]
+)
 
 EXPENDITURE_STATUSES = ("pending", "approved", "rejected")
 
@@ -260,7 +319,7 @@ FEDERATION_NODE_TRANSITIONS = transitions(
 FEDERATION_TRUST_LEVELS = ("provisional", "standard", "full")
 
 SYNC_ENTITY_KINDS = tuple(
-    ("accessions taxa seed_lots viability_tests vouchers characterization").split()
+    ["accessions", "taxa", "seed_lots", "viability_tests", "vouchers", "characterization"]
 )
 
 FEDERATION_SCOPES = ("passport", "inventory", "identity", "full_collection")
@@ -274,7 +333,7 @@ FEDERATION_SCOPE_ENTITIES: dict[str, tuple[str, ...]] = {
 
 SYNC_DIRECTIONS = ("outbound", "inbound")
 
-SYNC_PACKAGE_STATUSES = tuple("prepared sent acknowledged applied rejected failed".split())
+SYNC_PACKAGE_STATUSES = tuple(["prepared", "sent", "acknowledged", "applied", "rejected", "failed"])
 
 SYNC_PACKAGE_TRANSITIONS = transitions(
     "prepared>sent,applied,rejected,failed sent>acknowledged,rejected,failed "
@@ -302,10 +361,10 @@ FEDERATION_APPLY_STALE_DAYS = 14
 CATALOGUE_AUDIENCES = ("public", "researchers", "internal")
 
 CATALOGUE_LICENCES = tuple(
-    ("CC0_1.0 CC_BY_4.0 CC_BY_NC_4.0 all_rights_reserved internal_only").split()
+    ["CC0_1.0", "CC_BY_4.0", "CC_BY_NC_4.0", "all_rights_reserved", "internal_only"]
 )
 
-CATALOGUE_EDITION_STATUSES = tuple("draft in_review published withdrawn superseded".split())
+CATALOGUE_EDITION_STATUSES = tuple(["draft", "in_review", "published", "withdrawn", "superseded"])
 
 CATALOGUE_EDITION_TRANSITIONS = transitions(
     "draft>in_review,withdrawn in_review>draft,published,withdrawn "
@@ -341,7 +400,7 @@ MOLECULAR_PANEL_TRANSITIONS = transitions("draft>active,retired active>retired r
 
 MOLECULAR_TISSUES = ("leaf", "seed", "seedling", "root", "embryo", "pollen")
 
-MOLECULAR_SAMPLE_STATUSES = tuple("collected extracted genotyped failed discarded".split())
+MOLECULAR_SAMPLE_STATUSES = tuple(["collected", "extracted", "genotyped", "failed", "discarded"])
 
 MOLECULAR_SAMPLE_TRANSITIONS = transitions(
     "collected>extracted,failed,discarded extracted>genotyped,failed,discarded "
@@ -357,12 +416,22 @@ MOLECULAR_CALL_MINIMUM_PERCENT = 80.0
 # contaminated or discarded with the reason kept. Subculture is
 # the heartbeat: a line not transferred within its interval plus
 # INVITRO_SUBCULTURE_OVERDUE_DAYS is overdue and losing vigour.
-INVITRO_EXPLANTS = tuple("shoot_tip nodal_segment leaf_disc embryo meristem callus seed".split())
+INVITRO_EXPLANTS = tuple(
+    ["shoot_tip", "nodal_segment", "leaf_disc", "embryo", "meristem", "callus", "seed"]
+)
 
 INVITRO_MEDIA = ("ms", "half_ms", "woody_plant", "b5", "n6", "custom")
 
 INVITRO_LINE_STATUSES = tuple(
-    ("initiated multiplying rooting acclimatising established contaminated discarded").split()
+    [
+        "initiated",
+        "multiplying",
+        "rooting",
+        "acclimatising",
+        "established",
+        "contaminated",
+        "discarded",
+    ]
 )
 
 INVITRO_LINE_TRANSITIONS = transitions(

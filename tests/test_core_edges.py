@@ -162,7 +162,7 @@ def test_soil_schedule_completion_gates_and_cancel(store: Store) -> None:
     with pytest.raises(RuleRefusedError, match="discharges nothing"):
         soil.complete_schedule(store, schedule_id, sample_id=rejected_id)
     fresh_id = soil_tests.make_sample(store, field_id, code="SMP-FRESH", sampled_date="2026-05-20")
-    with pytest.raises(ValidationError, match="completion .* predates sample"):
+    with pytest.raises(ValidationError, match=r"completion .* predates sample"):
         soil.complete_schedule(
             store, schedule_id, sample_id=fresh_id, today=datetime.date(2026, 5, 19)
         )
@@ -240,7 +240,7 @@ def test_fleet_vehicle_trip_job_and_inspection_refusals(store: Store) -> None:
     fleet.retire_vehicle(store, retired_id, reason="frame cracked")
     with pytest.raises(RuleRefusedError, match="retired vehicles take no work"):
         fleet_tests.make_job(store, retired_id, code="JOB-OLD")
-    with pytest.raises(ValidationError, match="due_date .* predates reported_date"):
+    with pytest.raises(ValidationError, match=r"due_date .* predates reported_date"):
         fleet_tests.make_job(store, vehicle_id, code="JOB-LATE", due_date="2026-05-01")
     job_id = fleet_tests.make_job(store, vehicle_id)
     with pytest.raises(RuleRefusedError, match="below job JOB-1 reported"):
@@ -344,7 +344,7 @@ def test_substrate_treatment_quality_and_allocation_date_gates(store: Store) -> 
     allocation_id = substrate_tests.make_allocation(store, batch_id)
     with pytest.raises(ValidationError, match="predates allocation"):
         substrate.mark_allocation_used(store, allocation_id, used_date="2026-05-22")
-    with pytest.raises(RuleRefusedError, match="expired .* use on .* is too late"):
+    with pytest.raises(RuleRefusedError, match=r"expired .* use on .* is too late"):
         substrate.mark_allocation_used(
             store,
             allocation_id,

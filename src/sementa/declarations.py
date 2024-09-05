@@ -39,7 +39,7 @@ MISSION_SITE_STATUSES = ("planned", "visited", "skipped")
 MISSION_PARTICIPANT_ROLES = ("lead", "collector", "driver", "local_guide", "specialist")
 
 BIOLOGICAL_STATUSES = tuple(
-    ("wild weedy landrace cultivar breeding_line research_material unknown").split()
+    ["wild", "weedy", "landrace", "cultivar", "breeding_line", "research_material", "unknown"]
 )
 ACCESSION_STATUSES = ("active", "quarantine", "deaccessioned")
 ACQUISITION_SOURCES = ("collecting", "donation", "exchange", "purchase", "regeneration")
@@ -66,7 +66,9 @@ REGENERATION_VIABILITY_FLOOR = 85.0
 RECIPIENT_TYPES = ("institution", "researcher", "breeder", "farmer_organisation", "company")
 RECIPIENT_STATUSES = ("active", "suspended")
 DISTRIBUTION_PURPOSES = ("research", "breeding", "conservation", "education", "commercial")
-REQUEST_STATUSES = tuple("draft submitted approved shipped received rejected cancelled".split())
+REQUEST_STATUSES = tuple(
+    ["draft", "submitted", "approved", "shipped", "received", "rejected", "cancelled"]
+)
 REQUEST_TRANSITIONS = transitions(
     "draft>submitted,cancelled submitted>approved,rejected,cancelled "
     "approved>shipped,cancelled shipped>received received> rejected> cancelled>"
@@ -84,7 +86,13 @@ PAYMENT_STATUSES = ("unpaid", "paid", "waived")
 
 
 REGENERATION_REASONS = tuple(
-    ("low_viability low_stock initial_multiplication safety_duplication characterization").split()
+    [
+        "low_viability",
+        "low_stock",
+        "initial_multiplication",
+        "safety_duplication",
+        "characterization",
+    ]
 )
 REGENERATION_STATUSES = ("planned", "sown", "growing", "harvested", "failed", "cancelled")
 REGENERATION_TRANSITIONS: dict[str, tuple[str, ...]] = transitions(
@@ -130,7 +138,7 @@ HEALTH_RESULTS = ("positive", "negative", "inconclusive")
 # 'none' records the untreated control arm a treatment is compared
 # against; it is data, not the absence of a record.
 DORMANCY_METHODS = tuple(
-    ("scarification stratification smoke heat chemical leaching light none").split()
+    ["scarification", "stratification", "smoke", "heat", "chemical", "leaching", "light", "none"]
 )
 
 OPERATOR_ROLES = ("curator", "technician", "viewer", "admin")
@@ -153,7 +161,14 @@ AUDIT_COUNT_RESOLUTIONS = ("unresolved", "accepted", "adjusted", "recount")
 # the counterparty lives in; kinds name what the instrument governs.
 AGREEMENT_PARTY_KINDS = ("donor", "recipient", "partner_site")
 AGREEMENT_KINDS = tuple(
-    ("material_transfer collecting exchange safety_duplication data_sharing research").split()
+    [
+        "material_transfer",
+        "collecting",
+        "exchange",
+        "safety_duplication",
+        "data_sharing",
+        "research",
+    ]
 )
 PARTNER_AGREEMENT_STATUSES = ("draft", "signed", "expired", "terminated")
 PARTNER_AGREEMENT_TRANSITIONS = transitions(
@@ -167,10 +182,16 @@ OPERATOR_CHECK_ACTIONS = ("read", "mutate", "privileged", "admin")
 # (retests, regeneration, verifications, renewals, counts) or added
 # by hand. Priority derives from how overdue the work already is.
 TASK_KINDS = tuple(
-    (
-        "viability_retest regeneration health_retest safety_verification "
-        "agreement_renewal permit_renewal inventory_count manual"
-    ).split()
+    [
+        "viability_retest",
+        "regeneration",
+        "health_retest",
+        "safety_verification",
+        "agreement_renewal",
+        "permit_renewal",
+        "inventory_count",
+        "manual",
+    ]
 )
 TASK_PRIORITIES = ("low", "normal", "high", "critical")
 TASK_STATUSES = ("open", "in_progress", "done", "cancelled")
@@ -178,7 +199,15 @@ TASK_TRANSITIONS = transitions(
     "open>in_progress,done,cancelled in_progress>open,done,cancelled done> cancelled>"
 )
 TASK_ENTITY_KINDS = tuple(
-    ("seed_lot accession safety_deposit partner_agreement permit inventory_audit none").split()
+    [
+        "seed_lot",
+        "accession",
+        "safety_deposit",
+        "partner_agreement",
+        "permit",
+        "inventory_audit",
+        "none",
+    ]
 )
 
 # Operations-era vocabularies live in declarations_operations.py and

@@ -47,7 +47,7 @@ def moisture_trend(store: Store, batch_id: int) -> dict[str, object]:
     forecast_date: str | None = None
     days_to_target: float | None = None
     if fitted and fitted[0] < 0 and readings:
-        latest_day, latest_moisture = points[-1]
+        _latest_day, latest_moisture = points[-1]
         remaining = latest_moisture - batch.target_moisture_percent
         days_to_target = round(max(0.0, remaining / -fitted[0]), 1)
         forecast = readings[-1].reading_date + datetime.timedelta(days=days_to_target)

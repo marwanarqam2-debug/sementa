@@ -11,7 +11,9 @@ from sementa.declarations import transitions
 # bearing retires without ever cropping. Nothing moves backwards:
 # a retired block that is wanted again is a new block, so the history
 # of the old stand is never rewritten.
-ORCHARD_PURPOSES = tuple("seed_production field_genebank breeding conservation research".split())
+ORCHARD_PURPOSES = tuple(
+    ["seed_production", "field_genebank", "breeding", "conservation", "research"]
+)
 
 ORCHARD_BLOCK_STATUSES = ("planned", "planted", "bearing", "retired", "removed")
 
@@ -74,7 +76,7 @@ INTERCHANGE_DIRECTIONS = ("inbound", "outbound")
 INTERCHANGE_STANDARDS = ("MCPD_v2_1", "Genesys", "EURISCO", "DarwinCore")
 
 INTERCHANGE_PACKAGE_STATUSES = tuple(
-    ("draft validated sent received accepted rejected archived").split()
+    ["draft", "validated", "sent", "received", "accepted", "rejected", "archived"]
 )
 
 INTERCHANGE_PACKAGE_TRANSITIONS = transitions(
@@ -101,10 +103,14 @@ INTERCHANGE_ISSUE_ORIGINS = ("auto", "manual")
 # free of error findings, so the two tuples together are the score's
 # denominator and must change only with the scoring rule.
 INTERCHANGE_REQUIRED_FIELDS = tuple(
-    (
-        "institute_code accession_number taxon_name country_of_origin biological_status "
-        "acquisition_date"
-    ).split()
+    [
+        "institute_code",
+        "accession_number",
+        "taxon_name",
+        "country_of_origin",
+        "biological_status",
+        "acquisition_date",
+    ]
 )
 
 INTERCHANGE_RECOMMENDED_FIELDS = ("collecting_number",)
@@ -130,7 +136,9 @@ INTERCHANGE_ISSUE_STALE_DAYS = 30
 # before harvest, always with a reason on record.
 CROSSING_ISOLATION_METHODS = ("cage", "bagging", "distance", "hand")
 
-CROSSING_STATUSES = tuple("planned isolated pollinating harvested closed cancelled".split())
+CROSSING_STATUSES = tuple(
+    ["planned", "isolated", "pollinating", "harvested", "closed", "cancelled"]
+)
 
 CROSSING_TRANSITIONS = transitions(
     "planned>isolated,cancelled isolated>pollinating,cancelled "
@@ -145,7 +153,7 @@ CROSSING_PARENT_ROLES = ("mother", "father", "both")
 # own follow-up kind, counted on the mother after pollination, so a
 # pollination record never carries a result nobody could know yet.
 CROSSING_EVENT_KINDS = tuple(
-    ("emasculation bagging pollination unbagging seed_set inspection").split()
+    ["emasculation", "bagging", "pollination", "unbagging", "seed_set", "inspection"]
 )
 
 # A pollinating block with no recorded event for this long has either
@@ -171,7 +179,7 @@ CROSSING_LOW_SEED_SET_PERCENT = 20.0
 # major cases may outlive the round as follow-up work, because the
 # round's job is to surface them, not to wait for every recount.
 SAFETY_VERIFICATION_ROUND_STATUSES = tuple(
-    ("planned dispatched in_progress completed cancelled").split()
+    ["planned", "dispatched", "in_progress", "completed", "cancelled"]
 )
 
 SAFETY_VERIFICATION_ROUND_TRANSITIONS = transitions(
@@ -191,7 +199,7 @@ SAFETY_VERIFICATION_VERDICTS = ("pending", "confirmed", "discrepancy")
 
 SAFETY_VERIFICATION_SEVERITIES = ("minor", "major", "critical")
 
-SAFETY_VERIFICATION_CASE_STATUSES = tuple("open investigating resolved written_off".split())
+SAFETY_VERIFICATION_CASE_STATUSES = tuple(["open", "investigating", "resolved", "written_off"])
 
 SAFETY_VERIFICATION_CASE_TRANSITIONS = transitions(
     "open>investigating,resolved,written_off investigating>resolved,written_off "
@@ -221,7 +229,9 @@ SAFETY_VERIFICATION_CRITICAL_DEVIATION_PERCENT = 25.0
 # holds leave free. Holds end by release, by consumption when the
 # request ships, or by expiry in the same sweep that expires
 # backorders -- never by quietly lingering past their date.
-FULFILMENT_BACKORDER_STATUSES = tuple("waiting partially_filled filled cancelled expired".split())
+FULFILMENT_BACKORDER_STATUSES = tuple(
+    ["waiting", "partially_filled", "filled", "cancelled", "expired"]
+)
 
 FULFILMENT_BACKORDER_TRANSITIONS = transitions(
     "waiting>partially_filled,filled,cancelled,expired "
@@ -273,7 +283,9 @@ FULFILMENT_STALE_DAYS = 90
 # storage note (foil_pouch, can), while a packet is one sealed
 # unit whose closure can be inspected, so the vocabularies differ
 # on purpose and must not be merged for tidiness.
-PACKAGING_CONTAINER_TYPES = tuple("foil_packet glass_jar plastic_tub paper_envelope vial".split())
+PACKAGING_CONTAINER_TYPES = tuple(
+    ["foil_packet", "glass_jar", "plastic_tub", "paper_envelope", "vial"]
+)
 
 # How the closure was made. The method matters at inspection time:
 # a heat seal fails by channel leaks along the seam, a crimp by
@@ -453,5 +465,5 @@ PEST_LURE_WARNING_DAYS = 14
 # germination figure is optional -- but recorded whenever measured,
 # because release and uplift reporting read it when present.
 SEED_TREATMENT_TYPES = tuple(
-    ("priming coating pelleting disinfection scarification stratification").split()
+    ["priming", "coating", "pelleting", "disinfection", "scarification", "stratification"]
 )
