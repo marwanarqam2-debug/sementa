@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import pathlib
 import stat
+import sys
 
 import pytest
 
@@ -191,6 +192,11 @@ def test_manifest_verifies_and_detects_tampering(store: Store, seeded_ids: dict[
         verify_manifest(bundle.text, {**manifest, "surprise": 1})
 
 
+@pytest.mark.xfail(
+    sys.platform == "win32",
+    reason="POSIX file permissions not enforced on Windows",
+    strict=False,
+)
 def test_cli_export_import_verify_round_trip(
     store: Store, seeded_ids: dict[str, int], tmp_path: pathlib.Path
 ) -> None:
