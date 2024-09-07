@@ -103,7 +103,7 @@ def test_climate_analysis_cli(db: str, capsys: pytest.CaptureFixture[str]) -> No
     assert payload["total_scored"] == 1  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "climate certificate 1")
     assert "CLIMATE SCREENING CERTIFICATE" in str(payload)
-    code, payload = run_json_line(db, capsys, "climate analogues 1")
+    _code, payload = run_json_line(db, capsys, "climate analogues 1")
     assert payload["profiled"] is False  # type: ignore[index]
     _code, payload = run_json_line(db, capsys, "climate inferred 1 drought")
     assert payload["basis"] == "direct_evidence"  # type: ignore[index]

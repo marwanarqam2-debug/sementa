@@ -50,7 +50,7 @@ def test_federation_depth_cli(db: str, capsys: pytest.CaptureFixture[str]) -> No
     assert payload["node_code"] == "NODE-KE"  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "federation annual 2022")
     assert "FEDERATION ANNUAL REPORT 2022" in str(payload)
-    code, payload = run_json_line(db, capsys, "federation certificate 1")
+    _code, payload = run_json_line(db, capsys, "federation certificate 1")
     assert "FEDERATION NODE CERTIFICATE" in str(payload)
     _code, payload = run_json_line(db, capsys, "federation preview-retirement 1")
     assert payload["retireable"] is True  # type: ignore[index]

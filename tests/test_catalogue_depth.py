@@ -90,7 +90,7 @@ def test_catalogue_depth_cli(db: str, capsys: pytest.CaptureFixture[str]) -> Non
     assert payload["step_count"] == 12  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "catalogue quality 1")
     assert payload["edition_code"] == "CAT-CLI"  # type: ignore[index]
-    code, payload = run_json_line(db, capsys, "catalogue annual 2022")
+    _code, payload = run_json_line(db, capsys, "catalogue annual 2022")
     assert "CATALOGUE ANNUAL REPORT 2022" in str(payload)
     _code, payload = run_json_line(db, capsys, "catalogue preview-withdrawal 1")
     assert payload["releases_issued"] == 0  # type: ignore[index]
