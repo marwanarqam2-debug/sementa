@@ -1,11 +1,11 @@
 """Drying reports, briefings, quality, and previews."""
 
 import pytest
-from tests.conftest import run
-from tests.test_drying import TODAY, add_reading, make_batch, make_equilibrated
 
+from conftest import run
 from sementa import drying, drying_depth, drying_reports
 from sementa.store import Store
+from test_drying import TODAY, add_reading, make_batch, make_equilibrated
 
 
 def test_stalled_and_above_target(store: Store, seeded_ids: dict[str, int]) -> None:

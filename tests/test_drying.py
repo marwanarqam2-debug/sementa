@@ -3,8 +3,8 @@
 import datetime
 
 import pytest
-from tests.conftest import maker, run, run_json, run_ok
 
+from conftest import maker, run, run_json, run_ok
 from sementa import drying
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.store import Store
