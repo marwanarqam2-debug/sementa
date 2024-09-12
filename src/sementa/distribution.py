@@ -116,7 +116,7 @@ list_requests = make_lister(
     "distribution_requests",
     DistributionRequest,
     "requested_date, code, id",
-    {"status": declarations.REQUEST_STATUSES, "recipient_id": None},
+    "status@REQUEST_STATUSES recipient_id",
 )
 
 

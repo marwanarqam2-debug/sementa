@@ -89,11 +89,8 @@ list_packages = make_lister(
     "exchange_packages",
     ExchangePackage,
     "code",
-    {
-        "status": declarations.INTERCHANGE_PACKAGE_STATUSES,
-        "direction": declarations.INTERCHANGE_DIRECTIONS,
-        "standard": declarations.INTERCHANGE_STANDARDS,
-    },
+    "status@INTERCHANGE_PACKAGE_STATUSES direction@INTERCHANGE_DIRECTIONS "
+    "standard@INTERCHANGE_STANDARDS",
 )
 get_record = make_getter("interchange_records", "interchange record", InterchangeRecord)
 list_records = make_child_lister(

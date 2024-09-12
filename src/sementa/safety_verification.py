@@ -137,11 +137,7 @@ list_rounds = make_lister(
     "verification_rounds",
     VerificationRound,
     "scheduled_date DESC, code",
-    {
-        "status": declarations.SAFETY_VERIFICATION_ROUND_STATUSES,
-        "partner_site_id": None,
-        "method": declarations.SAFETY_VERIFICATION_METHODS,
-    },
+    "status@SAFETY_VERIFICATION_ROUND_STATUSES partner_site_id method@SAFETY_VERIFICATION_METHODS",
 )
 get_item = make_getter("verification_items", "verification item", VerificationItem)
 list_items = make_child_lister(
@@ -157,10 +153,7 @@ list_cases = make_lister(
     "discrepancy_cases",
     DiscrepancyCase,
     "opened_date, id",
-    {
-        "status": declarations.SAFETY_VERIFICATION_CASE_STATUSES,
-        "severity": declarations.SAFETY_VERIFICATION_SEVERITIES,
-    },
+    "status@SAFETY_VERIFICATION_CASE_STATUSES severity@SAFETY_VERIFICATION_SEVERITIES",
 )
 
 

@@ -119,7 +119,7 @@ list_accessions = make_lister(
     "accessions",
     Accession,
     "number, id",
-    {"taxon_id": None, "status": declarations.ACCESSION_STATUSES, "origin_country": "country"},
+    "taxon_id status@ACCESSION_STATUSES origin_country:country",
 )
 
 

@@ -61,15 +61,13 @@ class SeedLoan(TimestampedRecord):
 
 get_bank = make_getter("community_banks", "community bank", CommunityBank)
 get_bank_by_code = make_code_getter("community_banks", "community bank", CommunityBank)
-list_banks = make_lister(
-    "community_banks", CommunityBank, "code", {"status": declarations.COMMUNITY_BANK_STATUSES}
-)
+list_banks = make_lister("community_banks", CommunityBank, "code", "status@COMMUNITY_BANK_STATUSES")
 get_loan = make_getter("seed_loans", "seed loan", SeedLoan)
 list_loans = make_lister(
     "seed_loans",
     SeedLoan,
     "due_date, code",
-    {"bank_id": None, "accession_id": None, "status": declarations.SEED_LOAN_STATUSES},
+    "bank_id accession_id status@SEED_LOAN_STATUSES",
 )
 
 

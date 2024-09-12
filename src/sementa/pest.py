@@ -124,11 +124,7 @@ list_traps = make_lister(
     "pest_traps",
     PestTrap,
     "chamber_id, code, id",
-    {
-        "status": declarations.PEST_TRAP_STATUSES,
-        "trap_type": declarations.PEST_TRAP_TYPES,
-        "chamber_id": None,
-    },
+    "status@PEST_TRAP_STATUSES trap_type@PEST_TRAP_TYPES chamber_id",
 )
 get_check = make_getter("trap_checks", "trap check", TrapCheck)
 list_checks = make_child_lister(
@@ -140,11 +136,7 @@ list_treatments = make_lister(
     "pest_treatments",
     PestTreatment,
     "planned_date, code, id",
-    {
-        "status": declarations.PEST_TREATMENT_STATUSES,
-        "treatment_type": declarations.PEST_TREATMENT_TYPES,
-        "chamber_id": None,
-    },
+    "status@PEST_TREATMENT_STATUSES treatment_type@PEST_TREATMENT_TYPES chamber_id",
 )
 
 

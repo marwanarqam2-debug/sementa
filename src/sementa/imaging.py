@@ -124,12 +124,7 @@ list_sessions = make_lister(
     "imaging_sessions",
     ImagingSession,
     "session_date, code, id",
-    {
-        "status": declarations.IMAGING_STATUSES,
-        "purpose": declarations.IMAGING_PURPOSES,
-        "lot_id": None,
-        "operator": None,
-    },
+    "status@IMAGING_STATUSES purpose@IMAGING_PURPOSES lot_id operator",
 )
 get_measurement = make_getter("seed_measurements", "seed measurement", SeedMeasurement)
 list_measurements = make_child_lister(

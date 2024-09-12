@@ -154,9 +154,7 @@ def record_test(
 get_test = make_getter("viability_tests", "viability test", ViabilityTest)
 
 
-list_tests = make_lister(
-    "viability_tests", ViabilityTest, "test_date DESC, id DESC", {"lot_id": None}
-)
+list_tests = make_lister("viability_tests", ViabilityTest, "test_date DESC, id DESC", "lot_id")
 
 
 def latest_test(store: Store, lot_id: int) -> ViabilityTest | None:

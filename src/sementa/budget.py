@@ -76,14 +76,14 @@ list_grants = make_lister(
     "grants",
     Grant,
     "end_date, code",
-    {"status": declarations.GRANT_STATUSES, "funder": None},
+    "status@GRANT_STATUSES funder",
 )
 get_line = make_getter("budget_lines", "budget line", BudgetLine)
 list_lines = make_lister(
     "budget_lines",
     BudgetLine,
     "grant_id, category, label, id",
-    {"grant_id": None, "category": declarations.BUDGET_CATEGORIES},
+    "grant_id category@BUDGET_CATEGORIES",
 )
 list_deadlines = make_child_lister(
     "grant_report_deadlines",

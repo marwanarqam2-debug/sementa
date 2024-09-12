@@ -80,12 +80,7 @@ list_vouchers = make_lister(
     "herbarium_vouchers",
     HerbariumVoucher,
     "code",
-    {
-        "accession_id": None,
-        "status": declarations.VOUCHER_STATUSES,
-        "type_status": declarations.VOUCHER_TYPE_STATUSES,
-        "country": "country",
-    },
+    "accession_id status@VOUCHER_STATUSES type_status@VOUCHER_TYPE_STATUSES country:country",
 )
 list_determinations = make_child_lister(
     "voucher_determinations",
@@ -326,7 +321,7 @@ list_loans = make_lister(
     "voucher_loans",
     VoucherLoan,
     "due_date, code",
-    {"voucher_id": None, "status": declarations.VOUCHER_LOAN_STATUSES},
+    "voucher_id status@VOUCHER_LOAN_STATUSES",
 )
 
 

@@ -72,9 +72,7 @@ def require_live_chamber(store: Store, chamber_id: int, refusal: str) -> Chamber
     return chamber
 
 
-list_chambers = make_lister(
-    "chambers", Chamber, "code, id", {"status": declarations.CHAMBER_STATUSES}
-)
+list_chambers = make_lister("chambers", Chamber, "code, id", "status@CHAMBER_STATUSES")
 
 
 def chamber_occupancy(store: Store, chamber_id: int) -> tuple[int, int]:

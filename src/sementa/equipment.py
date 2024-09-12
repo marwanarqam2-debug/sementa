@@ -77,11 +77,7 @@ list_equipment = make_lister(
     "equipment",
     Equipment,
     "code, id",
-    {
-        "status": declarations.EQUIPMENT_STATUSES,
-        "kind": declarations.EQUIPMENT_KINDS,
-        "chamber_id": "int",
-    },
+    "status@EQUIPMENT_STATUSES kind@EQUIPMENT_KINDS chamber_id:int",
 )
 
 
@@ -175,7 +171,7 @@ def latest_calibration(store: Store, equipment_id: int) -> Calibration | None:
 
 
 list_calibrations = make_lister(
-    "calibrations", Calibration, "calibrated_date DESC, id DESC", {"equipment_id": "int"}
+    "calibrations", Calibration, "calibrated_date DESC, id DESC", "equipment_id:int"
 )
 
 

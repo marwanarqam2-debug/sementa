@@ -61,7 +61,7 @@ list_assessments = make_lister(
     "longevity_assessments",
     LongevityAssessment,
     "assessed_date DESC, id DESC",
-    {"lot_id": None, "method": declarations.LONGEVITY_METHODS},
+    "lot_id method@LONGEVITY_METHODS",
 )
 
 

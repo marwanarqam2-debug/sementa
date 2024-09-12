@@ -126,7 +126,7 @@ list_audits = make_lister(
     "inventory_audits",
     InventoryAudit,
     "planned_date, code, id",
-    {"status": declarations.INVENTORY_AUDIT_STATUSES, "chamber_id": None},
+    "status@INVENTORY_AUDIT_STATUSES chamber_id",
 )
 
 

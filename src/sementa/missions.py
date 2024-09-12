@@ -68,9 +68,7 @@ get_mission = make_getter("missions", "mission", Mission)
 get_mission_by_code = make_code_getter("missions", "mission", Mission)
 
 
-list_missions = make_lister(
-    "missions", Mission, "start_date, code, id", {"status": declarations.MISSION_STATUSES}
-)
+list_missions = make_lister("missions", Mission, "start_date, code, id", "status@MISSION_STATUSES")
 
 
 def valid_collecting_permit(

@@ -126,7 +126,7 @@ def trait_summary(store: Store, trait_id: int) -> dict[str, object]:
 
 
 list_traits = make_lister(
-    "trait_definitions", TraitDefinition, "code, id", {"trait_type": declarations.TRAIT_TYPES}
+    "trait_definitions", TraitDefinition, "code, id", "trait_type@TRAIT_TYPES"
 )
 
 
@@ -221,7 +221,7 @@ list_observations = make_lister(
     "characterization_observations",
     Observation,
     "observed_date DESC, id DESC",
-    {"accession_id": None, "trait_id": None},
+    "accession_id trait_id",
 )
 
 

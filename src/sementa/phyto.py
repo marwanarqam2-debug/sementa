@@ -67,7 +67,7 @@ get_certificate = make_getter("phyto_certificates", "phyto certificate", PhytoCe
 
 
 list_certificates = make_lister(
-    "phyto_certificates", PhytoCertificate, "issued_date, code, id", {"request_id": None}
+    "phyto_certificates", PhytoCertificate, "issued_date, code, id", "request_id"
 )
 
 

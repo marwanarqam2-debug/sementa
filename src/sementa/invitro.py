@@ -148,12 +148,7 @@ list_lines = make_lister(
     "culture_lines",
     CultureLine,
     "initiated_date DESC, code",
-    {
-        "status": declarations.INVITRO_LINE_STATUSES,
-        "accession_id": None,
-        "medium": declarations.INVITRO_MEDIA,
-        "explant": declarations.INVITRO_EXPLANTS,
-    },
+    "status@INVITRO_LINE_STATUSES accession_id medium@INVITRO_MEDIA explant@INVITRO_EXPLANTS",
 )
 list_subcultures = make_child_lister(
     "subculture_events",

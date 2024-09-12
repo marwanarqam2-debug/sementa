@@ -7,7 +7,7 @@ accepted taxon so resolution, duplicate checks, and accession counts
 see one biological entity instead of two registry rows.
 """
 
-from sementa import declarations, validation
+from sementa import validation
 from sementa.errors import ConflictError
 from sementa.records import BinomialName, TimestampedRecord, record_from_row
 from sementa.store import Store, make_getter, make_lister, transactional
@@ -83,7 +83,7 @@ list_synonyms = make_lister(
     "taxon_synonyms",
     TaxonSynonym,
     "genus, species, id",
-    {"taxon_id": None, "kind": declarations.SYNONYM_KINDS},
+    "taxon_id kind@SYNONYM_KINDS",
 )
 
 

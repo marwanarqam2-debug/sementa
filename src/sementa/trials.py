@@ -55,15 +55,10 @@ list_trials = make_lister(
     "field_trials",
     FieldTrial,
     "season_year DESC, code",
-    {
-        "accession_id": None,
-        "purpose": declarations.TRIAL_PURPOSES,
-        "status": declarations.TRIAL_STATUSES,
-        "season_year": None,
-    },
+    "accession_id purpose@TRIAL_PURPOSES status@TRIAL_STATUSES season_year",
 )
 list_observations = make_lister(
-    "trial_observations", TrialObservation, "observation_date, id", {"trial_id": None}
+    "trial_observations", TrialObservation, "observation_date, id", "trial_id"
 )
 
 
