@@ -237,6 +237,10 @@ sementa --db collection.db --actor CUR-1 operator summary
   fencing nothing until confirmed, maintenance rooms naming
   the crops still growing inside them, and contention,
   utilization, and overdue reports for the estate.
+- Imaging: photographic sessions over lot samples with
+  checksum-pinned image sets, per-trait summaries with honest
+  sample counts, a damage ceiling with recorded waivers, and
+  accepted-only trait evidence per accession.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 
