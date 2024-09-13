@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.51.0] - 2023-12-23
+
+### Added
+
+- Seed imaging sessions and trait measurements with checksum-pinned captures, damage ceiling, and accepted-only accession evidence (migration 44).
+
+### Changed
+
+- lister filter specs stated as strings; report test suites split for glasshouse, treatment, pest, packaging, and budget closure.
+
 ## [0.50.0] - 2023-12-23
 
 ### Added
