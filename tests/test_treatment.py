@@ -1,6 +1,5 @@
 """Treatment: aliquot lifecycle, release gates, and bench readings."""
 
-
 import pytest
 
 from conftest import make_lot
