@@ -1098,4 +1098,77 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_seed_measurements_trait" " ON seed_measurements(trait, mean_value)",
         ),
     ),
+    (
+        45,
+        "quality audits and corrective action findings",
+        (
+            """
+        CREATE TABLE quality_audits (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            audit_type TEXT NOT NULL
+                CHECK (audit_type IN ('internal','external',
+                    'accreditation','partner')),
+            scope_area TEXT NOT NULL
+                CHECK (scope_area IN ('storage','viability',
+                    'documentation','distribution','safety',
+                    'facilities')),
+            auditor TEXT NOT NULL,
+            scheduled_date TEXT NOT NULL,
+            conducted_date TEXT,
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned','in_progress',
+                    'completed','cancelled')),
+            outcome TEXT
+                CHECK (outcome IS NULL OR outcome IN
+                    ('pass','conditional','fail')),
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((status IN ('in_progress','completed'))
+                = (conducted_date IS NOT NULL)
+                OR status = 'cancelled'),
+            CHECK ((status = 'completed') = (outcome IS NOT NULL))
+        )
+        """,
+            """
+        CREATE TABLE audit_findings (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            audit_id INTEGER NOT NULL
+                REFERENCES quality_audits(id),
+            severity TEXT NOT NULL
+                CHECK (severity IN ('observation','minor',
+                    'major','critical')),
+            area TEXT NOT NULL
+                CHECK (area IN ('storage','viability',
+                    'documentation','distribution','safety',
+                    'facilities')),
+            description TEXT NOT NULL,
+            owner TEXT NOT NULL,
+            due_date TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open','in_progress',
+                    'resolved','verified')),
+            corrective_action TEXT NOT NULL DEFAULT '',
+            resolved_date TEXT,
+            verified_by TEXT NOT NULL DEFAULT '',
+            verified_date TEXT,
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((status IN ('resolved','verified'))
+                = (resolved_date IS NOT NULL)),
+            CHECK ((status IN ('resolved','verified'))
+                = (corrective_action != '')),
+            CHECK ((status = 'verified')
+                = (verified_date IS NOT NULL)),
+            CHECK ((status = 'verified') = (verified_by != '')),
+            CHECK (verified_date IS NULL
+                OR verified_date >= resolved_date)
+        )
+        """,
+            "CREATE INDEX idx_quality_audits_status" " ON quality_audits(status, scheduled_date)",
+            "CREATE INDEX idx_quality_audits_type" " ON quality_audits(audit_type, outcome)",
+            "CREATE INDEX idx_quality_audits_scope" " ON quality_audits(scope_area, status)",
+            "CREATE INDEX idx_audit_findings_audit" " ON audit_findings(audit_id, status)",
+            "CREATE INDEX idx_audit_findings_due" " ON audit_findings(status, due_date)",
+            "CREATE INDEX idx_audit_findings_owner" " ON audit_findings(owner, status)",
+            "CREATE INDEX idx_audit_findings_area" " ON audit_findings(area, severity, status)",
+        ),
+    ),
 )

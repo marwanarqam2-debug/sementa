@@ -9,6 +9,20 @@ the schema/CLI/validation layers cannot drift from each other.
 from sementa.declarations import REGENERATION_TRANSITIONS, transitions
 
 __all__ = [
+    "AUDIT_BLOCKING_SEVERITIES",
+    "AUDIT_DUE_WARNING_DAYS",
+    "AUDIT_FINDING_SEVERITIES",
+    "AUDIT_FINDING_STALE_DAYS",
+    "AUDIT_FINDING_STATUSES",
+    "AUDIT_FINDING_TRANSITIONS",
+    "AUDIT_OUTCOMES",
+    "AUDIT_REPEAT_AREA_MIN_AUDITS",
+    "AUDIT_SCOPE_AREAS",
+    "AUDIT_SEVERITY_RANK",
+    "AUDIT_STATUSES",
+    "AUDIT_TRANSITIONS",
+    "AUDIT_TYPES",
+    "AUDIT_UNVERIFIED_FINDING_STATUSES",
     "BASE_MOISTURE_CEILING",
     "BUDGET_CATEGORIES",
     "BURN_VARIANCE_POINTS",
@@ -1162,3 +1176,103 @@ IMAGING_STALE_DAYS = 30
 # quality grading names the thin sample so nobody quotes its
 # means with hundred-seed confidence.
 IMAGING_SMALL_SAMPLE_SEEDS = 50
+
+# Quality audits and corrective actions (CAPA): the bank examining
+# its own work and owing itself fixes. This is deliberately not the
+# compliance scorecard (the collection measured against FAO
+# standards, accession by accession) and not the risk register
+# (losses imagined before they happen). An audit is an event with an
+# auditor, a scope, and an outcome; a finding is a defect that event
+# proved, owned by a named person, due by a named date, and closed
+# only when somebody other than the owner verifies the fix. The
+# top-level "audit" command stays the audit log and "quality" stays
+# data quality; this domain answers to the CLI group "capa".
+#
+# Who is asking decides what the outcome costs. An internal audit
+# is the bank marking its own homework before anyone else does; an
+# external audit is a funder, partner, or regulator reading the
+# register; an accreditation audit carries a certificate the bank
+# can lose; a partner audit examines a safety-duplication or
+# regeneration partner's handling of this bank's material (or theirs
+# of ours, recorded here so the findings still get owners).
+AUDIT_TYPES = tuple("internal external accreditation partner".split())
+# The six places seed-bank work can go wrong in ways an auditor can
+# walk, sample, and photograph. Findings reuse the same vocabulary
+# for their area, so a storage finding raised under a documentation
+# audit still lands in the storage column of the heatmap: scope is
+# what the audit set out to examine, area is where the defect lives.
+AUDIT_SCOPE_AREAS = tuple("storage viability documentation distribution safety facilities".split())
+# An audit is planned, then conducted, then judged. There is no
+# direct planned-to-completed move: starting stamps the conducted
+# date, and findings, due dates, and ageing all anchor to it.
+# Cancellation is available from planned and in_progress alike --
+# an auditor falls ill, a partner withdraws access -- with the
+# reason kept on the record. Completed and cancelled are terminal;
+# a re-audit is a new audit, so outcomes stay comparable over time.
+AUDIT_STATUSES = tuple("planned in_progress completed cancelled".split())
+AUDIT_TRANSITIONS = transitions(
+    "planned>in_progress,cancelled in_progress>completed,cancelled " "completed> cancelled>"
+)
+# The judgement recorded at completion. Pass means the scope met
+# the bar; conditional means it met the bar subject to corrective
+# actions landing on schedule; fail means it did not. Which
+# unverified findings each outcome tolerates is stated below as
+# data, because that rule is the whole point of grading honestly.
+AUDIT_OUTCOMES = tuple("pass conditional fail".split())
+# Severity is consequence, not embarrassment. An observation is a
+# weakness worth naming before it bites; a minor finding is a
+# procedure not followed where the seed was not harmed; a major
+# finding is a procedure not followed where seed, data, or trust
+# was put at risk; a critical finding is harm done or imminent --
+# viability lost, identity doubted, material shipped that should
+# not have left. Auditors grade; owners do not re-grade their own.
+AUDIT_FINDING_SEVERITIES = tuple("observation minor major critical".split())
+# Worst-first ordering for every queue and report, stated once so
+# overdue lists, heatmaps, and briefings cannot disagree about
+# which finding a manager should read first.
+AUDIT_SEVERITY_RANK: dict[str, int] = {
+    "critical": 0,
+    "major": 1,
+    "minor": 2,
+    "observation": 3,
+}
+# A finding is raised open, worked in_progress, claimed fixed at
+# resolved, and closed only at verified, when someone other than
+# the owner has checked the corrective action actually landed.
+# Verified is terminal: if the same defect recurs, that is a new
+# finding, and the repeat-area report is where recurrence shows.
+# Reopening would erase the evidence that verification once passed.
+AUDIT_FINDING_STATUSES = tuple("open in_progress resolved verified".split())
+AUDIT_FINDING_TRANSITIONS = transitions(
+    "open>in_progress in_progress>resolved resolved>verified verified>"
+)
+# Everything not yet verified still owes the bank something: work,
+# a claim, or a check. Overdue, ageing, workload, and the outcome
+# gates all read this one definition of outstanding.
+AUDIT_UNVERIFIED_FINDING_STATUSES = tuple("open in_progress resolved".split())
+# Which unverified severities each outcome refuses to sit beside.
+# A pass beside an unverified major or critical finding is a
+# contradiction the register will not record; a conditional pass
+# tolerates majors on a dated corrective plan but never a
+# critical; a fail is always recordable, because refusing to write
+# down failure would be the worst finding of all. Observations
+# and minors block nothing -- they are the improvement backlog,
+# tracked to verification like everything else.
+AUDIT_BLOCKING_SEVERITIES: dict[str, tuple[str, ...]] = {
+    "pass": ("major", "critical"),
+    "conditional": ("critical",),
+    "fail": (),
+}
+# An unverified finding older than this (counted from the audit's
+# conducted date, when the defect was proved) is stale: either the
+# corrective action is harder than admitted and needs escalation,
+# or the finding has been quietly forgotten, which is worse.
+AUDIT_FINDING_STALE_DAYS = 60
+# Findings due inside this window are named in the due-soon queue
+# and dashboard while there is still time to finish, verify, or
+# honestly renegotiate the date with the auditor.
+AUDIT_DUE_WARNING_DAYS = 14
+# An area counts as repeating when findings land in it across at
+# least this many distinct audits. One bad audit is an incident;
+# the same area failing under different auditors is a system.
+AUDIT_REPEAT_AREA_MIN_AUDITS = 2
