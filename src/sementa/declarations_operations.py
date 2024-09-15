@@ -83,6 +83,19 @@ __all__ = [
     "GRANT_REPORT_STATUSES",
     "GRANT_STATUSES",
     "GRANT_TRANSITIONS",
+    "IMAGING_CV_FLAG_PERCENT",
+    "IMAGING_DAMAGE_CEILING_PERCENT",
+    "IMAGING_MEASURABLE_STATUSES",
+    "IMAGING_OPEN_STATUSES",
+    "IMAGING_PURPOSES",
+    "IMAGING_REQUIRED_TRAITS",
+    "IMAGING_SMALL_SAMPLE_SEEDS",
+    "IMAGING_STALE_DAYS",
+    "IMAGING_STATUSES",
+    "IMAGING_TRAITS",
+    "IMAGING_TRAIT_RANGES",
+    "IMAGING_TRAIT_UNITS",
+    "IMAGING_TRANSITIONS",
     "INTERCHANGE_DIRECTIONS",
     "INTERCHANGE_ISSUE_ORIGINS",
     "INTERCHANGE_ISSUE_SEVERITIES",
@@ -1029,3 +1042,123 @@ GLASSHOUSE_OVERDUE_GRACE_DAYS = 7
 # overrun. Quality grading deducts for it; confirmation itself is
 # still allowed up to the hard bench count.
 GLASSHOUSE_CROWDED_PERCENT = 90.0
+
+# Seed imaging and phenotyping: a session photographs one sample
+# drawn from one lot on one device, and measurements summarise what
+# the image analysis found, trait by trait. Imaging describes the
+# seed as it looks -- size, shape, colour, visible damage -- which
+# complements germination counts (whether seed lives) and health
+# tests (what rides on it). A session is evidence about a sample,
+# never a substitute for either of those.
+#
+# Purpose states the question the pictures were taken to answer.
+# Sizing sessions feed thousand-seed-weight sanity checks and
+# sowing-rate arithmetic; colour sessions watch for ageing or
+# harvest immaturity; damage sessions hunt cracked coats and insect
+# boreholes before distribution; purity sessions look for foreign
+# seed in the frame; identification sessions build the reference
+# images staff compare unknown packets against. The purpose is
+# fixed at planning because it decides which traits matter, and
+# relabelling afterwards would let a thin session borrow the
+# authority of a thorough one.
+IMAGING_PURPOSES = tuple("sizing colour damage purity identification".split())
+
+# Lifecycle: planned on paper, captured once the image set exists
+# and its checksum is recorded, analysed once at least one trait
+# summary is on file, then accepted as the lot's imaging evidence
+# or rejected with a reason. Acceptance is a judgement, not a
+# by-product of analysis: the required traits must be present and
+# visible damage must sit under the ceiling (or carry a waiver).
+# Rejection is only reachable after capture, because a plan that
+# never happened is abandoned paperwork, not a verdict on seed.
+IMAGING_STATUSES = tuple("planned captured analysed accepted rejected".split())
+IMAGING_TRANSITIONS = transitions(
+    "planned>captured captured>analysed,rejected analysed>accepted,rejected " "accepted> rejected>"
+)
+
+# Sessions still owing work: a plan awaiting its photograph, a
+# capture awaiting trait summaries, an analysis awaiting the
+# accept/reject judgement. Ageing and portfolio quality read this
+# one definition instead of restating the three statuses.
+IMAGING_OPEN_STATUSES = tuple("planned captured analysed".split())
+
+# Trait summaries may be recorded (or re-recorded, replacing the
+# earlier summary for that trait) only while the session is
+# captured or analysed. Once accepted, the numbers are the
+# evidence other decisions cite and stop moving; a better analysis
+# is a new session, so the old verdict stays auditable.
+IMAGING_MEASURABLE_STATUSES = tuple("captured analysed".split())
+
+# The measured traits, in bench order: two linear dimensions, the
+# projected area the camera actually sees, a roundness index
+# (1.0 is a circle), a colour score against the session's
+# reference card, and the share of imaged seed showing visible
+# damage. One summary row per trait per session; the sample count
+# on each row says how many seeds that trait was read from, which
+# may be fewer than were photographed when segmentation fails.
+IMAGING_TRAITS = tuple("length_mm width_mm area_mm2 roundness colour_score damage_percent".split())
+
+# Acceptance demands these three at minimum: length and width
+# together describe size (either alone flatters elongated or
+# squat seed), and damage is the trait with distribution
+# consequences. Area, roundness, and colour enrich a session but
+# cannot substitute for a missing required trait.
+IMAGING_REQUIRED_TRAITS = tuple("length_mm width_mm damage_percent".split())
+
+# Plausible ranges per trait, enforced on mean, minimum, and
+# maximum alike. The bounds are deliberately wide -- a 100 mm seed
+# is a coconut-class outlier, not a data-entry slip the range
+# should bless -- but they catch unit errors, which are the real
+# enemy: centimetres typed as millimetres, fractions typed as
+# percents, pixel counts typed as square millimetres. Roundness
+# and the two scores are dimensionless by construction.
+IMAGING_TRAIT_RANGES: dict[str, tuple[float, float]] = {
+    "length_mm": (0.0, 100.0),
+    "width_mm": (0.0, 100.0),
+    "area_mm2": (0.0, 10000.0),
+    "roundness": (0.0, 1.0),
+    "colour_score": (0.0, 100.0),
+    "damage_percent": (0.0, 100.0),
+}
+
+# Unit labels for reports and method notes, so a mean never
+# travels without the scale it was measured on.
+IMAGING_TRAIT_UNITS: dict[str, str] = {
+    "length_mm": "mm",
+    "width_mm": "mm",
+    "area_mm2": "mm2",
+    "roundness": "index 0..1",
+    "colour_score": "score 0..100",
+    "damage_percent": "percent of imaged seed",
+}
+
+# Mean visible damage above this share blocks acceptance unless a
+# waiver reason is recorded on the session. Ten percent is where
+# cracked and bored seed stops being background noise in a sample
+# and starts predicting cleaning losses and distribution
+# complaints; the waiver exists for accessions whose damage is
+# understood (a known bruchid year, a hard-threshed landrace) and
+# accepted with eyes open, never as a quiet override.
+IMAGING_DAMAGE_CEILING_PERCENT = 10.0
+
+# Coefficient of variation (stddev as a percent of the mean) above
+# this flags a trait as non-uniform. A quarter of the mean is
+# wide enough that honest biological spread in a landrace passes,
+# and narrow enough that a mixed packet -- two size classes in
+# one frame -- stands out. The flag is advisory: it asks for a
+# look, it does not refuse acceptance on its own.
+IMAGING_CV_FLAG_PERCENT = 25.0
+
+# A planned or captured session older than this is stale. Plans
+# age because the lot keeps changing under them (seed leaves,
+# moisture shifts, the sample in the tray is no longer the lot);
+# captures age because unanalysed images lose their operator,
+# their calibration context, and eventually their file path.
+IMAGING_STALE_DAYS = 30
+
+# Advisory floor for a sample worth generalising from. Sessions
+# below it still record and may still be accepted -- a rare
+# accession may only spare thirty seeds for the camera -- but
+# quality grading names the thin sample so nobody quotes its
+# means with hundred-seed confidence.
+IMAGING_SMALL_SAMPLE_SEEDS = 50

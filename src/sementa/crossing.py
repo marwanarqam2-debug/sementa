@@ -122,13 +122,8 @@ list_blocks = make_lister(
     "crossing_blocks",
     CrossingBlock,
     "season, code",
-    {
-        "status": declarations.CROSSING_STATUSES,
-        "season": None,
-        "accession_id": None,
-        "isolation_method": declarations.CROSSING_ISOLATION_METHODS,
-        "regeneration_cycle_id": None,
-    },
+    "status@CROSSING_STATUSES season accession_id "
+    "isolation_method@CROSSING_ISOLATION_METHODS regeneration_cycle_id",
 )
 get_parent = make_getter("crossing_parents", "crossing parent", CrossingParent)
 _BLOCK = ("crossing_blocks", "crossing block", "block_id")

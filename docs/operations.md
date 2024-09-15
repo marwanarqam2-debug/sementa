@@ -1327,3 +1327,59 @@ date. `glasshouse dashboard`, `glasshouse contention`, and
 `glasshouse faq`, and `glasshouse methods` serve the judgement
 layer: readings, room grades with published deductions, and the
 definitions behind every threshold.
+
+## Imaging
+
+`imaging plan --code CODE --lot-id ID --device-name NAME
+--operator NAME --session-date DATE --seeds-imaged N` plans a
+photographic sitting over a sample from one lot (`--purpose` is
+`sizing`, `colour`, `damage`, `purity`, or `identification`, and
+`--notes` carries what the pictures should be read against). The
+sample cannot exceed the lot, the date cannot sit in the future,
+and a device name resolving to retired equipment refuses, though
+an unregistered bench camera passes. `imaging capture ID
+--image-checksum HEX` records the sha256 of the image set, which
+stays outside the database; the digest is what later analysis
+proves it read. `imaging measure ID --trait TRAIT
+--sample-count N --mean-value X --min-value X --max-value X
+--stddev X` records one trait summary (`length_mm`, `width_mm`,
+`area_mm2`, `roundness`, `colour_score`, or `damage_percent`),
+replacing the earlier summary for that trait while the session is
+captured or analysed; sample counts are per trait, because
+segmentation attrition is real and should stay visible.
+`imaging analyse ID` requires at least one measurement, and
+`imaging accept ID` requires length, width, and damage together
+with mean damage at or under ten percent, unless
+`--waiver-reason TEXT` records why higher damage is understood;
+the waiver is kept in the session notes beside the figure it
+excuses. `imaging reject ID --reason TEXT` closes a captured or
+analysed session whose pictures cannot be trusted -- rejection is
+for blurred frames and wrong packets, never for unwelcome
+findings. Accepted numbers freeze; better analysis is a new
+session. `imaging session-list`, `imaging session-show ID`,
+`imaging measurements ID`, and `imaging summary ID` read sessions
+back with their traits, missing required traits, uniformity
+flags (coefficient of variation past 25% of the mean), and gate
+standing.
+
+`imaging coverage` states live lots by standing -- accepted
+evidence, awaiting a verdict, never imaged -- since pictures
+without a judgement are work in progress, not coverage.
+`imaging trait-means` reads accepted trait evidence per accession,
+weighted by seeds measured. `imaging damage-queue` lists open
+sessions over the damage ceiling worst first, `imaging uniformity`
+lists flagged traits, and `imaging stale` lists planned or
+captured sessions older than thirty days; all three exit 1 while
+they stand, as does `imaging dashboard`. `imaging
+device-throughput` and `imaging operator-throughput` read
+sittings, seed photographed, and verdicts per device and
+operator, `imaging purpose-mix` shows what the camera is actually
+for, and `imaging lot ID` reads one lot's whole imaging history.
+`imaging briefing`, `imaging quality ID`, and `imaging
+portfolio-quality` grade open sessions worst first, every
+deduction naming its remedy. `imaging preview-plan --lot-id ID
+--seeds-imaged N` and `imaging preview-accept ID` rehearse the
+two consequential moves without writing, sharing their blockers
+with the operations themselves. `imaging checklist PHASE`,
+`imaging glossary`, `imaging faq`, and `imaging methods` serve
+the bench discipline and thresholds behind the numbers.

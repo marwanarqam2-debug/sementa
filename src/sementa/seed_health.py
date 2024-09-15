@@ -142,11 +142,7 @@ list_health_tests = make_lister(
     "health_tests",
     HealthTest,
     "test_date DESC, id DESC",
-    {
-        "lot_id": None,
-        "method": declarations.HEALTH_TEST_METHODS,
-        "result": declarations.HEALTH_RESULTS,
-    },
+    "lot_id method@HEALTH_TEST_METHODS result@HEALTH_RESULTS",
 )
 
 

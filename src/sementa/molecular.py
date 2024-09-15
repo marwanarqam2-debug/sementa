@@ -133,11 +133,7 @@ list_panels = make_lister(
     "marker_panels",
     MarkerPanel,
     "code",
-    {
-        "status": declarations.MOLECULAR_PANEL_STATUSES,
-        "marker_type": declarations.MOLECULAR_MARKER_TYPES,
-        "family": None,
-    },
+    "status@MOLECULAR_PANEL_STATUSES marker_type@MOLECULAR_MARKER_TYPES family",
 )
 get_sample = make_getter("genotype_samples", "genotype sample", GenotypeSample)
 get_sample_by_code = make_code_getter("genotype_samples", "genotype sample", GenotypeSample)
@@ -145,12 +141,7 @@ list_samples = make_lister(
     "genotype_samples",
     GenotypeSample,
     "collected_date DESC, code",
-    {
-        "status": declarations.MOLECULAR_SAMPLE_STATUSES,
-        "panel_id": None,
-        "accession_id": None,
-        "tissue": declarations.MOLECULAR_TISSUES,
-    },
+    "status@MOLECULAR_SAMPLE_STATUSES panel_id accession_id tissue@MOLECULAR_TISSUES",
 )
 list_calls = make_child_lister(
     "allele_calls", AlleleCall, "genotype_samples", "genotype sample", "sample_id", "locus, id"

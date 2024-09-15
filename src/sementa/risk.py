@@ -117,11 +117,7 @@ list_risks = make_lister(
     "risks",
     Risk,
     "likelihood * impact DESC, code",
-    {
-        "status": declarations.RISK_STATUSES,
-        "category": declarations.RISK_CATEGORIES,
-        "scope_kind": declarations.RISK_SCOPES,
-    },
+    "status@RISK_STATUSES category@RISK_CATEGORIES scope_kind@RISK_SCOPES",
 )
 
 
@@ -198,7 +194,7 @@ list_actions = make_lister(
     "risk_actions",
     RiskAction,
     "due_date IS NULL, due_date, id",
-    {"risk_id": None, "status": declarations.RISK_ACTION_STATUSES},
+    "risk_id status@RISK_ACTION_STATUSES",
 )
 
 

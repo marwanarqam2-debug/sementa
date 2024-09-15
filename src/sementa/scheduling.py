@@ -105,12 +105,7 @@ list_tasks = make_lister(
     "work_tasks",
     WorkTask,
     "due_date, priority, code, id",
-    {
-        "status": declarations.TASK_STATUSES,
-        "kind": declarations.TASK_KINDS,
-        "priority": declarations.TASK_PRIORITIES,
-        "assignee": None,
-    },
+    "status@TASK_STATUSES kind@TASK_KINDS priority@TASK_PRIORITIES assignee",
 )
 
 

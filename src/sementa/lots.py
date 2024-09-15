@@ -147,7 +147,7 @@ list_lots = make_lister(
     "seed_lots",
     SeedLot,
     "code, id",
-    {"accession_id": None, "chamber_id": None, "status": declarations.LOT_STATUSES},
+    "accession_id chamber_id status@LOT_STATUSES",
 )
 
 

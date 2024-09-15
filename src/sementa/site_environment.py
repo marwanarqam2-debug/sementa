@@ -17,7 +17,7 @@ letting it vanish from the denominator.
 import datetime
 import math
 
-from sementa import declarations, validation
+from sementa import validation
 from sementa.accessions import get_accession
 from sementa.errors import ConflictError, NotFoundError, ValidationError
 from sementa.mission_sites import get_site
@@ -70,7 +70,7 @@ list_profiles = make_lister(
     "site_profiles",
     SiteProfile,
     "id",
-    {"soil_type": declarations.SOIL_TYPES, "land_use": declarations.LAND_USES},
+    "soil_type@SOIL_TYPES land_use@LAND_USES",
 )
 
 

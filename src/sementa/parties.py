@@ -143,9 +143,7 @@ get_donor = functools.partial(get_party, spec=DONOR_SPEC, record_type=Donor)
 get_donor_by_code = functools.partial(get_party_by_code, spec=DONOR_SPEC, record_type=Donor)
 
 
-list_donors = make_lister(
-    "donors", Donor, "code, id", {"agreement_status": declarations.AGREEMENT_STATUSES}
-)
+list_donors = make_lister("donors", Donor, "code, id", "agreement_status@AGREEMENT_STATUSES")
 
 
 set_agreement_status = functools.partial(set_party_status, spec=DONOR_SPEC, record_type=Donor)
@@ -210,9 +208,7 @@ def require_active_recipient(store: Store, recipient_id: int) -> Recipient:
     return recipient
 
 
-list_recipients = make_lister(
-    "recipients", Recipient, "code, id", {"status": declarations.RECIPIENT_STATUSES}
-)
+list_recipients = make_lister("recipients", Recipient, "code, id", "status@RECIPIENT_STATUSES")
 
 
 set_recipient_status = functools.partial(

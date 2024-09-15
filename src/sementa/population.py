@@ -80,11 +80,7 @@ list_populations = make_lister(
     "monitored_populations",
     MonitoredPopulation,
     "code",
-    {
-        "accession_id": None,
-        "status": declarations.POPULATION_STATUSES,
-        "country": "country",
-    },
+    "accession_id status@POPULATION_STATUSES country:country",
 )
 get_census = make_getter("population_censuses", "population census", PopulationCensus)
 list_censuses = make_child_lister(

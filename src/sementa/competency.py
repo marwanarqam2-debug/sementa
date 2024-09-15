@@ -57,11 +57,7 @@ list_competencies = make_lister(
     "operator_competencies",
     OperatorCompetency,
     "operator_id, competency",
-    {
-        "operator_id": None,
-        "competency": declarations.COMPETENCIES,
-        "status": declarations.COMPETENCY_STATUSES,
-    },
+    "operator_id competency@COMPETENCIES status@COMPETENCY_STATUSES",
 )
 
 

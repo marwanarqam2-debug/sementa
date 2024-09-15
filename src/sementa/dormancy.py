@@ -120,7 +120,7 @@ list_dormancy_treatments = make_lister(
     "dormancy_treatments",
     DormancyTreatment,
     "treatment_date DESC, id DESC",
-    {"lot_id": None, "method": declarations.DORMANCY_METHODS},
+    "lot_id method@DORMANCY_METHODS",
 )
 
 

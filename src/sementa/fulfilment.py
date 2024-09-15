@@ -154,12 +154,7 @@ list_backorders = make_lister(
     "backorders",
     Backorder,
     "requested_date, code, id",
-    {
-        "status": declarations.FULFILMENT_BACKORDER_STATUSES,
-        "priority": declarations.FULFILMENT_PRIORITIES,
-        "request_id": None,
-        "accession_id": None,
-    },
+    "status@FULFILMENT_BACKORDER_STATUSES priority@FULFILMENT_PRIORITIES request_id accession_id",
 )
 get_reservation = make_getter("stock_reservations", "stock reservation", StockReservation)
 get_reservation_by_code = make_code_getter(
@@ -169,7 +164,7 @@ list_reservations = make_lister(
     "stock_reservations",
     StockReservation,
     "expires_date, code, id",
-    {"status": declarations.FULFILMENT_RESERVATION_STATUSES, "lot_id": None, "request_id": None},
+    "status@FULFILMENT_RESERVATION_STATUSES lot_id request_id",
 )
 
 

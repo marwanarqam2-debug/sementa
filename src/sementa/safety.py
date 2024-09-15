@@ -66,7 +66,7 @@ get_site = make_getter("partner_sites", "partner site", PartnerSite)
 
 
 list_sites = make_lister(
-    "partner_sites", PartnerSite, "code, id", {"agreement_status": declarations.AGREEMENT_STATUSES}
+    "partner_sites", PartnerSite, "code, id", "agreement_status@AGREEMENT_STATUSES"
 )
 
 
@@ -159,7 +159,7 @@ list_deposits = make_lister(
     "safety_deposits",
     SafetyDeposit,
     "code, id",
-    {"status": declarations.DEPOSIT_STATUSES, "accession_id": None, "site_id": None},
+    "status@DEPOSIT_STATUSES accession_id site_id",
 )
 
 

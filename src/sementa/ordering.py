@@ -59,7 +59,7 @@ list_shipments = make_lister(
     "shipments",
     Shipment,
     "dispatched_date, code, id",
-    {"status": declarations.SHIPMENT_STATUSES, "request_id": None},
+    "status@SHIPMENT_STATUSES request_id",
 )
 
 

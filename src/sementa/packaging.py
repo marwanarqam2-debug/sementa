@@ -117,12 +117,7 @@ list_packets = make_lister(
     "seed_packets",
     SeedPacket,
     "sealed_date, code, id",
-    {
-        "status": declarations.PACKAGING_PACKET_STATUSES,
-        "container_type": declarations.PACKAGING_CONTAINER_TYPES,
-        "lot_id": None,
-        "chamber_id": None,
-    },
+    "status@PACKAGING_PACKET_STATUSES container_type@PACKAGING_CONTAINER_TYPES lot_id chamber_id",
 )
 get_inspection = make_getter("packet_inspections", "packet inspection", PacketInspection)
 list_packet_inspections = make_child_lister(

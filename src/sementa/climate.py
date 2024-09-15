@@ -118,7 +118,7 @@ list_protocols = make_lister(
     "screening_protocols",
     ScreeningProtocol,
     "stress_type, code",
-    {"stress_type": declarations.STRESS_TYPES, "status": declarations.SCREENING_PROTOCOL_STATUSES},
+    "stress_type@STRESS_TYPES status@SCREENING_PROTOCOL_STATUSES",
 )
 get_run = make_getter("screening_runs", "screening run", ScreeningRun)
 get_run_by_code = make_code_getter("screening_runs", "screening run", ScreeningRun)
@@ -126,7 +126,7 @@ list_runs = make_lister(
     "screening_runs",
     ScreeningRun,
     "planned_date, code, id",
-    {"accession_id": None, "protocol_id": None, "status": declarations.SCREENING_RUN_STATUSES},
+    "accession_id protocol_id status@SCREENING_RUN_STATUSES",
 )
 get_score = make_getter("screening_scores", "screening score", ScreeningScore)
 list_scores = make_child_lister(

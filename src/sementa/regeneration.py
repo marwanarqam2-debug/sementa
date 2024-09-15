@@ -137,7 +137,7 @@ list_cycles = make_lister(
     "regeneration_cycles",
     RegenerationCycle,
     "code, id",
-    {"status": declarations.REGENERATION_STATUSES, "accession_id": None},
+    "status@REGENERATION_STATUSES accession_id",
 )
 
 

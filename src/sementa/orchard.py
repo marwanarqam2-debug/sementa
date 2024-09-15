@@ -95,11 +95,7 @@ list_blocks = make_lister(
     "orchard_blocks",
     OrchardBlock,
     "code",
-    {
-        "status": declarations.ORCHARD_BLOCK_STATUSES,
-        "purpose": declarations.ORCHARD_PURPOSES,
-        "site": None,
-    },
+    "status@ORCHARD_BLOCK_STATUSES purpose@ORCHARD_PURPOSES site",
 )
 get_tree = make_getter("orchard_trees", "orchard tree", OrchardTree)
 get_harvest = make_getter("orchard_harvests", "orchard harvest", OrchardHarvest)

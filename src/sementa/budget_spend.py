@@ -11,7 +11,7 @@ segregated from whoever recorded the spend.
 
 import datetime
 
-from sementa import budget, declarations, validation
+from sementa import budget, validation
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
 from sementa.store import Store, make_getter, make_lister, transactional
@@ -52,14 +52,14 @@ list_expenditures = make_lister(
     "expenditures",
     Expenditure,
     "spent_date, code",
-    {"line_id": None, "status": declarations.EXPENDITURE_STATUSES},
+    "line_id status@EXPENDITURE_STATUSES",
 )
 get_commitment = make_getter("commitments", "commitment", Commitment)
 list_commitments = make_lister(
     "commitments",
     Commitment,
     "committed_date, code",
-    {"line_id": None, "status": declarations.COMMITMENT_STATUSES},
+    "line_id status@COMMITMENT_STATUSES",
 )
 
 

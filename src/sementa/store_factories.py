@@ -13,6 +13,7 @@ import functools
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, NoReturn, ParamSpec, TypeVar, cast, overload
 
+from sementa import declarations
 from sementa.records import RecordT
 from sementa.validation import optional_choice, optional_country
 
@@ -20,11 +21,34 @@ if TYPE_CHECKING:
     from sementa.store import Store
 
 
+def _filter_choices(
+    spec: str | dict[str, tuple[str, ...] | str | None],
+) -> dict[str, tuple[str, ...] | str | None]:
+    """Filter choices from a spec string or the older dict form.
+
+    Spec rows are ``name`` (free filter), ``name@VOCABULARY``
+    (choice filter resolved eagerly from declarations, so a typo
+    fails at import), and ``name:country`` / ``name:int`` for the
+    typed free filters. Order is filter order, preserved exactly.
+    """
+    if isinstance(spec, dict):
+        return spec
+    choices: dict[str, tuple[str, ...] | str | None] = {}
+    for row in spec.split():
+        name, _, kind = row.partition(":")
+        if "@" in name:
+            name, _, vocabulary = name.partition("@")
+            choices[name] = getattr(declarations, vocabulary)
+        else:
+            choices[name] = kind or None
+    return choices
+
+
 def make_lister(
     table: str,
     record_type: type[RecordT],
     order_by: str,
-    filter_choices: dict[str, tuple[str, ...] | str | None],
+    filter_spec: str | dict[str, tuple[str, ...] | str | None],
 ) -> Callable[..., list[RecordT]]:
     """Build a domain module's list function from its filter spec.
 
@@ -36,6 +60,7 @@ def make_lister(
     limit/offset by name only, so a positional value can never be
     mistaken for pagination.
     """
+    filter_choices = _filter_choices(filter_spec)
     names = list(filter_choices)
 
     def list_records(

@@ -109,23 +109,15 @@ list_nodes = make_lister(
     "federation_nodes",
     FederationNode,
     "code",
-    {
-        "status": declarations.FEDERATION_NODE_STATUSES,
-        "country": "country",
-        "trust_level": declarations.FEDERATION_TRUST_LEVELS,
-        "scope": declarations.FEDERATION_SCOPES,
-    },
+    "status@FEDERATION_NODE_STATUSES country:country "
+    "trust_level@FEDERATION_TRUST_LEVELS scope@FEDERATION_SCOPES",
 )
 get_package = make_getter("sync_packages", "sync package", SyncPackage)
 list_packages = make_lister(
     "sync_packages",
     SyncPackage,
     "prepared_date DESC, code",
-    {
-        "node_id": None,
-        "direction": declarations.SYNC_DIRECTIONS,
-        "status": declarations.SYNC_PACKAGE_STATUSES,
-    },
+    "node_id direction@SYNC_DIRECTIONS status@SYNC_PACKAGE_STATUSES",
 )
 list_package_counts = make_child_lister(
     "sync_package_counts", SyncPackageCount, "sync_packages", "sync package", "package_id", "entity"
@@ -135,11 +127,7 @@ list_conflicts = make_lister(
     "sync_conflicts",
     SyncConflict,
     "detected_date, id",
-    {
-        "package_id": None,
-        "state": declarations.SYNC_CONFLICT_STATES,
-        "entity": declarations.SYNC_ENTITY_KINDS,
-    },
+    "package_id state@SYNC_CONFLICT_STATES entity@SYNC_ENTITY_KINDS",
 )
 list_heartbeats = make_child_lister(
     "node_heartbeats",

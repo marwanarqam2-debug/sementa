@@ -107,11 +107,7 @@ list_editions = make_lister(
     "catalogue_editions",
     CatalogueEdition,
     "code",
-    {
-        "status": declarations.CATALOGUE_EDITION_STATUSES,
-        "audience": declarations.CATALOGUE_AUDIENCES,
-        "licence": declarations.CATALOGUE_LICENCES,
-    },
+    "status@CATALOGUE_EDITION_STATUSES audience@CATALOGUE_AUDIENCES licence@CATALOGUE_LICENCES",
 )
 get_entry = make_getter("catalogue_entries", "catalogue entry", CatalogueEntry)
 _EDITION = ("catalogue_editions", "catalogue edition", "edition_id")

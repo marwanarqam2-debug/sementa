@@ -109,12 +109,7 @@ list_batches = make_lister(
     "treatment_batches",
     TreatmentBatch,
     "planned_date, code, id",
-    {
-        "status": declarations.SEED_TREATMENT_STATUSES,
-        "treatment_type": declarations.SEED_TREATMENT_TYPES,
-        "lot_id": None,
-        "operator": None,
-    },
+    "status@SEED_TREATMENT_STATUSES treatment_type@SEED_TREATMENT_TYPES lot_id operator",
 )
 get_observation = make_getter(
     "treatment_observations", "treatment observation", TreatmentObservation

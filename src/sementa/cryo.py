@@ -60,17 +60,13 @@ list_units = make_lister(
     "cryo_units",
     CryoUnit,
     "code",
-    {
-        "accession_id": None,
-        "material_type": declarations.CRYO_MATERIAL_TYPES,
-        "status": declarations.CRYO_UNIT_STATUSES,
-    },
+    "accession_id material_type@CRYO_MATERIAL_TYPES status@CRYO_UNIT_STATUSES",
 )
 list_events = make_lister(
     "cryo_events",
     CryoEvent,
     "event_date, id",
-    {"unit_id": None, "kind": declarations.CRYO_EVENT_KINDS},
+    "unit_id kind@CRYO_EVENT_KINDS",
 )
 
 

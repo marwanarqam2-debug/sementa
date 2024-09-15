@@ -105,10 +105,7 @@ list_compartments = make_lister(
     "glasshouse_compartments",
     GlasshouseCompartment,
     "code, id",
-    {
-        "status": declarations.GLASSHOUSE_COMPARTMENT_STATUSES,
-        "climate_zone": declarations.GLASSHOUSE_CLIMATE_ZONES,
-    },
+    "status@GLASSHOUSE_COMPARTMENT_STATUSES climate_zone@GLASSHOUSE_CLIMATE_ZONES",
 )
 get_booking = make_getter("bench_bookings", "bench booking", BenchBooking)
 get_booking_by_code = make_code_getter("bench_bookings", "bench booking", BenchBooking)
@@ -116,12 +113,8 @@ list_bookings = make_lister(
     "bench_bookings",
     BenchBooking,
     "start_date, code, id",
-    {
-        "status": declarations.GLASSHOUSE_BOOKING_STATUSES,
-        "purpose": declarations.GLASSHOUSE_BOOKING_PURPOSES,
-        "compartment_id": None,
-        "accession_id": None,
-    },
+    "status@GLASSHOUSE_BOOKING_STATUSES purpose@GLASSHOUSE_BOOKING_PURPOSES "
+    "compartment_id accession_id",
 )
 
 

@@ -11,7 +11,7 @@ international shipment in the distribution rules.
 
 import datetime
 
-from sementa import declarations, validation
+from sementa import validation
 from sementa.accessions import get_accession, require_live_accession
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.lots import discard_lot, get_lot
@@ -109,7 +109,7 @@ list_cases = make_lister(
     "quarantine_cases",
     QuarantineCase,
     "opened_date, code, id",
-    {"status": declarations.QUARANTINE_STATUSES, "accession_id": None},
+    "status@QUARANTINE_STATUSES accession_id",
 )
 
 

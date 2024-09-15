@@ -90,7 +90,7 @@ list_operators = make_lister(
     "operators",
     Operator,
     "code, id",
-    {"role": declarations.OPERATOR_ROLES, "status": declarations.OPERATOR_STATUSES},
+    "role@OPERATOR_ROLES status@OPERATOR_STATUSES",
 )
 
 

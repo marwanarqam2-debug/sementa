@@ -37,7 +37,7 @@ list_feedback = make_lister(
     "distribution_feedback",
     DistributionFeedback,
     "reported_date, id",
-    {"request_id": None, "stage": declarations.FEEDBACK_STAGES},
+    "request_id stage@FEEDBACK_STAGES",
 )
 
 

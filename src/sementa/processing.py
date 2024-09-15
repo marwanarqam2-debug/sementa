@@ -144,12 +144,7 @@ list_batches = make_lister(
     "processing_batches",
     ProcessingBatch,
     "planned_date, code, id",
-    {
-        "status": declarations.PROCESSING_STATUSES,
-        "step": declarations.PROCESSING_STEPS,
-        "accession_id": "int",
-        "operator": None,
-    },
+    "status@PROCESSING_STATUSES step@PROCESSING_STEPS accession_id:int operator",
 )
 
 

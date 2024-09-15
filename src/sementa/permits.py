@@ -91,7 +91,7 @@ list_permits = make_lister(
     "permits",
     Permit,
     "expiry_date, code, id",
-    {"permit_type": declarations.PERMIT_TYPES, "status": declarations.PERMIT_STATUSES},
+    "permit_type@PERMIT_TYPES status@PERMIT_STATUSES",
 )
 
 

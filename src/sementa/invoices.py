@@ -85,7 +85,7 @@ list_invoices = make_lister(
     "invoices",
     Invoice,
     "due_date, code, id",
-    {"status": declarations.INVOICE_STATUSES, "request_id": None},
+    "status@INVOICE_STATUSES request_id",
 )
 
 

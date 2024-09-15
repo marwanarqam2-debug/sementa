@@ -138,11 +138,7 @@ list_agreements = make_lister(
     "partner_agreements",
     PartnerAgreement,
     "code, id",
-    {
-        "status": declarations.PARTNER_AGREEMENT_STATUSES,
-        "party_kind": declarations.AGREEMENT_PARTY_KINDS,
-        "kind": declarations.AGREEMENT_KINDS,
-    },
+    "status@PARTNER_AGREEMENT_STATUSES party_kind@AGREEMENT_PARTY_KINDS kind@AGREEMENT_KINDS",
 )
 
 
