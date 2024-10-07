@@ -4,8 +4,8 @@ import pytest
 
 from sementa import safety
 from sementa import safety_verification as verify
-from sementa import safety_verification_cases as cases
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
+from sementa.safety_verification_cases import record_observation
 from sementa.store import Store
 from test_safety_verification import add_deposit, only_item, open_round, plan_single, site_id
 
@@ -44,12 +44,12 @@ def test_deposit_returned_mid_round_can_be_removed_with_reason(
         verify.remove_item(store, items[kept].id, reason="awkward packet")
     safety.return_deposit(store, returned, new_lot_code="LOT-HOME")
     with pytest.raises(RuleRefusedError, match="no longer on the partner shelf"):
-        cases.record_observation(store, items[returned].id, condition="intact", observed_seeds=1000)
+        record_observation(store, items[returned].id, condition="intact", observed_seeds=1000)
     with pytest.raises(ValidationError):
         verify.remove_item(store, items[returned].id)
     shrunk = verify.remove_item(store, items[returned].id, reason="deposit returned home mid-round")
     assert shrunk.sample_size == 1
-    cases.record_observation(store, items[kept].id, condition="intact", observed_seeds=1000)
+    record_observation(store, items[kept].id, condition="intact", observed_seeds=1000)
     assert verify.complete_round(store, round_id).status == "completed"
 
 
@@ -62,7 +62,7 @@ def test_add_item_guards_and_remove_observed(
     with pytest.raises(RuleRefusedError, match="only while planned"):
         verify.add_item(store, round_id, safety_deposit_id=spare)
     item = only_item(store, round_id)
-    cases.record_observation(store, item.id, condition="intact", observed_seeds=1000)
+    record_observation(store, item.id, condition="intact", observed_seeds=1000)
     with pytest.raises(RuleRefusedError, match="evidence"):
         verify.remove_item(store, item.id)
     verify.complete_round(store, round_id)
