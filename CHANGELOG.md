@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.52.0] - 2023-12-23
+
+### Added
+
+- Quality audits and corrective actions: outcome gates by unverified severity, owned findings, independent verification (migration 45).
+
+### Changed
+
+- report and CLI test suites split across inventory, population, fulfilment, safety verification, climate, treatment, interchange, and federation.
+
 ## [0.51.0] - 2023-12-23
 
 ### Added
