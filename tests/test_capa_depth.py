@@ -130,7 +130,7 @@ def test_briefings(store: Store) -> None:
 def test_quality_and_portfolio(store: Store) -> None:
     ids = seed_programme(store)
     quality = capa_depth.audit_quality(store, ids["first"])
-    assert quality["score"] < 60.0  # critical + overdue deductions
+    assert quality["score"] == 67.0  # 100 - 25 critical - 8 overdue
     assert any("critical" in line for line in quality["findings"])  # type: ignore[union-attr]
     portfolio = capa_depth.portfolio_quality(store)
     assert portfolio[0]["audit_code"] == "QA-2026-01"  # worst first

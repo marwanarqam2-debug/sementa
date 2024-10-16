@@ -238,7 +238,7 @@ def test_listing_filters_and_helpers(store: Store) -> None:
     second = make_started(store, code="QA-2026-02", audit_type="external", scope_area="viability")
     make_finding(store, first, code="FND-A", severity="minor", owner="S. Okafor")
     make_finding(store, first, code="FND-B", severity="critical", owner="J. Lind")
-    make_finding(store, second, code="FND-C", severity="major", area="viability")
+    make_finding(store, second, code="FND-C", severity="major", area="viability", owner="M. Haddad")
     assert [a.code for a in capa.list_audits(store, audit_type="external")] == ["QA-2026-02"]
     assert len(capa.list_findings(store, owner="S. Okafor")) == 1
     assert len(capa.audit_findings(store, first)) == 2
