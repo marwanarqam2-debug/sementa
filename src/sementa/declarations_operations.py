@@ -56,7 +56,15 @@ __all__ = [
     "CRYO_UNIT_STATUSES",
     "DETERMINATION_CONFIDENCES",
     "DETERMINATION_STALE_YEARS",
+    "DRYING_ACTIVE_STATUSES",
+    "DRYING_EQUILIBRATION_TOLERANCE",
+    "DRYING_METHODS",
+    "DRYING_MIN_READINGS",
+    "DRYING_READING_STALE_DAYS",
+    "DRYING_STALE_DAYS",
+    "DRYING_STATUSES",
     "DRYING_TARGET_MOISTURE",
+    "DRYING_TRANSITIONS",
     "EQUIPMENT_KINDS",
     "EQUIPMENT_STATUSES",
     "EXPENDITURE_STALE_DAYS",
@@ -1276,3 +1284,33 @@ AUDIT_DUE_WARNING_DAYS = 14
 # least this many distinct audits. One bad audit is an incident;
 # the same area failing under different auditors is a system.
 AUDIT_REPEAT_AREA_MIN_AUDITS = 2
+
+# Moisture equilibration batches: seed brought down to storage
+# moisture and proved stable before sealing. Processing records a
+# drying step with before/after moisture; this domain records the
+# session itself -- method, target, and the dated readings that
+# show the seed stopped giving up water. A single low reading is
+# a sample; two readings that agree at or under target are proof.
+DRYING_METHODS = tuple("drying_room silica_gel oven freeze_dry ambient_shade".split())
+# Drying until proved stable, equilibrated until released to
+# storage, then released for good. An equilibrated batch whose
+# next reading climbs back over target returns to drying: the
+# register follows the seed, not the earlier optimism. Failed
+# (mould, heating, spilled) and cancelled close without release.
+DRYING_STATUSES = tuple("drying equilibrated released failed cancelled".split())
+DRYING_TRANSITIONS = transitions(
+    "drying>equilibrated,failed,cancelled "
+    "equilibrated>drying,released,failed,cancelled "
+    "released> failed> cancelled>"
+)
+DRYING_ACTIVE_STATUSES = tuple("drying equilibrated".split())
+# Equilibration proof: at least this many readings, the last two
+# within the tolerance of each other and the latest at or under
+# the batch target. Tolerance is in moisture percentage points.
+DRYING_MIN_READINGS = 2
+DRYING_EQUILIBRATION_TOLERANCE = 0.3
+# A batch still drying after this many days, or with no reading
+# inside the reading window, is stalled: silica exhausted, room
+# full, or label lost -- each needs a visit, not patience.
+DRYING_STALE_DAYS = 21
+DRYING_READING_STALE_DAYS = 7
