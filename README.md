@@ -241,6 +241,10 @@ sementa --db collection.db --actor CUR-1 operator summary
   checksum-pinned image sets, per-trait summaries with honest
   sample counts, a damage ceiling with recorded waivers, and
   accepted-only trait evidence per accession.
+- Quality audits (CAPA): planned examinations with outcomes
+  gated by unverified findings, corrective actions owned and
+  dated per finding, and verification by someone other than
+  the owner before anything closes.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

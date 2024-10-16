@@ -1383,3 +1383,67 @@ two consequential moves without writing, sharing their blockers
 with the operations themselves. `imaging checklist PHASE`,
 `imaging glossary`, `imaging faq`, and `imaging methods` serve
 the bench discipline and thresholds behind the numbers.
+
+## Quality audits and
+     corrective actions" section, after Fulfilment. The CLI group
+     is "capa": top-level "audit" is the audit log and "quality"
+     is data quality. -->
+
+## Quality audits and corrective actions
+
+Compliance measures the collection against the FAO bar and the
+risk register imagines losses in advance; the `capa` group
+records the bank examining its own work and owing itself fixes.
+`capa plan --code CODE --audit-type TYPE --scope-area AREA
+--auditor NAME --scheduled-date DATE` puts an audit on the
+calendar (internal, external, accreditation, or partner; storage,
+viability, documentation, distribution, safety, or facilities),
+and `capa start ID --conducted-date DATE` begins fieldwork,
+stamping when the audit was actually conducted. Early starts need
+no waiver and the scheduled date stays on record, so
+plan-versus-actual variance remains readable; a conducted date in
+the future is refused. `capa raise --code CODE --audit-id ID
+--severity SEVERITY --area AREA --description TEXT --owner NAME
+--due-date DATE` records one proved defect against an audit under
+way or completed, severity graded by consequence (observation,
+minor, major, critical) and the due date anchored no earlier
+than the conducted date. `capa finding-start ID` picks a finding
+up, `capa resolve ID --corrective-action TEXT` records the
+owner's claim that the fix landed, and `capa verify ID
+--verified-by NAME` closes it -- never by the owner, however the
+name is spelt, because verification is the independent check the
+programme rests on. Verified findings never reopen; recurrence
+is a new finding, and `capa repeats` shows where the same area
+keeps failing across distinct audits.
+
+`capa complete ID --outcome OUTCOME` records the judgement only
+when the findings permit it: no pass beside an unverified major
+or critical finding, no conditional beside an unverified
+critical, and fail always recordable, because refusing to write
+down failure would be the worst finding of all.
+`capa preview-complete ID --outcome OUTCOME` and
+`capa preview-verify ID --verified-by NAME` rehearse both gated
+moves and name their blockers while writing nothing.
+`capa cancel ID --reason TEXT` calls a planned or in-progress
+audit off with the reason kept in its notes; its findings survive
+with owners and due dates intact, because cancelling the
+examination does not cancel corrective actions already proved
+necessary.
+
+`capa overdue` and `capa due-soon` list unverified findings past
+due or inside the fourteen-day warning window, worst severity
+first, exiting 1 while any stand -- resolved claims included,
+since the promise was a verified fix and verification, not the
+claim, stops the clock. `capa heatmap` maps unverified exposure
+by area and severity, `capa owners` splits corrective load per
+owner, `capa outcomes` states pass, conditional, fail, and
+cancelled counts by audit type without hiding cancellations, and
+`capa ageing` bands unverified findings by days since the audit
+proved them, naming stale ones past sixty days. `capa dashboard`
+exits 1 while critical findings sit overdue, audits slip
+unstarted, or stale findings accumulate; `capa briefing` and
+`capa audit-briefing ID` translate the backlog and one audit into
+readings managers can repeat, `capa quality ID` and
+`capa portfolio-quality` grade housekeeping worst first, and
+`capa checklist PHASE`, `capa glossary`, `capa faq`, and
+`capa methods` serve the bench discipline beside the records.
