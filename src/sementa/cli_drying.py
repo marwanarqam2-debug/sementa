@@ -12,7 +12,7 @@ gated moves they rehearse.
 """
 
 from sementa import cli_support as cli
-from sementa import drying, drying_depth, drying_reports
+from sementa import drying, drying_analysis, drying_depth, drying_reports
 
 _DRYING_COMMANDS = (
     (
@@ -74,6 +74,10 @@ _DRYING_COMMANDS = (
         "batch_id:int",
     ),
     ("method-notes", "equilibration definitions and thresholds"),
+    ("trend", "drying slope and forecast for one batch", "batch_id:int"),
+    ("forecast", "active batches by forecast, stalled first"),
+    ("exposure", "room humidity a batch dried in", "batch_id:int"),
+    ("season", "one season's drying record", "--year!:int"),
 )
 
 _DRYING_HANDLERS: dict[str, cli.Handler] = {
@@ -104,6 +108,10 @@ _DRYING_HANDLERS: dict[str, cli.Handler] = {
     "preview-equilibrate": cli.answer(drying_depth.equilibrate_preview, by="batch_id"),
     "preview-release": cli.answer(drying_depth.release_preview, by="batch_id"),
     "method-notes": cli.answer(drying_depth.method_notes),
+    "trend": cli.answer(drying_analysis.moisture_trend, by="batch_id"),
+    "forecast": cli.answer(drying_analysis.forecast_queue),
+    "exposure": cli.answer(drying_analysis.humidity_exposure, by="batch_id"),
+    "season": cli.answer(drying_analysis.season_summary),
 }
 
 GROUP = cli.Group(

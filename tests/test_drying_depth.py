@@ -1,13 +1,11 @@
 """Drying reports, briefings, quality, and previews."""
 
-import datetime
-
 import pytest
+from tests.conftest import run
+from tests.test_drying import TODAY, add_reading, make_batch, make_equilibrated
 
 from sementa import drying, drying_depth, drying_reports
 from sementa.store import Store
-from tests.conftest import run
-from tests.test_drying import TODAY, add_reading, make_batch, make_equilibrated
 
 
 def test_stalled_and_above_target(store: Store, seeded_ids: dict[str, int]) -> None:
@@ -135,3 +133,66 @@ def test_cli_reports_flagged(
     assert run(db, "drying", "operators") == 0
     assert run(db, "drying", "portfolio-quality") == 0
     capsys.readouterr()
+
+
+def test_trend_and_forecast(store: Store, seeded_ids: dict[str, int]) -> None:
+    from sementa import drying_analysis
+
+    batch_id = make_batch(store, seeded_ids["lot"], started_date="2026-05-01")
+    trend = drying_analysis.moisture_trend(store, batch_id)
+    assert trend["classification"] == "unmeasured" and trend["slope_points_per_day"] is None
+    add_reading(store, batch_id, "MR-1", 14.0, reading_date="2026-05-01")
+    assert drying_analysis.moisture_trend(store, batch_id)["classification"] == "single_reading"
+    add_reading(store, batch_id, "MR-2", 11.0, reading_date="2026-05-11")
+    add_reading(store, batch_id, "MR-3", 9.0, reading_date="2026-05-21")
+    trend = drying_analysis.moisture_trend(store, batch_id)
+    assert trend["classification"] == "fast"
+    assert trend["forecast_days_to_target"] is not None
+    assert trend["confidence"] == "low"
+    queue = drying_analysis.forecast_queue(store, today=TODAY)
+    assert queue[0]["batch_code"] == "DRY-1" and queue[0]["age_days"] == 31
+
+
+def test_trend_rising_and_exposure(store: Store, seeded_ids: dict[str, int]) -> None:
+    from sementa import drying_analysis
+
+    batch_id = make_batch(store, seeded_ids["lot"], started_date="2026-05-01")
+    empty = drying_analysis.humidity_exposure(store, batch_id)
+    assert empty["average_relative_humidity_percent"] is None
+    add_reading(
+        store,
+        batch_id,
+        "MR-1",
+        10.0,
+        reading_date="2026-05-05",
+        relative_humidity_percent=70.0,
+        temperature_c=28.0,
+    )
+    add_reading(
+        store,
+        batch_id,
+        "MR-2",
+        10.4,
+        reading_date="2026-05-15",
+        relative_humidity_percent=65.0,
+        temperature_c=26.0,
+    )
+    trend = drying_analysis.moisture_trend(store, batch_id)
+    assert trend["classification"] == "rising" and trend["forecast_date"] is None
+    exposure = drying_analysis.humidity_exposure(store, batch_id)
+    assert exposure["humidity_excursions"] == 2
+    assert exposure["average_relative_humidity_percent"] == 67.5
+    assert exposure["warmest_reading_c"] == 28.0
+
+
+def test_season_summary(store: Store, seeded_ids: dict[str, int]) -> None:
+    from sementa import drying_analysis
+
+    done = make_equilibrated(store, seeded_ids["lot"])
+    drying.release_batch(store, done, released_date="2026-06-01")
+    summary = drying_analysis.season_summary(store, year=2026)
+    assert summary["batches"] == 1 and summary["released"] == 1
+    by_method = summary["by_method"]
+    assert isinstance(by_method, dict)
+    assert by_method["drying_room"]["average_days_to_release"] == 12.0
+    assert drying_analysis.season_summary(store, year=2025)["batches"] == 0
