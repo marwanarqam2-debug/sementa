@@ -245,6 +245,10 @@ sementa --db collection.db --actor CUR-1 operator summary
   gated by unverified findings, corrective actions owned and
   dated per finding, and verification by someone other than
   the owner before anything closes.
+- Moisture equilibration: drying sessions per lot with dated
+  readings, equilibration proved by agreeing measurements at or
+  under target, wet readings reopening batches, and release
+  stamping the final moisture the vault inherits.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 
