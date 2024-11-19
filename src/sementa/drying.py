@@ -26,9 +26,8 @@ one day, read low.
 
 import datetime
 
-from sementa import declarations, validation
+from sementa import declarations, lots, validation
 from sementa.errors import RuleRefusedError, ValidationError
-from sementa.lots import get_lot, require_live_lot
 from sementa.records import TimestampedRecord
 from sementa.store import Store, make_transition, transactional
 from sementa.store_factories import make_child_lister, make_code_getter, make_getter, make_lister
@@ -185,7 +184,7 @@ def start_batch(
     notes: str = "",
 ) -> DryingBatch:
     """Open a drying session for a live lot that starts over target."""
-    lot = require_live_lot(get_lot(store, lot_id), suffix=" and cannot be dried")
+    lot = lots.require_live_lot(lots.get_lot(store, lot_id), suffix=" and cannot be dried")
     started = (
         validation.parse_past_date("started_date", started_date, today)
         if started_date is not None

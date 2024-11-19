@@ -3,11 +3,11 @@
 import datetime
 
 import pytest
+from tests.conftest import run, run_json, run_ok
 
 from sementa import drying
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.store import Store
-from tests.conftest import run, run_json, run_ok
 
 TODAY = datetime.date(2026, 6, 1)
 

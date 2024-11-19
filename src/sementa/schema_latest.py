@@ -1220,11 +1220,9 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
         )
         """,
-            "CREATE INDEX idx_drying_batches_status"
-            " ON drying_batches(status, started_date)",
+            "CREATE INDEX idx_drying_batches_status" " ON drying_batches(status, started_date)",
             "CREATE INDEX idx_drying_batches_lot ON drying_batches(lot_id, status)",
-            "CREATE INDEX idx_drying_batches_method"
-            " ON drying_batches(method, status)",
+            "CREATE INDEX idx_drying_batches_method" " ON drying_batches(method, status)",
             "CREATE INDEX idx_moisture_readings_batch"
             " ON moisture_readings(batch_id, reading_date)",
         ),
