@@ -1227,4 +1227,88 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             " ON moisture_readings(batch_id, reading_date)",
         ),
     ),
+    (
+        47,
+        "grower contracts and contract grow-outs",
+        (
+            """
+        CREATE TABLE grower_contracts (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            grower_name TEXT NOT NULL,
+            grower_type TEXT NOT NULL
+                CHECK (grower_type IN ('farm','institute','company',
+                    'cooperative','individual')),
+            country TEXT NOT NULL,
+            contact_email TEXT NOT NULL DEFAULT '',
+            season_year INTEGER NOT NULL
+                CHECK (season_year BETWEEN 1950 AND 2100),
+            payment_terms TEXT NOT NULL
+                CHECK (payment_terms IN ('per_kg','per_lot',
+                    'fixed_fee','in_kind')),
+            signed_date TEXT,
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft','active','completed',
+                    'terminated')),
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((status IN ('active','completed'))
+                = (signed_date IS NOT NULL)
+                OR status = 'terminated'),
+            CHECK (status != 'draft' OR signed_date IS NULL)
+        )
+        """,
+            """
+        CREATE TABLE grow_outs (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            contract_id INTEGER NOT NULL
+                REFERENCES grower_contracts(id),
+            accession_id INTEGER NOT NULL REFERENCES accessions(id),
+            crop_name TEXT NOT NULL,
+            area_hectares REAL NOT NULL CHECK (area_hectares > 0),
+            seed_sent_grams REAL NOT NULL CHECK (seed_sent_grams > 0),
+            sowing_date TEXT,
+            expected_harvest_date TEXT NOT NULL,
+            harvested_date TEXT,
+            harvested_grams REAL CHECK (harvested_grams > 0),
+            returned_grams REAL CHECK (returned_grams > 0),
+            returned_date TEXT,
+            germination_percent REAL
+                CHECK (germination_percent BETWEEN 0 AND 100),
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned','sown','growing',
+                    'harvested','returned','failed','cancelled')),
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((status IN ('sown','growing','harvested','returned'))
+                = (sowing_date IS NOT NULL)
+                OR status IN ('failed','cancelled')),
+            CHECK ((status IN ('harvested','returned'))
+                = (harvested_grams IS NOT NULL)
+                OR status = 'failed'),
+            CHECK ((harvested_grams IS NULL)
+                = (harvested_date IS NULL)),
+            CHECK ((status = 'returned')
+                = (returned_grams IS NOT NULL)),
+            CHECK ((status = 'returned')
+                = (returned_date IS NOT NULL)),
+            CHECK ((status = 'returned')
+                = (germination_percent IS NOT NULL)),
+            CHECK (returned_grams IS NULL
+                OR returned_grams <= harvested_grams),
+            CHECK (sowing_date IS NULL
+                OR sowing_date <= expected_harvest_date),
+            CHECK (harvested_date IS NULL OR sowing_date IS NULL
+                OR harvested_date >= sowing_date),
+            CHECK (returned_date IS NULL OR harvested_date IS NULL
+                OR returned_date >= harvested_date)
+        )
+        """,
+            "CREATE INDEX idx_grower_contracts_status" " ON grower_contracts(status, season_year)",
+            "CREATE INDEX idx_grower_contracts_grower"
+            " ON grower_contracts(grower_name, season_year)",
+            "CREATE INDEX idx_grower_contracts_type" " ON grower_contracts(grower_type, country)",
+            "CREATE INDEX idx_grow_outs_contract" " ON grow_outs(contract_id, status)",
+            "CREATE INDEX idx_grow_outs_accession" " ON grow_outs(accession_id, status)",
+            "CREATE INDEX idx_grow_outs_expected" " ON grow_outs(status, expected_harvest_date)",
+            "CREATE INDEX idx_grow_outs_harvested" " ON grow_outs(status, harvested_date)",
+        ),
+    ),
 )
