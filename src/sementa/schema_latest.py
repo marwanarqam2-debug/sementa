@@ -1171,4 +1171,60 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_audit_findings_area" " ON audit_findings(area, severity, status)",
         ),
     ),
+    (
+        46,
+        "moisture equilibration batches and readings",
+        (
+            """
+        CREATE TABLE drying_batches (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            lot_id INTEGER NOT NULL REFERENCES seed_lots(id),
+            method TEXT NOT NULL
+                CHECK (method IN ('drying_room','silica_gel','oven',
+                    'freeze_dry','ambient_shade')),
+            operator TEXT NOT NULL,
+            target_moisture_percent REAL NOT NULL
+                CHECK (target_moisture_percent > 0
+                    AND target_moisture_percent <= 20),
+            initial_moisture_percent REAL NOT NULL
+                CHECK (initial_moisture_percent > target_moisture_percent
+                    AND initial_moisture_percent <= 70),
+            started_date TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'drying'
+                CHECK (status IN ('drying','equilibrated','released',
+                    'failed','cancelled')),
+            released_date TEXT,
+            final_moisture_percent REAL
+                CHECK (final_moisture_percent IS NULL
+                    OR final_moisture_percent >= 0),
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((status = 'released') = (released_date IS NOT NULL)),
+            CHECK ((status = 'released')
+                = (final_moisture_percent IS NOT NULL)),
+            CHECK (released_date IS NULL OR released_date >= started_date)
+        )
+        """,
+            """
+        CREATE TABLE moisture_readings (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            batch_id INTEGER NOT NULL REFERENCES drying_batches(id),
+            reading_date TEXT NOT NULL,
+            moisture_percent REAL NOT NULL
+                CHECK (moisture_percent >= 0 AND moisture_percent <= 70),
+            temperature_c REAL NOT NULL
+                CHECK (temperature_c >= -20 AND temperature_c <= 80),
+            relative_humidity_percent REAL NOT NULL
+                CHECK (relative_humidity_percent >= 0
+                    AND relative_humidity_percent <= 100),
+            reader TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
+        )
+        """,
+            "CREATE INDEX idx_drying_batches_status" " ON drying_batches(status, started_date)",
+            "CREATE INDEX idx_drying_batches_lot ON drying_batches(lot_id, status)",
+            "CREATE INDEX idx_drying_batches_method" " ON drying_batches(method, status)",
+            "CREATE INDEX idx_moisture_readings_batch"
+            " ON moisture_readings(batch_id, reading_date)",
+        ),
+    ),
 )

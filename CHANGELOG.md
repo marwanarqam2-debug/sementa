@@ -5,6 +5,22 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.53.0] - 2023-12-23
+
+### Added
+
+- Moisture equilibration (migration 46): drying batches per lot
+  with dated moisture readings, equilibration proved by two
+  agreeing readings at or under target, wet readings reopening
+  batches, release stamping final moisture, stalled/above-target/
+  release-ready queues, method performance, trend forecasts, and
+  humidity exposure.
+
+### Changed
+
+- Interchange matching, glasshouse bookings, climate guidance,
+  and budget spend-rule test suites split into their own files.
+
 ## [0.52.0] - 2023-12-23
 
 ### Added

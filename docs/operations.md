@@ -1447,3 +1447,40 @@ readings managers can repeat, `capa quality ID` and
 `capa portfolio-quality` grade housekeeping worst first, and
 `capa checklist PHASE`, `capa glossary`, `capa faq`, and
 `capa methods` serve the bench discipline beside the records.
+
+## Moisture equilibration
+
+Processing records that a drying step happened; the `drying`
+group records the session that makes sealing safe. `drying start
+--code CODE --lot-id ID --method METHOD --operator NAME
+--target-moisture-percent N --initial-moisture-percent N` opens
+a batch for a live lot that starts over target -- seed already
+at target needs sealing, not a session, and is refused. Methods
+run from drying room and silica gel to oven, freeze-dry, and
+ambient shade.
+
+`drying reading --code CODE --batch-id ID --moisture-percent N
+--temperature-c N --relative-humidity-percent N --reader NAME`
+logs one measurement, never before the session start and never
+in the future. `drying equilibrate ID` calls the batch stable
+only when at least two readings agree within 0.3 points and the
+latest sits at or under target; blockers name the missing
+evidence. A later reading that climbs over target reopens the
+batch to drying in the same transaction, because rooms get
+humid and silica exhausts. `drying release ID` then releases
+proved seed to storage, stamping final moisture from the latest
+reading. `drying fail ID --reason TEXT` and `drying cancel ID
+--reason TEXT` close sessions without release, readings kept.
+
+`drying stalled` lists active batches older than twenty-one
+days or unmeasured for a week, `drying above-target` ranks
+batches still reading wet, and `drying release-ready` names
+equilibrated seed awaiting release; all exit 1 while any stand.
+`drying methods` states speed with failures beside releases,
+`drying trend ID` fits the drying slope and forecasts the
+target date with its confidence, `drying forecast` orders
+active batches rising and stalled first, and `drying exposure
+ID` reads the humidity a batch actually dried in. `drying
+dashboard`, `briefing`, `quality`, `portfolio-quality`,
+`preview-equilibrate`, `preview-release`, `checklist`,
+`glossary`, `faq`, and `method-notes` follow the house pattern.

@@ -1,0 +1,226 @@
+"""Drying depth: briefings, batch quality, and previews.
+
+Reports count; this module judges. A briefing turns the room
+into sentences a manager can repeat, batch quality grades how
+well a session is being kept -- measured on schedule, proved
+before release, not left equilibrated on a bench -- and previews
+rehearse equilibration and release with the operations' own
+blocker logic, so a preview that says ready and an operation
+that refuses is a bug, never a difference of opinion.
+"""
+
+import datetime
+
+from sementa import declarations, drying, drying_guidance, drying_reports, guidance, validation
+from sementa.store import Store
+
+checklist = drying_guidance.checklist
+glossary = drying_guidance.glossary
+frequently_asked = drying_guidance.frequently_asked
+
+
+def _room_reading(active: int, stalled: int, ready: int, above: int) -> str:
+    """The one-sentence version of the drying room position."""
+    if active == 0:
+        return "no batches drying; the room is clear"
+    if stalled:
+        return (
+            f"{stalled} batch(es) stalled; visit those rooms first,"
+            " exhausted silica and lost labels hide there"
+        )
+    if ready:
+        return f"{ready} batch(es) proved stable; release them before humidity undoes it"
+    if above:
+        return f"{above} batch(es) still over target; check desiccant and room envelope"
+    return f"{active} batch(es) drying on schedule; keep readings coming"
+
+
+def briefing(store: Store, *, today: datetime.date | None = None) -> dict[str, object]:
+    """The drying room as the collection manager reads it."""
+    as_of = validation.resolve_today(today)
+    active = drying.active_batches(store)
+    stalled = drying_reports.stalled_batches(store, today=as_of)
+    ready = drying_reports.release_ready_queue(store, today=as_of)
+    above = drying_reports.above_target_queue(store, today=as_of)
+    return {
+        "as_of": as_of.isoformat(),
+        "reading": _room_reading(len(active), len(stalled), len(ready), len(above)),
+        "active_batches": len(active),
+        "stalled_batches": [row["code"] for row in stalled],
+        "release_ready": [row["code"] for row in ready],
+        "above_target": len(above),
+        "operator_load": drying_reports.operator_load(store, today=as_of),
+        "method_performance": drying_reports.method_performance(store),
+    }
+
+
+def batch_briefing(
+    store: Store, batch_id: int, *, today: datetime.date | None = None
+) -> dict[str, object]:
+    """One session's standing, with a plain-language reading of it."""
+    as_of = validation.resolve_today(today)
+    summary = drying_reports.batch_summary(store, batch_id, today=as_of)
+    batch = drying.get_batch(store, batch_id)
+    latest = summary["latest_moisture_percent"]
+    if batch.status == "drying":
+        blockers = summary["equilibration_blockers"]
+        listed = "; ".join(blockers) if isinstance(blockers, list) and blockers else "none"
+        reading = (
+            f"drying since {batch.started_date} by {batch.method};"
+            f" latest {latest}% against {batch.target_moisture_percent}% target;"
+            f" equilibration blockers: {listed}"
+        )
+    elif batch.status == "equilibrated":
+        reading = (
+            f"equilibrated at {latest}% under the {batch.target_moisture_percent}%"
+            " target; release to storage before the room changes its mind"
+        )
+    elif batch.status == "released":
+        reading = (
+            f"released {batch.released_date} at {batch.final_moisture_percent}%"
+            f" after {batch.days_to_release} day(s) of drying"
+        )
+    else:
+        reading = f"{batch.status}; readings kept as evidence of the session"
+    return {**summary, "reading": reading}
+
+
+def batch_quality(
+    store: Store, batch_id: int, *, today: datetime.date | None = None
+) -> dict[str, object]:
+    """Housekeeping grade for one session still demanding action."""
+    as_of = validation.resolve_today(today)
+    batch = drying.get_batch(store, batch_id)
+    readings = drying.batch_readings(store, batch_id)
+    grade = guidance.Deductions()
+    age = (as_of - batch.started_date).days
+    grade.deduct(
+        25.0,
+        f"session {age} days old and still active",
+        when=batch.active and age > declarations.DRYING_STALE_DAYS,
+    )
+    last_measured = readings[-1].reading_date if readings else batch.started_date
+    silent = (as_of - last_measured).days
+    grade.deduct(
+        20.0,
+        f"no moisture reading for {silent} day(s)",
+        when=batch.active and silent > declarations.DRYING_READING_STALE_DAYS,
+    )
+    grade.deduct(
+        15.0,
+        "no readings at all; the session is unmeasured",
+        when=batch.active and not readings,
+    )
+    latest = readings[-1] if readings else None
+    excess = (latest.moisture_percent - batch.target_moisture_percent) if latest else 0.0
+    grade.deduct(
+        min(20.0, 4.0 * excess),
+        f"latest reading {excess:.2f} points over target",
+        when=batch.active and excess > 0,
+    )
+    grade.deduct(
+        10.0,
+        "equilibrated but unreleased; proved seed waits in room humidity",
+        when=batch.status == "equilibrated" and silent > declarations.DRYING_READING_STALE_DAYS,
+    )
+    grade.deduct(
+        5.0,
+        "no notes; intake condition and room history unrecorded",
+        when=not batch.notes,
+    )
+    return grade.payload(
+        "batch_code",
+        batch.code,
+        status=batch.status,
+        method=batch.method,
+        reading_count=len(readings),
+        latest_moisture_percent=latest.moisture_percent if latest else None,
+    )
+
+
+def portfolio_quality(
+    store: Store, *, today: datetime.date | None = None
+) -> list[dict[str, object]]:
+    """Every active session graded, worst first: the visit list."""
+    return guidance.portfolio(store, drying.active_batches(store), batch_quality, today=today)
+
+
+def equilibrate_preview(store: Store, batch_id: int) -> dict[str, object]:
+    """Whether equilibration would record, and what stands in its way."""
+    batch = drying.get_batch(store, batch_id)
+    readings = drying.batch_readings(store, batch_id)
+    blockers = drying.equilibration_blockers(store, batch_id)
+    return {
+        "batch_code": batch.code,
+        "status": batch.status,
+        "target_moisture_percent": batch.target_moisture_percent,
+        "reading_count": len(readings),
+        "latest_moisture_percent": readings[-1].moisture_percent if readings else None,
+        "ready": not blockers,
+        "blockers": blockers,
+    }
+
+
+def release_preview(
+    store: Store, batch_id: int, *, today: datetime.date | None = None
+) -> dict[str, object]:
+    """Whether release would land today, proof and dates checked."""
+    as_of = validation.resolve_today(today)
+    batch = drying.get_batch(store, batch_id)
+    readings = drying.batch_readings(store, batch_id)
+    blockers: list[str] = []
+    if batch.status != "equilibrated":
+        blockers.append(f"batch is {batch.status}; only equilibrated seed can be released")
+    latest = readings[-1] if readings else None
+    if latest is not None and as_of < latest.reading_date:
+        blockers.append(f"release would predate the proving reading {latest.reading_date}")
+    return {
+        "batch_code": batch.code,
+        "status": batch.status,
+        "ready": not blockers,
+        "blockers": blockers,
+        "final_moisture_percent": latest.moisture_percent if latest else None,
+        "days_drying": (as_of - batch.started_date).days,
+    }
+
+
+def method_notes(store: Store) -> dict[str, object]:
+    """Definitions and thresholds behind the drying reports."""
+    return {
+        "min_readings": declarations.DRYING_MIN_READINGS,
+        "equilibration_tolerance_points": declarations.DRYING_EQUILIBRATION_TOLERANCE,
+        "stale_days": declarations.DRYING_STALE_DAYS,
+        "reading_stale_days": declarations.DRYING_READING_STALE_DAYS,
+        "thresholds": {
+            "equilibration": "two readings agreeing within tolerance," " latest at or under target",
+            "stalled": "active past the stale ceiling or unmeasured" " inside the reading window",
+            "above_target": "latest reading exceeds the batch target",
+            "release": "equilibrated only, final moisture from latest reading",
+        },
+        "notes": [
+            "A single low reading is a sample, not stability.",
+            "Wet readings reopen equilibrated batches automatically.",
+            "Seed starting at target needs sealing, not a session.",
+            "Method speed is read beside failures, never alone.",
+            "Proved seed left in the room is risk without benefit.",
+            "Silica exhausts silently; readings are the alarm.",
+            "Final moisture is inherited by the vault, so it is measured.",
+            "Failed sessions keep readings as evidence.",
+            "Drying rate needs two readings; one rate is invented.",
+            "Previews share blocker logic with the operations.",
+        ],
+    }
+
+
+__all__ = [
+    "batch_briefing",
+    "batch_quality",
+    "briefing",
+    "checklist",
+    "equilibrate_preview",
+    "frequently_asked",
+    "glossary",
+    "method_notes",
+    "portfolio_quality",
+    "release_preview",
+]
