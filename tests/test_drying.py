@@ -3,7 +3,7 @@
 import datetime
 
 import pytest
-from tests.conftest import run, run_json, run_ok
+from tests.conftest import maker, run, run_json, run_ok
 
 from sementa import drying
 from sementa.errors import RuleRefusedError, ValidationError
@@ -12,18 +12,17 @@ from sementa.store import Store
 TODAY = datetime.date(2026, 6, 1)
 
 
-def make_batch(store: Store, lot_id: int, **kw: object) -> int:
-    fields: dict[str, object] = dict(
-        code="DRY-1",
-        lot_id=lot_id,
-        method="drying_room",
-        operator="S. Okafor",
-        target_moisture_percent=8.0,
-        initial_moisture_percent=14.5,
-        started_date="2026-05-20",
-        notes="harvest intake",
-    )
-    return drying.start_batch(store, **{**fields, **kw}).id  # type: ignore[arg-type]
+make_batch = maker(
+    drying.start_batch,
+    "lot_id",
+    code="DRY-1",
+    method="drying_room",
+    operator="S. Okafor",
+    target_moisture_percent=8.0,
+    initial_moisture_percent=14.5,
+    started_date="2026-05-20",
+    notes="harvest intake",
+)
 
 
 def add_reading(store: Store, batch_id: int, code: str, moisture: float, **kw: object) -> int:

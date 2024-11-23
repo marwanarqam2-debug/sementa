@@ -535,3 +535,23 @@ def percent(part: float, whole: float, *, digits: int = 1) -> float | None:
     if not whole:
         return None
     return round(100.0 * part / whole, digits)
+
+
+def bump(entry: dict[str, object], key: str, amount: int = 1) -> None:
+    """Increment a counter cell in a report row being built.
+
+    Report builders accumulate into plain dicts whose values are
+    typed object; the int(str(...)) dance at every increment was
+    restated dozens of times and hid which key was counting.
+    """
+    entry[key] = int(str(entry[key])) + amount
+
+
+def add_float(entry: dict[str, object], key: str, amount: float, digits: int = 2) -> None:
+    """Add a rounded float amount into a report entry in place."""
+    entry[key] = round(float(str(entry[key])) + amount, digits)
+
+
+def append_note(existing: str, addition: str) -> str:
+    """Notes accumulate as narrative; earlier words are never replaced."""
+    return f"{existing}\n{addition}" if existing else addition

@@ -114,41 +114,41 @@ def trap_quality(
     check = pest.latest_check(store, trap_id)
     anchor = check.checked_date if check is not None else trap.installed_date
     silence = (as_of - anchor).days
-    grade.deduct(35.0, f"installed {trap.installed_date} and never read", when=check is None)
-    grade.deduct(
-        25.0,
-        f"last read {silence} days ago, past the monthly interval",
-        when=check is not None and silence > declarations.PEST_CHECK_INTERVAL_DAYS,
-    )
     lure = trap.lure_expires_date
-    grade.deduct(
-        30.0, f"lure expired {lure}; blanks are silence", when=lure is not None and lure < as_of
+    grade.deduct_all(
+        [
+            (35.0, f"installed {trap.installed_date} and never read", check is None),
+            (
+                25.0,
+                f"last read {silence} days ago, past the monthly interval",
+                check is not None and silence > declarations.PEST_CHECK_INTERVAL_DAYS,
+            ),
+            (30.0, f"lure expired {lure}; blanks are silence", lure is not None and lure < as_of),
+            (
+                10.0,
+                f"lure expires {lure}; queue the swap",
+                lure is not None
+                and as_of <= lure
+                and (lure - as_of).days <= declarations.PEST_LURE_WARNING_DAYS,
+            ),
+            (
+                20.0,
+                "pheromone trap with no lure expiry recorded",
+                lure is None and trap.trap_type == "pheromone",
+            ),
+            (
+                15.0,
+                f"latest catch {check.catch_count if check else 0} stands at escalation",
+                check is not None and check.escalates,
+            ),
+            (
+                5.0,
+                "latest catch unidentified; keep a specimen next round",
+                check is not None and check.catch_count > 0 and not check.species_identified,
+            ),
+            (5.0, "no notes; siting reasoning unrecorded", not trap.notes),
+        ]
     )
-    grade.deduct(
-        10.0,
-        f"lure expires {lure}; queue the swap",
-        when=(
-            lure is not None
-            and as_of <= lure
-            and (lure - as_of).days <= declarations.PEST_LURE_WARNING_DAYS
-        ),
-    )
-    grade.deduct(
-        20.0,
-        "pheromone trap with no lure expiry recorded",
-        when=lure is None and trap.trap_type == "pheromone",
-    )
-    grade.deduct(
-        15.0,
-        f"latest catch {check.catch_count if check else 0} stands at escalation",
-        when=check is not None and check.escalates,
-    )
-    grade.deduct(
-        5.0,
-        "latest catch unidentified; keep a specimen next round",
-        when=check is not None and check.catch_count > 0 and not check.species_identified,
-    )
-    grade.deduct(5.0, "no notes; siting reasoning unrecorded", when=not trap.notes)
     return grade.payload(
         "trap_code",
         trap.code,
@@ -170,31 +170,35 @@ def chamber_quality(
     grade = guidance.Deductions()
     if chamber.status == "decommissioned":
         return grade.payload("chamber_code", chamber.code, status=chamber.status)
-    grade.deduct(45.0, "no active trap; the chamber is unexamined", when=not traps)
-    grade.deduct(
-        35.0,
-        "traps installed but none ever read",
-        when=bool(traps) and level["level"] == "unmonitored",
-    )
-    grade.deduct(
-        30.0,
-        f"worst latest catch {level['worst_latest_catch']} at escalation",
-        when=level["level"] == "escalated",
-    )
-    grade.deduct(
-        15.0,
-        f"worst latest catch {level['worst_latest_catch']} in watch band",
-        when=level["level"] == "watch",
-    )
     weak = [
         row
         for row in (trap_quality(store, trap.id, today=as_of) for trap in traps)
         if float(str(row["score"])) < 75.0
     ]
-    grade.deduct(
-        min(20.0, 5.0 * len(weak)),
-        "weak traps: " + ", ".join(str(row["trap_code"]) for row in weak),
-        when=bool(weak),
+    grade.deduct_all(
+        [
+            (45.0, "no active trap; the chamber is unexamined", not traps),
+            (
+                35.0,
+                "traps installed but none ever read",
+                bool(traps) and level["level"] == "unmonitored",
+            ),
+            (
+                30.0,
+                f"worst latest catch {level['worst_latest_catch']} at escalation",
+                level["level"] == "escalated",
+            ),
+            (
+                15.0,
+                f"worst latest catch {level['worst_latest_catch']} in watch band",
+                level["level"] == "watch",
+            ),
+            (
+                min(20.0, 5.0 * len(weak)),
+                "weak traps: " + ", ".join(str(row["trap_code"]) for row in weak),
+                bool(weak),
+            ),
+        ]
     )
     return grade.payload(
         "chamber_code",
