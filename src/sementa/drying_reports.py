@@ -167,14 +167,14 @@ def operator_load(store: Store, *, today: datetime.date | None = None) -> list[d
                 "oldest_started": row["started_date"],
             },
         )
-        entry["active"] = int(str(entry["active"])) + 1
+        validation.bump(entry, "active")
         if row["status"] == "equilibrated":
-            entry["equilibrated"] = int(str(entry["equilibrated"])) + 1
+            validation.bump(entry, "equilibrated")
         if (
             int(str(row["age_days"])) > declarations.DRYING_STALE_DAYS
             or int(str(row["days_since_reading"])) > declarations.DRYING_READING_STALE_DAYS
         ):
-            entry["stalled"] = int(str(entry["stalled"])) + 1
+            validation.bump(entry, "stalled")
         if str(row["started_date"]) < str(entry["oldest_started"]):
             entry["oldest_started"] = row["started_date"]
     rows = list(operators.values())

@@ -249,6 +249,11 @@ sementa --db collection.db --actor CUR-1 operator summary
   readings, equilibration proved by agreeing measurements at or
   under target, wet readings reopening batches, and release
   stamping the final moisture the vault inherits.
+- Contract grow-outs: outside growers multiply accessions under
+  season contracts; sowing needs a signed contract, returns are
+  weighed and germination-gated (waivers recorded), and overdue
+  harvests, grower workload, and per-season multiplication are
+  reported behind one dashboard.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

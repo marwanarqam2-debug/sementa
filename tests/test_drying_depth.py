@@ -116,7 +116,7 @@ def test_previews(store: Store, seeded_ids: dict[str, int]) -> None:
 def test_method_notes_and_guidance(store: Store) -> None:
     notes = drying_depth.method_notes(store)
     assert notes["min_readings"] == 2 and notes["stale_days"] == 21
-    assert drying_depth.checklist(store, "release")["step_count"] == 6
+    assert drying_depth.checklist(store, "release")["step_count"] == 14
     assert drying_depth.glossary(store)["terms"]
     assert drying_depth.frequently_asked(store)["questions"]
 

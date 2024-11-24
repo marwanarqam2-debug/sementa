@@ -1484,3 +1484,71 @@ ID` reads the humidity a batch actually dried in. `drying
 dashboard`, `briefing`, `quality`, `portfolio-quality`,
 `preview-equilibrate`, `preview-release`, `checklist`,
 `glossary`, `faq`, and `method-notes` follow the house pattern.
+
+## Contract grow-outs
+
+Regeneration grows accessions on the bank's own ground; the
+`growout` group records multiplication handed to outside growers
+-- farms, institutes, companies, cooperatives, individuals --
+under season contracts. `growout contract-add --code CODE
+--grower-name NAME --grower-type TYPE --country CC
+--season-year YEAR --payment-terms TERMS` drafts a contract
+(per-kilo, per-lot, fixed-fee, or in-kind payment), and
+`growout plan --code CODE --contract-id ID --accession-id ID
+--crop-name NAME --area-hectares N --seed-sent-grams N
+--expected-harvest-date DATE` drafts plantings against it, even
+before signing, so acreage can be sized during negotiation. The
+expected harvest must sit inside the contract's season window,
+which catches harvest dates a year adrift from their contract.
+
+`growout activate ID --signed-date DATE` signs the contract into
+activity; the date may be backdated to when paper changed hands
+but never postdated. Sowing is the gated step: `growout sow ID`
+refuses while the contract is still draft, and the sowing date
+cannot be in the future or after the expected harvest it must
+produce. `growout growing ID` records emergence,
+`growout harvest ID --harvested-grams N` weighs the bulk crop in
+the grower's store (a zero harvest is recorded with
+`growout fail ID --reason TEXT` instead, as is any loss from
+drought to mould in drying), and `growout cancel ID --reason
+TEXT` calls a planting off deliberately before any harvest
+exists.
+
+Harvest is not return. `growout return ID --returned-grams N
+--germination-percent N` banks the cleaned seed: returned weight
+may trail the harvest but never exceed it, germination must be
+measured, and a result below the 70% floor is refused unless
+`--waiver-reason TEXT` records why this lot is banked anyway,
+appended to the notes beside the figure it excused.
+`growout preview-activate ID` and `growout preview-return ID`
+rehearse both gated moves and name their blockers while writing
+nothing. `growout complete ID` closes a season only when every
+planting has ended; `growout terminate ID --reason TEXT` ends a
+contract early without silently closing its plantings, which
+reports keep naming until each one is accounted for.
+
+`growout overdue` lists seed owed back on both clocks --
+harvested crops past the thirty-day return grace period, and
+standing crops past their expected harvest -- exiting 1 while
+any stand; `growout due-soon` does the same for harvests inside
+the fourteen-day warning window. `growout workload` splits open
+acreage and seed exposure per grower, `growout seasons` compares
+contracting years whole with failures stated beside returns, and
+`growout yields` judges multiplication (returned over sent) and
+germination per lot and per crop, flagging lots under twice the
+seed sent or below the germination floor. `growout dashboard`
+exits 1 while returns are overdue, plantings sit on unsigned or
+terminated contracts, or below-floor lots were banked;
+`growout briefing` and `growout contract-briefing ID` translate
+the programme and one contract into readings managers can repeat,
+`growout quality ID` and `growout portfolio-quality` grade
+contract housekeeping worst first, and `growout checklist
+PHASE`, `growout glossary`, `growout faq`, and `growout methods`
+serve the contracting discipline beside the records.
+
+`growout trend` reads multiplication season over season,
+`growout reliability` blends each grower's returns, germination,
+and late returns into one recontracting score, `growout crops`
+summarises multiplication per crop, and `growout forecast`
+orders open plantings by return deadline, riskiest first.
+

@@ -94,39 +94,35 @@ def batch_quality(
     readings = drying.batch_readings(store, batch_id)
     grade = guidance.Deductions()
     age = (as_of - batch.started_date).days
-    grade.deduct(
-        25.0,
-        f"session {age} days old and still active",
-        when=batch.active and age > declarations.DRYING_STALE_DAYS,
-    )
     last_measured = readings[-1].reading_date if readings else batch.started_date
     silent = (as_of - last_measured).days
-    grade.deduct(
-        20.0,
-        f"no moisture reading for {silent} day(s)",
-        when=batch.active and silent > declarations.DRYING_READING_STALE_DAYS,
-    )
-    grade.deduct(
-        15.0,
-        "no readings at all; the session is unmeasured",
-        when=batch.active and not readings,
-    )
     latest = readings[-1] if readings else None
     excess = (latest.moisture_percent - batch.target_moisture_percent) if latest else 0.0
-    grade.deduct(
-        min(20.0, 4.0 * excess),
-        f"latest reading {excess:.2f} points over target",
-        when=batch.active and excess > 0,
-    )
-    grade.deduct(
-        10.0,
-        "equilibrated but unreleased; proved seed waits in room humidity",
-        when=batch.status == "equilibrated" and silent > declarations.DRYING_READING_STALE_DAYS,
-    )
-    grade.deduct(
-        5.0,
-        "no notes; intake condition and room history unrecorded",
-        when=not batch.notes,
+    grade.deduct_all(
+        (
+            (
+                25.0,
+                f"session {age} days old and still active",
+                batch.active and age > declarations.DRYING_STALE_DAYS,
+            ),
+            (
+                20.0,
+                f"no moisture reading for {silent} day(s)",
+                batch.active and silent > declarations.DRYING_READING_STALE_DAYS,
+            ),
+            (15.0, "no readings at all; the session is unmeasured", batch.active and not readings),
+            (
+                min(20.0, 4.0 * excess),
+                f"latest reading {excess:.2f} points over target",
+                batch.active and excess > 0,
+            ),
+            (
+                10.0,
+                "equilibrated but unreleased; proved seed waits in room humidity",
+                batch.status == "equilibrated" and silent > declarations.DRYING_READING_STALE_DAYS,
+            ),
+            (5.0, "no notes; intake condition and room history unrecorded", not batch.notes),
+        )
     )
     return grade.payload(
         "batch_code",
@@ -208,6 +204,22 @@ def method_notes(store: Store) -> dict[str, object]:
             "Failed sessions keep readings as evidence.",
             "Drying rate needs two readings; one rate is invented.",
             "Previews share blocker logic with the operations.",
+            "Humidity exposure counts wet days, not only wet readings.",
+            "Season summaries expose intake surges the room must absorb.",
+            "Forecasts state the observed rate beside the promise.",
+            "Trend readings compare methods on proof, not on speed.",
+            "Meter identity travels with readings for drift tracing.",
+            "Equilibration proof needs agreement, not a single dip.",
+            "Released seed carries its final moisture into the vault.",
+            "Stalled batches are reviewed before they become failures.",
+            "Silica regeneration dates sit beside the batch code.",
+            "Intake moisture limits tighten when failures repeat.",
+            "Reading calendars stop sessions drifting unmeasured.",
+            "Room occupancy explains slow drying during surges.",
+            "Calibration records make proof pairs defensible.",
+            "Quarantined seed never shares air with clean intake.",
+            "Ambient humidity at intake frames the whole session.",
+            "Envelope excursions are noted beside affected readings.",
         ],
     }
 

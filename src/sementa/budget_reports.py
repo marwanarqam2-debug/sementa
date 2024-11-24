@@ -344,9 +344,9 @@ def funder_totals(store: Store) -> list[dict[str, object]]:
                 "remaining_cents": 0,
             },
         )
-        entry["grants"] = int(str(entry["grants"])) + 1
+        validation.bump(entry, "grants")
         if row["status"] in ("proposed", "active"):
-            entry["live_grants"] = int(str(entry["live_grants"])) + 1
+            validation.bump(entry, "live_grants")
         for key in ("award_cents", "approved_cents", "remaining_cents"):
             entry[key] = int(str(entry[key])) + int(str(row[key]))
     return [funders[name] for name in sorted(funders)]

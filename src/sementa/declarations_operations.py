@@ -105,6 +105,18 @@ __all__ = [
     "GRANT_REPORT_STATUSES",
     "GRANT_STATUSES",
     "GRANT_TRANSITIONS",
+    "GROWER_CONTRACT_STATUSES",
+    "GROWER_CONTRACT_TRANSITIONS",
+    "GROWER_PAYMENT_TERMS",
+    "GROWER_TYPES",
+    "GROWOUT_CLOSED_STATUSES",
+    "GROWOUT_GERMINATION_FLOOR",
+    "GROWOUT_HARVEST_WARNING_DAYS",
+    "GROWOUT_MIN_MULTIPLICATION",
+    "GROWOUT_OPEN_STATUSES",
+    "GROWOUT_RETURN_GRACE_DAYS",
+    "GROWOUT_STATUSES",
+    "GROWOUT_TRANSITIONS",
     "IMAGING_CV_FLAG_PERCENT",
     "IMAGING_DAMAGE_CEILING_PERCENT",
     "IMAGING_MEASURABLE_STATUSES",
@@ -1314,3 +1326,70 @@ DRYING_EQUILIBRATION_TOLERANCE = 0.3
 # full, or label lost -- each needs a visit, not patience.
 DRYING_STALE_DAYS = 21
 DRYING_READING_STALE_DAYS = 7
+
+# Contract grow-outs: multiplication done outside the fence. Internal
+# regeneration sows on bank land under bank eyes; a grow-out ships
+# foundation seed to an outside grower who returns a bulk harvest
+# months later. The contract is the paper promise for one season,
+# the grow-out is one accession planted under it, and the distance
+# between the two is exactly why the register tracks both: seed can
+# be planned against a draft contract, but nothing may be sown until
+# the contract is signed and active, and nothing counts as banked
+# until the returned lot's germination clears the floor below.
+#
+# Who grows decides what supervision looks like. A farm or an
+# individual grower is visited; an institute or company reports
+# through its own quality system; a cooperative answers through its
+# members, so one contract may hide many small plots.
+GROWER_TYPES = tuple("farm institute company cooperative individual".split())
+# How the grower is paid shapes what the bank must measure. Per-kilo
+# terms make returned weight a financial figure, per-lot and fixed
+# fee make it merely an agronomic one, and in-kind terms settle in
+# seed or produce rather than cash.
+GROWER_PAYMENT_TERMS = tuple("per_kg per_lot fixed_fee in_kind".split())
+# A contract is drafted, signed into activity, then either runs its
+# season to completion or is terminated early with the reason kept.
+# There is no draft-to-completed shortcut: a season nobody signed
+# for cannot be reported as delivered. Completed and terminated are
+# terminal; next season is a new contract, so grower performance
+# stays comparable year over year.
+GROWER_CONTRACT_STATUSES = tuple("draft active completed terminated".split())
+GROWER_CONTRACT_TRANSITIONS = transitions(
+    "draft>active,terminated active>completed,terminated completed> terminated>"
+)
+# One planting under a contract. Planned is paper, sown is seed in
+# soil, growing is the long exposed middle, harvested is bulk seed
+# sitting in the grower's store, and returned is seed back inside
+# the bank with a germination figure attached. Failure can strike
+# at any exposed stage, including after harvest (mould in drying,
+# a store fire), so harvested may still move to failed; cancelling
+# is the earlier, deliberate stop and is not offered once a harvest
+# exists to account for. Returned, failed, and cancelled are
+# terminal: replanting the accession is a new grow-out.
+GROWOUT_STATUSES = tuple("planned sown growing harvested returned failed cancelled".split())
+GROWOUT_TRANSITIONS = transitions(
+    "planned>sown,failed,cancelled sown>growing,failed,cancelled"
+    " growing>harvested,failed,cancelled harvested>returned,failed"
+    " returned> failed> cancelled>"
+)
+# Grow-outs that still owe the bank seed, news, or an explanation.
+# Completion gates, workload, and overdue queues all read this one
+# definition of outstanding.
+GROWOUT_OPEN_STATUSES = tuple("planned sown growing harvested".split())
+# Grow-outs whose story is finished, however it ended.
+GROWOUT_CLOSED_STATUSES = tuple("returned failed cancelled".split())
+# Returned seed below this germination is not bankable stock: the
+# return is refused unless a named waiver reason is recorded, so a
+# poor lot enters only as a deliberate, attributable decision.
+GROWOUT_GERMINATION_FLOOR = 70.0
+# Days a harvested crop may sit in the grower's store before the
+# missing return is called overdue. Drying and cleaning take time;
+# a month is generous without letting viability quietly drain.
+GROWOUT_RETURN_GRACE_DAYS = 30
+# Grow-outs whose expected harvest falls inside this window are
+# named while a phone call can still change the harvest date.
+GROWOUT_HARVEST_WARNING_DAYS = 14
+# Returned weight under this multiple of the seed sent means the
+# planting barely replaced itself; yield reports flag it even when
+# germination passed, because multiplication was the point.
+GROWOUT_MIN_MULTIPLICATION = 2.0

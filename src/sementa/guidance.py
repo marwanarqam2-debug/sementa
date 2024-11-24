@@ -195,6 +195,11 @@ class Deductions:
             self.score -= points
             self.findings.append(finding)
 
+    def deduct_all(self, rows: Iterable[tuple[float, str, bool]]) -> None:
+        """Apply a whole ladder stated as (points, finding, when) rows."""
+        for points, finding, when in rows:
+            self.deduct(points, finding, when=when)
+
     def note(self, finding: str, *, when: bool = True) -> None:
         """Record a finding that carries no deduction."""
         if when:

@@ -5,6 +5,23 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.54.0] - 2023-12-24
+
+### Added
+
+- Contract grow-outs (migration 47): season contracts with outside
+  growers, plantings gated on signed contracts, harvest and return
+  weighed separately, germination floor with recorded waivers,
+  overdue/due-soon queues, workload, season and yield reports,
+  multiplication trend, grower reliability, and return forecast.
+
+### Changed
+
+- Budget report, imaging, population planning, and distribution
+  test suites split into their own files; shared `bump`,
+  `add_float`, `append_note`, and deduction-ladder helpers adopted
+  across reports and depth modules.
+
 ## [0.53.0] - 2023-12-23
 
 ### Added

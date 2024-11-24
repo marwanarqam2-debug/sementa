@@ -126,47 +126,50 @@ def audit_quality(
     unverified = capa.unverified_findings(store, audit_id)
     grade = guidance.Deductions()
     late = (as_of - audit.scheduled_date).days
-    grade.deduct(
-        30.0,
-        f"planned audit slipped {late} day(s) past its scheduled date",
-        when=audit.status == "planned" and audit.scheduled_date < as_of,
-    )
     running = (as_of - audit.conducted_date).days if audit.conducted_date else 0
-    grade.deduct(
-        15.0,
-        f"fieldwork open {running} days without an outcome",
-        when=audit.status == "in_progress" and running > declarations.AUDIT_FINDING_STALE_DAYS,
-    )
-    for severity, cost in (("critical", 25.0), ("major", 12.0)):
-        count = sum(1 for finding in unverified if finding.severity == severity)
-        grade.deduct(
-            cost * count,
-            f"{count} unverified {severity} finding(s) outstanding",
-            when=bool(count),
-        )
     overdue = [finding for finding in unverified if finding.due_date < as_of]
-    grade.deduct(
-        8.0 * len(overdue),
-        f"{len(overdue)} finding(s) overdue awaiting a verified fix",
-        when=bool(overdue),
-    )
     anchor = audit.conducted_date or audit.scheduled_date
-    grade.deduct(
-        10.0,
-        f"findings unverified {(as_of - anchor).days} days after the audit;"
-        " stale corrective actions escalate or evaporate",
-        when=bool(unverified) and (as_of - anchor).days > declarations.AUDIT_FINDING_STALE_DAYS,
-    )
     awaiting = [finding for finding in unverified if finding.awaiting_verification]
-    grade.deduct(
-        4.0 * len(awaiting),
-        f"{len(awaiting)} resolved finding(s) waiting on a verifier",
-        when=bool(awaiting),
+    severity_rows = tuple(
+        (
+            cost * sum(1 for f in unverified if f.severity == severity),
+            f"{sum(1 for f in unverified if f.severity == severity)} unverified"
+            f" {severity} finding(s) outstanding",
+            any(f.severity == severity for f in unverified),
+        )
+        for severity, cost in (("critical", 25.0), ("major", 12.0))
     )
-    grade.deduct(
-        5.0,
-        "no notes; scope reasoning and closing context unrecorded",
-        when=not audit.notes,
+    grade.deduct_all(
+        (
+            (
+                30.0,
+                f"planned audit slipped {late} day(s) past its scheduled date",
+                audit.status == "planned" and audit.scheduled_date < as_of,
+            ),
+            (
+                15.0,
+                f"fieldwork open {running} days without an outcome",
+                audit.status == "in_progress" and running > declarations.AUDIT_FINDING_STALE_DAYS,
+            ),
+            *severity_rows,
+            (
+                8.0 * len(overdue),
+                f"{len(overdue)} finding(s) overdue awaiting a verified fix",
+                bool(overdue),
+            ),
+            (
+                10.0,
+                f"findings unverified {(as_of - anchor).days} days after the audit;"
+                " stale corrective actions escalate or evaporate",
+                bool(unverified) and (as_of - anchor).days > declarations.AUDIT_FINDING_STALE_DAYS,
+            ),
+            (
+                4.0 * len(awaiting),
+                f"{len(awaiting)} resolved finding(s) waiting on a verifier",
+                bool(awaiting),
+            ),
+            (5.0, "no notes; scope reasoning and closing context unrecorded", not audit.notes),
+        )
     )
     return grade.payload(
         "audit_code",

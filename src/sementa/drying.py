@@ -117,11 +117,6 @@ _move_batch = make_transition(
 )
 
 
-def _append_note(existing: str, addition: str) -> str:
-    """Notes accumulate as narrative; earlier words are never replaced."""
-    return f"{existing}\n{addition}" if existing else addition
-
-
 def latest_reading(store: Store, batch_id: int) -> MoistureReading | None:
     """The most recent reading, or None before the first measurement."""
     readings = batch_readings(store, batch_id)
@@ -185,11 +180,7 @@ def start_batch(
 ) -> DryingBatch:
     """Open a drying session for a live lot that starts over target."""
     lot = lots.require_live_lot(lots.get_lot(store, lot_id), suffix=" and cannot be dried")
-    started = (
-        validation.parse_past_date("started_date", started_date, today)
-        if started_date is not None
-        else validation.resolve_today(today)
-    )
+    started = validation.optional_past_date("started_date", started_date, today)
     values = validation.field_values(
         "method@DRYING_METHODS operator:text120"
         " target_moisture_percent:num0.1..20 initial_moisture_percent:num0.1..70"
@@ -247,11 +238,7 @@ def record_reading(
             f"drying batch {batch.code} is {batch.status};"
             " readings attach only while drying or equilibrated"
         )
-    measured = (
-        validation.parse_past_date("reading_date", reading_date, today)
-        if reading_date is not None
-        else validation.resolve_today(today)
-    )
+    measured = validation.optional_past_date("reading_date", reading_date, today)
     if measured < batch.started_date:
         raise ValidationError(
             f"reading_date {measured} predates batch {batch.code}" f" started {batch.started_date}"
@@ -316,11 +303,7 @@ def release_batch(
             f"drying batch {batch.code} is {batch.status};"
             " only an equilibrated batch can be released"
         )
-    released = (
-        validation.parse_past_date("released_date", released_date, today)
-        if released_date is not None
-        else validation.resolve_today(today)
-    )
+    released = validation.optional_past_date("released_date", released_date, today)
     latest = latest_reading(store, batch_id)
     if latest is not None and released < latest.reading_date:
         raise ValidationError(
@@ -333,7 +316,7 @@ def release_batch(
     }
     addition = validation.optional_text("notes", notes)
     if addition:
-        extra["notes"] = _append_note(batch.notes, addition)
+        extra["notes"] = validation.append_note(batch.notes, addition)
     return _move_batch(
         store,
         batch,
@@ -356,7 +339,7 @@ def fail_batch(store: Store, batch_id: int, *, reason: str) -> DryingBatch:
         "failed",
         action="drying.batch_failed",
         detail=recorded,
-        extra={"notes": _append_note(batch.notes, f"failed: {recorded}")},
+        extra={"notes": validation.append_note(batch.notes, f"failed: {recorded}")},
     )
 
 
@@ -371,7 +354,7 @@ def cancel_batch(store: Store, batch_id: int, *, reason: str) -> DryingBatch:
         "cancelled",
         action="drying.batch_cancelled",
         detail=recorded,
-        extra={"notes": _append_note(batch.notes, f"cancelled: {recorded}")},
+        extra={"notes": validation.append_note(batch.notes, f"cancelled: {recorded}")},
     )
 
 

@@ -175,13 +175,13 @@ def owner_workload(store: Store, *, today: datetime.date | None = None) -> list[
                 "next_due": None,
             },
         )
-        entry["unverified"] = int(str(entry["unverified"])) + 1
+        validation.bump(entry, "unverified")
         if int(str(row["days_to_due"])) < 0:
-            entry["overdue"] = int(str(entry["overdue"])) + 1
+            validation.bump(entry, "overdue")
         if row["severity"] in ("critical", "major"):
-            entry["critical_or_major"] = int(str(entry["critical_or_major"])) + 1
+            validation.bump(entry, "critical_or_major")
         if row["status"] == "resolved":
-            entry["awaiting_verification"] = int(str(entry["awaiting_verification"])) + 1
+            validation.bump(entry, "awaiting_verification")
         next_due = entry["next_due"]
         if next_due is None or str(row["due_date"]) < str(next_due):
             entry["next_due"] = row["due_date"]
@@ -242,11 +242,11 @@ def repeat_areas(store: Store) -> list[dict[str, object]]:
                 "latest_conducted": None,
             },
         )
-        entry["findings"] = int(str(entry["findings"])) + 1
+        validation.bump(entry, "findings")
         if row["status"] == "verified":
-            entry["verified"] = int(str(entry["verified"])) + 1
+            validation.bump(entry, "verified")
         else:
-            entry["unverified"] = int(str(entry["unverified"])) + 1
+            validation.bump(entry, "unverified")
         codes = entry["audit_codes"]
         if isinstance(codes, set):
             codes.add(str(row["audit_code"]))

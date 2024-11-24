@@ -145,11 +145,6 @@ _move_finding = make_transition(
 )
 
 
-def _append_note(existing: str, addition: str) -> str:
-    """Notes accumulate as narrative; earlier words are never replaced."""
-    return f"{existing}\n{addition}" if existing else addition
-
-
 def findings_by_status(store: Store, audit_id: int) -> dict[str, int]:
     """One audit's finding counts, every status named even at zero."""
     counts = dict.fromkeys(declarations.AUDIT_FINDING_STATUSES, 0)
@@ -241,11 +236,7 @@ def start_audit(
     Early starts need no waiver; a future conducted date is refused.
     """
     audit = get_audit(store, audit_id)
-    conducted = (
-        validation.parse_past_date("conducted_date", conducted_date, today)
-        if conducted_date is not None
-        else validation.resolve_today(today)
-    )
+    conducted = validation.optional_past_date("conducted_date", conducted_date, today)
     return _move_audit(
         store,
         audit,
@@ -278,7 +269,7 @@ def complete_audit(store: Store, audit_id: int, *, outcome: str, notes: str = ""
     extra: dict[str, object] = {"outcome": judged}
     addition = validation.optional_text("notes", notes)
     if addition:
-        extra["notes"] = _append_note(audit.notes, addition)
+        extra["notes"] = validation.append_note(audit.notes, addition)
     return _move_audit(
         store,
         audit,
@@ -307,7 +298,7 @@ def cancel_audit(store: Store, audit_id: int, *, reason: str) -> QualityAudit:
         "cancelled",
         action="capa.audit_cancelled",
         detail=f"{recorded} unverified_findings={outstanding}",
-        extra={"notes": _append_note(audit.notes, f"cancelled: {recorded}")},
+        extra={"notes": validation.append_note(audit.notes, f"cancelled: {recorded}")},
     )
 
 
@@ -398,11 +389,7 @@ def resolve_finding(
     finding = get_finding(store, finding_id)
     audit = get_audit(store, finding.audit_id)
     action = validation.require_text("corrective_action", corrective_action, max_length=500)
-    resolved = (
-        validation.parse_past_date("resolved_date", resolved_date, today)
-        if resolved_date is not None
-        else validation.resolve_today(today)
-    )
+    resolved = validation.optional_past_date("resolved_date", resolved_date, today)
     anchor = audit.conducted_date or audit.scheduled_date
     if resolved < anchor:
         raise ValidationError(
@@ -441,11 +428,7 @@ def verify_finding(
             f"finding {finding.code} owner {finding.owner} cannot verify"
             " their own corrective action; verification needs another person"
         )
-    verified = (
-        validation.parse_past_date("verified_date", verified_date, today)
-        if verified_date is not None
-        else validation.resolve_today(today)
-    )
+    verified = validation.optional_past_date("verified_date", verified_date, today)
     if finding.resolved_date is not None and verified < finding.resolved_date:
         raise ValidationError(
             f"verified_date {verified} predates resolved_date {finding.resolved_date}"
