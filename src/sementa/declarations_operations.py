@@ -54,8 +54,18 @@ __all__ = [
     "CRYO_EVENT_KINDS",
     "CRYO_MATERIAL_TYPES",
     "CRYO_UNIT_STATUSES",
+    "DESTRUCTION_ATTACHABLE_STATUSES",
+    "DESTRUCTION_DESTROYED_STATUSES",
+    "DESTRUCTION_METHODS",
+    "DESTRUCTION_ORDER_STATUSES",
+    "DESTRUCTION_ORDER_TRANSITIONS",
+    "DESTRUCTION_REASONS",
+    "DESTRUCTION_TERMINAL_STATUSES",
     "DETERMINATION_CONFIDENCES",
     "DETERMINATION_STALE_YEARS",
+    "DISPOSAL_APPROVAL_STALE_DAYS",
+    "DISPOSAL_CERTIFICATE_STALE_DAYS",
+    "DISPOSAL_EXECUTION_WARNING_DAYS",
     "DRYING_ACTIVE_STATUSES",
     "DRYING_EQUILIBRATION_TOLERANCE",
     "DRYING_METHODS",
@@ -1393,3 +1403,70 @@ GROWOUT_HARVEST_WARNING_DAYS = 14
 # planting barely replaced itself; yield reports flag it even when
 # germination passed, because multiplication was the point.
 GROWOUT_MIN_MULTIPLICATION = 2.0
+
+# Seed destruction and disposal: material leaving the collection for
+# good, on purpose, with proof. A lot that no longer germinates, a
+# packet under quarantine condemnation, or surplus duplicates beyond
+# any sensible safety margin must not drift into a general waste bin
+# where viable or infected seed could germinate, spread, or be
+# mistaken for stock. An order therefore names why the seed goes and
+# how it will be rendered incapable of germination; a second person
+# approves it; a witness watches it happen; a certificate reference
+# closes the file. Requester, approver, and witness are kept apart
+# by the gates in disposal.py, because the whole value of the record
+# is that no single pair of hands could quietly make seed disappear.
+#
+# The reason is the justification an auditor will test first. Dead
+# seed (non_viable) and surplus copies (duplicate_excess) are routine
+# housekeeping; contaminated and quarantine_condemned material is a
+# biosecurity act, where delay itself is a risk; deaccessioned seed
+# follows a formal removal decision made elsewhere; expired_treatment
+# covers lots whose chemical dressing has aged past safe handling or
+# lawful sowing, so keeping them helps nobody.
+DESTRUCTION_REASONS = tuple(
+    "non_viable contaminated quarantine_condemned deaccessioned"
+    " duplicate_excess expired_treatment".split()
+)
+# How germination is ended, chosen for the material and the reason:
+# burning and steam under pressure suit infected lots; burial deep
+# enough to prevent emergence suits bulky inert surplus; chemical
+# devitalisation suits small packets where heat plant is unavailable;
+# sustained composting heat suits clean organic bulk. The method is
+# recorded at request time so approval judges the pairing of reason
+# and method, not merely the wish to be rid of the seed.
+DESTRUCTION_METHODS = tuple(
+    "incineration autoclave deep_burial chemical_devitalisation" " composting_heat".split()
+)
+# An order is asked for, approved, carried out, and certified, in
+# that order and no other. Refusal and cancellation are exits before
+# any seed is touched: rejected while still only a request, cancelled
+# from requested or approved when plans change. Executed and
+# certified are facts about the physical world, so neither can be
+# cancelled after the event; certified, rejected, and cancelled are
+# terminal, and a fresh need is a fresh order.
+DESTRUCTION_ORDER_STATUSES = tuple(
+    "requested approved executed certified rejected cancelled".split()
+)
+DESTRUCTION_ORDER_TRANSITIONS = transitions(
+    "requested>approved,rejected,cancelled approved>executed,cancelled"
+    " executed>certified certified> rejected> cancelled>"
+)
+# Orders still open to having items attached or amended by adding
+# lines: nothing has been destroyed yet, so the manifest may grow.
+DESTRUCTION_ATTACHABLE_STATUSES = tuple("requested approved".split())
+# Orders whose seed is already gone; their item quantities count as
+# destroyed in every report, certified or still awaiting paperwork.
+DESTRUCTION_DESTROYED_STATUSES = tuple("executed certified".split())
+# Orders that will never move again.
+DESTRUCTION_TERMINAL_STATUSES = tuple("certified rejected cancelled".split())
+# A request nobody has approved inside a fortnight is either
+# contentious or forgotten; either way it is named as stale so the
+# seed is not left in limbo between stock and waste.
+DISPOSAL_APPROVAL_STALE_DAYS = 14
+# Approved destructions due inside this window are listed while
+# there is still time to book the incinerator, autoclave, or crew.
+DISPOSAL_EXECUTION_WARNING_DAYS = 7
+# Executed but uncertified beyond a month means the proof trail is
+# cooling: witnesses move on, contractor paperwork gets filed under
+# the wrong month, and the certificate stops being obtainable.
+DISPOSAL_CERTIFICATE_STALE_DAYS = 30

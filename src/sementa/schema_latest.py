@@ -1311,4 +1311,70 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_grow_outs_harvested" " ON grow_outs(status, harvested_date)",
         ),
     ),
+    (
+        48,
+        "seed destruction orders and items",
+        (
+            """
+        CREATE TABLE destruction_orders (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            reason TEXT NOT NULL
+                CHECK (reason IN ('non_viable','contaminated',
+                    'quarantine_condemned','deaccessioned',
+                    'duplicate_excess','expired_treatment')),
+            method TEXT NOT NULL
+                CHECK (method IN ('incineration','autoclave',
+                    'deep_burial','chemical_devitalisation',
+                    'composting_heat')),
+            requested_by TEXT NOT NULL,
+            approved_by TEXT,
+            scheduled_date TEXT,
+            executed_date TEXT,
+            witness TEXT,
+            certificate_reference TEXT,
+            status TEXT NOT NULL DEFAULT 'requested'
+                CHECK (status IN ('requested','approved',
+                    'executed','certified','rejected','cancelled')),
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (status NOT IN ('approved','executed','certified')
+                OR approved_by IS NOT NULL),
+            CHECK (status NOT IN ('requested','rejected')
+                OR approved_by IS NULL),
+            CHECK (status NOT IN ('approved','executed','certified')
+                OR scheduled_date IS NOT NULL),
+            CHECK ((status IN ('executed','certified'))
+                = (executed_date IS NOT NULL)),
+            CHECK ((status IN ('executed','certified'))
+                = (witness IS NOT NULL)),
+            CHECK ((status = 'certified')
+                = (certificate_reference IS NOT NULL)),
+            CHECK (approved_by IS NULL
+                OR lower(approved_by) != lower(requested_by)),
+            CHECK (witness IS NULL
+                OR lower(witness) != lower(requested_by))
+        )
+        """,
+            """
+        CREATE TABLE destruction_items (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            order_id INTEGER NOT NULL
+                REFERENCES destruction_orders(id),
+            lot_id INTEGER NOT NULL
+                REFERENCES seed_lots(id),
+            quantity_seeds INTEGER NOT NULL
+                CHECK (quantity_seeds > 0),
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            UNIQUE (order_id, lot_id)
+        )
+        """,
+            "CREATE INDEX idx_destruction_orders_status"
+            " ON destruction_orders(status, scheduled_date)",
+            "CREATE INDEX idx_destruction_orders_reason" " ON destruction_orders(reason, status)",
+            "CREATE INDEX idx_destruction_orders_method" " ON destruction_orders(method, status)",
+            "CREATE INDEX idx_destruction_orders_executed"
+            " ON destruction_orders(executed_date, method)",
+            "CREATE INDEX idx_destruction_items_order" " ON destruction_items(order_id, lot_id)",
+            "CREATE INDEX idx_destruction_items_lot" " ON destruction_items(lot_id, order_id)",
+        ),
+    ),
 )
