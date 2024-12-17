@@ -330,11 +330,7 @@ def record_shipment(
         raise RuleRefusedError(
             f"request {request.code} is {request.status}; only approved requests dispatch"
         )
-    dispatched = (
-        validation.parse_past_date("dispatched_date", dispatched_date, today)
-        if dispatched_date
-        else validation.resolve_today(today)
-    )
+    dispatched = validation.optional_past_date("dispatched_date", dispatched_date, today)
     expected = validation.optional_date("expected_date", expected_date)
     if expected is not None and expected < dispatched:
         raise ValidationError("expected_date is before dispatched_date")
@@ -376,11 +372,7 @@ def update_shipment(
     )
     delivered = None
     if target == "delivered":
-        delivered = (
-            validation.parse_past_date("delivered_date", delivered_date, today)
-            if delivered_date
-            else validation.resolve_today(today)
-        )
+        delivered = validation.optional_past_date("delivered_date", delivered_date, today)
         if delivered < shipment.dispatched_date:
             raise ValidationError("delivered_date is before dispatched_date")
     store.execute(

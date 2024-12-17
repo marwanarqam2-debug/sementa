@@ -320,11 +320,7 @@ def dispatch_package(
             f"package {package.code} has no checksum; the bytes exchanged must be"
             f" bound to the record before it is {target}"
         )
-    event = (
-        validation.parse_past_date(date_field, event_date, today)
-        if event_date
-        else validation.resolve_today(today)
-    )
+    event = validation.optional_past_date(date_field, event_date, today)
     if package.validated_date is not None and event < package.validated_date:
         raise ValidationError(f"{date_field} {event} predates validation {package.validated_date}")
     return _move(
