@@ -1,0 +1,241 @@
+"""Crossing parent, isolation, flowering, and overlap guards."""
+
+import datetime
+
+import pytest
+
+from conftest import (
+    make_accession,
+    make_taxon,
+)
+from sementa.accessions import set_accession_status
+from sementa.crossing import (
+    add_parent,
+    begin_pollination,
+    close_block,
+    flowering_overlap_days,
+    get_block,
+    harvest_block,
+    isolate_block,
+    list_blocks,
+    list_parents,
+    remove_parent,
+    set_flowering,
+)
+from sementa.crossing_events import seed_set_totals
+from sementa.crossing_reports import (
+    block_summary,
+    flowering_synchrony,
+    overlap_pairs,
+    parent_adequacy,
+)
+from sementa.errors import ConflictError, RuleRefusedError, ValidationError
+from sementa.regeneration import close_cycle, plan_cycle
+from sementa.store import Store
+from test_crossing import WINDOW, add_pair, event, make_block, pollinating_block
+
+
+def test_full_crossing_season(store: Store, seeded_ids: dict[str, int]) -> None:
+    block_id = pollinating_block(store, seeded_ids["accession"])
+    block = get_block(store, block_id)
+    assert block.status == "pollinating"
+    assert block.isolated_date == datetime.date(2026, 4, 20)
+    pollinated = event(
+        store,
+        block_id,
+        "pollination",
+        "2026-05-10",
+        flowers_treated=100,
+        operator="curator",
+    )
+    assert pollinated.seed_set_count is None  # type: ignore[union-attr]
+    assert pollinated.seed_set_percent is None  # type: ignore[union-attr]
+    counted = event(
+        store,
+        block_id,
+        "seed_set",
+        "2026-05-25",
+        flowers_treated=80,
+        seed_set_count=60,
+    )
+    assert counted.seed_set_percent == 75.0  # type: ignore[union-attr]
+    totals = seed_set_totals(store, block_id)
+    assert totals == {
+        "flowers_pollinated": 100,
+        "flowers_assessed": 80,
+        "flowers_set": 60,
+        "seed_set_percent": 75.0,
+        "assessed_percent": 80.0,
+    }
+    harvested = harvest_block(store, block_id, harvested_date="2026-05-30")
+    assert harvested.status == "harvested"
+    closed = close_block(store, block_id)
+    assert closed.status == "closed" and closed.terminal
+    summary = block_summary(store, block_id)
+    assert summary["mating_system"] == "unknown"
+    assert summary["minimum_parents"] == 30
+    assert summary["active_parent_plants"] == 40
+    assert summary["parent_shortfall"] == 0
+    assert summary["best_overlap_days"] == 31
+    assert summary["events_by_kind"] == {"pollination": 1, "seed_set": 1}
+    assert [b.code for b in list_blocks(store, status="closed")] == ["X-1"]
+    assert [b.code for b in list_blocks(store, season="2026-spring")] == ["X-1"]
+
+
+def test_create_guards_and_cycle_link(store: Store, seeded_ids: dict[str, int]) -> None:
+    with pytest.raises(ValidationError, match="planned_parents"):
+        make_block(store, seeded_ids["accession"], planned_parents=1)
+    with pytest.raises(ValidationError, match="isolation_method"):
+        make_block(store, seeded_ids["accession"], isolation_method="none")
+    make_block(store, seeded_ids["accession"])
+    with pytest.raises(ConflictError, match="already exists"):
+        make_block(store, seeded_ids["accession"])
+    cycle = plan_cycle(
+        store,
+        code="REG-1",
+        accession_id=seeded_ids["accession"],
+        source_lot_id=seeded_ids["lot"],
+        reason="low_stock",
+        site="North field",
+        isolation_method="cage",
+    )
+    linked = make_block(store, seeded_ids["accession"], "X-REG", regeneration_cycle_id=cycle.id)
+    assert get_block(store, linked).regeneration_cycle_id == cycle.id
+    other = make_accession(store, seeded_ids["taxon"], seeded_ids["donor"], number="ACC-9")
+    with pytest.raises(ValidationError, match="grows accession"):
+        make_block(store, other, "X-BAD", regeneration_cycle_id=cycle.id)
+    close_cycle(store, cycle.id, "cancelled", reason="site flooded")
+    with pytest.raises(RuleRefusedError, match="still in the ground"):
+        make_block(store, seeded_ids["accession"], "X-LATE", regeneration_cycle_id=cycle.id)
+    set_accession_status(store, other, "quarantine")
+    with pytest.raises(RuleRefusedError, match="quarantine"):
+        make_block(store, other, "X-Q")
+
+
+def test_parent_guards(store: Store, seeded_ids: dict[str, int]) -> None:
+    block_id = make_block(store, seeded_ids["accession"])
+    mother_id, _father_id = add_pair(store, block_id)
+    with pytest.raises(ConflictError, match="already stands"):
+        add_parent(store, block_id, label="M1", role="both")
+    with pytest.raises(ValidationError, match="come together"):
+        add_parent(store, block_id, label="M2", flowering_start="2026-05-01")
+    with pytest.raises(ValidationError, match="predates"):
+        add_parent(
+            store,
+            block_id,
+            label="M2",
+            flowering_start="2026-05-10",
+            flowering_end="2026-05-01",
+        )
+    with pytest.raises(ValidationError, match="role"):
+        add_parent(store, block_id, label="M2", role="aunt")
+    other = make_accession(store, seeded_ids["taxon"], seeded_ids["donor"], number="ACC-2")
+    wide = add_parent(store, block_id, label="W1", role="father", accession_id=other)
+    assert wide.accession_id == other  # a cross may name another accession
+    set_accession_status(store, other, "quarantine")
+    with pytest.raises(RuleRefusedError, match="cannot stand as a parent"):
+        add_parent(store, block_id, label="W2", accession_id=other)
+    moved = set_flowering(
+        store, mother_id, flowering_start="2026-05-05", flowering_end="2026-05-20"
+    )
+    assert moved.flowering_on(datetime.date(2026, 5, 20))
+    assert not moved.flowering_on(datetime.date(2026, 5, 21))
+    removed = remove_parent(store, wide.id, reason="off-type, rogued")
+    assert removed.removed
+    with pytest.raises(ConflictError, match="already removed"):
+        remove_parent(store, wide.id, reason="again")
+    assert [p.label for p in list_parents(store, block_id)] == ["F1", "M1", "W1"]
+
+
+def test_isolate_and_begin_guards(store: Store, seeded_ids: dict[str, int]) -> None:
+    block_id = make_block(store, seeded_ids["accession"], pollinator="")
+    with pytest.raises(RuleRefusedError, match="mother- and father-capable"):
+        isolate_block(store, block_id, isolated_date="2026-04-20")
+    add_parent(store, block_id, label="M1", role="mother", plant_count=20, **WINDOW)
+    with pytest.raises(RuleRefusedError, match="mother- and father-capable"):
+        isolate_block(store, block_id, isolated_date="2026-04-20")
+    add_parent(store, block_id, label="F1", role="father", plant_count=20, **WINDOW)
+    isolate_block(store, block_id, isolated_date="2026-04-20")
+    with pytest.raises(RuleRefusedError, match="no pollinator named"):
+        begin_pollination(store, block_id)  # cage without insects named
+    with pytest.raises(RuleRefusedError, match="cannot move from isolated to isolated"):
+        isolate_block(store, block_id)
+
+
+def test_parent_floor_and_waiver(store: Store, seeded_ids: dict[str, int]) -> None:
+    taxon_id = make_taxon(
+        store, genus="Zea", species="mays", family="Poaceae", mating_system="outcrossing"
+    )
+    accession_id = make_accession(store, taxon_id, seeded_ids["donor"], number="ACC-MAIZE")
+    block_id = make_block(store, accession_id, planned_parents=60)
+    add_pair(store, block_id, plants=20)  # 40 plants, floor is 50
+    isolate_block(store, block_id, isolated_date="2026-04-20")
+    with pytest.raises(RuleRefusedError, match="at least 50"):
+        begin_pollination(store, block_id)
+    begun = begin_pollination(store, block_id, waiver_reason="only surviving seed")
+    assert begun.status == "pollinating"
+    assert begun.waiver_reason == "only surviving seed"
+    adequacy = parent_adequacy(store, block_id)
+    assert adequacy["shortfall_vs_minimum"] == 10
+    assert adequacy["percent_of_minimum"] == 80.0
+    assert adequacy["adequate"] is False
+
+
+def test_begin_requires_shared_flowering(store: Store, seeded_ids: dict[str, int]) -> None:
+    block_id = make_block(store, seeded_ids["accession"])
+    add_parent(
+        store,
+        block_id,
+        label="M1",
+        role="mother",
+        plant_count=20,
+        flowering_start="2026-04-01",
+        flowering_end="2026-04-20",
+    )
+    add_parent(
+        store,
+        block_id,
+        label="F1",
+        role="father",
+        plant_count=20,
+        flowering_start="2026-05-01",
+        flowering_end="2026-05-20",
+    )
+    isolate_block(store, block_id, isolated_date="2026-03-25")
+    with pytest.raises(RuleRefusedError, match="shares a flowering day"):
+        begin_pollination(store, block_id)
+
+
+def test_overlap_maths(store: Store, seeded_ids: dict[str, int]) -> None:
+    block_id = make_block(store, seeded_ids["accession"])
+    early = add_parent(
+        store,
+        block_id,
+        label="A1",
+        role="both",
+        plant_count=15,
+        flowering_start="2026-05-01",
+        flowering_end="2026-05-10",
+    )
+    late = add_parent(
+        store,
+        block_id,
+        label="B1",
+        role="both",
+        plant_count=15,
+        flowering_start="2026-05-08",
+        flowering_end="2026-05-20",
+    )
+    windowless = add_parent(store, block_id, label="C1", role="both", plant_count=15)
+    assert flowering_overlap_days(early, late) == 3  # 8, 9, 10 May inclusive
+    assert flowering_overlap_days(early, early) == 10
+    assert flowering_overlap_days(early, windowless) == 0
+    pairs = overlap_pairs(store, block_id)
+    by_pair = {(p["mother_label"], p["father_label"]): p for p in pairs}
+    assert by_pair[("A1", "B1")]["overlap_days"] == 3
+    assert by_pair[("A1", "B1")]["synchrony_percent"] == 30.0
+    assert by_pair[("B1", "B1")]["self_pair"] is True
+    synchrony = flowering_synchrony(store, block_id)
+    assert synchrony["parents_without_window"] == ["C1"]
+    assert synchrony["best_overlap_days"] == 13
+    assert "C1 x A1" in synchrony["zero_overlap_pairs"]  # type: ignore[operator]
