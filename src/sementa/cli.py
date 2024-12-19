@@ -28,6 +28,7 @@ from sementa import (
     cli_compliance,
     cli_crossing,
     cli_cryo,
+    cli_disposal,
     cli_distribution,
     cli_drying,
     cli_environment,
@@ -143,6 +144,7 @@ GROUPS = (
     cli_capa.GROUP,
     cli_drying.GROUP,
     cli_growout.GROUP,
+    cli_disposal.GROUP,
 )
 
 HANDLERS: dict[str, Handler] = {

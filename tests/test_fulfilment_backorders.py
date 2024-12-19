@@ -1,0 +1,261 @@
+"""Fulfilment fill gates, backorders, and partial orders."""
+
+import datetime
+
+import pytest
+
+from conftest import approve_request, make_accession, make_lot, make_viability_test
+from sementa import fulfilment
+from sementa import fulfilment_reservations as reservations
+from sementa.accessions import set_accession_status
+from sementa.distribution import list_items, transition_request
+from sementa.errors import ConflictError, RuleRefusedError, ValidationError
+from sementa.lots import get_lot
+from sementa.seed_health import record_health_test
+from sementa.store import Store
+from test_fulfilment import make_req, make_wait
+
+
+def test_shortfall_computations(store: Store, stocked: dict[str, int]) -> None:
+    plan = fulfilment.allocation_shortfall(store, stocked["accession"], 6000)
+    assert plan["shortfall_seeds"] == 1000
+    assert plan["fully_allocatable"] is False
+    assert (
+        fulfilment.allocation_shortfall(store, stocked["accession"], 300)["fully_allocatable"]
+        is True
+    )
+    request_id = make_req(store, stocked)
+    from sementa.distribution import add_item
+
+    add_item(store, request_id, lot_id=stocked["lot"], quantity_seeds=200)
+    gap = fulfilment.request_line_shortfall(store, request_id, stocked["accession"], 500)
+    assert gap["allocated_seeds"] == 200
+    assert gap["shortfall_seeds"] == 300
+    wait = fulfilment.open_backorder_for_shortfall(
+        store,
+        code="BO-1",
+        request_id=request_id,
+        accession_id=stocked["accession"],
+        line_quantity=500,
+        needed_by="2026-09-01",
+    )
+    assert wait.quantity_wanted == 300 and wait.status == "waiting"
+    assert (
+        fulfilment.request_line_shortfall(store, request_id, stocked["accession"], 500)[
+            "shortfall_seeds"
+        ]
+        == 0
+    )
+    with pytest.raises(RuleRefusedError, match="already covered"):
+        fulfilment.open_backorder_for_shortfall(
+            store,
+            code="BO-2",
+            request_id=request_id,
+            accession_id=stocked["accession"],
+            line_quantity=500,
+        )
+
+
+def test_create_backorder_rules(store: Store, stocked: dict[str, int]) -> None:
+    request_id = make_req(store, stocked)
+    wait_id = make_wait(store, stocked, request_id, priority="high")
+    wait = fulfilment.get_backorder_by_code(store, "BO-1")
+    assert wait.id == wait_id
+    assert wait.priority == "high" and wait.remaining_seeds == 300
+    assert wait.requested_date == datetime.date(2026, 5, 20)  # inherits the request's
+    assert wait.is_open and wait.fill_percent == 0.0
+    with pytest.raises(ConflictError, match="already waits"):
+        make_wait(store, stocked, request_id, code="BO-2")
+    other = make_req(store, stocked, "REQ-2")
+    with pytest.raises(ValidationError, match="priority"):
+        make_wait(store, stocked, other, code="BO-3", priority="whenever")
+    with pytest.raises(ValidationError, match="needed_by"):
+        make_wait(store, stocked, other, code="BO-3", needed_by="2026-05-01")
+    with pytest.raises(ValidationError, match="quantity_wanted"):
+        make_wait(store, stocked, other, code="BO-3", quantity_wanted=0)
+    with pytest.raises(ValidationError, match="not on request"):
+        make_wait(store, stocked, other, code="BO-3", distribution_item_id=999)
+    from sementa.distribution import add_item
+
+    item = add_item(store, other, lot_id=stocked["lot"], quantity_seeds=50)
+    foreign = make_accession(store, stocked["taxon"], stocked["donor"], number="ACC-0007")
+    with pytest.raises(ValidationError, match="not accession"):
+        make_wait(
+            store, stocked, other, code="BO-3", accession_id=foreign, distribution_item_id=item.id
+        )
+    set_accession_status(store, stocked["accession"], "deaccessioned", reason="material lost")
+    with pytest.raises(RuleRefusedError, match="deaccessioned"):
+        make_wait(store, stocked, other, code="BO-3")
+
+
+def test_partial_fills_accumulate_in_draft(store: Store, stocked: dict[str, int]) -> None:
+    from sementa.distribution import add_item
+
+    request_id = make_req(store, stocked)
+    add_item(store, request_id, lot_id=stocked["lot"], quantity_seeds=200)
+    wait_id = make_wait(store, stocked, request_id)
+    filled = fulfilment.fill_backorder(store, wait_id, lot_id=stocked["lot"], quantity_seeds=120)
+    assert filled.status == "partially_filled" and filled.remaining_seeds == 180
+    # Draft fill allocates only: lot untouched, item merged 200 + 120.
+    assert get_lot(store, stocked["lot"]).quantity_seeds == 5000
+    assert [item.quantity_seeds for item in list_items(store, request_id)] == [320]
+    with pytest.raises(ValidationError, match="exceeds backorder"):
+        fulfilment.fill_backorder(store, wait_id, lot_id=stocked["lot"], quantity_seeds=181)
+    done = fulfilment.fill_backorder(store, wait_id, lot_id=stocked["lot"], quantity_seeds=180)
+    assert done.status == "filled" and done.fill_percent == 100.0
+    assert [item.quantity_seeds for item in list_items(store, request_id)] == [500]
+    with pytest.raises(RuleRefusedError, match="only open waits"):
+        fulfilment.fill_backorder(store, wait_id, lot_id=stocked["lot"], quantity_seeds=1)
+    # Approval deducts the merged item exactly once.
+    approve_request(store, request_id)
+    assert get_lot(store, stocked["lot"]).quantity_seeds == 4500
+
+
+def test_fill_gates(store: Store, stocked: dict[str, int]) -> None:
+    request_id = make_req(store, stocked)
+    wait_id = make_wait(store, stocked, request_id)
+    other_accession = make_accession(store, stocked["taxon"], stocked["donor"], number="ACC-0002")
+    foreign = make_lot(store, other_accession, stocked["chamber"], code="LOT-F", quantity_seeds=900)
+    make_viability_test(store, foreign)
+    with pytest.raises(ValidationError, match="not accession"):
+        fulfilment.fill_backorder(store, wait_id, lot_id=foreign, quantity_seeds=10)
+    untested = make_lot(
+        store, stocked["accession"], stocked["chamber"], code="LOT-U", quantity_seeds=900
+    )
+    with pytest.raises(RuleRefusedError, match="no viability test"):
+        fulfilment.fill_backorder(store, wait_id, lot_id=untested, quantity_seeds=10)
+    waived = fulfilment.fill_backorder(
+        store, wait_id, lot_id=untested, quantity_seeds=10, waiver_reason="only surviving sample"
+    )
+    assert waived.quantity_filled == 10
+    weak = make_lot(
+        store, stocked["accession"], stocked["chamber"], code="LOT-W", quantity_seeds=900
+    )
+    make_viability_test(store, weak, normal_seedlings=100)
+    with pytest.raises(RuleRefusedError, match="under the 85%"):
+        fulfilment.fill_backorder(store, wait_id, lot_id=weak, quantity_seeds=10)
+    record_health_test(
+        store,
+        lot_id=stocked["lot"],
+        test_date="2026-05-28",
+        organism="Ustilago tritici",
+        method="blotter",
+        seeds_tested=300,
+        infected_seeds=5,
+        analyst="lab",
+    )
+    with pytest.raises(RuleRefusedError, match="blocked for distribution"):
+        fulfilment.fill_backorder(
+            store, wait_id, lot_id=stocked["lot"], quantity_seeds=10, waiver_reason="urgent"
+        )
+
+
+def test_fill_after_approval_deducts_and_cancel_returns(
+    store: Store, stocked: dict[str, int]
+) -> None:
+    from sementa.distribution import add_item
+
+    request_id = make_req(store, stocked)
+    add_item(store, request_id, lot_id=stocked["lot"], quantity_seeds=200)
+    approve_request(store, request_id)
+    assert get_lot(store, stocked["lot"]).quantity_seeds == 4800
+    wait_id = make_wait(store, stocked, request_id)
+    fulfilment.fill_backorder(store, wait_id, lot_id=stocked["lot"], quantity_seeds=300)
+    assert get_lot(store, stocked["lot"]).quantity_seeds == 4500
+    assert [item.quantity_seeds for item in list_items(store, request_id)] == [500]
+    transition_request(store, request_id, "cancelled")
+    assert get_lot(store, stocked["lot"]).quantity_seeds == 5000
+
+
+def test_closed_request_takes_no_promises(store: Store, stocked: dict[str, int]) -> None:
+    request_id = make_req(store, stocked)
+    wait_id = make_wait(store, stocked, request_id)
+    transition_request(store, request_id, "cancelled")
+    with pytest.raises(RuleRefusedError, match="needs a live request"):
+        fulfilment.fill_backorder(store, wait_id, lot_id=stocked["lot"], quantity_seeds=10)
+    with pytest.raises(RuleRefusedError, match="needs a live request"):
+        make_wait(store, stocked, request_id, code="BO-2")
+    with pytest.raises(RuleRefusedError, match="needs a live request"):
+        reservations.reserve_stock(
+            store,
+            code="RSV-1",
+            lot_id=stocked["lot"],
+            request_id=request_id,
+            quantity_seeds=10,
+            reason="paperwork",
+        )
+
+
+def test_cancel_backorder(store: Store, stocked: dict[str, int]) -> None:
+    request_id = make_req(store, stocked)
+    wait_id = make_wait(store, stocked, request_id)
+    with pytest.raises(ValidationError):
+        fulfilment.cancel_backorder(store, wait_id, reason="")
+    cancelled = fulfilment.cancel_backorder(
+        store, wait_id, reason="requester accepted a substitute"
+    )
+    assert cancelled.status == "cancelled"
+    assert cancelled.closed_reason == "requester accepted a substitute"
+    with pytest.raises(RuleRefusedError, match="cannot move"):
+        fulfilment.cancel_backorder(store, wait_id, reason="again")
+    # The line is free to wait again under a new code.
+    assert make_wait(store, stocked, request_id, code="BO-2") != wait_id
+
+
+def test_records_and_listing(store: Store, stocked: dict[str, int]) -> None:
+    request_id = make_req(store, stocked)
+    wait_id = make_wait(store, stocked, request_id)
+    hold = reservations.reserve_stock(
+        store,
+        code="RSV-1",
+        lot_id=stocked["lot"],
+        request_id=request_id,
+        quantity_seeds=300,
+        reason="paperwork",
+    )
+    wait = fulfilment.get_backorder(store, wait_id)
+    assert wait.as_dict()["remaining_seeds"] == 300
+    assert fulfilment.free_quantity(store, stocked["lot"]) == 4700
+    assert [w.code for w in fulfilment.list_backorders(store, status="waiting")] == ["BO-1"]
+    assert [h.code for h in fulfilment.list_reservations(store, status="held")] == ["RSV-1"]
+    assert fulfilment.get_reservation_by_code(store, "RSV-1").id == hold.id
+
+
+def test_partial_order_backorder_end_to_end(store: Store, stocked: dict[str, int]) -> None:
+    from sementa import ordering
+
+    summary = ordering.create_order(
+        store,
+        code="ORD-1",
+        recipient_id=stocked["recipient"],
+        purpose="research",
+        requested_date="2026-05-20",
+        lines=[(stocked["accession"], 6000)],
+        allow_partial=True,
+    )
+    assert summary["backorder_seeds"] == 1000
+    request_id = int(summary["id"])
+    wait = fulfilment.open_backorder_for_shortfall(
+        store,
+        code="BO-1",
+        request_id=request_id,
+        accession_id=stocked["accession"],
+        line_quantity=6000,
+        needed_by="2026-09-01",
+        priority="high",
+    )
+    assert wait.quantity_wanted == 1000
+    harvest = make_lot(
+        store,
+        stocked["accession"],
+        stocked["chamber"],
+        code="LOT-H",
+        quantity_seeds=1500,
+        harvest_year=2026,
+    )
+    make_viability_test(store, harvest)
+    filled = fulfilment.fill_backorder(store, wait.id, lot_id=harvest, quantity_seeds=1000)
+    assert filled.status == "filled"
+    approve_request(store, request_id)
+    assert get_lot(store, stocked["lot"]).quantity_seeds == 0
+    assert get_lot(store, harvest).quantity_seeds == 500

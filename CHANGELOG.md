@@ -5,6 +5,22 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.55.0] - 2023-12-24
+
+### Added
+
+- Seed destruction and disposal (migration 48): destruction
+  orders with manifest items, second-person approval, witnessed
+  execution, certification, pending/overdue/due-soon/uncertified
+  queues, method and reason breakdowns, destruction trend,
+  requester summary, schedule adherence, and backlog forecast.
+
+### Changed
+
+- Crossing, orchard, fulfilment, and CAPA depth test suites
+  split into their own files; optional past-date default adopted
+  across crossing, ordering, and interchange.
+
 ## [0.54.0] - 2023-12-24
 
 ### Added

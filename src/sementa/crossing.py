@@ -351,11 +351,7 @@ def isolate_block(
             f"block {block.code} needs mother- and father-capable"
             " parents standing before isolation"
         )
-    day = (
-        validation.parse_past_date("isolated_date", isolated_date, today)
-        if isolated_date
-        else validation.resolve_today(today)
-    )
+    day = validation.optional_past_date("isolated_date", isolated_date, today)
     return _transition(
         store,
         block,
@@ -434,11 +430,7 @@ def harvest_block(
             f"block {block.code} has no pollination events;"
             " no crossed seed to harvest (cancel it instead)"
         )
-    day = (
-        validation.parse_past_date("harvested_date", harvested_date, today)
-        if harvested_date
-        else validation.resolve_today(today)
-    )
+    day = validation.optional_past_date("harvested_date", harvested_date, today)
     last = datetime.date.fromisoformat(str(row["last_pollination"]))
     if day < last:
         raise ValidationError(f"harvested_date {day} predates last pollination {last}")

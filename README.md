@@ -254,6 +254,10 @@ sementa --db collection.db --actor CUR-1 operator summary
   weighed and germination-gated (waivers recorded), and overdue
   harvests, grower workload, and per-season multiplication are
   reported behind one dashboard.
+- Seed destruction: condemned lots end under witnessed,
+  certified destruction orders -- approver and witness never the
+  requester, manifests frozen at execution, uncertified proof
+  gaps queued until the certificate lands.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 
