@@ -1552,3 +1552,67 @@ and late returns into one recontracting score, `growout crops`
 summarises multiplication per crop, and `growout forecast`
 orders open plantings by return deadline, riskiest first.
 
+## Seed destruction and disposal
+
+Some seed must leave the collection for good: lots that no longer
+germinate, packets under quarantine condemnation, duplicates beyond
+any safety margin, deaccessioned material, lots whose chemical
+treatment has expired. The `disposal` group records that ending as
+a witnessed, certified act rather than a trip to the waste bin,
+where viable or infected seed could germinate, spread, or simply
+become unaccountable. `disposal request --code CODE --reason REASON
+--method METHOD --requested-by NAME [--scheduled-date DATE]` opens
+an order (non_viable, contaminated, quarantine_condemned,
+deaccessioned, duplicate_excess, or expired_treatment; incineration,
+autoclave, deep_burial, chemical_devitalisation, or
+composting_heat), and `disposal add-item --code CODE --order-id ID
+--lot-id ID --quantity-seeds N` builds its manifest, one line per
+lot, never claiming more seed than the lot holds. Items attach only
+while the order is requested or approved; after execution the
+manifest is frozen history.
+
+`disposal approve ID --approved-by NAME [--scheduled-date DATE]`
+authorises the destruction, and the approver is never the
+requester, however the name is spelt; a scheduled date must be set
+by approval at the latest. `disposal reject ID --reason TEXT`
+refuses a request with the grounds kept in its notes, and
+`disposal cancel ID --reason TEXT` calls an approved destruction
+off the same way, manifest lines retained to show what was spared.
+`disposal execute ID --witness NAME [--executed-date DATE]` records
+the act done before a witness who is not the requester; an empty
+manifest, a future date, or a line claiming seed the lot no longer
+holds all refuse, while early and late executions record their true
+variance against the schedule. `disposal certify ID
+--certificate-reference REF` closes the file with the proof itself.
+Executing an order does not move lot quantities: stock corrections
+stay with recorded lot adjustments and discards, which own holdings
+truth including any remainder of a partly destroyed lot.
+
+`disposal pending`, `disposal overdue`, `disposal due-soon`, and
+`disposal uncertified` list the four waits -- approval, missed
+execution dates, executions inside the seven-day warning window,
+and certificates still owed -- exiting 1 while any stand, so cron
+notices condemned seed ageing beside live stock. `disposal
+by-method` and `disposal by-reason` split orders and seed destroyed
+across every method and reason, zeroes included, with shares of
+seed actually destroyed; `disposal destroyed` totals seed destroyed
+by year and method, counting executed-but-uncertified seed because
+the seed is gone whether or not the paperwork has caught up.
+`disposal summary ID` shows one order whole with its next step, and
+`disposal dashboard` exits 1 while executions are overdue, approvals
+or certificates age past their thresholds, or an approved order has
+an empty manifest. `disposal briefing` and `disposal
+order-briefing ID` translate the position into readings, `disposal
+quality ID` and `disposal portfolio-quality` grade open orders
+worst first, and `disposal preview-approve ID --approved-by NAME`
+and `disposal preview-execute ID --witness NAME` rehearse the gated
+moves, naming blockers while writing nothing. `disposal checklist
+PHASE`, `disposal glossary`, `disposal faq`, and `disposal methods`
+serve the bench discipline beside the records.
+
+`disposal trend` reads executed destruction by year with
+certification beside it, `disposal requesters` summarises who
+asks and how requests end, `disposal adherence` measures
+executions against scheduled dates, and `disposal backlog`
+orders open orders by the wait each is stuck in.
+
