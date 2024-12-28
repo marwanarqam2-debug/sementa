@@ -1377,4 +1377,77 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_destruction_items_lot" " ON destruction_items(lot_id, order_id)",
         ),
     ),
+    (
+        49,
+        "controlled documents and staff acknowledgements",
+        (
+            """
+        CREATE TABLE controlled_documents (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            title TEXT NOT NULL,
+            doc_type TEXT NOT NULL
+                CHECK (doc_type IN ('procedure','work_instruction',
+                    'form','policy','manual')),
+            owner TEXT NOT NULL,
+            area TEXT NOT NULL
+                CHECK (area IN ('storage','viability',
+                    'documentation','distribution','safety',
+                    'facilities')),
+            version_label TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft','in_review','effective',
+                    'superseded','withdrawn')),
+            effective_date TEXT,
+            review_due_date TEXT,
+            supersedes_id INTEGER
+                REFERENCES controlled_documents(id),
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (supersedes_id IS NULL OR supersedes_id != id),
+            CHECK (effective_date IS NULL OR review_due_date IS NULL
+                OR review_due_date > effective_date),
+            CHECK (status NOT IN ('effective','superseded')
+                OR (effective_date IS NOT NULL
+                    AND review_due_date IS NOT NULL)),
+            CHECK (status != 'withdrawn' OR notes != '')
+        )
+        """,
+            """
+        CREATE TABLE document_acknowledgements (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            document_id INTEGER NOT NULL
+                REFERENCES controlled_documents(id),
+            staff_name TEXT NOT NULL,
+            acknowledged_date TEXT NOT NULL,
+            training_required INTEGER NOT NULL DEFAULT 0
+                CHECK (training_required IN (0, 1)),
+            training_completed_date TEXT,
+            created_at TEXT NOT NULL,
+            CHECK (training_completed_date IS NULL
+                OR training_completed_date >= acknowledged_date),
+            CHECK (training_completed_date IS NULL
+                OR training_required = 1)
+        )
+        """,
+            "CREATE UNIQUE INDEX idx_controlled_documents_live_title"
+            " ON controlled_documents(lower(title), area)"
+            " WHERE status = 'effective'",
+            "CREATE INDEX idx_controlled_documents_status"
+            " ON controlled_documents(status, review_due_date)",
+            "CREATE INDEX idx_controlled_documents_area" " ON controlled_documents(area, status)",
+            "CREATE INDEX idx_controlled_documents_type"
+            " ON controlled_documents(doc_type, status)",
+            "CREATE INDEX idx_controlled_documents_owner" " ON controlled_documents(owner, status)",
+            "CREATE INDEX idx_controlled_documents_supersedes"
+            " ON controlled_documents(supersedes_id)",
+            "CREATE UNIQUE INDEX idx_document_acknowledgements_staff"
+            " ON document_acknowledgements(document_id,"
+            " lower(staff_name))",
+            "CREATE INDEX idx_document_acknowledgements_document"
+            " ON document_acknowledgements(document_id,"
+            " acknowledged_date)",
+            "CREATE INDEX idx_document_acknowledgements_training"
+            " ON document_acknowledgements(training_required,"
+            " training_completed_date)",
+        ),
+    ),
 )
