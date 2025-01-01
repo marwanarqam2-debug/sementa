@@ -221,18 +221,16 @@ def owner_workload(store: Store, *, today: datetime.date | None = None) -> list[
             },
         )
         status = str(row["status"])
-        entry[status] = int(str(entry[status])) + 1
+        validation.bump(entry, status)
         if row["live"]:
-            entry["training_outstanding"] = int(str(entry["training_outstanding"])) + int(
-                str(row["training_outstanding"])
-            )
+            validation.bump(entry, "training_outstanding", int(str(row["training_outstanding"])))
             if not int(str(row["acknowledged_count"])):
-                entry["unacknowledged_effective"] = int(str(entry["unacknowledged_effective"])) + 1
+                validation.bump(entry, "unacknowledged_effective")
             days = row["days_to_review"]
             if row["overdue"]:
-                entry["overdue_reviews"] = int(str(entry["overdue_reviews"])) + 1
+                validation.bump(entry, "overdue_reviews")
             elif days is not None and int(str(days)) <= (declarations.DOCUMENT_REVIEW_WARNING_DAYS):
-                entry["reviews_due_soon"] = int(str(entry["reviews_due_soon"])) + 1
+                validation.bump(entry, "reviews_due_soon")
             review = row["review_due_date"]
             next_due = entry["next_review_due"]
             if review is not None and (next_due is None or str(review) < str(next_due)):
