@@ -1,0 +1,226 @@
+"""Federation membership, holdings, and exchange rules."""
+
+import typing
+
+import pytest
+
+from conftest import TODAY
+from sementa import federation, federation_conflicts, federation_reports
+from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
+from sementa.safety import create_site
+from sementa.store import Store
+from test_federation import digest, log_clash, make_node, make_package
+
+
+def test_invite_activate_and_partner_site_link(store: Store) -> None:
+    site = create_site(store, code="SITE-KE", name="Kenya vault", country="KE")
+    node_id = make_node(store, activate=False, partner_site_id=site.id)
+    node = federation.get_node(store, node_id)
+    assert node.status == "invited"
+    assert node.syncable is False
+    assert federation.get_node_by_code(store, "NODE-KE").id == node_id
+    active = federation.set_node_status(store, node_id, status="active")
+    assert active.syncable is True
+    summary = federation_reports.node_summary(store, node_id, today=TODAY)
+    assert summary["partner_site_code"] == "SITE-KE"
+    assert summary["stale"] is True  # active but never heard from
+    assert "seed_lots" in typing.cast(list[str], summary["scope_entities"])
+    with pytest.raises(ConflictError, match="already exists"):
+        make_node(store)
+    with pytest.raises(NotFoundError):
+        make_node(store, "NODE-XX", partner_site_id=9999)
+    with pytest.raises(ValidationError, match="country"):
+        make_node(store, "NODE-YY", country="KEN")
+    with pytest.raises(ValidationError, match="trust_level"):
+        make_node(store, "NODE-ZZ", trust_level="absolute")
+
+
+def test_activation_needs_endpoint_and_transitions_hold(store: Store) -> None:
+    bare_id = make_node(store, endpoint_reference="", activate=False)
+    with pytest.raises(RuleRefusedError, match="endpoint"):
+        federation.set_node_status(store, bare_id, status="active")
+    with pytest.raises(RuleRefusedError, match="cannot move"):
+        federation.set_node_status(store, bare_id, status="suspended", reason="pause")
+    node_id = make_node(store, "NODE-ET")
+    with pytest.raises(ValidationError, match="reason"):
+        federation.set_node_status(store, node_id, status="suspended")
+    suspended = federation.set_node_status(
+        store, node_id, status="suspended", reason="audit under way"
+    )
+    assert suspended.status == "suspended"
+    federation.set_node_status(store, node_id, status="active")
+    package_id = make_package(store, node_id)
+    with pytest.raises(RuleRefusedError, match="in flight"):
+        federation.set_node_status(store, node_id, status="retired", reason="closing")
+    federation.close_package(store, package_id, outcome="failed", reason="corrupt file")
+    retired = federation.set_node_status(store, node_id, status="retired", reason="closing")
+    assert retired.status == "retired"
+    with pytest.raises(RuleRefusedError, match="cannot move"):
+        federation.set_node_status(store, node_id, status="active")
+    with pytest.raises(RuleRefusedError, match="retired"):
+        federation_conflicts.record_heartbeat(store, node_id)
+
+
+def test_prepare_package_rules(store: Store) -> None:
+    invited_id = make_node(store, activate=False)
+    with pytest.raises(RuleRefusedError, match="invited"):
+        make_package(store, invited_id)
+    node_id = make_node(store, "NODE-ET", scope="passport")
+    with pytest.raises(ValidationError, match="checksum"):
+        make_package(store, node_id, checksum="not-a-digest")
+    with pytest.raises(ValidationError, match="at least one"):
+        make_package(store, node_id, counts={"accessions": 0})
+    with pytest.raises(ValidationError, match="unknown entities"):
+        make_package(store, node_id, counts={"chambers": 3})
+    with pytest.raises(RuleRefusedError, match="outside"):
+        make_package(store, node_id, counts={"seed_lots": 3})
+    with pytest.raises(RuleRefusedError, match="ahead of this database"):
+        make_package(store, node_id, schema_version=store.schema_version + 1)
+    package_id = make_package(store, node_id, checksum=f"sha256:{digest('b').upper()}")
+    package = federation.get_package(store, package_id)
+    assert package.checksum == digest("b")
+    assert package.declared_total == 12
+    assert package.schema_version == store.schema_version
+    with pytest.raises(ConflictError, match="already registered"):
+        make_package(store, node_id, "PKG-2", checksum=digest("b"))
+    federation.close_package(store, package_id, outcome="failed", reason="lost in transit")
+    retry_id = make_package(store, node_id, "PKG-2", checksum=digest("b"))
+    assert federation.get_package(store, retry_id).status == "prepared"
+    federation.set_node_status(store, node_id, status="suspended", reason="investigation")
+    with pytest.raises(RuleRefusedError, match="suspended"):
+        make_package(store, node_id, "PKG-3", checksum=digest("c"))
+
+
+def test_outbound_lifecycle_and_acknowledgement_counts(store: Store) -> None:
+    node_id = make_node(store)
+    package_id = make_package(store, node_id, direction="outbound")
+    with pytest.raises(RuleRefusedError, match="acknowledged, not applied"):
+        federation_conflicts.apply_package(store, package_id)
+    with pytest.raises(RuleRefusedError, match="fail it instead"):
+        federation.close_package(store, package_id, outcome="rejected", reason="no")
+    sent = federation.send_package(store, package_id, sent_date="2026-05-21")
+    assert sent.status == "sent"
+    with pytest.raises(RuleRefusedError, match="declared 12"):
+        federation.acknowledge_package(store, package_id, applied_count=13)
+    acked = federation.acknowledge_package(
+        store, package_id, applied_count=11, acknowledged_date="2026-05-25"
+    )
+    assert acked.status == "acknowledged"
+    assert acked.applied_total == 11
+    summary = federation_reports.package_summary(store, package_id)
+    assert summary["node_code"] == "NODE-KE"
+    assert summary["applied_percent"] == pytest.approx(91.7)
+    with pytest.raises(RuleRefusedError, match="cannot move"):
+        federation.send_package(store, package_id)
+
+
+def test_inbound_apply_counts_cannot_exceed_declared(store: Store) -> None:
+    node_id = make_node(store)
+    package_id = make_package(store, node_id)
+    with pytest.raises(RuleRefusedError, match="cannot be sent"):
+        federation.send_package(store, package_id)
+    with pytest.raises(RuleRefusedError, match="apply it"):
+        federation.acknowledge_package(store, package_id)
+    with pytest.raises(RuleRefusedError, match="declared 10"):
+        federation_conflicts.apply_package(store, package_id, applied_counts={"accessions": 11})
+    with pytest.raises(RuleRefusedError, match="declared 0"):
+        federation_conflicts.apply_package(store, package_id, applied_counts={"vouchers": 1})
+    applied = federation_conflicts.apply_package(
+        store, package_id, applied_counts={"accessions": 9, "taxa": 2}, applied_date="2026-05-28"
+    )
+    assert applied.status == "applied"
+    assert applied.applied_total == 11
+    counts = {
+        row.entity: row.applied_count for row in federation.list_package_counts(store, package_id)
+    }
+    assert counts == {"accessions": 9, "taxa": 2}
+    with pytest.raises(RuleRefusedError, match="cannot move"):
+        federation_conflicts.apply_package(store, package_id)
+    full_id = make_package(store, node_id, "PKG-2", checksum=digest("d"))
+    assert federation_conflicts.apply_package(store, full_id).applied_total == 12
+
+
+def test_conflicts_block_apply_until_resolved_or_waived(store: Store) -> None:
+    node_id = make_node(store)
+    package_id = make_package(store, node_id)
+    conflict_id = log_clash(store, package_id)
+    with pytest.raises(ConflictError, match="already logged"):
+        log_clash(store, package_id)
+    with pytest.raises(RuleRefusedError, match="unresolved conflict"):
+        federation_conflicts.apply_package(store, package_id)
+    resolved = federation_conflicts.resolve_conflict(
+        store,
+        conflict_id,
+        resolution="keep_local",
+        resolved_by="curator",
+        resolved_date="2026-05-24",
+    )
+    assert resolved.state == "resolved"
+    assert resolved.resolution == "keep_local"
+    with pytest.raises(RuleRefusedError, match="do not reopen"):
+        federation_conflicts.resolve_conflict(
+            store, conflict_id, resolution="accept_remote", resolved_by="curator"
+        )
+    second_id = log_clash(store, package_id, "ACC-0002")
+    with pytest.raises(ValidationError, match="reason"):
+        federation_conflicts.apply_package(
+            store, package_id, waiver_reason=" ", waived_by="curator"
+        )
+    applied = federation_conflicts.apply_package(
+        store,
+        package_id,
+        waiver_reason="duplicate passport data, known",
+        waived_by="curator",
+        applied_date="2026-05-29",
+    )
+    assert applied.status == "applied"
+    waived = federation.get_conflict(store, second_id)
+    assert waived.state == "waived"
+    assert waived.waiver_reason == "duplicate passport data, known"
+    with pytest.raises(RuleRefusedError, match="awaiting application"):
+        log_clash(store, package_id, "ACC-0003")
+
+
+def test_provisional_node_conflicts_cannot_be_waived(store: Store) -> None:
+    node_id = make_node(store, trust_level="provisional")
+    package_id = make_package(store, node_id)
+    conflict_id = log_clash(store, package_id)
+    with pytest.raises(RuleRefusedError, match="provisional"):
+        federation_conflicts.waive_conflict(
+            store, conflict_id, reason="looks fine", waived_by="curator"
+        )
+    with pytest.raises(RuleRefusedError, match="provisional"):
+        federation_conflicts.apply_package(
+            store, package_id, waiver_reason="looks fine", waived_by="curator"
+        )
+    federation_conflicts.resolve_conflict(
+        store, conflict_id, resolution="merge_manual", resolved_by="curator"
+    )
+    assert federation_conflicts.apply_package(store, package_id).status == "applied"
+
+
+def test_heartbeat_tracking_and_schema_reporting(store: Store) -> None:
+    node_id = make_node(store)
+    beat = federation_conflicts.record_heartbeat(
+        store,
+        node_id,
+        seen_date="2026-05-30",
+        reported_schema_version=store.schema_version + 2,
+        note="nightly ping",
+    )
+    assert beat.seen_date.isoformat() == "2026-05-30"
+    node = federation.get_node(store, node_id)
+    assert node.last_seen_date is not None and node.last_seen_date.isoformat() == "2026-05-30"
+    assert node.last_schema_version == store.schema_version + 2
+    summary = federation_reports.node_summary(store, node_id, today=TODAY)
+    assert summary["days_since_seen"] == 2
+    assert summary["stale"] is False
+    assert summary["schema_ahead"] is True
+    assert summary["heartbeats"] == 1
+    with pytest.raises(RuleRefusedError, match="predates"):
+        federation_conflicts.record_heartbeat(store, node_id, seen_date="2026-05-01")
+    with pytest.raises(ValidationError, match="future"):
+        federation_conflicts.record_heartbeat(store, node_id, seen_date="2026-07-01")
+    federation.set_node_status(store, node_id, status="suspended", reason="review")
+    federation_conflicts.record_heartbeat(store, node_id, seen_date="2026-06-01")
+    assert len(federation.list_heartbeats(store, node_id)) == 2
