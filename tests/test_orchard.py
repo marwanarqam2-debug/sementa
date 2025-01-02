@@ -3,24 +3,24 @@
 from conftest import (
     make_accession,
     make_taxon,
+    maker,
 )
 from sementa import orchard
 from sementa.store import Store
 
-
-def make_block(store: Store, code: str = "ORC-1", **overrides: object) -> int:
-    fields: dict[str, object] = dict(
-        code=code,
-        name="North seed orchard",
-        site="Hill station",
-        planting_year=2020,
-        row_count=2,
-        trees_per_row=3,
-        spacing_m=4.0,
-        isolation_distance_m=300.0,
-        manager="A. Manager",
-    )
-    return orchard.create_block(store, **{**fields, **overrides}).id  # type: ignore[arg-type]
+make_block = maker(
+    orchard.create_block,
+    "code",
+    name="North seed orchard",
+    site="Hill station",
+    planting_year=2020,
+    row_count=2,
+    trees_per_row=3,
+    spacing_m=4.0,
+    isolation_distance_m=300.0,
+    manager="A. Manager",
+    code="ORC-1",
+)
 
 
 def add_accession(store: Store, number: str) -> int:

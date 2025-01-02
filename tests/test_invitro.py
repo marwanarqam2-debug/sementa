@@ -10,6 +10,7 @@ import pytest
 from conftest import (
     make_accession,
     make_taxon,
+    maker,
     run_json_line,
     run_ok_line,
     seed_cli_accession,
@@ -26,15 +27,15 @@ def add_accession(
     return make_accession(store, taxon_id, None, number=number, acquisition_source="exchange")
 
 
-def make_line(store: Store, accession_id: int, code: str = "IV-1", **overrides: object) -> int:
-    fields: dict[str, object] = dict(
-        code=code,
-        accession_id=accession_id,
-        initiated_date="2026-04-01",
-        vessel_count=4,
-        operator="tech",
-    )
-    return invitro.initiate_line(store, **{**fields, **overrides}).id  # type: ignore[arg-type]
+make_line = maker(
+    invitro.initiate_line,
+    "accession_id",
+    "code",
+    initiated_date="2026-04-01",
+    vessel_count=4,
+    operator="tech",
+    code="IV-1",
+)
 
 
 def growing_line(store: Store, accession_id: int, code: str = "IV-1") -> int:

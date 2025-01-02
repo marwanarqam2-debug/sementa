@@ -2,24 +2,23 @@
 
 import pytest
 
-from conftest import TODAY, make_accession, make_taxon
+from conftest import TODAY, make_accession, make_taxon, maker
 from sementa import herbarium
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.store import Store
 
-
-def make_voucher(store: Store, accession_id: int, code: str = "VCH-1", **overrides: object) -> int:
-    fields: dict[str, object] = dict(
-        code=code,
-        accession_id=accession_id,
-        collector="A. Collector",
-        collection_number="AC-104",
-        collected_date="2025-09-14",
-        country="ET",
-        locality="Simien foothills",
-        herbarium_code="ETH",
-    )
-    return herbarium.register_voucher(store, **{**fields, **overrides}).id  # type: ignore[arg-type]
+make_voucher = maker(
+    herbarium.register_voucher,
+    "accession_id",
+    "code",
+    collector="A. Collector",
+    collection_number="AC-104",
+    collected_date="2025-09-14",
+    country="ET",
+    locality="Simien foothills",
+    herbarium_code="ETH",
+    code="VCH-1",
+)
 
 
 def mounted_voucher(

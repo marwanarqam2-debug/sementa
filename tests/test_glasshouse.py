@@ -4,6 +4,7 @@ import datetime
 
 import pytest
 
+from conftest import maker
 from sementa import glasshouse
 from sementa.accessions import set_accession_status
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
@@ -12,16 +13,16 @@ from sementa.store import Store
 TODAY = datetime.date(2026, 6, 1)
 
 
-def make_room(store: Store, code: str = "GH-1", **kw: object) -> int:
-    fields: dict[str, object] = dict(
-        code=code,
-        name="Temperate house",
-        climate_zone="temperate",
-        bench_count=10,
-        bench_area_m2=24.0,
-        notes="north bench shaded",
-    )
-    return glasshouse.create_compartment(store, **{**fields, **kw}).id  # type: ignore[arg-type]
+make_room = maker(
+    glasshouse.create_compartment,
+    "code",
+    name="Temperate house",
+    climate_zone="temperate",
+    bench_count=10,
+    bench_area_m2=24.0,
+    notes="north bench shaded",
+    code="GH-1",
+)
 
 
 def make_booking(store: Store, room_id: int, code: str = "BK-1", **kw: object) -> int:

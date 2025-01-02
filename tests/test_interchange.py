@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import TODAY
+from conftest import TODAY, maker
 from sementa import interchange
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.store import Store
@@ -18,11 +18,14 @@ GOOD: dict[str, object] = dict(
 )
 
 
-def make_package(store: Store, code: str = "PKG-1", **overrides: object) -> int:
-    fields: dict[str, object] = dict(
-        code=code, partner_name="Partner Genebank", record_count=1, contact="Curator"
-    )
-    return interchange.create_package(store, **{**fields, **overrides}).id  # type: ignore[arg-type]
+make_package = maker(
+    interchange.create_package,
+    "code",
+    partner_name="Partner Genebank",
+    record_count=1,
+    contact="Curator",
+    code="PKG-1",
+)
 
 
 def add_good(store: Store, package_id: int, number: str = "ACC-0001", **overrides: object) -> int:
