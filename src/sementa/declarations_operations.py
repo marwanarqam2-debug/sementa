@@ -37,6 +37,18 @@ __all__ = [
     "CATALOGUE_RELEASE_FORMATS",
     "CATALOGUE_STALE_DAYS",
     "CENSUS_METHODS",
+    "CHEMICAL_BATCH_STATUSES",
+    "CHEMICAL_BATCH_TRANSITIONS",
+    "CHEMICAL_EXPIRY_WARNING_DAYS",
+    "CHEMICAL_HAZARD_CLASSES",
+    "CHEMICAL_HAZARD_RANK",
+    "CHEMICAL_OPENED_STALE_DAYS",
+    "CHEMICAL_PRODUCT_STATUSES",
+    "CHEMICAL_PRODUCT_TRANSITIONS",
+    "CHEMICAL_REQUIRED_ZONE",
+    "CHEMICAL_STORAGE_ZONES",
+    "CHEMICAL_UNITS",
+    "CHEMICAL_USABLE_BATCH_STATUSES",
     "COMMITMENT_STATUSES",
     "COMMUNITY_BANK_STATUSES",
     "COMPETENCIES",
@@ -1536,3 +1548,82 @@ DOCUMENT_REVIEW_WARNING_DAYS = 60
 # taught, and every week widens the gap between the signature
 # and the practice it claims.
 DOCUMENT_TRAINING_STALE_DAYS = 30
+
+# Laboratory chemical store: the reagents viability and health
+# testing consume, kept as products (what the substance is, how it
+# may be shelved, when to reorder) and batches (one delivered lot
+# with its own expiry clock). The split matters because hazard and
+# storage rules belong to the substance, while expiry, opening, and
+# depletion belong to the bottle actually on the shelf.
+# Hazard is the primary GHS-style class the safety data sheet leads
+# with; one class per product keeps the storage gate decidable.
+# "none" is a real answer -- agar, distilled water, filter media --
+# recorded explicitly so an unassessed reagent cannot masquerade as
+# a safe one.
+CHEMICAL_HAZARD_CLASSES = tuple(
+    "flammable corrosive toxic oxidising irritant environmental none".split()
+)
+# Worst-first ordering for expiry queues and inventory grids, so a
+# flammable bottle expiring Friday outranks an irritant expiring
+# the same day. Stated once; reports never re-rank locally.
+CHEMICAL_HAZARD_RANK: dict[str, int] = {
+    "flammable": 0,
+    "corrosive": 1,
+    "toxic": 2,
+    "oxidising": 3,
+    "irritant": 4,
+    "environmental": 5,
+    "none": 6,
+}
+# The physical places reagents may sit. A zone is a cabinet or room
+# with its own rules, not a shelf label: flammables and acids get
+# dedicated cabinets, cold-room stock is temperature-sensitive, and
+# the desiccator holds hygroscopic powders that spoil in damp air.
+CHEMICAL_STORAGE_ZONES = tuple(
+    "flammables_cabinet acids_cabinet general_store cold_room desiccator".split()
+)
+# Hazard/storage compatibility, stated as data so registration, the
+# schema CHECK, and the guidance all enforce the same gate:
+# flammables live only in the flammables cabinet and corrosives
+# only in the acids cabinet. Other classes may use any zone -- a
+# toxic powder in the desiccator or a cold-room enzyme is ordinary
+# bench practice, and the register does not invent rules for it.
+CHEMICAL_REQUIRED_ZONE: dict[str, str] = {
+    "flammable": "flammables_cabinet",
+    "corrosive": "acids_cabinet",
+}
+# Stock is counted in the unit the bench measures in. No conversion
+# is attempted between units: a product's reorder level, batches,
+# and consumption all speak its one declared unit.
+CHEMICAL_UNITS = tuple("ml g litre kg".split())
+# A product is active until withdrawn -- discontinued, superseded by
+# a safer reagent, or banned by a revised protocol. Withdrawal is
+# terminal and reasoned; a reagent that returns is a new product
+# record, so the withdrawal stays readable in the history.
+CHEMICAL_PRODUCT_STATUSES = tuple("active withdrawn".split())
+CHEMICAL_PRODUCT_TRANSITIONS = transitions("active>withdrawn withdrawn>")
+# A batch arrives in_stock, is opened for bench use, and ends
+# depleted (consumed to zero) or expired_disposed (written off
+# through the hazardous-waste route). Quarantine is a hold, not an
+# ending: a suspect, damaged, or recalled lot waits there until it
+# is released back to the shelf or disposed of. Consumption is
+# allowed only from opened, so an unopened bottle's seal is itself
+# evidence nobody has drawn from it.
+CHEMICAL_BATCH_STATUSES = tuple("in_stock opened depleted expired_disposed quarantined".split())
+CHEMICAL_BATCH_TRANSITIONS = transitions(
+    "in_stock>opened,quarantined,expired_disposed"
+    " opened>depleted,quarantined,expired_disposed"
+    " quarantined>in_stock,expired_disposed depleted> expired_disposed>"
+)
+# Batches that count as usable stock for reorder arithmetic and
+# expiry queues. Quarantined stock is physically present but must
+# not reassure anyone: it cannot be drawn from until released.
+CHEMICAL_USABLE_BATCH_STATUSES = tuple("in_stock opened".split())
+# Usable batches expiring inside this window are named in the
+# expiring-soon queue while there is still time to use, return, or
+# reorder around them. Thirty days matches a monthly stocktake.
+CHEMICAL_EXPIRY_WARNING_DAYS = 30
+# An opened batch still on the bench after this long is stale:
+# seals dry, powders cake, and the opened date stops being a
+# reliable guide to what is actually in the bottle.
+CHEMICAL_OPENED_STALE_DAYS = 180

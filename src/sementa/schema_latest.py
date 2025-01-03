@@ -1450,4 +1450,81 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             " training_completed_date)",
         ),
     ),
+    (
+        50,
+        "laboratory chemical products and batches",
+        (
+            """
+        CREATE TABLE chemical_products (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL,
+            cas_number TEXT NOT NULL DEFAULT ''
+                CHECK (cas_number = '' OR cas_number GLOB
+                    '[0-9]*-[0-9][0-9]-[0-9]'),
+            hazard_class TEXT NOT NULL
+                CHECK (hazard_class IN ('flammable','corrosive',
+                    'toxic','oxidising','irritant','environmental',
+                    'none')),
+            storage_zone TEXT NOT NULL
+                CHECK (storage_zone IN ('flammables_cabinet',
+                    'acids_cabinet','general_store','cold_room',
+                    'desiccator')),
+            unit TEXT NOT NULL
+                CHECK (unit IN ('ml','g','litre','kg')),
+            reorder_level REAL NOT NULL DEFAULT 0
+                CHECK (reorder_level >= 0),
+            sds_reference TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active','withdrawn')),
+            withdrawn_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((status = 'withdrawn')
+                = (withdrawn_reason != '')),
+            CHECK (hazard_class != 'flammable'
+                OR storage_zone = 'flammables_cabinet'),
+            CHECK (hazard_class != 'corrosive'
+                OR storage_zone = 'acids_cabinet')
+        )
+        """,
+            """
+        CREATE TABLE chemical_batches (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            product_id INTEGER NOT NULL
+                REFERENCES chemical_products(id),
+            lot_reference TEXT NOT NULL,
+            quantity_received REAL NOT NULL
+                CHECK (quantity_received > 0),
+            quantity_remaining REAL NOT NULL
+                CHECK (quantity_remaining >= 0
+                    AND quantity_remaining <= quantity_received),
+            received_date TEXT NOT NULL,
+            expiry_date TEXT NOT NULL,
+            opened_date TEXT,
+            status TEXT NOT NULL DEFAULT 'in_stock'
+                CHECK (status IN ('in_stock','opened','depleted',
+                    'expired_disposed','quarantined')),
+            quarantine_reason TEXT NOT NULL DEFAULT '',
+            disposal_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (expiry_date > received_date),
+            CHECK (opened_date IS NULL
+                OR (opened_date >= received_date
+                    AND opened_date <= expiry_date)),
+            CHECK (status != 'opened' OR opened_date IS NOT NULL),
+            CHECK (status != 'depleted'
+                OR quantity_remaining = 0),
+            CHECK ((status = 'quarantined')
+                = (quarantine_reason != '')),
+            CHECK ((status = 'expired_disposed')
+                = (disposal_reason != ''))
+        )
+        """,
+            "CREATE INDEX idx_chemical_products_status"
+            " ON chemical_products(status, hazard_class)",
+            "CREATE INDEX idx_chemical_products_zone"
+            " ON chemical_products(storage_zone, hazard_class)",
+            "CREATE INDEX idx_chemical_batches_product" " ON chemical_batches(product_id, status)",
+            "CREATE INDEX idx_chemical_batches_expiry" " ON chemical_batches(status, expiry_date)",
+        ),
+    ),
 )
