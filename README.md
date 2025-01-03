@@ -258,6 +258,9 @@ sementa --db collection.db --actor CUR-1 operator summary
   certified destruction orders -- approver and witness never the
   requester, manifests frozen at execution, uncertified proof
   gaps queued until the certificate lands.
+- Controlled documents: SOPs under version control with review
+  gates, supersession handovers, staff acknowledgements, and
+  training debts queued until dated complete.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

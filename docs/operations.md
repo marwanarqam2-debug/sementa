@@ -1616,3 +1616,69 @@ asks and how requests end, `disposal adherence` measures
 executions against scheduled dates, and `disposal backlog`
 orders open orders by the wait each is stuck in.
 
+## Controlled documents and acknowledgements
+
+Audits prove where practice fell short; the `documents` group
+holds the instruction itself -- the procedure, work instruction,
+form, policy, or manual staff are meant to follow today, under
+version control with a named owner, a review date, and staff
+signatures. `documents create --code CODE --title TITLE
+--doc-type TYPE --owner NAME --area AREA --version-label LABEL`
+opens a draft (storage, viability, documentation, distribution,
+safety, or facilities), optionally declaring `--supersedes-id ID`
+for the live document it will replace and a planned
+`--review-due-date DATE`. Draft metadata revises with
+`documents revise ID`; `documents submit ID` sends the text for
+review and `documents return ID --reason TEXT` sends it back,
+the reviewer's objection kept in the notes.
+
+Only an in-review document can take effect:
+`documents make-effective ID --effective-date DATE
+--review-due-date DATE` stamps when staff came under the text
+(today by default, never in the future), demands a review date
+after it, and retires a declared predecessor to superseded in
+the same transaction, so no morning has two live answers. A
+second effective document with the same title in the same area
+is refused unless it supersedes the first, however the title is
+capitalised. `documents withdraw ID --reason TEXT` retires a
+draft or live document without a successor, the reason appended
+to its notes permanently; superseded and withdrawn texts stay
+readable as history and never revive.
+
+`documents acknowledge --code CODE --document-id ID
+--staff-name NAME` records a reader's signature against an
+effective version only, dated no earlier than the version took
+effect and never in the future, one signature per person per
+document however the name is spelt. `--training-required` flags
+teaching owed at signing; `documents complete-training ID`
+dates it when the reader can do the step unaided, never before
+the signature. Signing a successor is a new acknowledgement:
+the change is what each signature certifies.
+
+`documents review-queue` lists live documents past their review
+date or due inside sixty days, soonest first, exiting 1 while
+any stand; `documents overdue-reviews` is the past-due subset,
+still governing until revised, superseded, or withdrawn --
+improvising around stale wording is worse than following it
+while the owner re-reads. `documents coverage` names who has
+signed each live text and whose training is owed, with no
+invented percentage: the register knows who signed, not the
+full roster who should. `documents owners` and
+`documents breakdown` show load by owner, area, and type with
+gaps stated at zero. `documents dashboard` exits 1 while
+reviews are overdue, live texts unsigned, or training stale;
+`documents briefing` and `documents document-briefing ID`
+translate the position into readings, `documents quality ID`
+and `documents portfolio-quality` grade housekeeping worst
+first, and `documents preview-effective ID` and
+`documents preview-acknowledge --document-id ID` rehearse the
+gated moves naming every blocker while writing nothing.
+`documents checklist PHASE`, `documents glossary`,
+`documents faq`, and `documents methods` serve the discipline
+beside the records.
+
+`documents horizon` groups live reviews by due quarter,
+`documents signing-trend` reads acknowledgements and training
+by year, `documents owner-risk` ranks owners by stale load, and
+`documents lineage` lists supersession chains deepest first.
+
