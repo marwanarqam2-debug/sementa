@@ -5,6 +5,24 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.56.0] - 2023-12-24
+
+### Added
+
+- Controlled documents (migration 49): SOP lifecycle with review
+  gate, supersession handover, withdrawal reasons, staff
+  acknowledgements, training completion, review queues, coverage,
+  owner workload, review horizon, signing trend, owner risk, and
+  version lineage.
+
+### Changed
+
+- Transfer format, crossing depth, federation, and safety
+  verification test suites split; test helpers across budget,
+  CAPA, catalogue, climate, federation, glasshouse, herbarium,
+  interchange, invitro, orchard, pest, and population suites
+  unified through the shared maker.
+
 ## [0.55.0] - 2023-12-24
 
 ### Added

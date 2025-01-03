@@ -4,7 +4,7 @@ import datetime
 
 import pytest
 
-from conftest import make_chamber
+from conftest import make_chamber, maker
 from sementa import pest, pest_reports
 from sementa.chambers import set_chamber_status
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
@@ -13,30 +13,28 @@ from sementa.store import Store
 TODAY = datetime.date(2026, 6, 1)
 
 
-def make_trap(store: Store, chamber_id: int, **kw: object) -> int:
-    fields: dict[str, object] = dict(
-        code="TRAP-1",
-        chamber_id=chamber_id,
-        trap_type="pheromone",
-        target_pest="Sitophilus oryzae",
-        position_label="door left, floor level",
-        installed_date="2026-05-01",
-        lure_expires_date="2026-08-01",
-        notes="beside the intake door",
-    )
-    return pest.install_trap(store, **{**fields, **kw}).id  # type: ignore[arg-type]
+make_trap = maker(
+    pest.install_trap,
+    "chamber_id",
+    code="TRAP-1",
+    trap_type="pheromone",
+    target_pest="Sitophilus oryzae",
+    position_label="door left, floor level",
+    installed_date="2026-05-01",
+    lure_expires_date="2026-08-01",
+    notes="beside the intake door",
+)
 
 
-def make_treatment(store: Store, chamber_id: int, **kw: object) -> int:
-    fields: dict[str, object] = dict(
-        code="TRT-1",
-        chamber_id=chamber_id,
-        treatment_type="freezing",
-        target_pest="Sitophilus oryzae",
-        planned_date="2026-06-05",
-        reason="escalated catch at the door trap",
-    )
-    return pest.plan_treatment(store, **{**fields, **kw}).id  # type: ignore[arg-type]
+make_treatment = maker(
+    pest.plan_treatment,
+    "chamber_id",
+    code="TRT-1",
+    treatment_type="freezing",
+    target_pest="Sitophilus oryzae",
+    planned_date="2026-06-05",
+    reason="escalated catch at the door trap",
+)
 
 
 def check(store: Store, trap_id: int, **kw: object) -> pest.TrapCheck:

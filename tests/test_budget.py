@@ -2,24 +2,23 @@
 
 import pytest
 
-from conftest import TODAY
+from conftest import TODAY, maker
 from sementa import budget, budget_lines, budget_reports, budget_spend
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.store import Store
 
-
-def make_grant(store: Store, code: str = "GRT-1", **overrides: object) -> int:
-    fields: dict[str, object] = dict(
-        code=code,
-        title="Highland cereals conservation",
-        funder="Crop Trust",
-        funder_reference="CT-2026-114",
-        award="120000.00",
-        start_date="2026-01-01",
-        end_date="2026-12-31",
-        final_report_due="2027-01-31",
-    )
-    return budget.create_grant(store, **{**fields, **overrides}).id  # type: ignore[arg-type]
+make_grant = maker(
+    budget.create_grant,
+    "code",
+    title="Highland cereals conservation",
+    funder="Crop Trust",
+    funder_reference="CT-2026-114",
+    award="120000.00",
+    start_date="2026-01-01",
+    end_date="2026-12-31",
+    final_report_due="2027-01-31",
+    code="GRT-1",
+)
 
 
 def funded_grant(

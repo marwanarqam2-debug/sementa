@@ -4,6 +4,7 @@ import datetime
 
 import pytest
 
+from conftest import maker
 from sementa import capa
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.store import Store
@@ -11,16 +12,15 @@ from sementa.store import Store
 TODAY = datetime.date(2026, 6, 1)
 
 
-def make_audit(store: Store, **kw: object) -> int:
-    fields: dict[str, object] = dict(
-        code="QA-2026-01",
-        audit_type="internal",
-        scope_area="storage",
-        auditor="M. Haddad",
-        scheduled_date="2026-05-20",
-        notes="annual vault walk",
-    )
-    return capa.plan_audit(store, **{**fields, **kw}).id  # type: ignore[arg-type]
+make_audit = maker(
+    capa.plan_audit,
+    code="QA-2026-01",
+    audit_type="internal",
+    scope_area="storage",
+    auditor="M. Haddad",
+    scheduled_date="2026-05-20",
+    notes="annual vault walk",
+)
 
 
 def make_started(store: Store, **kw: object) -> int:
@@ -29,17 +29,16 @@ def make_started(store: Store, **kw: object) -> int:
     return audit_id
 
 
-def make_finding(store: Store, audit_id: int, **kw: object) -> int:
-    fields: dict[str, object] = dict(
-        code="FND-1",
-        audit_id=audit_id,
-        severity="major",
-        area="storage",
-        description="base vault door seal perished, humidity excursions logged",
-        owner="S. Okafor",
-        due_date="2026-07-01",
-    )
-    return capa.raise_finding(store, **{**fields, **kw}).id  # type: ignore[arg-type]
+make_finding = maker(
+    capa.raise_finding,
+    "audit_id",
+    code="FND-1",
+    severity="major",
+    area="storage",
+    description="base vault door seal perished, humidity excursions logged",
+    owner="S. Okafor",
+    due_date="2026-07-01",
+)
 
 
 def close_finding(store: Store, finding_id: int, **kw: object) -> None:

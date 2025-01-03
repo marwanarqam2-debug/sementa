@@ -143,12 +143,6 @@ def _ordered(measurements: list[SeedMeasurement]) -> list[SeedMeasurement]:
     return sorted(measurements, key=lambda row: rank[row.trait])
 
 
-def _append_note(existing: str, label: str, text: str) -> str:
-    """Decision text appended under its label, history preserved."""
-    entry = f"[{label}] {text}"
-    return f"{existing}\n{entry}" if existing else entry
-
-
 @transactional
 def plan_session(
     store: Store,
@@ -376,7 +370,7 @@ def accept_session(store: Store, session_id: int, *, waiver_reason: str = "") ->
     )
     extra: dict[str, object] = {}
     if waiver_used:
-        extra["notes"] = _append_note(session.notes, "damage waiver", waiver)
+        extra["notes"] = validation.append_note(session.notes, f"[damage waiver] {waiver}")
     return _move(
         store,
         session,
@@ -407,7 +401,7 @@ def reject_session(store: Store, session_id: int, *, reason: str) -> ImagingSess
         "rejected",
         action="imaging.reject",
         detail=recorded,
-        extra={"notes": _append_note(session.notes, "rejected", recorded)},
+        extra={"notes": validation.append_note(session.notes, f"[rejected] {recorded}")},
     )
 
 

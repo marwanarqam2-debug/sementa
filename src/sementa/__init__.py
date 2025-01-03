@@ -1,5 +1,5 @@
 """Sementa: seed bank and plant genetic resources operations."""
 
-__version__ = "0.55.0"
+__version__ = "0.56.0"
 
 __all__ = ["__version__"]

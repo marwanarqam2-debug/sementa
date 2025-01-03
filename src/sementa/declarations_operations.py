@@ -66,6 +66,13 @@ __all__ = [
     "DISPOSAL_APPROVAL_STALE_DAYS",
     "DISPOSAL_CERTIFICATE_STALE_DAYS",
     "DISPOSAL_EXECUTION_WARNING_DAYS",
+    "DOCUMENT_AREAS",
+    "DOCUMENT_LIVE_STATUSES",
+    "DOCUMENT_REVIEW_WARNING_DAYS",
+    "DOCUMENT_STATUSES",
+    "DOCUMENT_TRAINING_STALE_DAYS",
+    "DOCUMENT_TRANSITIONS",
+    "DOCUMENT_TYPES",
     "DRYING_ACTIVE_STATUSES",
     "DRYING_EQUILIBRATION_TOLERANCE",
     "DRYING_METHODS",
@@ -1470,3 +1477,62 @@ DISPOSAL_EXECUTION_WARNING_DAYS = 7
 # cooling: witnesses move on, contractor paperwork gets filed under
 # the wrong month, and the certificate stops being obtainable.
 DISPOSAL_CERTIFICATE_STALE_DAYS = 30
+
+# Controlled documents: the bank's own procedures under version
+# control. A document is not the seed data it governs and not an
+# audit finding about it; it is the standing instruction staff are
+# expected to follow today, with a named owner, a version label
+# people can cite in a notebook, a date it took effect, and a date
+# by which somebody must re-read it against current practice.
+# Acknowledgements close the loop: an effective procedure nobody
+# has read is a filing-cabinet ornament, so each reader signs by
+# name and date, and any training the change demands is tracked
+# to completion rather than assumed from the signature.
+#
+# What kind of instruction it is decides how literally it binds.
+# A procedure states the approved way a whole task is done; a
+# work instruction is the bench-level steps for one part of it;
+# a form is the controlled template whose fields are themselves
+# the instruction; a policy states a commitment management will
+# be held to; a manual gathers procedures into the reference a
+# new technician is handed on day one.
+DOCUMENT_TYPES = tuple("procedure work_instruction form policy manual".split())
+# The same six areas audits scope and findings land in, restated
+# as this domain's own vocabulary so document reports can group
+# by where the instruction applies without borrowing audit words:
+# a storage procedure and a storage finding should meet in the
+# same column when a manager asks what governs the vault.
+DOCUMENT_AREAS = tuple("storage viability documentation distribution safety facilities".split())
+# Drafting, review, then force. Only an in-review document can
+# become effective: the review step is where a second reader
+# catches the step that works in the author's head and nowhere
+# else, so draft-to-effective shortcuts are refused. Review can
+# send a document back to draft for rework. An effective document
+# leaves force two ways only: superseded by its successor in the
+# same transaction that makes the successor effective, or
+# withdrawn with the reason kept in its notes. A draft may be
+# withdrawn outright; an in-review document is returned to draft
+# first, so withdrawal never silently cancels a review somebody
+# else is midway through. Superseded and withdrawn are terminal:
+# reviving either would rewrite which instruction staff followed
+# on a given date, and history is the point of the register.
+DOCUMENT_STATUSES = tuple("draft in_review effective superseded withdrawn".split())
+DOCUMENT_TRANSITIONS = transitions(
+    "draft>in_review,withdrawn in_review>draft,effective "
+    "effective>superseded,withdrawn superseded> withdrawn>"
+)
+# The one status in which a document governs work and may collect
+# acknowledgements. Named as data so reports, quality grading,
+# and the acknowledgement gate read the same definition of live.
+DOCUMENT_LIVE_STATUSES = tuple("effective".split())
+# Effective documents whose review falls inside this window join
+# the review queue while re-reading is still a diary entry rather
+# than an overdue confession. Sixty days suits procedures: long
+# enough to consult the bench, trial a wording change, and route
+# the successor through review before the old text expires.
+DOCUMENT_REVIEW_WARNING_DAYS = 60
+# Training owed for longer than this after acknowledgement is
+# stale: the reader signed for a change they have not yet been
+# taught, and every week widens the gap between the signature
+# and the practice it claims.
+DOCUMENT_TRAINING_STALE_DAYS = 30

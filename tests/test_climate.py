@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import make_accession
+from conftest import make_accession, maker
 from sementa import (
     climate,
     climate_scoring,
@@ -12,20 +12,19 @@ from sementa import (
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.store import Store
 
-
-def make_protocol(store: Store, code: str = "DRT-40", **overrides: object) -> int:
-    fields: dict[str, object] = dict(
-        code=code,
-        name="Drought at 40 percent field capacity",
-        stress_type="drought",
-        intensity_value=40.0,
-        intensity_min=25.0,
-        intensity_max=55.0,
-        intensity_unit="percent field capacity",
-        replicates_expected=2,
-        duration_days=30,
-    )
-    return climate.create_protocol(store, **{**fields, **overrides}).id  # type: ignore[arg-type]
+make_protocol = maker(
+    climate.create_protocol,
+    "code",
+    name="Drought at 40 percent field capacity",
+    stress_type="drought",
+    intensity_value=40.0,
+    intensity_min=25.0,
+    intensity_max=55.0,
+    intensity_unit="percent field capacity",
+    replicates_expected=2,
+    duration_days=30,
+    code="DRT-40",
+)
 
 
 @pytest.fixture()
@@ -49,17 +48,15 @@ def make_salinity_protocol(store: Store) -> int:
     )
 
 
-def plan(
-    store: Store, protocol_id: int, accession_id: int, code: str = "RUN-1", **overrides: object
-) -> int:
-    fields: dict[str, object] = dict(
-        code=code,
-        protocol_id=protocol_id,
-        accession_id=accession_id,
-        planned_date="2026-05-01",
-        operator="bench-2",
-    )
-    return climate.plan_run(store, **{**fields, **overrides}).id  # type: ignore[arg-type]
+plan = maker(
+    climate.plan_run,
+    "protocol_id",
+    "accession_id",
+    "code",
+    planned_date="2026-05-01",
+    operator="bench-2",
+    code="RUN-1",
+)
 
 
 def growing_run(

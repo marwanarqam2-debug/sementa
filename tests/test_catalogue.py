@@ -7,18 +7,21 @@ from conftest import (
     make_accession,
     make_taxon,
     make_viability_test,
+    maker,
 )
 from sementa import catalogue, catalogue_entries
 from sementa.accessions import set_accession_status
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.store import Store
 
-
-def make_edition(store: Store, code: str = "CAT-2026", **overrides: object) -> int:
-    fields: dict[str, object] = dict(
-        code=code, title="Seed catalogue", version_label="2026.1", editor="Curator"
-    )
-    return catalogue.create_edition(store, **{**fields, **overrides}).id  # type: ignore[arg-type]
+make_edition = maker(
+    catalogue.create_edition,
+    "code",
+    title="Seed catalogue",
+    version_label="2026.1",
+    editor="Curator",
+    code="CAT-2026",
+)
 
 
 def add_accession(

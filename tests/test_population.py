@@ -2,25 +2,22 @@
 
 import pytest
 
-from conftest import TODAY
+from conftest import TODAY, maker
 from sementa import population, population_genetics, population_reports
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.store import Store
 
-
-def make_population(
-    store: Store, accession_id: int, code: str = "POP-1", **overrides: object
-) -> int:
-    fields: dict[str, object] = dict(
-        code=code,
-        accession_id=accession_id,
-        site_name="Simien foothills",
-        established_date="2016-04-01",
-        country="ET",
-        census_interval_years=5.0,
-        target_breeding_size=50,
-    )
-    return population.establish_population(store, **{**fields, **overrides}).id  # type: ignore[arg-type]
+make_population = maker(
+    population.establish_population,
+    "accession_id",
+    "code",
+    site_name="Simien foothills",
+    established_date="2016-04-01",
+    country="ET",
+    census_interval_years=5.0,
+    target_breeding_size=50,
+    code="POP-1",
+)
 
 
 @pytest.fixture()

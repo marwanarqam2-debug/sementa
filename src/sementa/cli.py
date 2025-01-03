@@ -30,6 +30,7 @@ from sementa import (
     cli_cryo,
     cli_disposal,
     cli_distribution,
+    cli_documents,
     cli_drying,
     cli_environment,
     cli_equipment,
@@ -145,6 +146,7 @@ GROUPS = (
     cli_drying.GROUP,
     cli_growout.GROUP,
     cli_disposal.GROUP,
+    cli_documents.GROUP,
 )
 
 HANDLERS: dict[str, Handler] = {
