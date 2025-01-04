@@ -4,6 +4,7 @@ import datetime
 
 import pytest
 
+from conftest import maker
 from sementa import chemicals
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
 from sementa.store import Store
@@ -11,31 +12,56 @@ from sementa.store import Store
 TODAY = datetime.date(2026, 6, 1)
 
 
-def make_product(store: Store, **kw: object) -> int:
-    fields: dict[str, object] = dict(
-        code="CHEM-TTC",
-        name="Tetrazolium chloride",
-        cas_number="298-96-4",
-        hazard_class="irritant",
-        storage_zone="desiccator",
-        unit="g",
-        reorder_level=25.0,
-        sds_reference="SDS-TTC-2026",
-        notes="1% solution for cut tests",
-    )
-    return chemicals.register_product(store, **{**fields, **kw}).id  # type: ignore[arg-type]
+make_product = maker(
+    chemicals.register_product,
+    code="CHEM-TTC",
+    name="Tetrazolium chloride",
+    cas_number="298-96-4",
+    hazard_class="irritant",
+    storage_zone="desiccator",
+    unit="g",
+    reorder_level=25.0,
+    sds_reference="SDS-TTC-2026",
+    notes="1% solution for cut tests",
+)
 
 
-def make_batch(store: Store, product_id: int, **kw: object) -> int:
+def make_ethanol(store: Store, **kw: object) -> int:
+    """Flammable ethanol in its cabinet, the zone-gate exemplar."""
     fields: dict[str, object] = dict(
-        code="BATCH-TTC-1",
-        product_id=product_id,
-        lot_reference="LOT-8841",
-        quantity_received=100.0,
-        received_date="2026-05-01",
-        expiry_date="2027-05-01",
+        code="CHEM-ETOH",
+        name="Ethanol 96%",
+        cas_number="64-17-5",
+        hazard_class="flammable",
+        storage_zone="flammables_cabinet",
+        unit="ml",
     )
-    return chemicals.receive_batch(store, **{**fields, **kw}).id  # type: ignore[arg-type]
+    return make_product(store, **{**fields, **kw})
+
+
+def make_agar(store: Store, **kw: object) -> int:
+    """Unbound agar powder in the general store."""
+    fields: dict[str, object] = dict(
+        code="CHEM-AGAR",
+        name="Agar powder",
+        cas_number="",
+        hazard_class="none",
+        storage_zone="general_store",
+        unit="kg",
+        sds_reference="",
+    )
+    return make_product(store, **{**fields, **kw})
+
+
+make_batch = maker(
+    chemicals.receive_batch,
+    "product_id",
+    code="BATCH-TTC-1",
+    lot_reference="LOT-8841",
+    quantity_received=100.0,
+    received_date="2026-05-01",
+    expiry_date="2027-05-01",
+)
 
 
 def make_opened(store: Store, product_id: int, **kw: object) -> int:
@@ -78,27 +104,10 @@ def test_hazard_zone_gate(store: Store) -> None:
             storage_zone="cold_room",
             unit="ml",
         )
-    ethanol = make_product(
-        store,
-        code="CHEM-ETOH",
-        name="Ethanol 96%",
-        cas_number="64-17-5",
-        hazard_class="flammable",
-        storage_zone="flammables_cabinet",
-        unit="ml",
-    )
+    ethanol = make_ethanol(store)
     assert chemicals.get_product(store, ethanol).required_zone == "flammables_cabinet"
     # Unbound classes may sit anywhere the bench chooses.
-    make_product(
-        store,
-        code="CHEM-AGAR",
-        name="Agar powder",
-        cas_number="",
-        hazard_class="none",
-        storage_zone="general_store",
-        unit="kg",
-        sds_reference="",
-    )
+    make_agar(store)
     assert chemicals.storage_blockers("toxic", "desiccator") == []
     assert chemicals.storage_blockers("corrosive", "acids_cabinet") == []
 
@@ -301,16 +310,7 @@ def test_withdraw_product(store: Store) -> None:
 
 def test_listing_filters_and_helpers(store: Store) -> None:
     ttc = make_product(store)
-    ethanol = make_product(
-        store,
-        code="CHEM-ETOH",
-        name="Ethanol 96%",
-        cas_number="64-17-5",
-        hazard_class="flammable",
-        storage_zone="flammables_cabinet",
-        unit="ml",
-        reorder_level=500.0,
-    )
+    ethanol = make_ethanol(store, reorder_level=500.0)
     make_batch(store, ttc, code="BATCH-A", expiry_date="2026-12-01")
     held = make_batch(store, ttc, code="BATCH-B", expiry_date="2026-09-01")
     chemicals.quarantine_batch(store, held, reason="doubtful seal")

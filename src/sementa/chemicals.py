@@ -157,11 +157,6 @@ _move_batch = make_transition(
 )
 
 
-def _append_note(existing: str, addition: str) -> str:
-    """Notes accumulate as narrative; earlier words are never replaced."""
-    return f"{existing}\n{addition}" if existing else addition
-
-
 def clean_cas_number(value: str | None) -> str:
     """A CAS number in registry shape, or empty for mixtures/media."""
     text = validation.optional_text("cas_number", value, max_length=20)
@@ -462,6 +457,27 @@ def consume(
     return get_batch(store, batch_id)
 
 
+def _reasoned_move(
+    store: Store,
+    batch_id: int,
+    status: str,
+    *,
+    reason: str,
+    action: str,
+    extra: dict[str, object],
+) -> ChemicalBatch:
+    """A batch move whose reason is required and recorded."""
+    batch = get_batch(store, batch_id)
+    recorded = validation.require_reason(reason)
+    fields = {key: (recorded if value is _REASON else value) for key, value in extra.items()}
+    if "notes" in fields:
+        fields["notes"] = validation.append_note(batch.notes, f"released: {recorded}")
+    return _move_batch(store, batch, status, action=action, detail=recorded, extra=fields)
+
+
+_REASON = object()
+
+
 @transactional
 def quarantine_batch(store: Store, batch_id: int, *, reason: str) -> ChemicalBatch:
     """Hold a suspect lot out of use, reason on the record.
@@ -470,15 +486,13 @@ def quarantine_batch(store: Store, batch_id: int, *, reason: str) -> ChemicalBat
     whatever the cause, quarantined stock stops counting as usable
     until somebody releases it or sends it for disposal.
     """
-    batch = get_batch(store, batch_id)
-    recorded = validation.require_reason(reason)
-    return _move_batch(
+    return _reasoned_move(
         store,
-        batch,
+        batch_id,
         "quarantined",
+        reason=reason,
         action="chemicals.batch_quarantined",
-        detail=recorded,
-        extra={"quarantine_reason": recorded},
+        extra={"quarantine_reason": _REASON},
     )
 
 
@@ -490,18 +504,13 @@ def release_batch(store: Store, batch_id: int, *, reason: str) -> ChemicalBatch:
     original opened date is kept, and re-opening it for the bench
     is a deliberate, recorded step rather than a side effect.
     """
-    batch = get_batch(store, batch_id)
-    recorded = validation.require_reason(reason)
-    return _move_batch(
+    return _reasoned_move(
         store,
-        batch,
+        batch_id,
         "in_stock",
+        reason=reason,
         action="chemicals.batch_released",
-        detail=recorded,
-        extra={
-            "quarantine_reason": "",
-            "notes": _append_note(batch.notes, f"released: {recorded}"),
-        },
+        extra={"quarantine_reason": "", "notes": _REASON},
     )
 
 
