@@ -16,7 +16,7 @@ beside the gated operations they rehearse, so whoever finds
 consume also finds preview-consume.
 """
 
-from sementa import chemicals, chemicals_depth, chemicals_reports
+from sementa import chemicals, chemicals_analysis, chemicals_depth, chemicals_reports
 from sementa import cli_support as cli
 
 _CHEMICALS_COMMANDS = (
@@ -98,6 +98,10 @@ _CHEMICALS_COMMANDS = (
         "batch_id:int",
     ),
     ("methods", "chemical store definitions and thresholds"),
+    ("horizon", "usable batches by expiry quarter"),
+    ("trend", "received and consumed quantity by receipt year"),
+    ("hazard-risk", "expired and quarantined weight by hazard class"),
+    ("cover", "usable cover against reorder level, thinnest first"),
 )
 
 _CHEMICALS_HANDLERS: dict[str, cli.Handler] = {
@@ -143,6 +147,10 @@ _CHEMICALS_HANDLERS: dict[str, cli.Handler] = {
     "preview-consume": cli.answer(chemicals_depth.consume_preview, by="batch_id"),
     "preview-dispose": cli.answer(chemicals_depth.dispose_preview, by="batch_id"),
     "methods": cli.answer(chemicals_depth.method_notes),
+    "horizon": cli.answer(chemicals_analysis.expiry_horizon),
+    "trend": cli.answer(chemicals_analysis.consumption_trend),
+    "hazard-risk": cli.answer(chemicals_analysis.hazard_risk),
+    "cover": cli.answer(chemicals_analysis.cover_forecast),
 }
 
 GROUP = cli.Group(

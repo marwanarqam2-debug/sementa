@@ -5,10 +5,10 @@ import datetime
 import pytest
 
 from conftest import run, run_json, run_ok
-from sementa import chemicals, chemicals_depth, chemicals_reports
+from sementa import chemicals, chemicals_analysis, chemicals_depth, chemicals_reports
 from sementa.errors import ValidationError
 from sementa.store import Store
-from test_chemicals import make_batch, make_opened, make_product
+from test_chemicals import make_agar, make_batch, make_ethanol, make_opened, make_product
 
 
 def seed_store(store: Store) -> dict[str, int]:
@@ -25,17 +25,7 @@ def seed_store(store: Store) -> dict[str, int]:
         received_date="2025-01-10",
         expiry_date="2026-01-10",
     )
-    ethanol = make_product(
-        store,
-        code="CHEM-ETOH",
-        name="Ethanol 96%",
-        cas_number="64-17-5",
-        hazard_class="flammable",
-        storage_zone="flammables_cabinet",
-        unit="ml",
-        reorder_level=500.0,
-        sds_reference="SDS-ETOH-2026",
-    )
+    ethanol = make_ethanol(store, reorder_level=500.0, sds_reference="SDS-ETOH-2026")
     make_batch(
         store,
         ethanol,
@@ -44,18 +34,7 @@ def seed_store(store: Store) -> dict[str, int]:
         quantity_received=2000.0,
         expiry_date="2027-01-01",
     )
-    agar = make_product(
-        store,
-        code="CHEM-AGAR",
-        name="Agar powder",
-        cas_number="",
-        hazard_class="none",
-        storage_zone="general_store",
-        unit="kg",
-        reorder_level=0.0,
-        sds_reference="",
-        notes="",
-    )
+    agar = make_agar(store, reorder_level=0.0, notes="")
     return {"ttc": ttc, "current": current, "expired": expired, "ethanol": ethanol, "agar": agar}
 
 
@@ -212,13 +191,13 @@ def test_previews(store: Store) -> None:
 
 def test_guidance_and_methods(store: Store) -> None:
     checklist = chemicals_depth.checklist(store, "expiry_watch")
-    assert checklist["step_count"] == 7
+    assert checklist["step_count"] == 20
     with pytest.raises(ValidationError, match="phase"):
         chemicals_depth.checklist(store, "lunch")
     terms = chemicals_depth.glossary(store)["terms"]
-    assert len(terms) == 14  # type: ignore[arg-type]
+    assert len(terms) == 198  # type: ignore[arg-type]
     questions = chemicals_depth.frequently_asked(store)["questions"]
-    assert len(questions) == 8  # type: ignore[arg-type]
+    assert len(questions) == 16  # type: ignore[arg-type]
     methods = chemicals_depth.method_notes(store)
     assert methods["expiry_warning_days"] == 30
     assert methods["opened_stale_days"] == 180
@@ -325,3 +304,26 @@ def test_chemicals_cli_reports_and_guidance(db: str, capsys: pytest.CaptureFixtu
     assert run(db, "chemicals", "low-stock") == 0
     code, payload = run_json(db, capsys, "chemicals", "batch-list")
     assert code == 0 and payload == []
+
+
+def test_analysis_readings(store: Store) -> None:
+    seed_store(store)
+    horizon = chemicals_analysis.expiry_horizon(store)
+    assert horizon[0]["period"] == "expired"
+    assert horizon[0]["codes"] == ["BATCH-TTC-OLD"]
+    periods = [row["period"] for row in horizon]
+    assert periods == sorted(periods, key=lambda k: "" if k == "expired" else str(k))
+    trend = chemicals_analysis.consumption_trend(store)
+    years = [row["year"] for row in trend]
+    assert years == sorted(years)
+    assert sum(int(str(row["batches"])) for row in trend) == 3
+    risk = chemicals_analysis.hazard_risk(store)
+    irritant = next(row for row in risk if row["hazard_class"] == "irritant")
+    assert irritant["expired_batches"] == 1
+    cover = chemicals_analysis.cover_forecast(store)
+    ttc = next(row for row in cover if row["code"] == "CHEM-TTC")
+    assert ttc["usable_quantity"] == 20.0
+    assert ttc["cover_multiple"] == 0.8
+    agar = next(row for row in cover if row["code"] == "CHEM-AGAR")
+    assert agar["cover_multiple"] is None
+    assert cover[-1]["code"] == "CHEM-AGAR"
