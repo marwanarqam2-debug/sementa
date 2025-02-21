@@ -5,6 +5,22 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.57.0] - 2023-12-24
+
+### Added
+
+- Laboratory chemical store (migration 50): products under
+  flammable/corrosive cabinet gates, batch receipt and opening,
+  recorded consumption, quarantine and release, disposal of
+  expired or held lots, expiry and low-stock queues, hazard-zone
+  inventory, expiry horizon, consumption trend, hazard risk, and
+  cover forecast.
+
+### Changed
+
+- Growout, imaging, glasshouse, and budget depth test suites
+  split; chemical test helpers unified through the shared maker.
+
 ## [0.56.0] - 2023-12-24
 
 ### Added

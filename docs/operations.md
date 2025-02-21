@@ -1682,3 +1682,84 @@ beside the records.
 by year, `documents owner-risk` ranks owners by stale load, and
 `documents lineage` lists supersession chains deepest first.
 
+## Laboratory chemical store
+
+Viability and health testing run on reagents, and a reagent is
+only as trustworthy as its shelf life and storage. The
+`chemicals` group keeps the substance apart from the bottle: a
+chemical product carries the CAS number, hazard class, storage
+zone, unit, and reorder level, while each chemical batch is one
+delivered lot with its own quantity, received date, and expiry
+clock. `chemicals product-add --code CODE --name NAME
+--hazard-class CLASS --storage-zone ZONE --unit UNIT` registers
+a substance (flammable, corrosive, toxic, oxidising, irritant,
+environmental, or none; flammables_cabinet, acids_cabinet,
+general_store, cold_room, or desiccator; ml, g, litre, or kg),
+with optional `--cas-number`, `--reorder-level`, and
+`--sds-reference`. The hazard gate is enforced at registration:
+flammables live only in the flammables cabinet and corrosives
+only in the acids cabinet, and any other pairing is refused
+before a bottle reaches a shelf. A CAS number may be absent --
+mixtures and media often have none -- but a recorded one must
+match the registry pattern of digits and hyphens.
+
+`chemicals batch-receive --code CODE --product-id ID
+--lot-reference LOT --quantity-received N --received-date DATE
+--expiry-date DATE` books a delivered lot onto the shelf;
+receipt cannot sit in the future, expiry must fall after
+receipt, and remaining quantity starts equal to received.
+`chemicals batch-open ID` breaks the seal and stamps the opened
+date, because consumption is allowed only from an opened batch
+-- the unbroken seal is evidence nobody has drawn from the
+bottle. `chemicals batch-consume ID --amount N` draws reagent
+for bench work, refusing unopened, expired, quarantined, and
+withdrawn stock as well as amounts beyond what remains; drawing
+the last of a bottle depletes it in the same move.
+`chemicals batch-quarantine ID --reason TEXT` holds a damaged,
+recalled, or doubtful lot out of use, and
+`chemicals batch-release ID --reason TEXT` returns it to stock
+with the clearance recorded and its original opened date kept.
+`chemicals batch-dispose ID --reason TEXT` writes a lot off
+through the hazardous-waste route, but only once it is expired
+or quarantined: live, in-date stock has no disposal shortcut,
+and the disposed remainder stays on record as ordering
+evidence. `chemicals product-withdraw ID --reason TEXT` retires
+a substance terminally; it takes no new batches, its remaining
+bottles cannot be opened or drawn from, and reports keep
+flagging it until the shelf is actually cleared.
+
+`chemicals expired` lists batches past expiry still occupying a
+cabinet and `chemicals expiring-soon` the usable batches inside
+the thirty-day warning window, soonest expiry first with hazard
+breaking ties; both exit 1 while any stand. A batch expiring
+today is still usable today. `chemicals low-stock` names active
+products whose fresh usable stock -- in-stock and opened lots
+still in date, quarantined and expired quantity excluded -- sits
+at or below the reorder level, exiting 1 likewise, so a recalled
+or lapsed bottle cannot silence the reorder warning.
+`chemicals quarantine-queue` reviews lots on hold with their
+reasons, `chemicals inventory` grids products and usable batches
+by hazard and zone for the monthly cabinet walk, and
+`chemicals consumption` reports received, remaining, and
+consumed per product with disposed waste stated beside bench
+usage rather than flattering it. `chemicals dashboard` exits 1
+while expired stock sits in a cabinet, batches expire inside
+the window, shelves run low, holds await decisions, withdrawn
+products still hold usable stock, or hazardous products lack an
+SDS reference; `chemicals briefing` and
+`chemicals product-briefing ID` translate the shelf into
+readings managers can repeat, `chemicals quality ID` and
+`chemicals portfolio-quality` grade product housekeeping worst
+first, and `chemicals preview-consume ID --amount N` and
+`chemicals preview-dispose ID` rehearse the gated moves and name
+their blockers while writing nothing. `chemicals checklist
+PHASE`, `chemicals glossary`, `chemicals faq`, and
+`chemicals methods` serve the bench discipline beside the
+records.
+
+`chemicals horizon` groups usable batches by expiry quarter,
+`chemicals trend` reads received and consumed quantity by
+receipt year, `chemicals hazard-risk` ranks expired and
+quarantined weight by hazard class, and `chemicals cover`
+expresses usable stock as a multiple of each reorder level.
+
