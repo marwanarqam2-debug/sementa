@@ -261,6 +261,9 @@ sementa --db collection.db --actor CUR-1 operator summary
 - Controlled documents: SOPs under version control with review
   gates, supersession handovers, staff acknowledgements, and
   training debts queued until dated complete.
+- Chemical store: reagents under hazard-zone gates with batch
+  expiry queues, opened-lot consumption, quarantine holds, and
+  reorder cover that excludes held stock.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 
