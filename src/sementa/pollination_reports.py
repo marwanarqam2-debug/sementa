@@ -195,6 +195,25 @@ def seed_set_by_crop(store: Store) -> list[dict[str, object]]:
     return _seed_set_rows(store, "crop_name", crops)
 
 
+def _assignment_rollup(
+    assignments: list[pollination.PollinationAssignment], as_of: datetime.date
+) -> dict[str, object]:
+    """Overdue count and average seed set shared by colony readings."""
+    seed_sets = [
+        float(row.seed_set_percent)
+        for row in assignments
+        if row.status == "completed" and row.seed_set_percent is not None
+    ]
+    return {
+        "overdue_completions": sum(
+            1 for row in assignments if row.status == "active" and row.flowering_end < as_of
+        ),
+        "average_seed_set_percent": round(sum(seed_sets) / len(seed_sets), 1)
+        if seed_sets
+        else None,
+    }
+
+
 def colony_workload(store: Store, *, today: datetime.date | None = None) -> list[dict[str, object]]:
     """Assignments per colony, heaviest open load first.
 
@@ -207,10 +226,6 @@ def colony_workload(store: Store, *, today: datetime.date | None = None) -> list
     for colony in pollination.list_colonies(store, limit=10000):
         assignments = pollination.colony_assignments(store, colony.id)
         counts = pollination.assignments_by_status(store, colony.id)
-        done = [row for row in assignments if row.status == "completed"]
-        seed_sets = [
-            float(row.seed_set_percent) for row in done if row.seed_set_percent is not None
-        ]
         open_rows = [row for row in assignments if row.open]
         rows.append(
             {
@@ -223,12 +238,7 @@ def colony_workload(store: Store, *, today: datetime.date | None = None) -> list
                 "assignments": len(assignments),
                 **counts,
                 "open_assignments": len(open_rows),
-                "overdue_completions": sum(
-                    1 for row in assignments if row.status == "active" and row.flowering_end < as_of
-                ),
-                "average_seed_set_percent": round(sum(seed_sets) / len(seed_sets), 1)
-                if seed_sets
-                else None,
+                **_assignment_rollup(assignments, as_of),
                 "next_flowering_end": min(
                     (row.flowering_end.isoformat() for row in open_rows), default=None
                 ),
@@ -271,19 +281,12 @@ def colony_summary(
     as_of = validation.resolve_today(today)
     colony = pollination.get_colony(store, colony_id)
     assignments = pollination.colony_assignments(store, colony_id)
-    done = [row for row in assignments if row.status == "completed"]
-    seed_sets = [float(row.seed_set_percent) for row in done if row.seed_set_percent is not None]
     return {
         "colony": colony.as_dict(),
         "assignments": [row.as_dict() for row in assignments],
         "assignments_by_status": pollination.assignments_by_status(store, colony_id),
         "open_assignments": sum(1 for row in assignments if row.open),
-        "overdue_completions": sum(
-            1 for row in assignments if row.status == "active" and row.flowering_end < as_of
-        ),
-        "average_seed_set_percent": round(sum(seed_sets) / len(seed_sets), 1)
-        if seed_sets
-        else None,
+        **_assignment_rollup(assignments, as_of),
     }
 
 

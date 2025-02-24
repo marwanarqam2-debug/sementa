@@ -168,11 +168,6 @@ _move_assignment = make_transition(
 )
 
 
-def _append_note(existing: str, addition: str) -> str:
-    """Notes accumulate as narrative; earlier words are never replaced."""
-    return f"{existing}\n{addition}" if existing else addition
-
-
 def assignments_by_status(store: Store, colony_id: int) -> dict[str, int]:
     """One colony's assignment counts, every status named at zero."""
     counts = dict.fromkeys(declarations.POLLINATION_ASSIGNMENT_STATUSES, 0)
@@ -339,7 +334,7 @@ def inspect_colony(
         store.update_field(
             "pollinator_colonies",
             "notes",
-            _append_note(colony.notes, f"inspection: {addition}"),
+            validation.append_note(colony.notes, f"inspection: {addition}"),
             colony_id,
         )
     store.audited_update(
@@ -395,7 +390,7 @@ def remove_colony(
         detail=f"removed={removed} {recorded}",
         extra={
             "removed_date": removed.isoformat(),
-            "notes": _append_note(colony.notes, f"removed: {recorded}"),
+            "notes": validation.append_note(colony.notes, f"removed: {recorded}"),
         },
     )
 
@@ -420,7 +415,7 @@ def mark_colony_dead(
     extra: dict[str, object] = {"removed_date": died.isoformat()}
     recorded = validation.optional_text("reason", reason, max_length=300)
     if recorded:
-        extra["notes"] = _append_note(colony.notes, f"dead: {recorded}")
+        extra["notes"] = validation.append_note(colony.notes, f"dead: {recorded}")
     return _move_colony(
         store,
         colony,
@@ -565,7 +560,7 @@ def complete_assignment(
     extra: dict[str, object] = {"visits_observed": visits, "seed_set_percent": seed_set}
     addition = validation.optional_text("notes", notes)
     if addition:
-        extra["notes"] = _append_note(assignment.notes, addition)
+        extra["notes"] = validation.append_note(assignment.notes, addition)
     return _move_assignment(
         store,
         assignment,
@@ -587,7 +582,7 @@ def cancel_assignment(store: Store, assignment_id: int, *, reason: str) -> Polli
         "cancelled",
         action="pollination.assignment_cancelled",
         detail=recorded,
-        extra={"notes": _append_note(assignment.notes, f"cancelled: {recorded}")},
+        extra={"notes": validation.append_note(assignment.notes, f"cancelled: {recorded}")},
     )
 
 

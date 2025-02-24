@@ -4,6 +4,7 @@ import datetime
 
 import pytest
 
+from conftest import maker
 from sementa import pollination
 from sementa.errors import ConflictError, NotFoundError, RuleRefusedError, ValidationError
 from sementa.store import Store
@@ -11,16 +12,15 @@ from sementa.store import Store
 TODAY = datetime.date(2026, 6, 1)
 
 
-def make_colony(store: Store, **kw: object) -> int:
-    fields: dict[str, object] = dict(
-        code="COL-1",
-        species="bumble_bee",
-        supplier="Hive & Co",
-        strength="strong",
-        location="CAGE-3",
-        notes="ordered for brassica flush",
-    )
-    return pollination.order_colony(store, **{**fields, **kw}).id  # type: ignore[arg-type]
+make_colony = maker(
+    pollination.order_colony,
+    code="COL-1",
+    species="bumble_bee",
+    supplier="Hive & Co",
+    strength="strong",
+    location="CAGE-3",
+    notes="ordered for brassica flush",
+)
 
 
 def make_installed(store: Store, **kw: object) -> int:
@@ -35,17 +35,16 @@ def make_active_colony(store: Store, **kw: object) -> int:
     return colony_id
 
 
-def make_assignment(store: Store, colony_id: int, accession_id: int, **kw: object) -> int:
-    fields: dict[str, object] = dict(
-        code="ASN-1",
-        colony_id=colony_id,
-        accession_id=accession_id,
-        crop_name="Brassica oleracea",
-        cage_code="CAGE-3",
-        flowering_start="2026-05-25",
-        flowering_end="2026-06-10",
-    )
-    return pollination.create_assignment(store, **{**fields, **kw}).id  # type: ignore[arg-type]
+make_assignment = maker(
+    pollination.create_assignment,
+    "colony_id",
+    "accession_id",
+    code="ASN-1",
+    crop_name="Brassica oleracea",
+    cage_code="CAGE-3",
+    flowering_start="2026-05-25",
+    flowering_end="2026-06-10",
+)
 
 
 def make_active_assignment(store: Store, colony_id: int, accession_id: int, **kw: object) -> int:
