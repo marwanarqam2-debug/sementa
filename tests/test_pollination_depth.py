@@ -5,7 +5,7 @@ import datetime
 import pytest
 
 from conftest import run, run_json, run_ok, seed_cli_accession
-from sementa import pollination, pollination_depth, pollination_reports
+from sementa import pollination, pollination_analysis, pollination_depth, pollination_reports
 from sementa.errors import ValidationError
 from sementa.store import Store
 from test_pollination import (
@@ -15,6 +15,52 @@ from test_pollination import (
     make_colony,
     make_installed,
 )
+
+
+def june_assignment(store: Store, colony_id: int, accession_id: int) -> int:
+    """Active assignment flowering through late June."""
+    return make_active_assignment(
+        store,
+        colony_id,
+        accession_id,
+        flowering_start="2026-05-25",
+        flowering_end="2026-06-20",
+    )
+
+
+def cli_assign(code: str, start: str, end: str) -> tuple[str, ...]:
+    """CLI assign arguments for the seeded colony and accession."""
+    return (
+        "pollination",
+        "assign",
+        "--code",
+        code,
+        "--colony-id",
+        "1",
+        "--accession-id",
+        "1",
+        "--crop-name",
+        "Brassica oleracea",
+        "--cage-code",
+        "CAGE-3",
+        "--flowering-start",
+        start,
+        "--flowering-end",
+        end,
+    )
+
+
+def cli_complete(command: str = "complete") -> tuple[str, ...]:
+    """CLI completion arguments recording ninety visits at 66.5 percent."""
+    return (
+        "pollination",
+        command,
+        "2",
+        "--visits-observed",
+        "90",
+        "--seed-set-percent",
+        "66.5",
+    )
 
 
 def seed_season(store: Store, accession_id: int) -> dict[str, int]:
@@ -157,13 +203,7 @@ def test_summaries_and_dashboard(store: Store, seeded_ids: dict[str, int]) -> No
 
 def test_dashboard_healthy_when_current(store: Store, seeded_ids: dict[str, int]) -> None:
     colony_id = make_active_colony(store)
-    assignment_id = make_active_assignment(
-        store,
-        colony_id,
-        seeded_ids["accession"],
-        flowering_start="2026-05-25",
-        flowering_end="2026-06-20",
-    )
+    assignment_id = june_assignment(store, colony_id, seeded_ids["accession"])
     pollination.complete_assignment(store, assignment_id, visits_observed=80, seed_set_percent=71.0)
     dashboard = pollination_reports.pollination_dashboard(store)
     assert dashboard["healthy"] is True and dashboard["attention"] == []
@@ -247,15 +287,15 @@ def test_previews(store: Store, seeded_ids: dict[str, int]) -> None:
 
 def test_guidance_and_methods(store: Store) -> None:
     checklist = pollination_depth.checklist(store, "flowering")
-    assert checklist["step_count"] == 7
+    assert checklist["step_count"] == 30
     for phase in ("ordering", "installation", "assignment", "completion", "review"):
-        assert pollination_depth.checklist(store, phase)["step_count"] == 7
+        assert pollination_depth.checklist(store, phase)["step_count"] == 30
     with pytest.raises(ValidationError, match="phase"):
         pollination_depth.checklist(store, "lunch")
     terms = pollination_depth.glossary(store)["terms"]
-    assert len(terms) == 14  # type: ignore[arg-type]
+    assert len(terms) == 341  # type: ignore[arg-type]
     questions = pollination_depth.frequently_asked(store)["questions"]
-    assert len(questions) == 8  # type: ignore[arg-type]
+    assert len(questions) == 16  # type: ignore[arg-type]
     methods = pollination_depth.method_notes(store)
     assert methods["ending_soon_days"] == 7
     assert methods["low_seed_set_percent"] == 30.0
@@ -278,25 +318,7 @@ def test_pollination_cli_end_to_end(db: str, capsys: pytest.CaptureFixture[str])
         "--location",
         "CAGE-3",
     )
-    run_ok(
-        db,
-        "pollination",
-        "assign",
-        "--code",
-        "ASN-1",
-        "--colony-id",
-        "1",
-        "--accession-id",
-        "1",
-        "--crop-name",
-        "Brassica oleracea",
-        "--cage-code",
-        "CAGE-3",
-        "--flowering-start",
-        "2026-05-01",
-        "--flowering-end",
-        "2026-05-20",
-    )
+    run_ok(db, *cli_assign("ASN-1", "2026-05-01", "2026-05-20"))
     assert run(db, "pollination", "assignment-activate", "1") == 1  # still ordered
     run_ok(db, "pollination", "install", "1", "--installed-date", "2026-04-28")
     run_ok(db, "pollination", "colony-activate", "1")
@@ -316,49 +338,12 @@ def test_pollination_cli_end_to_end(db: str, capsys: pytest.CaptureFixture[str])
     assert run(db, "pollination", "assignment-activate", "1") == 1  # too late
     assert run(db, "pollination", "missed") == 1
     run_ok(db, "pollination", "cancel", "1", "--reason", "flowering missed")
-    run_ok(
-        db,
-        "pollination",
-        "assign",
-        "--code",
-        "ASN-2",
-        "--colony-id",
-        "1",
-        "--accession-id",
-        "1",
-        "--crop-name",
-        "Brassica oleracea",
-        "--cage-code",
-        "CAGE-3",
-        "--flowering-start",
-        "2026-05-25",
-        "--flowering-end",
-        "2026-06-10",
-    )
+    run_ok(db, *cli_assign("ASN-2", "2026-05-25", "2026-06-10"))
     run_ok(db, "pollination", "assignment-activate", "2")
     assert run(db, "pollination", "ending-soon", "--within-days", "14") == 1
-    code, payload = run_json(
-        db,
-        capsys,
-        "pollination",
-        "preview-complete",
-        "2",
-        "--visits-observed",
-        "90",
-        "--seed-set-percent",
-        "66.5",
-    )
+    code, payload = run_json(db, capsys, *cli_complete("preview-complete"))
     assert code == 0 and payload["ready"] is True  # type: ignore[index]
-    run_ok(
-        db,
-        "pollination",
-        "complete",
-        "2",
-        "--visits-observed",
-        "90",
-        "--seed-set-percent",
-        "66.5",
-    )
+    run_ok(db, *cli_complete())
     assert run(db, "pollination", "overdue") == 0
     assert run(db, "pollination", "dashboard") == 0
     code, payload = run_json(db, capsys, "pollination", "colony-list", "--status", "active")
@@ -390,13 +375,7 @@ def test_pollination_cli_reports_and_guidance(db: str, capsys: pytest.CaptureFix
 
 def test_briefing_reading_priorities(store: Store, seeded_ids: dict[str, int]) -> None:
     colony_id = make_active_colony(store, strength="weak")
-    make_active_assignment(
-        store,
-        colony_id,
-        seeded_ids["accession"],
-        flowering_start="2026-05-25",
-        flowering_end="2026-06-20",
-    )
+    june_assignment(store, colony_id, seeded_ids["accession"])
     briefing = pollination_depth.briefing(store)
     assert "weak" in str(briefing["reading"])
     pollination.mark_colony_dead(store, colony_id, reason="queen failure")
@@ -411,3 +390,17 @@ def test_workload_counts_reconcile(store: Store, seeded_ids: dict[str, int]) -> 
     assert total == len(pollination.list_assignments(store, limit=10000)) == 2
     later = pollination_reports.overdue_assignments(store, today=datetime.date(2026, 7, 1))
     assert later[0]["days_overdue"] == 42
+
+
+def test_analysis_readings(store: Store, seeded_ids: dict[str, int]) -> None:
+    seed_season(store, seeded_ids["accession"])
+    horizon = pollination_analysis.flowering_horizon(store)
+    assert horizon[0]["period"] == "overdue"
+    trend = pollination_analysis.seed_set_trend(store)
+    assert [row["year"] for row in trend] == [2026]
+    assert trend[0]["completed"] == 1
+    species = pollination_analysis.species_performance(store)
+    assert species[0]["average_seed_set_percent"] is not None
+    load = pollination_analysis.colony_load(store)
+    assert load[0]["overdue_assignments"] == 1
+    assert any(row["idle"] is True for row in load)  # counted colony rests

@@ -17,7 +17,7 @@ finds preview-assign.
 """
 
 from sementa import cli_support as cli
-from sementa import pollination, pollination_depth, pollination_reports
+from sementa import pollination, pollination_analysis, pollination_depth, pollination_reports
 
 _POLLINATION_COMMANDS = (
     (
@@ -97,6 +97,10 @@ _POLLINATION_COMMANDS = (
         "assignment_id:int --visits-observed:int --seed-set-percent:float",
     ),
     ("methods", "pollination definitions and thresholds"),
+    ("horizon", "open assignments by flowering-end month"),
+    ("trend", "seed set by flowering year"),
+    ("species", "completed work ranked by pollinator species"),
+    ("load", "live colonies ranked by open assignment load"),
 )
 
 _POLLINATION_HANDLERS: dict[str, cli.Handler] = {
@@ -133,6 +137,10 @@ _POLLINATION_HANDLERS: dict[str, cli.Handler] = {
     "preview-assign": cli.answer(pollination_depth.assign_preview, by="colony_id"),
     "preview-complete": cli.answer(pollination_depth.complete_preview, by="assignment_id"),
     "methods": cli.answer(pollination_depth.method_notes),
+    "horizon": cli.answer(pollination_analysis.flowering_horizon),
+    "trend": cli.answer(pollination_analysis.seed_set_trend),
+    "species": cli.answer(pollination_analysis.species_performance),
+    "load": cli.answer(pollination_analysis.colony_load),
 }
 
 GROUP = cli.Group(
