@@ -264,6 +264,9 @@ sementa --db collection.db --actor CUR-1 operator summary
 - Chemical store: reagents under hazard-zone gates with batch
   expiry queues, opened-lot consumption, quarantine holds, and
   reorder cover that excludes held stock.
+- Pollination: insect colonies assigned to flowering cages
+  with overlap gates, visit and seed-set completion, stranded
+  assignment queues, and species performance evidence.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 
