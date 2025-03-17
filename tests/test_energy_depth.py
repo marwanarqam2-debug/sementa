@@ -3,7 +3,7 @@
 import pytest
 
 from conftest import run, run_json, run_ok
-from sementa import energy, energy_depth, energy_reports
+from sementa import energy, energy_analysis, energy_depth, energy_reports
 from sementa.errors import ValidationError
 from sementa.store import Store
 from test_energy import make_generator, make_grid, make_solar, make_ups
@@ -155,13 +155,13 @@ def test_previews_share_blockers(store: Store) -> None:
 
 def test_guidance_and_methods(store: Store) -> None:
     checklist = energy_depth.checklist(store, "generator_testing")
-    assert checklist["step_count"] == 7
+    assert checklist["step_count"] == 40
     with pytest.raises(ValidationError, match="phase"):
         energy_depth.checklist(store, "napping")
     glossary = energy_depth.glossary(store)
-    assert len(glossary["terms"]) == 14  # type: ignore[arg-type]
+    assert len(glossary["terms"]) == 366  # type: ignore[arg-type]
     faq = energy_depth.frequently_asked(store)
-    assert len(faq["questions"]) == 8  # type: ignore[arg-type]
+    assert len(faq["questions"]) == 24  # type: ignore[arg-type]
     methods = energy_depth.method_notes(store)
     assert methods["test_interval_days"] == 30
     assert methods["battery_warning_days"] == 90
@@ -341,3 +341,15 @@ def test_energy_cli_reports_and_guidance(db: str, capsys: pytest.CaptureFixture[
     assert run(db, "energy", "battery-due") == 0
     code, payload = run_json(db, capsys, "energy", "event-list")
     assert code == 0 and payload == []
+
+
+def test_analysis_readings(store: Store) -> None:
+    seed_store(store)
+    horizon = energy_analysis.clock_horizon(store)
+    assert horizon[0]["period"] == "overdue"
+    trend = energy_analysis.outage_trend(store)
+    assert trend[0]["open"] == 1
+    assert energy_analysis.cause_risk(store) == []
+    zones = energy_analysis.zone_resilience(store)
+    assert zones
+    assert energy_analysis.fuel_balance(store) == []

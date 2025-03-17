@@ -16,7 +16,7 @@ whoever finds fuel-deliver also finds preview-fuel-delivery.
 """
 
 from sementa import cli_support as cli
-from sementa import energy, energy_depth, energy_reports
+from sementa import energy, energy_analysis, energy_depth, energy_reports
 
 _ENERGY_COMMANDS = (
     (
@@ -124,6 +124,11 @@ _ENERGY_COMMANDS = (
         "event_id:int --cause=@ENERGY_OUTAGE_CAUSES" " --restored-date --restored-time=",
     ),
     ("methods", "energy definitions and thresholds"),
+    ("horizon", "test and battery clocks by due month"),
+    ("trend", "outages by event year"),
+    ("causes", "closed outages ranked by cause"),
+    ("zones", "live capacity by served zone, thinnest first"),
+    ("fuel-balance", "delivered against burned fuel by year"),
 )
 
 _ENERGY_HANDLERS: dict[str, cli.Handler] = {
@@ -162,6 +167,11 @@ _ENERGY_HANDLERS: dict[str, cli.Handler] = {
     "preview-fuel-use": cli.answer(energy_depth.fuel_use_preview, by="source_id"),
     "preview-outage-close": cli.answer(energy_depth.outage_close_preview, by="event_id"),
     "methods": cli.answer(energy_depth.method_notes),
+    "horizon": cli.answer(energy_analysis.clock_horizon),
+    "trend": cli.answer(energy_analysis.outage_trend),
+    "causes": cli.answer(energy_analysis.cause_risk),
+    "zones": cli.answer(energy_analysis.zone_resilience),
+    "fuel-balance": cli.answer(energy_analysis.fuel_balance),
 }
 
 GROUP = cli.Group(
