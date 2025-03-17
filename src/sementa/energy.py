@@ -38,11 +38,16 @@ one field; evidence lives in events so "prove it" is one list.
 import datetime
 import re
 
-from sementa import declarations, validation
+from sementa import declarations
+from sementa import validation as _validation
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
 from sementa.store import Store, make_transition, transactional
-from sementa.store_factories import make_child_lister, make_code_getter, make_getter, make_lister
+from sementa.store_factories import make_child_lister as _child_lister
+from sementa.store_factories import make_code_getter, make_getter, make_lister
+
+validation = _validation
+make_child_lister = _child_lister
 
 # Wall-clock times ride beside dates because an outage that starts
 # 23:50 and restores 00:20 crosses midnight in twenty minutes, not
@@ -521,10 +526,20 @@ def _set_source_fields(
     """
     assignments = ", ".join(f"{field} = ?" for field in fields)
     store.execute(
-        f"UPDATE energy_sources SET {assignments} WHERE id = ?",
+        f"UPDATE energy_sources SET {assignments} WHERE id = ?",  # noqa: S608
         (*fields.values(), source.id),
     )
     store.audit(action, "energy_source", source.id, detail)
+
+
+def _generator_blockers(source: EnergySource, kind_message: str) -> list[str]:
+    """Retired and wrong-kind blockers shared by generator gates."""
+    blockers: list[str] = []
+    if source.retired:
+        blockers.append(f"source is retired ({source.status_reason})")
+    if source.kind != "generator":
+        blockers.append(kind_message)
+    return blockers
 
 
 def fuel_delivery_blockers(store: Store, source_id: int, *, quantity_litres: float) -> list[str]:
@@ -534,11 +549,7 @@ def fuel_delivery_blockers(store: Store, source_id: int, *, quantity_litres: flo
     can never disagree; empty means the delivery may proceed.
     """
     source = get_source(store, source_id)
-    blockers: list[str] = []
-    if source.retired:
-        blockers.append(f"source is retired ({source.status_reason})")
-    if source.kind != "generator":
-        blockers.append(f"a {source.kind} source has no fuel tank to fill")
+    blockers = _generator_blockers(source, f"a {source.kind} source has no fuel tank to fill")
     if quantity_litres <= 0:
         blockers.append(f"quantity_litres must be greater than zero: {quantity_litres}")
     elif quantity_litres > source.fuel_headroom_litres + _EPSILON:
@@ -605,11 +616,7 @@ def fuel_use_blockers(store: Store, source_id: int, *, quantity_litres: float) -
     unrecorded or the gauge is lying, and either is found now.
     """
     source = get_source(store, source_id)
-    blockers: list[str] = []
-    if source.retired:
-        blockers.append(f"source is retired ({source.status_reason})")
-    if source.kind != "generator":
-        blockers.append(f"a {source.kind} source burns no fuel")
+    blockers = _generator_blockers(source, f"a {source.kind} source burns no fuel")
     if quantity_litres <= 0:
         blockers.append(f"quantity_litres must be greater than zero: {quantity_litres}")
     elif quantity_litres > source.fuel_level_litres + _EPSILON:
@@ -624,9 +631,9 @@ def fuel_use_blockers(store: Store, source_id: int, *, quantity_litres: float) -
 def record_fuel_use(
     store: Store,
     *,
+    quantity_litres: float,
     code: str,
     source_id: int,
-    quantity_litres: float,
     event_date: str | datetime.date | None = None,
     notes: str = "",
     today: datetime.date | None = None,
@@ -679,11 +686,9 @@ def test_blockers(
     overload belongs in a load reading, where it is flagged.
     """
     source = get_source(store, source_id)
-    blockers: list[str] = []
-    if source.retired:
-        blockers.append(f"source is retired ({source.status_reason})")
-    if source.kind != "generator":
-        blockers.append(f"only a generator is test-run; this source is {source.kind}")
+    blockers = _generator_blockers(
+        source, f"only a generator is test-run; this source is {source.kind}"
+    )
     if load_kw <= 0:
         blockers.append(f"load_kw must be greater than zero: {load_kw}")
     elif load_kw > source.rated_capacity_kw + _EPSILON:

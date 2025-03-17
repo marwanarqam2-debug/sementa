@@ -197,17 +197,17 @@ def source_quality(
         when=battery_days is not None
         and 0 <= int(str(battery_days)) <= declarations.ENERGY_BATTERY_WARNING_DAYS,
     )
-    load_percent: object = summary["latest_load_percent"]
+    latest_load: object = summary["latest_latest_load"]
     grade.deduct(
         15.0,
-        f"latest load {load_percent}% of rated capacity; overloaded",
-        when=load_percent is not None and float(str(load_percent)) > 100.0,
+        f"latest load {latest_load}% of rated capacity; overloaded",
+        when=latest_load is not None and float(str(latest_load)) > 100.0,
     )
     grade.deduct(
         5.0,
-        f"latest load {load_percent}% of rating; headroom thin",
-        when=load_percent is not None
-        and declarations.ENERGY_LOAD_WARNING_PERCENT < float(str(load_percent)) <= 100.0,
+        f"latest load {latest_load}% of rating; headroom thin",
+        when=latest_load is not None
+        and declarations.ENERGY_LOAD_WARNING_PERCENT < float(str(latest_load)) <= 100.0,
     )
     grade.deduct(
         5.0,
@@ -253,49 +253,49 @@ def portfolio_quality(
     return guidance.portfolio(store, demanding, source_quality, today=today)
 
 
+def _fuel_preview(
+    store: Store, source_id: int, quantity_litres: float, *, delivery: bool
+) -> dict[str, object]:
+    """Shared fuel delivery/use preview reading."""
+    source = energy.get_source(store, source_id)
+    quantity = validation.require_number(
+        "quantity_litres", quantity_litres, minimum=0.0, maximum=1000000.0
+    )
+    blockers = (
+        energy.fuel_delivery_blockers(store, source_id, quantity_litres=quantity)
+        if delivery
+        else energy.fuel_use_blockers(store, source_id, quantity_litres=quantity)
+    )
+    delta = quantity if delivery else -quantity
+    level_after = round(source.fuel_level_litres + delta, 3)
+    row: dict[str, object] = {
+        "source_code": source.code,
+        "kind": source.kind,
+        "status": source.status,
+        "quantity_litres": quantity,
+        "fuel_level_litres": source.fuel_level_litres,
+        "level_after_litres": level_after if not blockers else None,
+        "ready": not blockers,
+        "blockers": blockers,
+    }
+    if delivery:
+        row["fuel_capacity_litres"] = source.fuel_capacity_litres
+        row["headroom_litres"] = source.fuel_headroom_litres
+    else:
+        row["would_empty"] = not blockers and level_after <= 0
+    return row
+
+
 def fuel_delivery_preview(
     store: Store, source_id: int, *, quantity_litres: float
 ) -> dict[str, object]:
     """Whether a delivery would land, and what stands in its way."""
-    source = energy.get_source(store, source_id)
-    quantity = validation.require_number(
-        "quantity_litres", quantity_litres, minimum=0.0, maximum=1000000.0
-    )
-    blockers = energy.fuel_delivery_blockers(store, source_id, quantity_litres=quantity)
-    level_after = round(source.fuel_level_litres + quantity, 3)
-    return {
-        "source_code": source.code,
-        "kind": source.kind,
-        "status": source.status,
-        "quantity_litres": quantity,
-        "fuel_level_litres": source.fuel_level_litres,
-        "fuel_capacity_litres": source.fuel_capacity_litres,
-        "headroom_litres": source.fuel_headroom_litres,
-        "level_after_litres": level_after if not blockers else None,
-        "ready": not blockers,
-        "blockers": blockers,
-    }
+    return _fuel_preview(store, source_id, quantity_litres, delivery=True)
 
 
 def fuel_use_preview(store: Store, source_id: int, *, quantity_litres: float) -> dict[str, object]:
     """Whether a fuel draw would land without going negative."""
-    source = energy.get_source(store, source_id)
-    quantity = validation.require_number(
-        "quantity_litres", quantity_litres, minimum=0.0, maximum=1000000.0
-    )
-    blockers = energy.fuel_use_blockers(store, source_id, quantity_litres=quantity)
-    level_after = round(source.fuel_level_litres - quantity, 3)
-    return {
-        "source_code": source.code,
-        "kind": source.kind,
-        "status": source.status,
-        "quantity_litres": quantity,
-        "fuel_level_litres": source.fuel_level_litres,
-        "level_after_litres": level_after if not blockers else None,
-        "would_empty": not blockers and level_after <= 0,
-        "ready": not blockers,
-        "blockers": blockers,
-    }
+    return _fuel_preview(store, source_id, quantity_litres, delivery=False)
 
 
 def outage_close_preview(
@@ -372,6 +372,157 @@ def method_notes(store: Store) -> dict[str, object]:
             "Fuel totals never sum across fuel types.",
             "Never-tested generators are due from registration.",
             "Previews name blockers with the operations' own logic.",
+            "Rated capacity comes from the plate, not brochures.",
+            "Served zone names the vault actually fed.",
+            "Fuel type, tank capacity, and low level state together.",
+            "Battery installed and due dates travel as a pair.",
+            "Location notes carry access quirks for night staff.",
+            "Fuel-low queues read before deliveries are booked.",
+            "Tank headroom checks precede every order.",
+            "Supplier references accompany every delivery.",
+            "Fuel use books the day it burns.",
+            "Delivered minus burned reconciles monthly.",
+            "Stored fuel rotates before it ages.",
+            "Monthly tests run under real load.",
+            "Fifteen minutes proves a compressor cycle.",
+            "Load banks book when due queues name them.",
+            "Unloaded diesel exercise proves nothing.",
+            "Outages open when power is lost, timed.",
+            "Generator start and vault load confirm first.",
+            "Fuel level watches against outage length.",
+            "Stale open outages review every morning.",
+            "Battery queues read quarterly, orders early.",
+            "Transfer tests follow battery swaps under load.",
+            "Spent batteries leave by licensed routes.",
+            "Load readings keep a stated cadence and hour.",
+            "Eighty-five percent of rating warns early.",
+            "Capacity plans from readings, not nameplates.",
+            "Clock horizons group tests and batteries by month.",
+            "Outage trends count open beside closed.",
+            "Cause rankings need closed outages only.",
+            "Zone resilience reads thinnest cover first.",
+            "Fuel balance nets delivered against burned.",
+            "Grid capacity never substitutes generator proof.",
+            "Solar contribution varies with season and weather.",
+            "UPS bridging time protects vault controls.",
+            "Maintenance holds name reasons on record.",
+            "Retirement refuses while outages stay open.",
+            "Clock events record in chronological order.",
+            "Nameplate photographs anchor registration evidence.",
+            "Access keys and alarm codes have stated homes.",
+            "Exhaust and ventilation constrain plant placement.",
+            "Spare parts held for plant are registered.",
+            "Warranty and service dates travel with sources.",
+            "Auto-start wiring tests prove the claim.",
+            "Source codes label the plant itself.",
+            "Noise limits shape test scheduling windows.",
+            "Flood risk records at every plant location.",
+            "Fire suppression covers the plant room.",
+            "Manual start procedures have stated locations.",
+            "Tank dips verify gauges monthly.",
+            "Fuel quality tests stored diesel annually.",
+            "Delivery hoses and spill kits stay ready.",
+            "Fuel prices record for annual budgeting.",
+            "Tank vents and breathers check quarterly.",
+            "Bunds inspect for rainwater and leaks.",
+            "Fuel types label tank and filler alike.",
+            "Absorbent pads sit beside filler points.",
+            "Burn rates review after long outages.",
+            "Holiday shutdowns order fuel in advance.",
+            "Supplier invoices reconcile with deliveries.",
+            "Fuel polishing records when performed.",
+            "Engines warm before load banks apply.",
+            "Coolant and oil check with every test.",
+            "Exhaust colour watches under load.",
+            "Battery chargers check after tests.",
+            "Transfer switches exercise during tests.",
+            "Ambient temperature records at test time.",
+            "Belts and hoses inspect after running.",
+            "Vault teams notify before test windows.",
+            "Alarms raised during tests record plainly.",
+            "Cool-down runs precede shutdown.",
+            "Test sheets file with event records.",
+            "Next tests schedule before leaving plant.",
+            "Freezer temperatures watch during outages.",
+            "Generator start times log separately.",
+            "Fuel rations when outages extend overnight.",
+            "UPS load shedding priorities are stated.",
+            "Utility reference numbers record on outages.",
+            "Battery discharge watches during bridging.",
+            "Torches and keys wait at plant doors.",
+            "Restored supply stability confirms before closure.",
+            "Controllers and clocks check after restoration.",
+            "Vault alarms review after every outage.",
+            "Outage causes debrief within a week.",
+            "Battery brands and capacities record at swaps.",
+            "Terminal torque follows manufacturer specification.",
+            "Battery install dates label the casing.",
+            "UPS fans and filters check quarterly.",
+            "Battery temperature monitors in hot rooms.",
+            "Spare battery sets guard critical UPS units.",
+            "Alarm tests reach duty staff phones.",
+            "Runtime records at current vault load.",
+            "Cables inspect for heat discolouration.",
+            "Bypass switches prove operation annually.",
+            "Spent battery disposal keeps paperwork.",
+            "Replacement orders land inside warning windows.",
+            "Due dates verify reset after replacement.",
+            "Load readings take at peak vault demand.",
+            "Power factor records where meters show it.",
+            "Zones compare before freezers are added.",
+            "Phase balance checks on three-phase feeds.",
+            "Solar output logs beside grid import.",
+            "Load growth reviews each season.",
+            "Generator sizing covers motor starts.",
+            "UPS load watches after equipment additions.",
+            "Demand charges read from utility bills.",
+            "Capacity plans for harvest intake peaks.",
+            "Single points of failure flag by zone.",
+            "Load shedding tests under controlled conditions.",
+            "Capacity headroom summarises annually.",
+            "Earthing arrangements confirm at registration.",
+            "Protection settings record where known.",
+            "Cable routes feeding zones are mapped.",
+            "Isolation points label clearly in plant rooms.",
+            "Commissioning dates record for new plant.",
+            "Fuel caps seal against rain ingress.",
+            "Tank calibration charts have stated locations.",
+            "Filler neck threads inspect monthly.",
+            "Overfill alarms prove operation yearly.",
+            "Fuel logs live beside their tanks.",
+            "Starting battery voltage checks before tests.",
+            "Oil pressure records under load.",
+            "Coolant temperature stabilises before readings.",
+            "Exhaust joints inspect for leaks.",
+            "Auto-start returns to standby after tests.",
+            "Zones losing supply record on outages.",
+            "Drying room humidity watches during outages.",
+            "Seed lots protect from temperature swings.",
+            "Utility restoration estimates log with outages.",
+            "Alarms clear and confirm after restoration.",
+            "UPS display alarms check weekly.",
+            "Battery impedance measures where equipment allows.",
+            "Ventilation confirms around battery racks.",
+            "Replacement batteries store charged and ready.",
+            "Spent batteries label awaiting disposal.",
+            "Load by zone records monthly.",
+            "Neutral currents check on balanced feeds.",
+            "Solar yield reviews against season.",
+            "Capacity confirms before new equipment lands.",
+            "Headroom summarises for management quarterly.",
+            "Generator proof outranks solar contribution.",
+            "Bridging time protects vault controls.",
+            "Maintenance reasons state on record.",
+            "Retirement refuses with open outages.",
+            "Fuel drift reconciles delivered minus burned.",
+            "Test clocks group by due month.",
+            "Battery clocks group beside test clocks.",
+            "Outage causes rank only when closed.",
+            "Zone cover thinnest first demands action.",
+            "Fuel balance nets by event year.",
+            "Load warnings precede overload findings.",
+            "Never-read sources are findings, not zeros.",
+            "Retired plant history stays readable.",
         ],
     }
 

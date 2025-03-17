@@ -30,6 +30,16 @@ make_generator = maker(
 )
 
 
+_NO_FUEL: dict[str, object] = dict(
+    fuel_type="none",
+    fuel_capacity_litres=0.0,
+    fuel_level_litres=0.0,
+    fuel_low_litres=0.0,
+    last_test_date=None,
+    last_test_result="",
+)
+
+
 def make_grid(store: Store, **kw: object) -> int:
     """Grid feed to the whole site, no clocks of its own."""
     fields: dict[str, object] = dict(
@@ -39,12 +49,7 @@ def make_grid(store: Store, **kw: object) -> int:
         served_zone="whole_site",
         location="intake room",
         rated_capacity_kw=250.0,
-        fuel_type="none",
-        fuel_capacity_litres=0.0,
-        fuel_level_litres=0.0,
-        fuel_low_litres=0.0,
-        last_test_date=None,
-        last_test_result="",
+        **_NO_FUEL,
     )
     return make_generator(store, **{**fields, **kw})
 
@@ -57,14 +62,9 @@ def make_ups(store: Store, **kw: object) -> int:
         kind="ups",
         served_zone="base_vault",
         rated_capacity_kw=40.0,
-        fuel_type="none",
-        fuel_capacity_litres=0.0,
-        fuel_level_litres=0.0,
-        fuel_low_litres=0.0,
         battery_installed_date="2023-07-01",
         battery_due_date="2026-07-01",
-        last_test_date=None,
-        last_test_result="",
+        **_NO_FUEL,
     )
     return make_generator(store, **{**fields, **kw})
 
@@ -77,12 +77,7 @@ def make_solar(store: Store, **kw: object) -> int:
         kind="solar",
         served_zone="laboratory",
         rated_capacity_kw=30.0,
-        fuel_type="none",
-        fuel_capacity_litres=0.0,
-        fuel_level_litres=0.0,
-        fuel_low_litres=0.0,
-        last_test_date=None,
-        last_test_result="",
+        **_NO_FUEL,
     )
     return make_generator(store, **{**fields, **kw})
 
