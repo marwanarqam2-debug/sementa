@@ -228,6 +228,18 @@ __all__ = [
     "PEST_TREATMENT_TRANSITIONS",
     "PEST_TREATMENT_TYPES",
     "PEST_WATCH_CATCH",
+    "POLLINATION_ASSIGNMENT_STATUSES",
+    "POLLINATION_ASSIGNMENT_TRANSITIONS",
+    "POLLINATION_ENDING_SOON_DAYS",
+    "POLLINATION_LOW_SEED_SET_PERCENT",
+    "POLLINATION_OPEN_ASSIGNMENT_STATUSES",
+    "POLLINATOR_COLONY_STATUSES",
+    "POLLINATOR_COLONY_TRANSITIONS",
+    "POLLINATOR_LIVE_COLONY_STATUSES",
+    "POLLINATOR_SPECIES",
+    "POLLINATOR_STRENGTHS",
+    "POLLINATOR_STRENGTH_RANK",
+    "POLLINATOR_TERMINAL_COLONY_STATUSES",
     "POPULATION_STATUSES",
     "PROCESSING_STATUSES",
     "PROCESSING_STEPS",
@@ -1627,3 +1639,63 @@ CHEMICAL_EXPIRY_WARNING_DAYS = 30
 # seals dry, powders cake, and the opened date stops being a
 # reliable guide to what is actually in the bottle.
 CHEMICAL_OPENED_STALE_DAYS = 180
+
+# Insect pollination for regeneration cages and plots: colonies
+# are living equipment. Crossing records named parents and hand
+# pollen transfers; this domain records which insects were put
+# where, for which accession's flowering window, and what seed
+# set followed. The species list is the set suppliers actually
+# ship for cage work: honey bees for large plots, bumble bees
+# for cool glasshouse cages, mason bees for early orchard-type
+# flowering, and hoverflies or blowflies where bees forage too
+# widely or the crop wants flies. Species is stated, never
+# inferred from the supplier's name.
+POLLINATOR_SPECIES = tuple("honey_bee bumble_bee mason_bee hoverfly blowfly".split())
+# Colony strength as inspected, weakest word first. Strength is
+# an observation, not a purchase specification: ordering records
+# the supplier's expectation, inspection overwrites it with what
+# was seen in the cage, and only inspected colonies may change.
+POLLINATOR_STRENGTHS = tuple("weak moderate strong".split())
+# Weakest-first ordering for queues that should read worst news
+# first, stated once so reports cannot disagree on the order.
+POLLINATOR_STRENGTH_RANK: dict[str, int] = {"weak": 0, "moderate": 1, "strong": 2}
+# A colony is ordered, installed in a cage or plot, activated
+# for flowering, then removed alive or found dead. Removal is
+# reachable from installed and active alike -- a colony can be
+# pulled before it ever works -- but never from ordered, where
+# there is no installed date for the removal to follow. Death
+# likewise needs an installed date to anchor to. Removed and
+# dead are terminal: a replacement colony is a new record, so
+# seed set stays attributable to the insects that earned it.
+POLLINATOR_COLONY_STATUSES = tuple("ordered installed active removed dead".split())
+POLLINATOR_COLONY_TRANSITIONS = transitions(
+    "ordered>installed installed>active,removed,dead " "active>removed,dead removed> dead>"
+)
+# Colonies that may still work, and colonies that never will.
+# Assignment creation reads the terminal set; activation reads
+# the live set minus ordered, because paper colonies pollinate
+# nothing.
+POLLINATOR_LIVE_COLONY_STATUSES = tuple("ordered installed active".split())
+POLLINATOR_TERMINAL_COLONY_STATUSES = tuple("removed dead".split())
+# One colony, one accession, one cage, one flowering window.
+# Planned assignments reserve the colony; active ones say the
+# insects are on the flowers; completed ones carry the visit
+# count and seed set that justify the exercise; cancelled ones
+# keep the reason the plan changed. Completed and cancelled
+# are terminal -- a second flowering is a second assignment.
+POLLINATION_ASSIGNMENT_STATUSES = tuple("planned active completed cancelled".split())
+POLLINATION_ASSIGNMENT_TRANSITIONS = transitions(
+    "planned>active,cancelled active>completed,cancelled completed> cancelled>"
+)
+# Assignments that still hold the colony against overlapping
+# windows. Completed and cancelled windows are history and
+# block nothing, however their dates read.
+POLLINATION_OPEN_ASSIGNMENT_STATUSES = tuple("planned active".split())
+# Flowering ending inside this window is named while there is
+# still time to count visits, extend the cage, or book the
+# colony's next plot before the flowers finish.
+POLLINATION_ENDING_SOON_DAYS = 7
+# Completed seed set below this share is flagged in quality
+# grading and the dashboard: either the insects, the timing, or
+# the crop choice wants a second look before next season.
+POLLINATION_LOW_SEED_SET_PERCENT = 30.0

@@ -5,6 +5,23 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.58.0] - 2023-12-24
+
+### Added
+
+- Insect pollination (migration 51): pollinator colonies from
+  order through installation, activation, inspection, removal,
+  and death; cage assignments with inclusive overlap gates,
+  visit and seed-set completion, overdue/missed/stranded
+  queues, flowering horizon, seed-set trend, species
+  performance, and colony load.
+
+### Changed
+
+- Growout, chemicals depth, documents depth, and disposal
+  depth test suites split; pollination test helpers unified
+  through the shared maker.
+
 ## [0.57.0] - 2023-12-24
 
 ### Added

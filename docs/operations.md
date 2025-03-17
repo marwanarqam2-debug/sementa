@@ -1763,3 +1763,80 @@ receipt year, `chemicals hazard-risk` ranks expired and
 quarantined weight by hazard class, and `chemicals cover`
 expresses usable stock as a multiple of each reorder level.
 
+## Insect pollination in regeneration cages
+
+Crossing plans parentage parent by parent; the `pollination`
+group records the plainer cage question: which insects were
+shut in with an accession while it flowered, and did seed
+follow? `pollination order --code CODE --species SPECIES
+--supplier NAME` puts a colony on order (honey_bee, bumble_bee,
+mason_bee, hoverfly, or blowfly; `--strength` records the
+supplier's promise, `--location` the intended cage or plot).
+`pollination install ID --installed-date DATE` settles it into
+its cage, backdated honestly but never into the future, and
+`pollination colony-activate ID` declares it working --
+installed is a place, active is a claim. `pollination inspect
+ID --strength STRENGTH` overwrites promised strength with
+inspected strength (weak, moderate, strong) for installed or
+active colonies only. `pollination remove ID --reason TEXT`
+takes a living colony out and `pollination mark-dead ID
+--dead-date DATE` records one found dead; both dates anchor
+to installation, and removed or dead colonies are terminal.
+
+`pollination assign --code CODE --colony-id ID --accession-id
+ID --crop-name NAME --cage-code CODE --flowering-start DATE
+--flowering-end DATE` reserves one colony for one accession's
+flowering window. Planning against an ordered colony is
+allowed, because flowering dates are known before suppliers
+deliver; assigning a removed or dead colony, or a window that
+touches a planned or active window the same colony already
+holds (boundary days included), is refused with the blockers
+named. `pollination assignment-activate ID` puts the colony
+on the flowers: the colony must be installed or active, and
+activation may precede flowering but never follow its end.
+`pollination complete ID --visits-observed N
+--seed-set-percent P` closes an active assignment with both
+numbers counted, zero visits included -- an honest failure is
+evidence about species, timing, or strength. `pollination
+cancel ID --reason TEXT` calls a planned or active assignment
+off with the reason kept, freeing the colony's window.
+
+Reports read the season back. `pollination colonies` is the
+census by species and status, every cell named even at zero.
+`pollination ending-soon` (exit 1 if any) names open flowering
+ending inside seven days while visits can still be counted;
+`pollination overdue` (exit 1 if any) names active assignments
+past flowering end still owing completion, and `pollination
+missed` (exit 1 if any) names planned windows that ended
+before activation -- a different failure, kept apart.
+`pollination seed-set-species` and `pollination seed-set-crop`
+average completed seed set with counts stated beside them, so
+one lucky cage cannot wear an average's clothes. `pollination
+workload` lists assignments per colony, heaviest open load
+first, idle colonies included because they are usually the
+remedy. `pollination dashboard` (exit 1 if attention) gathers
+overdue completions, missed windows, ending-soon flowering,
+weak colonies, stranded assignments held by removed or dead
+colonies, and completed seed set below thirty percent.
+
+`pollination briefing` and `pollination colony-briefing ID`
+translate the season and one colony into readings with the
+next action named. `pollination quality ID` grades a colony's
+housekeeping -- inspected strength, known location, completions
+owed, low seed set -- and `pollination portfolio-quality`
+grades every live colony worst first. `pollination
+preview-assign ID --flowering-start DATE --flowering-end DATE`
+and `pollination preview-complete ID --visits-observed N
+--seed-set-percent P` rehearse the gated moves and name their
+blockers while writing nothing. `pollination checklist PHASE`
+(ordering, installation, assignment, flowering, completion,
+review), `pollination glossary`, `pollination faq`, and
+`pollination methods` serve the bench discipline and
+thresholds behind the numbers.
+
+`pollination horizon` groups open assignments by flowering-end
+month, `pollination trend` reads seed set by flowering year,
+`pollination species` ranks completed work by pollinator
+species, and `pollination load` ranks live colonies by open
+assignment load against strength.
+

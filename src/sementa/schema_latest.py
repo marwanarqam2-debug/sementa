@@ -1527,4 +1527,76 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_chemical_batches_expiry" " ON chemical_batches(status, expiry_date)",
         ),
     ),
+    (
+        51,
+        "pollinator colonies and pollination assignments",
+        (
+            """
+        CREATE TABLE pollinator_colonies (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            species TEXT NOT NULL
+                CHECK (species IN ('honey_bee','bumble_bee',
+                    'mason_bee','hoverfly','blowfly')),
+            supplier TEXT NOT NULL,
+            strength TEXT NOT NULL DEFAULT 'moderate'
+                CHECK (strength IN ('weak','moderate','strong')),
+            status TEXT NOT NULL DEFAULT 'ordered'
+                CHECK (status IN ('ordered','installed',
+                    'active','removed','dead')),
+            installed_date TEXT,
+            removed_date TEXT,
+            location TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((status = 'ordered')
+                = (installed_date IS NULL)),
+            CHECK ((status IN ('removed','dead'))
+                = (removed_date IS NOT NULL)),
+            CHECK (removed_date IS NULL
+                OR removed_date >= installed_date)
+        )
+        """,
+            """
+        CREATE TABLE pollination_assignments (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            colony_id INTEGER NOT NULL
+                REFERENCES pollinator_colonies(id),
+            accession_id INTEGER NOT NULL
+                REFERENCES accessions(id),
+            crop_name TEXT NOT NULL,
+            cage_code TEXT NOT NULL,
+            flowering_start TEXT NOT NULL,
+            flowering_end TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned','active',
+                    'completed','cancelled')),
+            visits_observed INTEGER
+                CHECK (visits_observed IS NULL
+                    OR visits_observed >= 0),
+            seed_set_percent REAL
+                CHECK (seed_set_percent IS NULL
+                    OR (seed_set_percent >= 0
+                        AND seed_set_percent <= 100)),
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (flowering_end > flowering_start),
+            CHECK ((status = 'completed')
+                = (visits_observed IS NOT NULL)),
+            CHECK ((status = 'completed')
+                = (seed_set_percent IS NOT NULL))
+        )
+        """,
+            "CREATE INDEX idx_pollinator_colonies_status"
+            " ON pollinator_colonies(status, species)",
+            "CREATE INDEX idx_pollinator_colonies_species"
+            " ON pollinator_colonies(species, strength, status)",
+            "CREATE INDEX idx_pollination_assignments_colony"
+            " ON pollination_assignments(colony_id, status,"
+            " flowering_start)",
+            "CREATE INDEX idx_pollination_assignments_accession"
+            " ON pollination_assignments(accession_id, status)",
+            "CREATE INDEX idx_pollination_assignments_window"
+            " ON pollination_assignments(status, flowering_end)",
+            "CREATE INDEX idx_pollination_assignments_crop"
+            " ON pollination_assignments(crop_name, status)",
+        ),
+    ),
 )
