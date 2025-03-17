@@ -1599,4 +1599,126 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             " ON pollination_assignments(crop_name, status)",
         ),
     ),
+    (
+        52,
+        "vault power sources and energy events",
+        (
+            """
+        CREATE TABLE energy_sources (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL,
+            kind TEXT NOT NULL
+                CHECK (kind IN ('grid','generator','ups','solar')),
+            served_zone TEXT NOT NULL
+                CHECK (served_zone IN ('base_vault','active_vault',
+                    'drying_room','laboratory','whole_site')),
+            location TEXT NOT NULL DEFAULT '',
+            rated_capacity_kw REAL NOT NULL
+                CHECK (rated_capacity_kw > 0),
+            fuel_type TEXT NOT NULL DEFAULT 'none'
+                CHECK (fuel_type IN ('diesel','petrol','lpg','none')),
+            fuel_capacity_litres REAL NOT NULL DEFAULT 0
+                CHECK (fuel_capacity_litres >= 0),
+            fuel_level_litres REAL NOT NULL DEFAULT 0
+                CHECK (fuel_level_litres >= 0
+                    AND fuel_level_litres <= fuel_capacity_litres),
+            fuel_low_litres REAL NOT NULL DEFAULT 0
+                CHECK (fuel_low_litres >= 0
+                    AND fuel_low_litres <= fuel_capacity_litres),
+            battery_installed_date TEXT,
+            battery_due_date TEXT,
+            last_test_date TEXT,
+            next_test_due_date TEXT,
+            last_test_result TEXT NOT NULL DEFAULT ''
+                CHECK (last_test_result IN ('','pass','fail')),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active','maintenance','retired')),
+            status_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((kind = 'generator')
+                = (fuel_type != 'none'
+                    AND fuel_capacity_litres > 0
+                    AND next_test_due_date IS NOT NULL)),
+            CHECK (kind = 'generator'
+                OR (fuel_type = 'none'
+                    AND fuel_capacity_litres = 0
+                    AND fuel_level_litres = 0
+                    AND fuel_low_litres = 0
+                    AND last_test_date IS NULL
+                    AND next_test_due_date IS NULL
+                    AND last_test_result = '')),
+            CHECK ((kind = 'ups')
+                = (battery_installed_date IS NOT NULL
+                    AND battery_due_date IS NOT NULL)),
+            CHECK (battery_due_date IS NULL
+                OR battery_due_date > battery_installed_date),
+            CHECK (last_test_date IS NULL
+                OR next_test_due_date > last_test_date),
+            CHECK ((last_test_date IS NULL)
+                = (last_test_result = '')),
+            CHECK ((status = 'active') = (status_reason = ''))
+        )
+        """,
+            """
+        CREATE TABLE energy_events (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            source_id INTEGER NOT NULL
+                REFERENCES energy_sources(id),
+            kind TEXT NOT NULL
+                CHECK (kind IN ('fuel_delivery','fuel_use',
+                    'generator_test','outage','load_reading',
+                    'battery_replacement')),
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded','open','closed')),
+            event_date TEXT NOT NULL,
+            event_time TEXT NOT NULL DEFAULT ''
+                CHECK (event_time = ''
+                    OR event_time GLOB '[0-2][0-9]:[0-5][0-9]'),
+            quantity_litres REAL NOT NULL DEFAULT 0
+                CHECK (quantity_litres >= 0),
+            load_kw REAL NOT NULL DEFAULT 0
+                CHECK (load_kw >= 0),
+            duration_minutes INTEGER NOT NULL DEFAULT 0
+                CHECK (duration_minutes >= 0),
+            result TEXT NOT NULL DEFAULT ''
+                CHECK (result IN ('','pass','fail')),
+            cause TEXT NOT NULL DEFAULT ''
+                CHECK (cause IN ('','grid_failure',
+                    'equipment_fault','fuel_exhaustion',
+                    'maintenance','weather','unknown','other')),
+            restored_date TEXT,
+            restored_time TEXT NOT NULL DEFAULT ''
+                CHECK (restored_time = ''
+                    OR restored_time GLOB '[0-2][0-9]:[0-5][0-9]'),
+            supplier_reference TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((kind = 'outage')
+                = (status IN ('open','closed'))),
+            CHECK (kind != 'outage' OR event_time != ''),
+            CHECK ((status = 'closed')
+                = (cause != '' AND restored_date IS NOT NULL
+                    AND restored_time != '')),
+            CHECK (restored_date IS NULL
+                OR restored_date >= event_date),
+            CHECK (kind NOT IN ('fuel_delivery','fuel_use')
+                OR quantity_litres > 0),
+            CHECK (kind != 'generator_test'
+                OR (load_kw > 0 AND duration_minutes > 0
+                    AND result != '')),
+            CHECK (kind = 'generator_test' OR result = ''),
+            CHECK (kind != 'load_reading' OR load_kw >= 0),
+            CHECK (kind = 'outage' OR cause = '')
+        )
+        """,
+            "CREATE INDEX idx_energy_sources_status" " ON energy_sources(status, kind)",
+            "CREATE INDEX idx_energy_sources_zone" " ON energy_sources(served_zone, kind)",
+            "CREATE INDEX idx_energy_sources_test_due"
+            " ON energy_sources(status, next_test_due_date)",
+            "CREATE INDEX idx_energy_sources_battery_due"
+            " ON energy_sources(status, battery_due_date)",
+            "CREATE INDEX idx_energy_events_source"
+            " ON energy_events(source_id, kind, event_date)",
+            "CREATE INDEX idx_energy_events_status" " ON energy_events(status, kind, event_date)",
+        ),
+    ),
 )
