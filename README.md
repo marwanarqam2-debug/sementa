@@ -267,6 +267,9 @@ sementa --db collection.db --actor CUR-1 operator summary
 - Pollination: insect colonies assigned to flowering cages
   with overlap gates, visit and seed-set completion, stranded
   assignment queues, and species performance evidence.
+- Energy resilience: grid, generator, UPS, and solar sources
+  with fuel discipline, loaded generator tests, outage closure
+  gates, battery clocks, and zone capacity readings.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

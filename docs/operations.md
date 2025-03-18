@@ -1840,3 +1840,86 @@ month, `pollination trend` reads seed set by flowering year,
 species, and `pollination load` ranks live colonies by open
 assignment load against strength.
 
+## Vault power resilience
+
+Drying and chambers assume the power holds; the `energy` group
+records whether it would. A source is the plant -- grid feed,
+generator, UPS, or solar array -- carrying its rated capacity,
+the zone it serves, and the clocks its kind owns: a fuel tank and
+monthly test clock for a generator, a battery replacement clock
+for a UPS. An event is what happened to that plant: fuel
+delivered or burned, a test run under load, an outage opened and
+closed, a load reading, a battery replaced. `energy source-add
+--code CODE --name NAME --kind KIND --served-zone ZONE
+--rated-capacity-kw N` registers plant (grid, generator, ups, or
+solar; base_vault, active_vault, drying_room, laboratory, or
+whole_site), with `--fuel-type`, `--fuel-capacity-litres`,
+`--fuel-level-litres`, and `--fuel-low-litres` for generators,
+`--battery-installed-date` and `--battery-due-date` for a UPS,
+and `--last-test-date` with `--last-test-result` where a
+generator has history. Kind gates are enforced at registration:
+a generator without a fuel type or tank, a grid feed with one, or
+a UPS without battery dates is refused before any event exists.
+A generator with no test on record is due a test today, not in
+thirty days; unproven plant is the finding.
+
+`energy fuel-deliver --code CODE --source-id ID
+--quantity-litres N` books fuel into a generator tank, refusing
+a delivery beyond the headroom left, and `energy fuel-use`
+records fuel burned, refusing a draw beyond the level -- stock
+cannot go negative on paper any more than in steel, and either
+refusal names the headroom or shortfall so the gauge and the
+register reconcile. `energy test-record --code CODE --source-id
+ID --load-kw N --duration-minutes N --result pass|fail` records
+a generator test run; load, duration, and result are required
+together, because a start that was never loaded proves starting,
+not carrying the vault. A failed test takes the generator into
+maintenance in the same move, a pass from maintenance returns it
+to service, and the next due date follows the test by thirty
+days either way. `energy outage-open --code CODE --source-id ID
+--event-time HH:MM` opens an outage when power is lost, one open
+outage per source, and `energy outage-close ID --cause CAUSE
+--restored-time HH:MM` closes it only with a cause (grid_failure,
+equipment_fault, fuel_exhaustion, maintenance, weather, unknown,
+or other) and a restored date and time that does not predate the
+loss -- unknown is a stated answer, blank refuses. `energy
+load-record` snapshots demand against rated capacity, overloads
+recorded rather than refused, and `energy battery-replace`
+resets a UPS battery clock in the same move that records the
+swap. `energy source-maintenance`, `source-return`, and
+`source-retire` move plant through its lifecycle with reasons;
+retirement refuses while an outage stands open, and retired
+plant records nothing new.
+
+`energy outage-queue` lists open outages oldest first, stale
+ones flagged; `energy fuel-low` names live generators at or
+below their stated low level; `energy test-overdue` names
+generator tests overdue or due inside seven days; `energy
+battery-due` names UPS batteries due inside ninety days,
+overdue included. All four exit 1 while any stand, so cron fails
+loudly while booking the delivery or the load bank is still
+cheap. `energy inventory` grids live sources and capacity by
+kind and served zone, `energy fuel-summary` states delivered,
+burned, and level per generator so register drift shows as a
+difference to chase, and `energy load-summary` reads each live
+source's latest load against its rating, never-read sources
+named rather than omitted. `energy dashboard` exits 1 while an
+outage stands open, fuel runs low, a test is overdue or due,
+a battery falls due, a source is overloaded, or plant sits in
+maintenance; `energy briefing` and `energy source-briefing ID`
+translate the queues into readings managers can repeat, `energy
+quality ID` and `energy portfolio-quality` grade source
+housekeeping worst first, and `energy preview-fuel-delivery`,
+`preview-fuel-use`, and `preview-outage-close` rehearse the
+gated moves and name their blockers while writing nothing.
+`energy checklist PHASE`, `energy glossary`, `energy faq`, and
+`energy methods` serve the resilience discipline beside the
+records: registering plant, fuel discipline, generator testing,
+outage response, UPS and batteries, and load and capacity.
+
+`energy horizon` groups test and battery clocks by due month,
+`energy trend` reads outages by event year, `energy causes`
+ranks closed outages by cause, `energy zones` ranks live
+capacity by served zone, and `energy fuel-balance` nets
+delivered against burned fuel by year.
+

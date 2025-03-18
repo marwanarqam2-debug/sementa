@@ -94,6 +94,27 @@ __all__ = [
     "DRYING_STATUSES",
     "DRYING_TARGET_MOISTURE",
     "DRYING_TRANSITIONS",
+    "ENERGY_BATTERY_LIFE_DAYS",
+    "ENERGY_BATTERY_WARNING_DAYS",
+    "ENERGY_EVENT_KINDS",
+    "ENERGY_EVENT_STATUSES",
+    "ENERGY_EVENT_TRANSITIONS",
+    "ENERGY_FUEL_TYPES",
+    "ENERGY_KIND_RANK",
+    "ENERGY_LIVE_SOURCE_STATUSES",
+    "ENERGY_LOAD_WARNING_PERCENT",
+    "ENERGY_OUTAGE_CAUSES",
+    "ENERGY_OUTAGE_STALE_DAYS",
+    "ENERGY_SERVED_ZONES",
+    "ENERGY_SOURCE_KINDS",
+    "ENERGY_SOURCE_STATUSES",
+    "ENERGY_SOURCE_TRANSITIONS",
+    "ENERGY_TEST_INTERVAL_DAYS",
+    "ENERGY_TEST_MIN_LOAD_PERCENT",
+    "ENERGY_TEST_MIN_MINUTES",
+    "ENERGY_TEST_RESULTS",
+    "ENERGY_TEST_WARNING_DAYS",
+    "ENERGY_ZONE_RANK",
     "EQUIPMENT_KINDS",
     "EQUIPMENT_STATUSES",
     "EXPENDITURE_STALE_DAYS",
@@ -1699,3 +1720,109 @@ POLLINATION_ENDING_SOON_DAYS = 7
 # grading and the dashboard: either the insects, the timing, or
 # the crop choice wants a second look before next season.
 POLLINATION_LOW_SEED_SET_PERCENT = 30.0
+
+# Vault power resilience: the sources that keep a seed vault cold
+# when the grid does not -- grid feed, generator, UPS, solar -- and
+# the events that prove each one would actually carry the load.
+# Sources are the plant (kind, rated capacity, fuel tank, battery
+# clock, test clock); events are what happened to it (a delivery, a
+# test run, an outage, a load reading). Keeping the clocks on the
+# source and the evidence in events means "when is the next test
+# due" is one field to read, while "show me every test" is a list.
+# Kind is stated, never inferred from the name: a box labelled
+# GEN-1 that is registered as solar gets no fuel tank and no test
+# clock, however its name reads.
+ENERGY_SOURCE_KINDS = tuple("grid generator ups solar".split())
+# Worst-first ordering for resilience queues: the grid failing is
+# the incident, the generator failing is the emergency, the UPS is
+# minutes of grace, and solar is a contribution, not a guarantee.
+ENERGY_KIND_RANK: dict[str, int] = {
+    "grid": 0,
+    "generator": 1,
+    "ups": 2,
+    "solar": 3,
+}
+# Where the power goes. A source feeding the base vault outranks
+# one feeding the office in every queue, so the served zone is
+# declared on the source rather than guessed from its location.
+ENERGY_SERVED_ZONES = tuple("base_vault active_vault drying_room laboratory whole_site".split())
+ENERGY_ZONE_RANK: dict[str, int] = {
+    "base_vault": 0,
+    "active_vault": 1,
+    "drying_room": 2,
+    "laboratory": 3,
+    "whole_site": 4,
+}
+# Fuel a generator burns. "none" is a real answer for grid, UPS and
+# solar, recorded explicitly so a generator registered without a
+# fuel type cannot masquerade as one that needs no deliveries.
+ENERGY_FUEL_TYPES = tuple("diesel petrol lpg none".split())
+# A source is active until it is taken into maintenance or retired.
+# Maintenance is a hold with a reason -- failed test, repair,
+# inspection -- and return to service is recorded, never assumed.
+# Retirement is terminal and reasoned; a replacement generator is a
+# new source record, so outage history stays attributable to the
+# machine that actually failed.
+ENERGY_SOURCE_STATUSES = tuple("active maintenance retired".split())
+ENERGY_SOURCE_TRANSITIONS = transitions(
+    "active>maintenance,retired maintenance>active,retired retired>"
+)
+# Sources that may still take events. Retired plant records
+# nothing new: its history is evidence, not a live log.
+ENERGY_LIVE_SOURCE_STATUSES = tuple("active maintenance".split())
+# What happened to a source. Fuel deliveries and fuel use move the
+# tank level in opposite directions and are kept apart so burn rate
+# is never netted against deliveries. A generator test carries
+# load, duration and result together or it proves nothing. An
+# outage is the only event with a life of its own: opened when
+# power is lost, closed only with a cause and a restored time. A
+# load reading is a snapshot of demand against rated capacity. A
+# battery replacement resets the UPS replacement clock.
+ENERGY_EVENT_KINDS = tuple(
+    "fuel_delivery fuel_use generator_test outage load_reading" " battery_replacement".split()
+)
+# Recorded events are complete on entry; outages are open until
+# closed with cause and restored time. No other moves exist: a
+# closed outage is never reopened -- a second failure is a second
+# outage, so durations stay honest.
+ENERGY_EVENT_STATUSES = tuple("recorded open closed".split())
+ENERGY_EVENT_TRANSITIONS = transitions("recorded> open>closed closed>")
+# A test result is pass or fail, nothing between: a generator that
+# started but could not hold load failed the only question that
+# matters. Marginal running belongs in the notes of a fail.
+ENERGY_TEST_RESULTS = tuple("pass fail".split())
+# Why power was lost, stated at closure when it is known rather
+# than guessed at opening. "unknown" is a real answer -- it keeps
+# the outage closable while flagging itself in quality grading --
+# but an empty cause is not: closure refuses it.
+ENERGY_OUTAGE_CAUSES = tuple(
+    "grid_failure equipment_fault fuel_exhaustion maintenance" " weather unknown other".split()
+)
+# Generators are test-run monthly under load. Thirty days matches
+# the fuel and battery checks on the same walk; a generator with
+# no test on record is due immediately, not in thirty days.
+ENERGY_TEST_INTERVAL_DAYS = 30
+# Tests falling due inside this window join the due queue while
+# booking the load bank is still a diary entry.
+ENERGY_TEST_WARNING_DAYS = 7
+# A test shorter than this proves starting, not carrying: vault
+# compressors cycle, and five minutes never sees a full cycle.
+ENERGY_TEST_MIN_MINUTES = 15
+# A test below this share of rated capacity is a light-load run:
+# recorded, but flagged, because diesel engines exercised unloaded
+# glaze their cylinders and fail under real demand.
+ENERGY_TEST_MIN_LOAD_PERCENT = 30.0
+# UPS batteries are replaced on a clock, not on failure: three
+# years is the conservative service life the vault plans around,
+# overridable per replacement when a manufacturer states otherwise.
+ENERGY_BATTERY_LIFE_DAYS = 1095
+# Batteries due inside this window join the replacement queue
+# while procurement is still cheap and unhurried.
+ENERGY_BATTERY_WARNING_DAYS = 90
+# An outage still open after this many days is stale: either power
+# is back and nobody closed the record, or the vault has been on
+# backup far beyond any plan. Both want a named human.
+ENERGY_OUTAGE_STALE_DAYS = 2
+# Load readings above this share of rated capacity are flagged as
+# headroom warnings before they become overloads.
+ENERGY_LOAD_WARNING_PERCENT = 85.0
