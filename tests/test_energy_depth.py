@@ -155,7 +155,7 @@ def test_previews_share_blockers(store: Store) -> None:
 
 def test_guidance_and_methods(store: Store) -> None:
     checklist = energy_depth.checklist(store, "generator_testing")
-    assert checklist["step_count"] == 40
+    assert checklist["step_count"] == 46
     with pytest.raises(ValidationError, match="phase"):
         energy_depth.checklist(store, "napping")
     glossary = energy_depth.glossary(store)

@@ -197,7 +197,7 @@ def source_quality(
         when=battery_days is not None
         and 0 <= int(str(battery_days)) <= declarations.ENERGY_BATTERY_WARNING_DAYS,
     )
-    latest_load: object = summary["latest_latest_load"]
+    latest_load: object = summary["latest_load_percent"]
     grade.deduct(
         15.0,
         f"latest load {latest_load}% of rated capacity; overloaded",
