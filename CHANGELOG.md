@@ -5,6 +5,22 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.59.0] - 2023-12-24
+
+### Added
+
+- Vault power resilience (migration 52): energy sources by
+  kind with fuel, test, and battery clocks; fuel delivery and
+  use gates, generator test records, outage open/close with
+  cause and restored time, load readings, battery replacement,
+  clock horizon, outage trend, cause risk, zone resilience,
+  and fuel balance.
+
+### Changed
+
+- Pollination, chemicals, documents, and disposal test suites
+  split; energy test factories share no-fuel defaults.
+
 ## [0.58.0] - 2023-12-24
 
 ### Added
