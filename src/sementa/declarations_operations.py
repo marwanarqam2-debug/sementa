@@ -201,6 +201,30 @@ __all__ = [
     "INVITRO_LINE_TRANSITIONS",
     "INVITRO_MEDIA",
     "INVITRO_SUBCULTURE_OVERDUE_DAYS",
+    "IRRIGATION_LEAK_SEVERITIES",
+    "IRRIGATION_LEAK_SEVERITY_RANK",
+    "IRRIGATION_LEAK_STALE_DAYS",
+    "IRRIGATION_LEAK_STATUSES",
+    "IRRIGATION_LEAK_TRANSITIONS",
+    "IRRIGATION_LIVE_ZONE_STATUSES",
+    "IRRIGATION_METHODS",
+    "IRRIGATION_MOISTURE_METHODS",
+    "IRRIGATION_MOISTURE_STALE_DAYS",
+    "IRRIGATION_OPEN_LEAK_STATUSES",
+    "IRRIGATION_OPEN_RUN_STATUSES",
+    "IRRIGATION_OPEN_SCHEDULE_STATUSES",
+    "IRRIGATION_RUN_STATUSES",
+    "IRRIGATION_RUN_TRANSITIONS",
+    "IRRIGATION_SCHEDULE_ENDING_SOON_DAYS",
+    "IRRIGATION_SCHEDULE_STATUSES",
+    "IRRIGATION_SCHEDULE_TRANSITIONS",
+    "IRRIGATION_SITE_KINDS",
+    "IRRIGATION_SOURCE_KINDS",
+    "IRRIGATION_TANK_LOW_PERCENT",
+    "IRRIGATION_TANK_STATUSES",
+    "IRRIGATION_TANK_TRANSITIONS",
+    "IRRIGATION_ZONE_STATUSES",
+    "IRRIGATION_ZONE_TRANSITIONS",
     "LAND_USES",
     "LONGEVITY_CONFIDENCE_LEVELS",
     "LONGEVITY_MAX_MONITORING_YEARS",
@@ -1826,3 +1850,104 @@ ENERGY_OUTAGE_STALE_DAYS = 2
 # Load readings above this share of rated capacity are flagged as
 # headroom warnings before they become overloads.
 ENERGY_LOAD_WARNING_PERCENT = 85.0
+
+# Irrigation and water management for the living collection:
+# glasshouse compartments, orchard blocks, and regeneration plots
+# drink on schedules, from tanks that empty, through pipes that
+# leak. Glasshouse bookings reserve benches and orchard blocks
+# reserve ground; neither records water. This domain records the
+# zone being watered (with the soil-moisture band it wants), the
+# tank or source it drinks from (capacity and current level, so a
+# run can be refused before it draws air), the schedule that
+# promises water over a window, the run that actually delivered
+# it, the moisture readings that judge whether it worked, and
+# the leaks that explain why it did not.
+IRRIGATION_SITE_KINDS = tuple("glasshouse orchard regeneration nursery field".split())
+# A zone is active until paused (fallow, crop lifted, line being
+# reworked) and retired when the plot stops being irrigated at
+# all. Paused zones keep their schedules and readings readable
+# but take no new schedules or runs; retired is terminal, so a
+# replanted plot is a new zone and its moisture history never
+# mixes with the old crop's.
+IRRIGATION_ZONE_STATUSES = tuple("active paused retired".split())
+IRRIGATION_ZONE_TRANSITIONS = transitions("active>paused,retired paused>active,retired retired>")
+# Zones that may still be watered or read. Quality grading and
+# the dry-zone queue read this set; retired zones are history.
+IRRIGATION_LIVE_ZONE_STATUSES = tuple("active paused".split())
+# Where the water sits before it is drawn. A tank and a reservoir
+# have a level that falls; borehole and mains are drawn against a
+# notional capacity (the daily abstraction limit), recorded the
+# same way so the run gate needs one rule, not four.
+IRRIGATION_SOURCE_KINDS = tuple("tank rainwater borehole mains reservoir".split())
+# A source is active, taken out for maintenance (cleaning, pump
+# repair, liner work), or retired. Maintenance sources refuse
+# runs but keep their level; retiring is terminal and reasoned.
+IRRIGATION_TANK_STATUSES = tuple("active maintenance retired".split())
+IRRIGATION_TANK_TRANSITIONS = transitions(
+    "active>maintenance,retired maintenance>active,retired retired>"
+)
+# How water reaches the crop. Method decides what a litre means:
+# mist wets leaves, drip wets roots, flood wets everything
+# including the path, so water-use reports group by method
+# rather than pretending litres compare across them.
+IRRIGATION_METHODS = tuple("drip sprinkler mist flood hand".split())
+# One schedule is one zone's promise over one inclusive window:
+# planned, then active while the window runs, then completed or
+# cancelled with the reason. Two open schedules for one zone may
+# not touch, endpoints included -- a zone cannot follow two
+# watering regimes on the boundary day either.
+IRRIGATION_SCHEDULE_STATUSES = tuple("planned active completed cancelled".split())
+IRRIGATION_SCHEDULE_TRANSITIONS = transitions(
+    "planned>active,cancelled active>completed,cancelled completed> cancelled>"
+)
+# Schedules that still hold the zone against overlapping windows.
+IRRIGATION_OPEN_SCHEDULE_STATUSES = tuple("planned active".split())
+# One run is one watering: planned against a zone and a source,
+# started when the valve opens, completed with the volume that
+# actually flowed (which is deducted from the source level), or
+# failed/cancelled with the reason. Planned volume is a promise
+# checked against capacity; actual volume is the draw itself.
+IRRIGATION_RUN_STATUSES = tuple("planned running completed failed cancelled".split())
+IRRIGATION_RUN_TRANSITIONS = transitions(
+    "planned>running,cancelled running>completed,failed cancelled> completed> failed>"
+)
+# Runs still owed water, news, or an explanation.
+IRRIGATION_OPEN_RUN_STATUSES = tuple("planned running".split())
+# How soil moisture was judged. Probe and sensor readings are
+# volumetric percents at a stated depth; gravimetric is weighed
+# and dried, the slow truth the probes are calibrated against.
+IRRIGATION_MOISTURE_METHODS = tuple("probe sensor gravimetric".split())
+# Leak severity, worst word last in the tuple and first in the
+# queue via the rank: a critical leak is water leaving faster
+# than the crop receives it, low is a weeping joint to watch.
+IRRIGATION_LEAK_SEVERITIES = tuple("low medium high critical".split())
+IRRIGATION_LEAK_SEVERITY_RANK: dict[str, int] = {
+    "critical": 0,
+    "high": 1,
+    "medium": 2,
+    "low": 3,
+}
+# A leak is reported open, investigated, repaired, and closed.
+# Closing demands a repair note on the record -- what was done,
+# not merely that somebody looked -- so a leak closed straight
+# from open must carry the note in the closing call itself.
+IRRIGATION_LEAK_STATUSES = tuple("open investigating repaired closed".split())
+IRRIGATION_LEAK_TRANSITIONS = transitions(
+    "open>investigating,repaired,closed investigating>repaired,closed " "repaired>closed closed>"
+)
+# Leaks still losing water or still owing a repair note.
+IRRIGATION_OPEN_LEAK_STATUSES = tuple("open investigating repaired".split())
+# A source at or below this share of capacity is low: named in
+# reports while there is still time to refill, order, or ration,
+# rather than discovered by a run drawing air mid-window.
+IRRIGATION_TANK_LOW_PERCENT = 20.0
+# An active zone with no moisture reading inside this window is
+# unmeasured, not assumed moist: dry-zone reporting separates
+# "read dry" from "not read", because the remedies differ.
+IRRIGATION_MOISTURE_STALE_DAYS = 7
+# An open leak older than this has outlived a weekly inspection
+# round; age is stated beside severity in the leak queue.
+IRRIGATION_LEAK_STALE_DAYS = 7
+# Schedules ending inside this window are named while the next
+# regime can still be planned without a dry gap between them.
+IRRIGATION_SCHEDULE_ENDING_SOON_DAYS = 7

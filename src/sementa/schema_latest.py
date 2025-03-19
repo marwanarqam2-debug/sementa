@@ -1721,4 +1721,180 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_energy_events_status" " ON energy_events(status, kind, event_date)",
         ),
     ),
+    (
+        53,
+        "irrigation zones tanks schedules runs readings and leaks",
+        (
+            """
+        CREATE TABLE irrigation_zones (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL,
+            site_kind TEXT NOT NULL
+                CHECK (site_kind IN ('glasshouse','orchard',
+                    'regeneration','nursery','field')),
+            location TEXT NOT NULL DEFAULT '',
+            area_m2 REAL NOT NULL CHECK (area_m2 > 0),
+            target_moisture_min_percent REAL NOT NULL
+                CHECK (target_moisture_min_percent >= 0
+                    AND target_moisture_min_percent <= 100),
+            target_moisture_max_percent REAL NOT NULL
+                CHECK (target_moisture_max_percent >= 0
+                    AND target_moisture_max_percent <= 100),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active','paused','retired')),
+            status_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (target_moisture_min_percent
+                < target_moisture_max_percent),
+            CHECK ((status = 'retired') = (status_reason != ''))
+        )
+        """,
+            """
+        CREATE TABLE irrigation_tanks (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL,
+            source_kind TEXT NOT NULL DEFAULT 'tank'
+                CHECK (source_kind IN ('tank','rainwater',
+                    'borehole','mains','reservoir')),
+            capacity_litres REAL NOT NULL
+                CHECK (capacity_litres > 0),
+            level_litres REAL NOT NULL DEFAULT 0
+                CHECK (level_litres >= 0),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active','maintenance','retired')),
+            status_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (level_litres <= capacity_litres),
+            CHECK ((status = 'retired') = (status_reason != ''))
+        )
+        """,
+            """
+        CREATE TABLE watering_schedules (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            zone_id INTEGER NOT NULL
+                REFERENCES irrigation_zones(id),
+            tank_id INTEGER NOT NULL
+                REFERENCES irrigation_tanks(id),
+            method TEXT NOT NULL DEFAULT 'drip'
+                CHECK (method IN ('drip','sprinkler','mist',
+                    'flood','hand')),
+            start_date TEXT NOT NULL,
+            end_date TEXT NOT NULL,
+            interval_days INTEGER NOT NULL DEFAULT 1
+                CHECK (interval_days BETWEEN 1 AND 90),
+            planned_volume_litres REAL NOT NULL
+                CHECK (planned_volume_litres > 0),
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned','active',
+                    'completed','cancelled')),
+            closed_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (end_date >= start_date),
+            CHECK ((status = 'cancelled') = (closed_reason != ''))
+        )
+        """,
+            """
+        CREATE TABLE watering_runs (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            schedule_id INTEGER REFERENCES watering_schedules(id),
+            zone_id INTEGER NOT NULL
+                REFERENCES irrigation_zones(id),
+            tank_id INTEGER NOT NULL
+                REFERENCES irrigation_tanks(id),
+            run_date TEXT NOT NULL,
+            planned_volume_litres REAL NOT NULL
+                CHECK (planned_volume_litres > 0),
+            actual_volume_litres REAL
+                CHECK (actual_volume_litres IS NULL
+                    OR actual_volume_litres > 0),
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned','running',
+                    'completed','failed','cancelled')),
+            started_date TEXT,
+            completed_date TEXT,
+            operator TEXT NOT NULL DEFAULT '',
+            closed_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((status = 'completed')
+                = (actual_volume_litres IS NOT NULL)),
+            CHECK ((status = 'completed')
+                = (completed_date IS NOT NULL)),
+            CHECK (status NOT IN ('running','completed','failed')
+                OR started_date IS NOT NULL),
+            CHECK (completed_date IS NULL OR started_date IS NULL
+                OR completed_date >= started_date),
+            CHECK ((status IN ('failed','cancelled'))
+                = (closed_reason != ''))
+        )
+        """,
+            """
+        CREATE TABLE moisture_readings (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            zone_id INTEGER NOT NULL
+                REFERENCES irrigation_zones(id),
+            reading_date TEXT NOT NULL,
+            moisture_percent REAL NOT NULL
+                CHECK (moisture_percent >= 0
+                    AND moisture_percent <= 100),
+            depth_cm REAL NOT NULL DEFAULT 15
+                CHECK (depth_cm > 0 AND depth_cm <= 300),
+            method TEXT NOT NULL DEFAULT 'probe'
+                CHECK (method IN ('probe','sensor','gravimetric')),
+            target_min_percent REAL NOT NULL
+                CHECK (target_min_percent >= 0
+                    AND target_min_percent <= 100),
+            target_max_percent REAL NOT NULL
+                CHECK (target_max_percent >= 0
+                    AND target_max_percent <= 100),
+            reader TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (target_min_percent < target_max_percent)
+        )
+        """,
+            """
+        CREATE TABLE leak_incidents (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            zone_id INTEGER REFERENCES irrigation_zones(id),
+            tank_id INTEGER REFERENCES irrigation_tanks(id),
+            location TEXT NOT NULL,
+            severity TEXT NOT NULL DEFAULT 'medium'
+                CHECK (severity IN ('low','medium','high',
+                    'critical')),
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open','investigating',
+                    'repaired','closed')),
+            reported_date TEXT NOT NULL,
+            closed_date TEXT,
+            estimated_loss_litres REAL
+                CHECK (estimated_loss_litres IS NULL
+                    OR estimated_loss_litres >= 0),
+            repair_note TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (zone_id IS NOT NULL OR tank_id IS NOT NULL),
+            CHECK ((status = 'closed')
+                = (closed_date IS NOT NULL)),
+            CHECK (status != 'closed' OR repair_note != ''),
+            CHECK (status != 'repaired' OR repair_note != ''),
+            CHECK (closed_date IS NULL
+                OR closed_date >= reported_date)
+        )
+        """,
+            "CREATE INDEX idx_irrigation_zones_status" " ON irrigation_zones(status, site_kind)",
+            "CREATE INDEX idx_irrigation_tanks_status" " ON irrigation_tanks(status, source_kind)",
+            "CREATE INDEX idx_watering_schedules_zone"
+            " ON watering_schedules(zone_id, status,"
+            " start_date, end_date)",
+            "CREATE INDEX idx_watering_schedules_tank" " ON watering_schedules(tank_id, status)",
+            "CREATE INDEX idx_watering_schedules_window" " ON watering_schedules(status, end_date)",
+            "CREATE INDEX idx_watering_runs_zone" " ON watering_runs(zone_id, status, run_date)",
+            "CREATE INDEX idx_watering_runs_tank" " ON watering_runs(tank_id, status, run_date)",
+            "CREATE INDEX idx_watering_runs_schedule" " ON watering_runs(schedule_id, status)",
+            "CREATE INDEX idx_moisture_readings_zone"
+            " ON moisture_readings(zone_id, reading_date, id)",
+            "CREATE INDEX idx_leak_incidents_queue"
+            " ON leak_incidents(status, severity, reported_date)",
+            "CREATE INDEX idx_leak_incidents_zone" " ON leak_incidents(zone_id, status)",
+            "CREATE INDEX idx_leak_incidents_tank" " ON leak_incidents(tank_id, status)",
+        ),
+    ),
 )
