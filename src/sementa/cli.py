@@ -47,6 +47,7 @@ from sementa import (
     cli_interchange,
     cli_inventory,
     cli_invitro,
+    cli_irrigation,
     cli_longevity,
     cli_missions,
     cli_molecular,
@@ -153,6 +154,7 @@ GROUPS = (
     cli_chemicals.GROUP,
     cli_pollination.GROUP,
     cli_energy.GROUP,
+    cli_irrigation.GROUP,
 )
 
 HANDLERS: dict[str, Handler] = {
