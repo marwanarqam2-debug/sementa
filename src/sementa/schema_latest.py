@@ -1828,7 +1828,7 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
         )
         """,
             """
-        CREATE TABLE moisture_readings (
+        CREATE TABLE irrigation_moisture_readings (
             id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
             zone_id INTEGER NOT NULL
                 REFERENCES irrigation_zones(id),
@@ -1889,8 +1889,8 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_watering_runs_zone" " ON watering_runs(zone_id, status, run_date)",
             "CREATE INDEX idx_watering_runs_tank" " ON watering_runs(tank_id, status, run_date)",
             "CREATE INDEX idx_watering_runs_schedule" " ON watering_runs(schedule_id, status)",
-            "CREATE INDEX idx_moisture_readings_zone"
-            " ON moisture_readings(zone_id, reading_date, id)",
+            "CREATE INDEX idx_irrigation_moisture_readings_zone"
+            " ON irrigation_moisture_readings(zone_id, reading_date, id)",
             "CREATE INDEX idx_leak_incidents_queue"
             " ON leak_incidents(status, severity, reported_date)",
             "CREATE INDEX idx_leak_incidents_zone" " ON leak_incidents(zone_id, status)",

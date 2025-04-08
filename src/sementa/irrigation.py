@@ -276,10 +276,10 @@ list_runs = make_lister(
     "run_date, code, id",
     "status@IRRIGATION_RUN_STATUSES zone_id tank_id schedule_id",
 )
-get_reading = make_getter("moisture_readings", "moisture reading", MoistureReading)
-get_reading_by_code = make_code_getter("moisture_readings", "moisture reading", MoistureReading)
+get_reading = make_getter("irrigation_moisture_readings", "moisture reading", MoistureReading)
+get_reading_by_code = make_code_getter("irrigation_moisture_readings", "moisture reading", MoistureReading)
 list_readings = make_lister(
-    "moisture_readings",
+    "irrigation_moisture_readings",
     MoistureReading,
     "reading_date, code, id",
     "zone_id method@IRRIGATION_MOISTURE_METHODS reader",
@@ -315,7 +315,7 @@ schedule_runs = make_child_lister(
     "run_date, id",
 )
 zone_readings = make_child_lister(
-    "moisture_readings",
+    "irrigation_moisture_readings",
     MoistureReading,
     "irrigation_zones",
     "irrigation zone",
@@ -380,7 +380,7 @@ def _counts(statuses: tuple[str, ...], records: Sequence[Any]) -> dict[str, int]
     """Status counts with every status named at zero."""
     counts = dict.fromkeys(statuses, 0)
     for record in records:
-        counts[record.status] += 1  # type: ignore[attr-defined]
+        counts[record.status] += 1
     return counts
 
 
@@ -669,6 +669,35 @@ def create_tank(
     return get_tank(store, tank_id)
 
 
+def _set_tank_level(
+    store: Store,
+    tank: IrrigationTank,
+    level: float,
+    notes: str,
+    prefix: str,
+    action: str,
+) -> IrrigationTank:
+    """Audited level move with optional note, shared by refill/dip."""
+    addition = validation.optional_text("notes", notes)
+    if addition:
+        store.update_field(
+            "irrigation_tanks",
+            "notes",
+            validation.append_note(tank.notes, f"{prefix}: {addition}"),
+            tank.id,
+        )
+    store.audited_update(
+        "irrigation_tanks",
+        "level_litres",
+        level,
+        tank.id,
+        action,
+        "irrigation_tank",
+        f"level {tank.level_litres} -> {level}",
+    )
+    return get_tank(store, tank.id)
+
+
 @transactional
 def refill_tank(
     store: Store, tank_id: int, *, amount_litres: float, notes: str = ""
@@ -691,24 +720,7 @@ def refill_tank(
             f"refill of {amount} litres would take tank {tank.code}"
             f" to {level} litres, past capacity {tank.capacity_litres}"
         )
-    addition = validation.optional_text("notes", notes)
-    if addition:
-        store.update_field(
-            "irrigation_tanks",
-            "notes",
-            validation.append_note(tank.notes, f"refill: {addition}"),
-            tank_id,
-        )
-    store.audited_update(
-        "irrigation_tanks",
-        "level_litres",
-        level,
-        tank_id,
-        "irrigation.tank_refilled",
-        "irrigation_tank",
-        f"level {tank.level_litres} -> {level}",
-    )
-    return get_tank(store, tank_id)
+    return _set_tank_level(store, tank, level, notes, "refill", "irrigation.tank_refilled")
 
 
 @transactional
@@ -725,24 +737,7 @@ def record_tank_level(
     level = validation.require_number(
         "level_litres", level_litres, minimum=0.0, maximum=tank.capacity_litres
     )
-    addition = validation.optional_text("notes", notes)
-    if addition:
-        store.update_field(
-            "irrigation_tanks",
-            "notes",
-            validation.append_note(tank.notes, f"level: {addition}"),
-            tank_id,
-        )
-    store.audited_update(
-        "irrigation_tanks",
-        "level_litres",
-        level,
-        tank_id,
-        "irrigation.tank_level_recorded",
-        "irrigation_tank",
-        f"level {tank.level_litres} -> {level}",
-    )
-    return get_tank(store, tank_id)
+    return _set_tank_level(store, tank, level, notes, "level", "irrigation.tank_level_recorded")
 
 
 @transactional
@@ -1019,9 +1014,9 @@ def complete_run(
     run_id: int,
     *,
     actual_volume_litres: float | None,
+    notes: str = "",
     completed_date: str | datetime.date | None = None,
     today: datetime.date | None = None,
-    notes: str = "",
 ) -> WateringRun:
     """Close a run with the volume that flowed, deducted at once.
 
@@ -1143,7 +1138,7 @@ def record_moisture(
         locals(),
     )
     reading_id = store.create_coded_record(
-        "moisture_readings",
+        "irrigation_moisture_readings",
         code,
         {
             **values,
