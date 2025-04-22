@@ -17,7 +17,7 @@ whoever finds schedule-add also finds preview-schedule.
 """
 
 from sementa import cli_support as cli
-from sementa import irrigation, irrigation_depth, irrigation_reports
+from sementa import irrigation, irrigation_analysis, irrigation_depth, irrigation_reports
 
 _IRRIGATION_COMMANDS = (
     (
@@ -148,6 +148,11 @@ _IRRIGATION_COMMANDS = (
         "zone_id:int --tank-id!:int --volume-litres:float",
     ),
     ("methods", "irrigation definitions and thresholds"),
+    ("horizon", "open schedule windows by ending month"),
+    ("trend", "runs by run year"),
+    ("methods-use", "schedules and planned volume by method"),
+    ("leak-burden", "leaks by severity, worst first"),
+    ("moisture-flags", "reading flags by site kind"),
 )
 
 _IRRIGATION_HANDLERS: dict[str, cli.Handler] = {
@@ -191,6 +196,11 @@ _IRRIGATION_HANDLERS: dict[str, cli.Handler] = {
     "preview-schedule": cli.answer(irrigation_depth.schedule_preview, by="zone_id"),
     "preview-run": cli.answer(irrigation_depth.run_preview, by="zone_id"),
     "methods": cli.answer(irrigation_depth.method_notes),
+    "horizon": cli.answer(irrigation_analysis.schedule_horizon),
+    "trend": cli.answer(irrigation_analysis.run_trend),
+    "methods-use": cli.answer(irrigation_analysis.method_performance),
+    "leak-burden": cli.answer(irrigation_analysis.leak_burden),
+    "moisture-flags": cli.answer(irrigation_analysis.moisture_flags),
 }
 
 GROUP = cli.Group(

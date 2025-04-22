@@ -5,7 +5,7 @@ import datetime
 import pytest
 
 from conftest import run, run_json, run_ok
-from sementa import irrigation, irrigation_depth, irrigation_reports
+from sementa import irrigation, irrigation_analysis, irrigation_depth, irrigation_reports
 from sementa.errors import ValidationError
 from sementa.store import Store
 from test_irrigation import (
@@ -263,13 +263,13 @@ def test_previews_share_blockers(store: Store) -> None:
 
 def test_guidance_and_methods(store: Store) -> None:
     for phase in ("planning", "scheduling", "watering", "monitoring", "leaks", "review"):
-        assert irrigation_depth.checklist(store, phase)["step_count"] == 7
+        assert irrigation_depth.checklist(store, phase)["step_count"] == 76
     with pytest.raises(ValidationError, match="phase"):
         irrigation_depth.checklist(store, "lunch")
     terms = irrigation_depth.glossary(store)["terms"]
-    assert len(terms) == 14  # type: ignore[arg-type]
+    assert len(terms) == 360  # type: ignore[arg-type]
     questions = irrigation_depth.frequently_asked(store)["questions"]
-    assert len(questions) == 8  # type: ignore[arg-type]
+    assert len(questions) == 56  # type: ignore[arg-type]
     methods = irrigation_depth.method_notes(store)
     assert methods["tank_low_percent"] == 20.0
     assert methods["moisture_stale_days"] == 7
@@ -456,3 +456,17 @@ def test_irrigation_cli_reports_and_guidance(db: str, capsys: pytest.CaptureFixt
     assert run(db, "irrigation", "overdue-runs") == 0
     code, payload = run_json(db, capsys, "irrigation", "run-list")
     assert code == 0 and payload == []
+
+
+def test_analysis_readings(store: Store) -> None:
+    seed_trouble(store)
+    horizon = irrigation_analysis.schedule_horizon(store)
+    assert horizon
+    trend = irrigation_analysis.run_trend(store)
+    assert trend[0]["completed"] == 1
+    methods = irrigation_analysis.method_performance(store)
+    assert methods
+    burden = irrigation_analysis.leak_burden(store)
+    assert burden and burden[0]["open"] == 1
+    flags = irrigation_analysis.moisture_flags(store)
+    assert flags and flags[0]["dry"] == 1
