@@ -5,6 +5,20 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.60.0] - 2023-12-24
+
+### Added
+
+- Irrigation water management (migration 53): zones, tanks,
+  schedules, runs, moisture readings, and leak incidents with
+  capacity-draw, inclusive-overlap, and repair-note gates;
+  schedule horizon, run trend, method use, leak burden, and
+  moisture-flag analysis.
+
+### Changed
+
+- Energy, pollination, and herbarium test suites split.
+
 ## [0.59.0] - 2023-12-24
 
 ### Added
