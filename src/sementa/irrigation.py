@@ -42,8 +42,11 @@ from typing import Any
 from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
-from sementa.store import Store, make_transition, transactional
+from sementa.store import Store, make_transition
+from sementa.store import transactional as _transactional
 from sementa.store_factories import make_child_lister, make_code_getter, make_getter, make_lister
+
+transactional = _transactional
 
 
 class IrrigationZone(TimestampedRecord):
@@ -277,7 +280,9 @@ list_runs = make_lister(
     "status@IRRIGATION_RUN_STATUSES zone_id tank_id schedule_id",
 )
 get_reading = make_getter("irrigation_moisture_readings", "moisture reading", MoistureReading)
-get_reading_by_code = make_code_getter("irrigation_moisture_readings", "moisture reading", MoistureReading)
+get_reading_by_code = make_code_getter(
+    "irrigation_moisture_readings", "moisture reading", MoistureReading
+)
 list_readings = make_lister(
     "irrigation_moisture_readings",
     MoistureReading,
@@ -1008,7 +1013,7 @@ def start_run(
     )
 
 
-@transactional
+@_transactional
 def complete_run(
     store: Store,
     run_id: int,

@@ -1743,7 +1743,8 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             status TEXT NOT NULL DEFAULT 'active'
                 CHECK (status IN ('active','paused','retired')),
             status_reason TEXT NOT NULL DEFAULT '',
-            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
             CHECK (target_moisture_min_percent
                 < target_moisture_max_percent),
             CHECK ((status = 'retired') = (status_reason != ''))
@@ -1763,7 +1764,8 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             status TEXT NOT NULL DEFAULT 'active'
                 CHECK (status IN ('active','maintenance','retired')),
             status_reason TEXT NOT NULL DEFAULT '',
-            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
             CHECK (level_litres <= capacity_litres),
             CHECK ((status = 'retired') = (status_reason != ''))
         )
@@ -1788,7 +1790,8 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
                 CHECK (status IN ('planned','active',
                     'completed','cancelled')),
             closed_reason TEXT NOT NULL DEFAULT '',
-            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
             CHECK (end_date >= start_date),
             CHECK ((status = 'cancelled') = (closed_reason != ''))
         )
@@ -1814,7 +1817,8 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             completed_date TEXT,
             operator TEXT NOT NULL DEFAULT '',
             closed_reason TEXT NOT NULL DEFAULT '',
-            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
             CHECK ((status = 'completed')
                 = (actual_volume_litres IS NOT NULL)),
             CHECK ((status = 'completed')
@@ -1847,7 +1851,8 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
                 CHECK (target_max_percent >= 0
                     AND target_max_percent <= 100),
             reader TEXT NOT NULL,
-            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
             CHECK (target_min_percent < target_max_percent)
         )
         """,
@@ -1869,7 +1874,8 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
                 CHECK (estimated_loss_litres IS NULL
                     OR estimated_loss_litres >= 0),
             repair_note TEXT NOT NULL DEFAULT '',
-            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
             CHECK (zone_id IS NOT NULL OR tank_id IS NOT NULL),
             CHECK ((status = 'closed')
                 = (closed_date IS NOT NULL)),

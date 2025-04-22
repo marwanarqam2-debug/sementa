@@ -93,20 +93,25 @@ def zone_census(store: Store) -> dict[str, object]:
     }
 
 
+def _flagged_zones(store: Store, flag: str, today: datetime.date | None) -> list[dict[str, object]]:
+    """Active zones at one moisture flag, furthest out first."""
+    as_of = validation.resolve_today(today)
+    rows = [
+        _zone_row(store, zone, as_of)
+        for zone in irrigation.list_zones(store, status="active", limit=10000)
+    ]
+    rows = [row for row in rows if row["flag"] == flag]
+    rows.sort(key=lambda row: (-float(str(row["deviation_percent"])), str(row["zone_code"])))
+    return rows
+
+
 def dry_zones(store: Store, *, today: datetime.date | None = None) -> list[dict[str, object]]:
     """Active zones whose latest reading sits below their band.
 
     Driest first, by deviation: the zone furthest under its own
     floor is the one wilting soonest, whatever its crop.
     """
-    as_of = validation.resolve_today(today)
-    rows = [
-        _zone_row(store, zone, as_of)
-        for zone in irrigation.list_zones(store, status="active", limit=10000)
-    ]
-    rows = [row for row in rows if row["flag"] == "dry"]
-    rows.sort(key=lambda row: (-float(str(row["deviation_percent"])), str(row["zone_code"])))
-    return rows
+    return _flagged_zones(store, "dry", today)
 
 
 def wet_zones(store: Store, *, today: datetime.date | None = None) -> list[dict[str, object]]:
@@ -114,14 +119,7 @@ def wet_zones(store: Store, *, today: datetime.date | None = None) -> list[dict[
 
     Overwatering rots roots and wastes the tank; wettest first.
     """
-    as_of = validation.resolve_today(today)
-    rows = [
-        _zone_row(store, zone, as_of)
-        for zone in irrigation.list_zones(store, status="active", limit=10000)
-    ]
-    rows = [row for row in rows if row["flag"] == "wet"]
-    rows.sort(key=lambda row: (-float(str(row["deviation_percent"])), str(row["zone_code"])))
-    return rows
+    return _flagged_zones(store, "wet", today)
 
 
 def stale_readings(
@@ -268,6 +266,22 @@ def overdue_runs(store: Store, *, today: datetime.date | None = None) -> list[di
     return rows
 
 
+def _schedule_row(
+    store: Store, schedule: irrigation.WateringSchedule, extra: dict[str, object]
+) -> dict[str, object]:
+    """Schedule identity fields shared by missed/ending queues."""
+    zone = irrigation.get_zone(store, schedule.zone_id)
+    row: dict[str, object] = {
+        "schedule_id": schedule.id,
+        "schedule_code": schedule.code,
+        "zone_code": zone.code,
+        "method": schedule.method,
+        "end_date": schedule.end_date.isoformat(),
+    }
+    row.update(extra)
+    return row
+
+
 def missed_schedules(
     store: Store, *, today: datetime.date | None = None
 ) -> list[dict[str, object]]:
@@ -277,17 +291,15 @@ def missed_schedules(
     for schedule in irrigation.list_schedules(store, status="planned", limit=10000):
         if schedule.end_date >= as_of:
             continue
-        zone = irrigation.get_zone(store, schedule.zone_id)
         rows.append(
-            {
-                "schedule_id": schedule.id,
-                "schedule_code": schedule.code,
-                "zone_code": zone.code,
-                "method": schedule.method,
-                "start_date": schedule.start_date.isoformat(),
-                "end_date": schedule.end_date.isoformat(),
-                "days_overdue": (as_of - schedule.end_date).days,
-            }
+            _schedule_row(
+                store,
+                schedule,
+                {
+                    "start_date": schedule.start_date.isoformat(),
+                    "days_overdue": (as_of - schedule.end_date).days,
+                },
+            )
         )
     rows.sort(key=lambda row: (-int(str(row["days_overdue"])), str(row["schedule_code"])))
     return rows
@@ -307,17 +319,12 @@ def ending_soon(
         days_left = (schedule.end_date - as_of).days
         if not schedule.open or not 0 <= days_left <= window:
             continue
-        zone = irrigation.get_zone(store, schedule.zone_id)
         rows.append(
-            {
-                "schedule_id": schedule.id,
-                "schedule_code": schedule.code,
-                "zone_code": zone.code,
-                "method": schedule.method,
-                "status": schedule.status,
-                "end_date": schedule.end_date.isoformat(),
-                "days_to_end": days_left,
-            }
+            _schedule_row(
+                store,
+                schedule,
+                {"status": schedule.status, "days_to_end": days_left},
+            )
         )
     rows.sort(key=lambda row: (str(row["end_date"]), str(row["schedule_code"])))
     return rows
