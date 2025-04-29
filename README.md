@@ -270,6 +270,9 @@ sementa --db collection.db --actor CUR-1 operator summary
 - Energy resilience: grid, generator, UPS, and solar sources
   with fuel discipline, loaded generator tests, outage closure
   gates, battery clocks, and zone capacity readings.
+- Irrigation: zones, tanks, schedules, runs, moisture
+  readings, and leaks with capacity-draw, overlap, and
+  repair-note gates.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

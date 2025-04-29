@@ -1923,3 +1923,82 @@ ranks closed outages by cause, `energy zones` ranks live
 capacity by served zone, and `energy fuel-balance` nets
 delivered against burned fuel by year.
 
+## Concepts
+
+- **Zone** — one watered place (glasshouse, orchard,
+  regeneration plot, nursery, field) with the soil-moisture
+  band its crop wants. Paused zones keep their history but take
+  no new schedules or runs; retired zones are terminal.
+- **Tank** — one water source (tank, rainwater store, borehole,
+  mains, reservoir) with a capacity and a current level.
+  Completed runs deduct their actual draw from the level;
+  refills and dipped level corrections move it the other way.
+- **Schedule** — one zone's watering promise over one inclusive
+  window, with method, interval, and planned volume. Open
+  schedules for one zone may not touch, endpoints included.
+- **Run** — one watering. Planned volume is checked against
+  tank capacity and level when planned and again when started;
+  completion records the actual volume and deducts it.
+- **Moisture reading** — one soil-moisture percent at a stated
+  depth and method, flagged `dry`, `wet`, or `in_range` against
+  the zone band snapshotted at reading time.
+- **Leak incident** — one leak against a zone, a tank, or both.
+  It closes only with a repair note saying what was done.
+
+## Gates worth knowing
+
+- A run may never draw more than its source holds: planned and
+  actual volumes are refused past capacity, and past today's
+  level, before the valve opens rather than after.
+- Planning may name a tank in maintenance; activating a
+  schedule or starting a run may not.
+- Out-of-band moisture readings are recorded and flagged, never
+  refused. A dry flag is evidence, not an accusation.
+- A failed run deducts nothing. Water that escaped is a leak
+  incident or a dipped level correction, stated as what it is.
+- Dry (latest reading below band) and unmeasured (no reading
+  inside the stale window) are reported apart, because one
+  wants water and the other wants a probe.
+
+## Example
+
+```sh
+sementa irrigation zone-add --code ZONE-1 --name "Brassica plot" \
+  --site-kind regeneration --area-m2 120 \
+  --target-moisture-min-percent 20 --target-moisture-max-percent 35 \
+  --location "Plot R3"
+sementa irrigation tank-add --code TANK-1 --name "Header tank" \
+  --capacity-litres 1000 --level-litres 800
+sementa irrigation schedule-add --code SCH-1 --zone-id 1 --tank-id 1 \
+  --start-date 2022-05-25 --end-date 2022-06-20 \
+  --planned-volume-litres 100
+sementa irrigation schedule-activate 1
+sementa irrigation preview-run 1 --tank-id 1 --volume-litres 100
+sementa irrigation run-plan --code RUN-1 --zone-id 1 --tank-id 1 \
+  --run-date 2022-06-01 --planned-volume-litres 100 --schedule-id 1
+sementa irrigation run-start 1
+sementa irrigation run-complete 1 --actual-volume-litres 90
+sementa irrigation moisture-record --code MST-1 --zone-id 1 \
+  --moisture-percent 12 --reader sam --reading-date 2022-06-01
+sementa irrigation dry-zones   # exits 1: ZONE-1 reads dry
+sementa irrigation dashboard   # exits 1 while attention stands
+```
+
+## Reports and exit codes
+
+`dry-zones`, `low-tanks`, `leak-queue`, and `overdue-runs`
+exit 1 when they flag anything, and `dashboard` exits 1 while
+its attention list is non-empty, so cron can shout while water
+can still move. `briefing` gives the one-sentence position,
+`quality` and `portfolio-quality` grade live zones worst
+first, and `preview-schedule` / `preview-run` rehearse the
+gated moves with the operations' own blocker logic.
+`checklist`, `glossary`, `faq`, and `methods` answer without
+any zone on record.
+
+`irrigation horizon` groups open schedule windows by ending
+month, `irrigation trend` reads runs by year,
+`irrigation methods-use` compares schedules by method,
+`irrigation leak-burden` ranks leaks by severity, and
+`irrigation moisture-flags` reads flags by site kind.
+
