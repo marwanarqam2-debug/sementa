@@ -1747,7 +1747,7 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             created_at TEXT NOT NULL,
             CHECK (target_moisture_min_percent
                 < target_moisture_max_percent),
-            CHECK ((status = 'retired') = (status_reason != ''))
+            CHECK ((status IN ('paused','retired')) = (status_reason != ''))
         )
         """,
             """
@@ -1767,7 +1767,7 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             notes TEXT NOT NULL DEFAULT '',
             created_at TEXT NOT NULL,
             CHECK (level_litres <= capacity_litres),
-            CHECK ((status = 'retired') = (status_reason != ''))
+            CHECK ((status IN ('maintenance','retired')) = (status_reason != ''))
         )
         """,
             """

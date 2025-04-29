@@ -263,7 +263,7 @@ def test_previews_share_blockers(store: Store) -> None:
 
 def test_guidance_and_methods(store: Store) -> None:
     for phase in ("planning", "scheduling", "watering", "monitoring", "leaks", "review"):
-        assert irrigation_depth.checklist(store, phase)["step_count"] == 76
+        assert irrigation_depth.checklist(store, phase)["step_count"] == 78
     with pytest.raises(ValidationError, match="phase"):
         irrigation_depth.checklist(store, "lunch")
     terms = irrigation_depth.glossary(store)["terms"]
