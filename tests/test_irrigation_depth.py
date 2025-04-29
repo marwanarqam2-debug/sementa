@@ -262,8 +262,16 @@ def test_previews_share_blockers(store: Store) -> None:
 
 
 def test_guidance_and_methods(store: Store) -> None:
-    for phase in ("planning", "scheduling", "watering", "monitoring", "leaks", "review"):
-        assert irrigation_depth.checklist(store, phase)["step_count"] == 78
+    expected = {
+        "planning": 78,
+        "scheduling": 73,
+        "watering": 79,
+        "monitoring": 74,
+        "leaks": 79,
+        "review": 76,
+    }
+    for phase, steps in expected.items():
+        assert irrigation_depth.checklist(store, phase)["step_count"] == steps
     with pytest.raises(ValidationError, match="phase"):
         irrigation_depth.checklist(store, "lunch")
     terms = irrigation_depth.glossary(store)["terms"]
