@@ -30,22 +30,29 @@ Reading the numbers honestly:
 import datetime
 
 from sementa import declarations, irrigation, validation
+from sementa.records import records_from_rows
 from sementa.store import Store
 
 
-def _latest_reading(store: Store, zone_id: int) -> irrigation.MoistureReading | None:
-    """A zone's most recent reading, latest date then latest row."""
-    readings = irrigation.zone_readings(store, zone_id)
-    if not readings:
-        return None
-    return max(readings, key=lambda row: (row.reading_date, row.id))
+def _latest_readings(store: Store) -> dict[int, irrigation.MoistureReading]:
+    """Every zone's most recent reading in one query, not one per zone."""
+    rows = store.fetch_all(
+        "SELECT * FROM ("
+        "SELECT *, ROW_NUMBER() OVER ("
+        "PARTITION BY zone_id ORDER BY reading_date DESC, id DESC"
+        ") AS rn FROM irrigation_moisture_readings"
+        ") WHERE rn = 1"
+    )
+    readings = records_from_rows(irrigation.MoistureReading, rows)
+    return {reading.zone_id: reading for reading in readings}
 
 
 def _zone_row(
-    store: Store, zone: irrigation.IrrigationZone, as_of: datetime.date
+    zone: irrigation.IrrigationZone,
+    latest: irrigation.MoistureReading | None,
+    as_of: datetime.date,
 ) -> dict[str, object]:
     """One zone with its latest reading judged, computed once."""
-    latest = _latest_reading(store, zone.id)
     return {
         "zone_id": zone.id,
         "zone_code": zone.code,
@@ -96,8 +103,9 @@ def zone_census(store: Store) -> dict[str, object]:
 def _flagged_zones(store: Store, flag: str, today: datetime.date | None) -> list[dict[str, object]]:
     """Active zones at one moisture flag, furthest out first."""
     as_of = validation.resolve_today(today)
+    latest = _latest_readings(store)
     rows = [
-        _zone_row(store, zone, as_of)
+        _zone_row(zone, latest.get(zone.id), as_of)
         for zone in irrigation.list_zones(store, status="active", limit=10000)
     ]
     rows = [row for row in rows if row["flag"] == flag]
@@ -136,8 +144,9 @@ def stale_readings(
     """
     window = validation.require_int("within_days", within_days, minimum=0, maximum=365)
     as_of = validation.resolve_today(today)
+    latest = _latest_readings(store)
     rows = [
-        _zone_row(store, zone, as_of)
+        _zone_row(zone, latest.get(zone.id), as_of)
         for zone in irrigation.list_zones(store, status="active", limit=10000)
     ]
     rows = [
@@ -402,7 +411,7 @@ def zone_summary(
     readings = irrigation.zone_readings(store, zone_id)
     return {
         "zone": zone.as_dict(),
-        "standing": _zone_row(store, zone, as_of),
+        "standing": _zone_row(zone, _latest_readings(store).get(zone.id), as_of),
         "schedules_by_status": irrigation.schedules_by_status(store, zone_id),
         "runs_by_status": irrigation.runs_by_status(store, zone_id),
         "readings": len(readings),
