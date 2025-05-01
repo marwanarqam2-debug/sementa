@@ -30,20 +30,17 @@ Reading the numbers honestly:
 import datetime
 
 from sementa import declarations, irrigation, validation
-from sementa.records import records_from_rows
 from sementa.store import Store
 
 
 def _latest_readings(store: Store) -> dict[int, irrigation.MoistureReading]:
     """Every zone's most recent reading in one query, not one per zone."""
-    rows = store.fetch_all(
-        "SELECT * FROM ("
-        "SELECT *, ROW_NUMBER() OVER ("
-        "PARTITION BY zone_id ORDER BY reading_date DESC, id DESC"
-        ") AS rn FROM irrigation_moisture_readings"
-        ") WHERE rn = 1"
+    readings = store.latest_records(
+        "irrigation_moisture_readings",
+        irrigation.MoistureReading,
+        "zone_id",
+        "reading_date DESC, id DESC",
     )
-    readings = records_from_rows(irrigation.MoistureReading, rows)
     return {reading.zone_id: reading for reading in readings}
 
 
