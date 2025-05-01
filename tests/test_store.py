@@ -182,7 +182,7 @@ def test_latest_records_one_row_per_group(store: Store) -> None:
     )
     irrigation.record_moisture(
         store,
-        zone_a,
+        zone_id=zone_a.id,
         code="MST-A1",
         moisture_percent=22.0,
         reader="sam",
@@ -190,7 +190,7 @@ def test_latest_records_one_row_per_group(store: Store) -> None:
     )
     irrigation.record_moisture(
         store,
-        zone_a,
+        zone_id=zone_a.id,
         code="MST-A2",
         moisture_percent=18.0,
         reader="sam",
@@ -198,7 +198,7 @@ def test_latest_records_one_row_per_group(store: Store) -> None:
     )
     irrigation.record_moisture(
         store,
-        zone_b,
+        zone_id=zone_b.id,
         code="MST-B1",
         moisture_percent=33.0,
         reader="jo",
@@ -211,7 +211,7 @@ def test_latest_records_one_row_per_group(store: Store) -> None:
         "reading_date DESC, id DESC",
     )
     by_zone = {row.zone_id: row.code for row in latest}
-    assert by_zone == {zone_a: "MST-A2", zone_b: "MST-B1"}
+    assert by_zone == {zone_a.id: "MST-A2", zone_b.id: "MST-B1"}
     with pytest.raises(StoreError):
         store.latest_records(
             "irrigation_moisture_readings",
