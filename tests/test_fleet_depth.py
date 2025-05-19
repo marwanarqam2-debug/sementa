@@ -3,7 +3,7 @@
 import pytest
 
 from conftest import run, run_json, run_ok
-from sementa import fleet, fleet_depth, fleet_reports
+from sementa import fleet, fleet_analysis, fleet_depth, fleet_reports
 from sementa.errors import ValidationError
 from sementa.store import Store
 from test_fleet import (
@@ -484,3 +484,27 @@ def test_fleet_cli_reports_and_guidance(db: str, capsys: pytest.CaptureFixture[s
     )
     assert run(db, "fleet", "licence-expiry") == 1
     assert run(db, "fleet", "dashboard") == 1
+
+
+def test_fleet_analysis_reads_the_shape(store: Store) -> None:
+    seed_trouble(store)
+    horizon = fleet_analysis.licence_horizon(store)
+    assert [row["period"] for row in horizon] == ["2026-06", "2027-06"]
+    assert horizon[0]["drivers"] == 1 and horizon[0]["categories"] == {"b": 1}
+    trend = fleet_analysis.trip_trend(store)
+    assert len(trend) == 1 and trend[0]["year"] == 2022
+    assert trend[0]["completed"] == 1 and trend[0]["open"] == 1
+    assert trend[0]["distance_km"] == 500
+    assert trend[0]["completion_percent"] == 50.0
+    mix = fleet_analysis.purpose_mix(store)
+    assert mix[0]["purpose_kind"] == "collecting" and mix[0]["trips"] == 2
+    burden = fleet_analysis.workshop_burden(store)
+    assert burden[0]["kind"] == "brake" and burden[0]["critical_open"] == 1
+    load = fleet_analysis.driver_load(store)
+    assert load[0]["driver_code"] == "DRV-1"
+    assert load[0]["distance_km"] == 500
+    assert load[0]["distance_share_percent"] == 100.0
+    economy = fleet_analysis.fuel_economy(store)
+    assert economy[0]["fuel_type"] == "diesel"
+    assert economy[0]["litres"] == 110.0 and economy[0]["vehicles"] == 1
+    assert economy[0]["cost_per_litre_cents"] == 109.09

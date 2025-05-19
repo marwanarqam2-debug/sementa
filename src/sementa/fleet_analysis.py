@@ -1,0 +1,237 @@
+"""Fleet analysis: licence horizon, trip pace, workshop burden.
+
+Reports queue the vehicle or driver demanding action today;
+analysis reads the fleet's shape over time -- when licences
+fall due by month, how trips accumulate by year and purpose,
+which vehicle kinds carry the workshop load, how driving is
+spread across drivers, and what fuel actually costs per
+kilometre by fuel type.  Every figure states its denominator:
+a completion share without the trips behind it, or a cost per
+kilometre without the distance behind it, is decoration.
+"""
+
+import datetime
+import typing
+
+from sementa import declarations, fleet, validation
+from sementa.store import Store
+
+
+def licence_horizon(store: Store, *, today: datetime.date | None = None) -> list[dict[str, object]]:
+    """Live drivers' licence expiries grouped by expiry month.
+
+    Already-expired licences gather under ``expired`` rather
+    than their calendar month, because the action they demand
+    is the same whatever month they lapsed in.  Medical expiry
+    is counted beside licence expiry in the same month bucket
+    only when it falls earlier -- the earlier date is the one
+    that grounds the driver.
+    """
+    as_of = validation.resolve_today(today)
+    months: dict[str, dict[str, object]] = {}
+    for driver in fleet.list_drivers(store, limit=10000):
+        if not driver.live:
+            continue
+        due = driver.licence_expiry_date
+        if driver.medical_expiry_date is not None and driver.medical_expiry_date < due:
+            due = driver.medical_expiry_date
+        key = "expired" if due < as_of else due.strftime("%Y-%m")
+        entry = months.setdefault(key, {"period": key, "drivers": 0, "categories": {}})
+        validation.bump(entry, "drivers")
+        categories = typing.cast(dict[str, int], entry["categories"])
+        categories[driver.licence_category] = categories.get(driver.licence_category, 0) + 1
+    order = {"expired": ""}
+    return [months[key] for key in sorted(months, key=lambda k: order.get(k, k))]
+
+
+def trip_trend(store: Store) -> list[dict[str, object]]:
+    """Trips by start year: completed, cancelled, open, distance.
+
+    Distance sums completed trips only, from odometer pairs;
+    a booked trip's window is a promise, not kilometres.
+    """
+    years: dict[int, dict[str, object]] = {}
+    for trip in fleet.list_trips(store, limit=10000):
+        entry = years.setdefault(
+            trip.start_date.year,
+            {
+                "year": trip.start_date.year,
+                "trips": 0,
+                "completed": 0,
+                "cancelled": 0,
+                "open": 0,
+                "distance_km": 0,
+                "driving_hours": 0.0,
+            },
+        )
+        validation.bump(entry, "trips")
+        if trip.open:
+            validation.bump(entry, "open")
+        elif trip.status == "completed":
+            validation.bump(entry, "completed")
+            if trip.distance_km is not None:
+                entry["distance_km"] = int(str(entry["distance_km"])) + trip.distance_km
+            if trip.actual_driving_hours is not None:
+                validation.add_float(entry, "driving_hours", trip.actual_driving_hours)
+        elif trip.status == "cancelled":
+            validation.bump(entry, "cancelled")
+    rows: list[dict[str, object]] = []
+    for year in sorted(years):
+        entry = years[year]
+        entry["completion_percent"] = validation.percent(
+            int(str(entry["completed"])), int(str(entry["trips"]))
+        )
+        rows.append(entry)
+    return rows
+
+
+def purpose_mix(store: Store) -> list[dict[str, object]]:
+    """Trips and completed distance by purpose kind, busiest first."""
+    purposes: dict[str, dict[str, object]] = {
+        kind: {"purpose_kind": kind, "trips": 0, "completed": 0, "distance_km": 0}
+        for kind in declarations.FLEET_TRIP_PURPOSES
+    }
+    for trip in fleet.list_trips(store, limit=10000):
+        entry = purposes.setdefault(
+            trip.purpose_kind,
+            {"purpose_kind": trip.purpose_kind, "trips": 0, "completed": 0, "distance_km": 0},
+        )
+        validation.bump(entry, "trips")
+        if trip.status == "completed":
+            validation.bump(entry, "completed")
+            if trip.distance_km is not None:
+                entry["distance_km"] = int(str(entry["distance_km"])) + trip.distance_km
+    rows = [row for row in purposes.values() if int(str(row["trips"])) > 0]
+    return sorted(rows, key=lambda r: (-int(str(r["trips"])), str(r["purpose_kind"])))
+
+
+def workshop_burden(store: Store) -> list[dict[str, object]]:
+    """Maintenance jobs by kind: open beside completed, cost stated.
+
+    Cost sums completed jobs that recorded one; ``costed_jobs``
+    beside it says how much of the burden that total covers.
+    """
+    kinds: dict[str, dict[str, object]] = {
+        kind: {
+            "kind": kind,
+            "jobs": 0,
+            "open": 0,
+            "critical_open": 0,
+            "completed": 0,
+            "costed_jobs": 0,
+            "cost_cents": 0,
+        }
+        for kind in declarations.FLEET_JOB_KINDS
+    }
+    for job in fleet.list_jobs(store, limit=10000):
+        entry = kinds.setdefault(
+            job.kind,
+            {
+                "kind": job.kind,
+                "jobs": 0,
+                "open": 0,
+                "critical_open": 0,
+                "completed": 0,
+                "costed_jobs": 0,
+                "cost_cents": 0,
+            },
+        )
+        validation.bump(entry, "jobs")
+        if job.open:
+            validation.bump(entry, "open")
+            if job.priority == "critical":
+                validation.bump(entry, "critical_open")
+        elif job.status == "completed":
+            validation.bump(entry, "completed")
+            if job.cost_cents is not None:
+                validation.bump(entry, "costed_jobs")
+                entry["cost_cents"] = int(str(entry["cost_cents"])) + job.cost_cents
+    rows = [row for row in kinds.values() if int(str(row["jobs"])) > 0]
+    return sorted(
+        rows,
+        key=lambda r: (-int(str(r["critical_open"])), -int(str(r["open"])), str(r["kind"])),
+    )
+
+
+def driver_load(store: Store) -> list[dict[str, object]]:
+    """Completed trips, distance, and hours per driver, busiest first.
+
+    Concentration is the point: when one driver carries most
+    distance, rest rules and licence renewal stop being
+    paperwork and become the fleet's single point of failure.
+    """
+    drivers = {driver.id: driver for driver in fleet.list_drivers(store, limit=10000)}
+    loads: dict[int, dict[str, object]] = {}
+    for trip in fleet.list_trips(store, limit=10000):
+        if trip.status != "completed":
+            continue
+        driver = drivers.get(trip.driver_id)
+        entry = loads.setdefault(
+            trip.driver_id,
+            {
+                "driver_id": trip.driver_id,
+                "driver_code": driver.code if driver else "unknown",
+                "licence_category": driver.licence_category if driver else "unknown",
+                "completed_trips": 0,
+                "distance_km": 0,
+                "driving_hours": 0.0,
+            },
+        )
+        validation.bump(entry, "completed_trips")
+        if trip.distance_km is not None:
+            entry["distance_km"] = int(str(entry["distance_km"])) + trip.distance_km
+        if trip.actual_driving_hours is not None:
+            validation.add_float(entry, "driving_hours", trip.actual_driving_hours)
+    total_distance = sum(int(str(row["distance_km"])) for row in loads.values())
+    rows: list[dict[str, object]] = []
+    for entry in loads.values():
+        entry["distance_share_percent"] = validation.percent(
+            int(str(entry["distance_km"])), total_distance
+        )
+        rows.append(entry)
+    return sorted(rows, key=lambda r: (-int(str(r["distance_km"])), str(r["driver_code"])))
+
+
+def fuel_economy(store: Store) -> list[dict[str, object]]:
+    """Fuel bought and paid for by fuel type, cost per litre stated.
+
+    Litres and cost come from the same logs, so the per-litre
+    figure is a weighted price, not an average of prices --
+    a small expensive fill cannot outvote a tankful.
+    """
+    vehicles = {vehicle.id: vehicle for vehicle in fleet.list_vehicles(store, limit=10000)}
+    fuels: dict[str, dict[str, object]] = {
+        kind: {"fuel_type": kind, "logs": 0, "litres": 0.0, "cost_cents": 0, "vehicles": set()}
+        for kind in declarations.FLEET_FUEL_TYPES
+    }
+    for log in fleet.list_fuel_logs(store, limit=10000):
+        vehicle = vehicles.get(log.vehicle_id)
+        kind = vehicle.fuel_type if vehicle is not None else "unknown"
+        entry = fuels.setdefault(
+            kind, {"fuel_type": kind, "logs": 0, "litres": 0.0, "cost_cents": 0, "vehicles": set()}
+        )
+        validation.bump(entry, "logs")
+        validation.add_float(entry, "litres", log.litres)
+        entry["cost_cents"] = int(str(entry["cost_cents"])) + log.total_cost_cents
+        typing.cast(set[int], entry["vehicles"]).add(log.vehicle_id)
+    rows: list[dict[str, object]] = []
+    for entry in fuels.values():
+        if int(str(entry["logs"])) == 0:
+            continue
+        litres = float(str(entry["litres"]))
+        entry["vehicles"] = len(typing.cast(set[int], entry["vehicles"]))
+        entry["cost_per_litre_cents"] = (
+            round(int(str(entry["cost_cents"])) / litres, 2) if litres else None
+        )
+        rows.append(entry)
+    return sorted(rows, key=lambda r: (-float(str(r["litres"])), str(r["fuel_type"])))
+
+
+__all__ = [
+    "driver_load",
+    "fuel_economy",
+    "licence_horizon",
+    "purpose_mix",
+    "trip_trend",
+    "workshop_burden",
+]

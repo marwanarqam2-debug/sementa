@@ -17,7 +17,7 @@ whoever finds trip-book also finds preview-trip.
 """
 
 from sementa import cli_support as cli
-from sementa import fleet, fleet_depth, fleet_reports
+from sementa import fleet, fleet_analysis, fleet_depth, fleet_reports
 
 _FLEET_COMMANDS = (
     (
@@ -185,6 +185,12 @@ _FLEET_COMMANDS = (
         "vehicle_id:int --odometer-km!:int --litres:float --fuel-date",
     ),
     ("methods", "fleet definitions and thresholds"),
+    ("licence-horizon", "licence expiries by month, expired first"),
+    ("trip-trend", "trips by year, distance and completion share"),
+    ("purpose-mix", "trips and distance by purpose kind"),
+    ("workshop-burden", "maintenance jobs by kind, critical open first"),
+    ("driver-load", "completed distance and hours per driver"),
+    ("fuel-economy", "fuel litres and weighted price by fuel type"),
 )
 
 _FLEET_HANDLERS: dict[str, cli.Handler] = {
@@ -241,6 +247,12 @@ _FLEET_HANDLERS: dict[str, cli.Handler] = {
     "preview-complete": cli.answer(fleet_depth.complete_preview, by="trip_id"),
     "preview-fuel": cli.answer(fleet_depth.fuel_preview, by="vehicle_id"),
     "methods": cli.answer(fleet_depth.method_notes),
+    "licence-horizon": cli.answer(fleet_analysis.licence_horizon),
+    "trip-trend": cli.answer(fleet_analysis.trip_trend),
+    "purpose-mix": cli.answer(fleet_analysis.purpose_mix),
+    "workshop-burden": cli.answer(fleet_analysis.workshop_burden),
+    "driver-load": cli.answer(fleet_analysis.driver_load),
+    "fuel-economy": cli.answer(fleet_analysis.fuel_economy),
 }
 
 GROUP = cli.Group(
