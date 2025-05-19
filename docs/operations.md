@@ -2002,3 +2002,104 @@ month, `irrigation trend` reads runs by year,
 `irrigation leak-burden` ranks leaks by severity, and
 `irrigation moisture-flags` reads flags by site kind.
 
+# Fleet vehicles, drivers, and trips
+
+Missions record where the collectors went and permits record
+that they may; neither records the vehicle that carried them,
+whether the driver was licensed for it that week, or whether it
+was roadworthy at all. The `fleet` group records the journey
+itself: which vehicle, which driver, under which booking, over
+which odometer readings, burning which fuel, kept honest by
+which maintenance jobs and inspections.
+
+## Concepts
+
+- **Vehicle** — one machine (motorcycle, pickup, van, truck,
+  minibus, bus) with passenger seats excluding the driver,
+  payload, odometer, expected fuel consumption, and two service
+  clocks (kilometres and calendar). Held in maintenance with a
+  reason, or retired for good once open trips are settled.
+- **Driver** — one person with a licence number, category, and
+  expiry, plus an optional medical expiry. Suspended and retired
+  carry reasons; a merely expired licence stays active and is
+  flagged by the expiry queue.
+- **Trip** — one booking of one vehicle and driver over an
+  inclusive window, optionally linked to a mission. Booked,
+  approved, in progress, completed against the odometer, or
+  cancelled with the reason.
+- **Fuel log** — one purchase pinned to an odometer reading,
+  saying whether the tank was filled to full. Consumption is
+  measured between full tanks against the vehicle's expected
+  figure.
+- **Maintenance job** — one unit of workshop work with kind and
+  priority. Only a `service` job resets the service clocks; an
+  open `critical` job blocks trip approval.
+- **Inspection** — one roadworthiness (or safety, or emissions)
+  judgement. The latest result governs: a fail supersedes an
+  earlier pass and holds an active vehicle in maintenance.
+
+## Gates worth knowing
+
+- Licence category must satisfy the vehicle kind — branches do
+  not cross, a truck licence does not drive a minibus — and
+  licence and medical expiry must cover the trip's **end** date,
+  not its start.
+- Booking judges what waiting cannot fix (licence, seats,
+  payload, overlap, driving hours, weekly rest). Approval and
+  starting additionally require an active vehicle, roadworthiness
+  valid through the return, service not overdue, and no open
+  critical job. A vehicle in maintenance may be booked for next
+  month; it may not be approved today.
+- Vehicle and driver are both held against overlapping trips,
+  endpoints included. A vehicle returning Monday is not free
+  Monday morning.
+- No planned day over 9 driving hours, and no seventh
+  consecutive driving day on the roster.
+- Odometers move forward only: trip start, trip completion, the
+  fuel-log sequence, and manual corrections all refuse a reading
+  below the one before it.
+- A failed roadworthiness inspection holds the vehicle at once.
+  A later pass does not return it; a person does, after looking
+  at the whole workshop queue.
+
+## Example
+
+```sh
+sementa fleet vehicle-add --code VEH-1 --name "Highland pickup" \
+  --kind pickup --registration-plate SB-1001 \
+  --manufacture-year 2021 --passenger-seats 4 --payload-kg 800 \
+  --expected-litres-per-100km 10 --odometer-km 50000 \
+  --last-service-odometer-km 50000 --last-service-date 2022-05-01
+sementa fleet driver-add --code DRV-1 --name "Amina Collector" \
+  --licence-number LIC-7781 --licence-category b \
+  --licence-expiry-date 2027-06-01
+sementa fleet inspection-record --code INSP-1 --vehicle-id 1 \
+  --result pass --inspector "city testing station" \
+  --inspection-date 2022-05-01 --expiry-date 2027-05-01
+sementa fleet preview-trip 1 --driver-id 1 \
+  --start-date 2022-06-01 --end-date 2022-06-03 --stage approve
+sementa fleet trip-book --code TRIP-1 --vehicle-id 1 \
+  --driver-id 1 --purpose "collect highland cereals" \
+  --start-date 2022-06-01 --end-date 2022-06-03 \
+  --passengers 2 --load-kg 100 --driving-hours-per-day 5
+sementa fleet trip-approve 1 --approved-by coordinator
+sementa fleet trip-start 1 --start-odometer-km 50000
+sementa fleet trip-complete 1 --end-odometer-km 50500 \
+  --actual-driving-hours 14
+sementa fleet fuel-record --code FUEL-1 --vehicle-id 1 \
+  --odometer-km 50500 --litres 50 --total-cost 75.00
+sementa fleet dashboard   # exits 0 while the fleet is current
+```
+
+## Reports and exit codes
+
+`licence-expiry`, `inspection-due`, `maintenance-due`,
+`job-queue`, `overdue-trips`, and `fuel-anomalies` exit 1 when
+they flag anything, and `dashboard` exits 1 while its attention
+list is non-empty, so cron can shout while missions can still
+move. `briefing` gives the one-sentence position, `quality` and
+`portfolio-quality` grade live vehicles worst first, and
+`preview-trip` / `preview-approve` / `preview-complete` /
+`preview-fuel` rehearse the gated moves with the operations' own
+blocker logic. `checklist`, `glossary`, `faq`, and `methods`
+answer without any vehicle on record.

@@ -273,6 +273,9 @@ sementa --db collection.db --actor CUR-1 operator summary
 - Irrigation: zones, tanks, schedules, runs, moisture
   readings, and leaks with capacity-draw, overlap, and
   repair-note gates.
+- Fleet: vehicles, drivers, trips, fuel logs, maintenance
+  jobs, and inspections with licence, roadworthiness,
+  odometer, and rest gates.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

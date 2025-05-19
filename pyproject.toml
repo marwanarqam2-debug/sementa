@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sementa"
-version = "0.60.0"
+version = "0.61.0"
 description = "Operations CLI for seed banks and plant genetic resources collections"
 readme = "README.md"
 license = { text = "MIT" }

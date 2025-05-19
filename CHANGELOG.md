@@ -5,6 +5,24 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.61.0] - 2023-12-25
+
+### Added
+
+- Fleet vehicles and drivers (migration 54): trips with
+  licence-category, expiry, overlap, seats/payload, hours,
+  and rest gates; fuel logs with full-tank consumption
+  segments; maintenance jobs and inspections governing
+  roadworthiness; licence horizon, trip trend, purpose mix,
+  workshop burden, driver load, and fuel economy analysis.
+
+### Changed
+
+- Irrigation latest readings read in one window query via
+  the shared `Store.latest_records`, replacing the per-zone
+  lookup the $360 grade flagged; irrigation test suites
+  split by concern.
+
 ## [0.60.0] - 2023-12-24
 
 ### Added
