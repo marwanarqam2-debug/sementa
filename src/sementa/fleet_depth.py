@@ -30,6 +30,7 @@ Quality grading in practice:
 import datetime
 
 from sementa import declarations, fleet, fleet_guidance, fleet_reports, guidance, validation
+from sementa.errors import ValidationError
 from sementa.store import Store
 
 # Guidance words live in fleet_guidance; accessors are
@@ -266,7 +267,7 @@ def trip_preview(
     start = validation.parse_date("start_date", start_date)
     end = validation.parse_date("end_date", end_date)
     if stage not in ("book", "approve"):
-        raise validation.ValidationError(f"stage must be book or approve: {stage!r}")
+        raise ValidationError(f"stage must be book or approve: {stage!r}")
     blockers: list[str] = []
     if end < start:
         blockers.append(f"end_date {end} predates start_date {start}")
@@ -306,18 +307,7 @@ def trip_preview(
 def approve_preview(store: Store, trip_id: int) -> dict[str, object]:
     """Whether a booked trip would approve today, gates rehearsed."""
     trip = fleet.get_trip(store, trip_id)
-    blockers = fleet.trip_blockers(
-        store,
-        trip.vehicle_id,
-        trip.driver_id,
-        trip.start_date,
-        trip.end_date,
-        passengers=trip.passengers,
-        load_kg=trip.load_kg,
-        driving_hours_per_day=trip.driving_hours_per_day,
-        stage="approve",
-        exclude_trip_id=trip_id,
-    )
+    blockers = fleet.trip_gate_blockers(store, trip, "approve")
     if trip.status != "booked":
         blockers = [f"trip is {trip.status}; only a booked trip can be approved", *blockers]
     return {

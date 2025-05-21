@@ -36,6 +36,7 @@ cost and whether the vehicle may go again.
 """
 
 import datetime
+from collections.abc import Sequence
 
 from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
@@ -354,7 +355,7 @@ _move_job = make_transition(
 )
 
 
-def _counts(statuses: tuple[str, ...], records: list[object]) -> dict[str, int]:
+def _counts(statuses: tuple[str, ...], records: Sequence[object]) -> dict[str, int]:
     """Status counts with every status named at zero."""
     counts = dict.fromkeys(statuses, 0)
     for record in records:
@@ -610,6 +611,27 @@ def trip_blockers(
             if job.open and job.priority == "critical"
         )
     return blockers
+
+
+def trip_gate_blockers(store: Store, trip: FleetTrip, stage: str) -> list[str]:
+    """Trip blockers for an existing booking at approve/start stage.
+
+    Approval, starting, and the approve preview all re-judge the
+    same booked window; naming that call once keeps the three
+    from drifting apart in which fields they pass.
+    """
+    return trip_blockers(
+        store,
+        trip.vehicle_id,
+        trip.driver_id,
+        trip.start_date,
+        trip.end_date,
+        passengers=trip.passengers,
+        load_kg=trip.load_kg,
+        driving_hours_per_day=trip.driving_hours_per_day,
+        stage=stage,
+        exclude_trip_id=trip.id,
+    )
 
 
 def completion_blockers(
@@ -1188,18 +1210,7 @@ def approve_trip(store: Store, trip_id: int, *, approved_by: str) -> FleetTrip:
     """
     trip = get_trip(store, trip_id)
     approver = validation.require_text("approved_by", approved_by, max_length=80)
-    blockers = trip_blockers(
-        store,
-        trip.vehicle_id,
-        trip.driver_id,
-        trip.start_date,
-        trip.end_date,
-        passengers=trip.passengers,
-        load_kg=trip.load_kg,
-        driving_hours_per_day=trip.driving_hours_per_day,
-        stage="approve",
-        exclude_trip_id=trip_id,
-    )
+    blockers = trip_gate_blockers(store, trip, "approve")
     if blockers:
         raise RuleRefusedError(f"trip {trip.code} cannot be approved: " + "; ".join(blockers))
     return _move_trip(
@@ -1243,18 +1254,7 @@ def start_trip(
             f"trip {trip.code} window ended {trip.end_date};"
             f" starting on {started} is a new booking, not this one"
         )
-    blockers = trip_blockers(
-        store,
-        trip.vehicle_id,
-        trip.driver_id,
-        trip.start_date,
-        trip.end_date,
-        passengers=trip.passengers,
-        load_kg=trip.load_kg,
-        driving_hours_per_day=trip.driving_hours_per_day,
-        stage="start",
-        exclude_trip_id=trip_id,
-    )
+    blockers = trip_gate_blockers(store, trip, "start")
     if blockers:
         raise RuleRefusedError(f"trip {trip.code} cannot start: " + "; ".join(blockers))
     moved = _move_trip(
@@ -1699,6 +1699,7 @@ __all__ = [
     "start_trip",
     "suspend_driver",
     "trip_blockers",
+    "trip_gate_blockers",
     "trips_by_status",
     "vehicle_fuel_logs",
     "vehicle_inspections",

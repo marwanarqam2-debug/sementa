@@ -68,6 +68,38 @@ def fleet_census(store: Store) -> dict[str, object]:
     }
 
 
+def _driver_identity(driver: fleet.FleetDriver) -> dict[str, object]:
+    """Driver identity columns shared by expiry and hours rows."""
+    return {
+        "driver_id": driver.id,
+        "driver_code": driver.code,
+        "name": driver.name,
+        "status": driver.status,
+        "licence_category": driver.licence_category,
+    }
+
+
+def _vehicle_identity(vehicle: fleet.FleetVehicle) -> dict[str, object]:
+    """Vehicle identity columns shared by queue and use rows."""
+    return {
+        "vehicle_id": vehicle.id,
+        "vehicle_code": vehicle.code,
+        "kind": vehicle.kind,
+        "status": vehicle.status,
+    }
+
+
+def _trip_totals(trips: list[fleet.FleetTrip]) -> dict[str, object]:
+    """Completed/open/distance/hours totals for one trip list."""
+    completed = [trip for trip in trips if trip.status == "completed"]
+    return {
+        "completed_trips": len(completed),
+        "open_trips": sum(1 for trip in trips if trip.open),
+        "distance_km": sum(trip.distance_km or 0 for trip in completed),
+        "driving_hours": round(sum(trip.actual_driving_hours or 0.0 for trip in completed), 2),
+    }
+
+
 def licence_expiry(
     store: Store,
     *,
@@ -97,11 +129,7 @@ def licence_expiry(
             continue
         rows.append(
             {
-                "driver_id": driver.id,
-                "driver_code": driver.code,
-                "name": driver.name,
-                "status": driver.status,
-                "licence_category": driver.licence_category,
+                **_driver_identity(driver),
                 "licence_expiry_date": driver.licence_expiry_date.isoformat(),
                 "licence_days_left": licence_days,
                 "medical_expiry_date": (
@@ -132,10 +160,7 @@ def _inspection_row(
     else:
         standing = "roadworthy"
     return {
-        "vehicle_id": vehicle.id,
-        "vehicle_code": vehicle.code,
-        "kind": vehicle.kind,
-        "status": vehicle.status,
+        **_vehicle_identity(vehicle),
         "standing": standing,
         "latest_code": latest.code if latest else None,
         "latest_date": latest.inspection_date.isoformat() if latest else None,
@@ -190,10 +215,7 @@ def maintenance_due(store: Store, *, today: datetime.date | None = None) -> list
         jobs = [job for job in fleet.vehicle_jobs(store, vehicle.id) if job.open]
         rows.append(
             {
-                "vehicle_id": vehicle.id,
-                "vehicle_code": vehicle.code,
-                "kind": vehicle.kind,
-                "status": vehicle.status,
+                **_vehicle_identity(vehicle),
                 "odometer_km": vehicle.odometer_km,
                 "km_since_service": state["km_since_service"],
                 "km_to_service": state["km_to_service"],
@@ -348,21 +370,12 @@ def vehicle_utilisation(store: Store) -> list[dict[str, object]]:
     rows: list[dict[str, object]] = []
     for vehicle in fleet.list_vehicles(store, limit=10000):
         trips = fleet.vehicle_trips(store, vehicle.id)
-        completed = [trip for trip in trips if trip.status == "completed"]
         logs = fleet.vehicle_fuel_logs(store, vehicle.id)
         segments = fleet.consumption_segments(store, vehicle.id)
         rows.append(
             {
-                "vehicle_id": vehicle.id,
-                "vehicle_code": vehicle.code,
-                "kind": vehicle.kind,
-                "status": vehicle.status,
-                "completed_trips": len(completed),
-                "open_trips": sum(1 for trip in trips if trip.open),
-                "distance_km": sum(trip.distance_km or 0 for trip in completed),
-                "driving_hours": round(
-                    sum(trip.actual_driving_hours or 0.0 for trip in completed), 2
-                ),
+                **_vehicle_identity(vehicle),
+                **_trip_totals(trips),
                 "fuel_litres_bought": round(sum(log.litres for log in logs), 2),
                 "fuel_cost_cents": sum(log.total_cost_cents for log in logs),
                 "latest_litres_per_100km": (segments[-1]["litres_per_100km"] if segments else None),
@@ -388,17 +401,8 @@ def driver_hours(store: Store, *, today: datetime.date | None = None) -> list[di
         last = max((trip.end_date for trip in completed), default=None)
         rows.append(
             {
-                "driver_id": driver.id,
-                "driver_code": driver.code,
-                "name": driver.name,
-                "status": driver.status,
-                "licence_category": driver.licence_category,
-                "completed_trips": len(completed),
-                "open_trips": sum(1 for trip in trips if trip.open),
-                "distance_km": sum(trip.distance_km or 0 for trip in completed),
-                "driving_hours": round(
-                    sum(trip.actual_driving_hours or 0.0 for trip in completed), 2
-                ),
+                **_driver_identity(driver),
+                **_trip_totals(trips),
                 "last_trip_end": last.isoformat() if last else None,
                 "consecutive_days_into_tomorrow": fleet.consecutive_driving_days(
                     store, driver.id, as_of + datetime.timedelta(days=1)
