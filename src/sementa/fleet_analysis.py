@@ -227,11 +227,126 @@ def fuel_economy(store: Store) -> list[dict[str, object]]:
     return sorted(rows, key=lambda r: (-float(str(r["litres"])), str(r["fuel_type"])))
 
 
+def vehicle_age_profile(
+    store: Store, *, today: datetime.date | None = None
+) -> list[dict[str, object]]:
+    """Live vehicles by age band, odometer and service state stated.
+
+    Age alone condemns nobody -- a fifteen-year pickup with a
+    fresh inspection outranks a five-year van overdue service --
+    so each band carries its overdue count beside its size, and
+    replacement arguments must quote both.
+    """
+    as_of = validation.resolve_today(today)
+    bands: dict[str, dict[str, object]] = {}
+    for vehicle in fleet.list_vehicles(store, limit=10000):
+        if not vehicle.live:
+            continue
+        age = as_of.year - vehicle.manufacture_year
+        band = "0-4" if age < 5 else "5-9" if age < 10 else "10-14" if age < 15 else "15+"
+        entry = bands.setdefault(
+            band,
+            {
+                "age_band": band,
+                "vehicles": 0,
+                "service_overdue": 0,
+                "in_maintenance": 0,
+                "total_odometer_km": 0,
+            },
+        )
+        validation.bump(entry, "vehicles")
+        if fleet.service_state(vehicle, as_of)["overdue"]:
+            validation.bump(entry, "service_overdue")
+        if vehicle.status == "maintenance":
+            validation.bump(entry, "in_maintenance")
+        entry["total_odometer_km"] = int(str(entry["total_odometer_km"])) + vehicle.odometer_km
+    order = {"0-4": 0, "5-9": 1, "10-14": 2, "15+": 3}
+    rows: list[dict[str, object]] = []
+    for band in sorted(bands, key=lambda name: order[name]):
+        entry = bands[band]
+        entry["mean_odometer_km"] = round(
+            int(str(entry["total_odometer_km"])) / int(str(entry["vehicles"]))
+        )
+        rows.append(entry)
+    return rows
+
+
+def inspection_outcomes(store: Store) -> list[dict[str, object]]:
+    """Inspection results by kind and year, fail share stated.
+
+    Roadworthiness fails hold vehicles; safety and emissions
+    fails are evidence.  Keeping kinds apart stops a run of
+    emissions advisories from masquerading as a roadworthiness
+    crisis, and vice versa.
+    """
+    groups: dict[tuple[str, int], dict[str, object]] = {}
+    for inspection in fleet.list_inspections(store, limit=10000):
+        key = (inspection.kind, inspection.inspection_date.year)
+        entry = groups.setdefault(
+            key,
+            {
+                "kind": inspection.kind,
+                "year": inspection.inspection_date.year,
+                "inspections": 0,
+                "passed": 0,
+                "failed": 0,
+            },
+        )
+        validation.bump(entry, "inspections")
+        validation.bump(entry, "passed" if inspection.passed else "failed")
+    rows: list[dict[str, object]] = []
+    for key in sorted(groups):
+        entry = groups[key]
+        entry["fail_percent"] = validation.percent(
+            int(str(entry["failed"])), int(str(entry["inspections"]))
+        )
+        rows.append(entry)
+    return rows
+
+
+def job_ageing(store: Store, *, today: datetime.date | None = None) -> list[dict[str, object]]:
+    """Open maintenance jobs by age band and priority.
+
+    A critical job opened yesterday and one opened last season
+    are different management failures; the bands separate the
+    workshop queue that is moving from the one being ignored.
+    """
+    as_of = validation.resolve_today(today)
+    bands: dict[str, dict[str, object]] = {}
+    for job in fleet.list_jobs(store, limit=10000):
+        if not job.open:
+            continue
+        age = (as_of - job.reported_date).days
+        band = "0-7" if age <= 7 else "8-30" if age <= 30 else "31-90" if age <= 90 else "91+"
+        entry = bands.setdefault(
+            band,
+            {
+                "age_band": band,
+                "open_jobs": 0,
+                "critical": 0,
+                "high": 0,
+                "overdue": 0,
+                "oldest_days": 0,
+            },
+        )
+        validation.bump(entry, "open_jobs")
+        if job.priority in ("critical", "high"):
+            validation.bump(entry, job.priority)
+        if job.due_date is not None and job.due_date < as_of:
+            validation.bump(entry, "overdue")
+        entry["oldest_days"] = max(int(str(entry["oldest_days"])), age)
+    order = {"0-7": 0, "8-30": 1, "31-90": 2, "91+": 3}
+    return [bands[band] for band in sorted(bands, key=lambda name: order[name])]
+
+
 __all__ = [
     "driver_load",
     "fuel_economy",
+    "inspection_outcomes",
+    "job_ageing",
     "licence_horizon",
     "purpose_mix",
     "trip_trend",
+    "vehicle_age_profile",
     "workshop_burden",
 ]

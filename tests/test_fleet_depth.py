@@ -508,3 +508,11 @@ def test_fleet_analysis_reads_the_shape(store: Store) -> None:
     assert economy[0]["fuel_type"] == "diesel"
     assert economy[0]["litres"] == 110.0 and economy[0]["vehicles"] == 1
     assert economy[0]["cost_per_litre_cents"] == 109.09
+
+    ages = fleet_analysis.vehicle_age_profile(store)
+    assert ages and sum(int(str(row["vehicles"])) for row in ages) == 4
+    outcomes = fleet_analysis.inspection_outcomes(store)
+    assert outcomes[0]["kind"] == "roadworthiness"
+    assert outcomes[0]["fail_percent"] == 0.0
+    ageing = fleet_analysis.job_ageing(store)
+    assert ageing[0]["age_band"] == "0-7" and ageing[0]["critical"] == 1

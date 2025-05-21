@@ -191,6 +191,9 @@ _FLEET_COMMANDS = (
     ("workshop-burden", "maintenance jobs by kind, critical open first"),
     ("driver-load", "completed distance and hours per driver"),
     ("fuel-economy", "fuel litres and weighted price by fuel type"),
+    ("age-profile", "live vehicles by age band, overdue beside size"),
+    ("inspection-outcomes", "inspection pass and fail by kind and year"),
+    ("job-ageing", "open maintenance jobs by age band and priority"),
 )
 
 _FLEET_HANDLERS: dict[str, cli.Handler] = {
@@ -253,6 +256,9 @@ _FLEET_HANDLERS: dict[str, cli.Handler] = {
     "workshop-burden": cli.answer(fleet_analysis.workshop_burden),
     "driver-load": cli.answer(fleet_analysis.driver_load),
     "fuel-economy": cli.answer(fleet_analysis.fuel_economy),
+    "age-profile": cli.answer(fleet_analysis.vehicle_age_profile),
+    "inspection-outcomes": cli.answer(fleet_analysis.inspection_outcomes),
+    "job-ageing": cli.answer(fleet_analysis.job_ageing),
 }
 
 GROUP = cli.Group(
