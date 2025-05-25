@@ -111,8 +111,9 @@ def workshop_burden(store: Store) -> list[dict[str, object]]:
     Cost sums completed jobs that recorded one; ``costed_jobs``
     beside it says how much of the burden that total covers.
     """
-    kinds: dict[str, dict[str, object]] = {
-        kind: {
+
+    def bucket(kind: str) -> dict[str, object]:
+        return {
             "kind": kind,
             "jobs": 0,
             "open": 0,
@@ -121,21 +122,10 @@ def workshop_burden(store: Store) -> list[dict[str, object]]:
             "costed_jobs": 0,
             "cost_cents": 0,
         }
-        for kind in declarations.FLEET_JOB_KINDS
-    }
+
+    kinds = {kind: bucket(kind) for kind in declarations.FLEET_JOB_KINDS}
     for job in fleet.list_jobs(store, limit=10000):
-        entry = kinds.setdefault(
-            job.kind,
-            {
-                "kind": job.kind,
-                "jobs": 0,
-                "open": 0,
-                "critical_open": 0,
-                "completed": 0,
-                "costed_jobs": 0,
-                "cost_cents": 0,
-            },
-        )
+        entry = kinds.setdefault(job.kind, bucket(job.kind))
         validation.bump(entry, "jobs")
         if job.open:
             validation.bump(entry, "open")

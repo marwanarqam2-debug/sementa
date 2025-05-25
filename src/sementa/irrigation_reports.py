@@ -97,15 +97,19 @@ def zone_census(store: Store) -> dict[str, object]:
     }
 
 
-def _flagged_zones(store: Store, flag: str, today: datetime.date | None) -> list[dict[str, object]]:
-    """Active zones at one moisture flag, furthest out first."""
-    as_of = validation.resolve_today(today)
+def _active_zone_rows(store: Store, as_of: datetime.date) -> list[dict[str, object]]:
+    """Active zones with latest readings, judged once for queues."""
     latest = _latest_readings(store)
-    rows = [
+    return [
         _zone_row(zone, latest.get(zone.id), as_of)
         for zone in irrigation.list_zones(store, status="active", limit=10000)
     ]
-    rows = [row for row in rows if row["flag"] == flag]
+
+
+def _flagged_zones(store: Store, flag: str, today: datetime.date | None) -> list[dict[str, object]]:
+    """Active zones at one moisture flag, furthest out first."""
+    as_of = validation.resolve_today(today)
+    rows = [row for row in _active_zone_rows(store, as_of) if row["flag"] == flag]
     rows.sort(key=lambda row: (-float(str(row["deviation_percent"])), str(row["zone_code"])))
     return rows
 
@@ -141,11 +145,7 @@ def stale_readings(
     """
     window = validation.require_int("within_days", within_days, minimum=0, maximum=365)
     as_of = validation.resolve_today(today)
-    latest = _latest_readings(store)
-    rows = [
-        _zone_row(zone, latest.get(zone.id), as_of)
-        for zone in irrigation.list_zones(store, status="active", limit=10000)
-    ]
+    rows = _active_zone_rows(store, as_of)
     rows = [
         row
         for row in rows
