@@ -418,6 +418,85 @@ def method_notes(store: Store) -> dict[str, object]:
             "Previews name blockers with the operations' own logic.",
             "Quality grades live vehicles; retired is history.",
             "The dashboard fails loudly while missions can still move.",
+            "The 60-day licence window is a reporting queue, not a gate: booking refuses "
+            "only expiry before the trip end, so a licence expiring in 59 days still "
+            "books a trip ending sooner.",
+            "Licence days_left is the sooner of licence and medical, and its sign is the "
+            "message: negative is already illegal, small positive is a diary entry.",
+            "Suspended drivers stay in the licence queue and retired drivers leave it; "
+            "suspension pauses driving, not the licence clock.",
+            "The licence horizon buckets a driver by the earlier of licence and medical "
+            "expiry, and gathers every already-expired driver under one 'expired' "
+            "heading.",
+            "Inspection standing is read off the latest roadworthiness result only: "
+            "failed, never inspected, expired, expiring inside 30 days, or roadworthy.",
+            "The inspection queue ranks failed before never-inspected before expired "
+            "before expiring: a known defect outranks an unknown, and an unknown outranks "
+            "a date that merely passed.",
+            "An expiring inspection is not counted unroadworthy in the briefing, but it "
+            "still raises a dashboard attention line; the two readings differ on purpose.",
+            "Service due soon fires on either clock, 1,000 km or 30 days, whichever "
+            "arrives first; a vehicle young in kilometres can still be old in calendar.",
+            "Service overdue is asymmetric by design: kilometres to service at zero "
+            "already counts overdue, while the due date itself is the last legal day and "
+            "only the day after is overdue.",
+            "Approval judges service at the trip start date, never projected to the "
+            "return, so long trips need the approver's own kilometre projection.",
+            "Where no service due date was ever set, days_to_service is stated as absent "
+            "rather than guessed, and the kilometre clock alone carries the judgement.",
+            "Fuel anomaly is strictly above expected plus 25 percent, judged on the "
+            "rounded ceiling: at an expected 10.0 litres per 100 km, 12.5 passes and "
+            "12.51 flags.",
+            "A segment counts every litre bought after the opening full tank up to and "
+            "including the closing fill; the opening fill itself belongs to the previous "
+            "segment.",
+            "Segment distance rides beside the rate because a rate over 40 km is noise: "
+            "one splash of fuel or a sloping forecourt can flag a healthy vehicle.",
+            "Expected consumption is each vehicle's own figure, never a fleet average, so "
+            "a loaded truck is not judged against a motorcycle's thirst.",
+            "The 9-hour cap gates planned hours per day only; actual hours are recorded "
+            "at completion and bounded by the window length, making breaches visible "
+            "instead of impossible.",
+            "The rest gate counts the run immediately before the start date and refuses a "
+            "seventh consecutive day; it does not split a long single window, which "
+            "remains the coordinator's job.",
+            "Rest counting includes booked, approved, in-progress, and completed days and "
+            "excludes cancelled ones, because the roster the driver faces is what tires "
+            "them.",
+            "Overlap is inclusive and dateless about hours: touching endpoints collide, "
+            "so same-day turnaround after a morning return still needs the next day's "
+            "booking.",
+            "Capacity boundaries are inclusive: passengers exactly equal to seats and "
+            "load exactly equal to payload pass, because the gates refuse only what "
+            "exceeds.",
+            "Utilisation sums completed trips only, with open trips counted beside them "
+            "and idle vehicles included, sorted by delivered distance rather than "
+            "promise.",
+            "Fuel litres bought and fuel cost in utilisation are purchases, not burn; the "
+            "latest full-tank segment beside them is the consumption evidence.",
+            "Driver hours lists every driver including idle and retired history, while "
+            "driver load lists only drivers with completed trips; the two denominators "
+            "answer different questions.",
+            "Driver-load share divides by all completed distance, so one driver above "
+            "half the fleet's kilometres is a single point of failure for rest and "
+            "renewal alike.",
+            "Cost per litre is total cents over total litres, a weighted price; zero-cost "
+            "bulk fills still add litres and pull the figure down unless priced "
+            "internally.",
+            "Completion percent divides by every trip starting in the year, open and "
+            "cancelled included, so a year of ambitious bookings honestly dilutes the "
+            "share; an empty year is not assessed.",
+            "Purpose mix counts all trips but only completed distance, separating how "
+            "often the fleet sets out collecting from how far collecting actually got.",
+            "Workshop burden states costed jobs beside cost, because a kind whose costs "
+            "nobody records looks cheap for the wrong reason; critical-open sorts the "
+            "table.",
+            "Vehicle quality deductions stack per incident -- each critical job, overdue "
+            "trip, and anomalous segment costs again -- and a retired vehicle is graded "
+            "for the record with its standing noted.",
+            "Dashboard healthy is the negation of its attention lines and the CLI turns "
+            "that into exit 1, warnings included; zero counts stay silent, so silence is "
+            "the only all-clear.",
         ],
     }
 
