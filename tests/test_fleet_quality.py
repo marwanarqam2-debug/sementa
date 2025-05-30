@@ -8,6 +8,25 @@ from sementa.store import Store
 from test_fleet_depth import seed_trouble
 
 
+def _add_driver(db: str, name: str, licence: str, expiry: str) -> None:
+    """Register DRV-1 through the CLI with the given licence facts."""
+    run_ok(
+        db,
+        "fleet",
+        "driver-add",
+        "--code",
+        "DRV-1",
+        "--name",
+        name,
+        "--licence-number",
+        licence,
+        "--licence-category",
+        "b",
+        "--licence-expiry-date",
+        expiry,
+    )
+
+
 def test_fleet_cli_end_to_end(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     run_ok(
         db,
@@ -37,21 +56,7 @@ def test_fleet_cli_end_to_end(db: str, capsys: pytest.CaptureFixture[str]) -> No
         "2026-05-01",
     )
     assert run(db, "fleet", "inspection-due") == 1  # never inspected
-    run_ok(
-        db,
-        "fleet",
-        "driver-add",
-        "--code",
-        "DRV-1",
-        "--name",
-        "Amina Collector",
-        "--licence-number",
-        "LIC-7781",
-        "--licence-category",
-        "b",
-        "--licence-expiry-date",
-        "2027-06-01",
-    )
+    _add_driver(db, "Amina Collector", "LIC-7781", "2027-06-01")
     run_ok(
         db,
         "fleet",
@@ -78,10 +83,7 @@ def test_fleet_cli_end_to_end(db: str, capsys: pytest.CaptureFixture[str]) -> No
         "1",
         "--driver-id",
         "1",
-        "--start-date",
-        "2026-06-01",
-        "--end-date",
-        "2026-06-03",
+        *("--start-date", "2026-06-01", "--end-date", "2026-06-03"),
         "--passengers",
         "9",
     )
@@ -99,10 +101,7 @@ def test_fleet_cli_end_to_end(db: str, capsys: pytest.CaptureFixture[str]) -> No
             "1",
             "--purpose",
             "too many people",
-            "--start-date",
-            "2026-06-01",
-            "--end-date",
-            "2026-06-03",
+            *("--start-date", "2026-06-01", "--end-date", "2026-06-03"),
             "--passengers",
             "9",
         )
@@ -204,21 +203,7 @@ def test_fleet_cli_reports_and_guidance(db: str, capsys: pytest.CaptureFixture[s
         assert run(db, "fleet", command) == 0, command
     code, payload = run_json(db, capsys, "fleet", "trip-list")
     assert code == 0 and payload == []
-    run_ok(
-        db,
-        "fleet",
-        "driver-add",
-        "--code",
-        "DRV-1",
-        "--name",
-        "Expiring Driver",
-        "--licence-number",
-        "LIC-1",
-        "--licence-category",
-        "b",
-        "--licence-expiry-date",
-        "2026-06-20",
-    )
+    _add_driver(db, "Expiring Driver", "LIC-1", "2026-06-20")
     assert run(db, "fleet", "licence-expiry") == 1
     assert run(db, "fleet", "dashboard") == 1
 

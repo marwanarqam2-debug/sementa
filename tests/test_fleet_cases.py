@@ -198,23 +198,16 @@ def test_job_lifecycle_and_service_clock_reset(store: Store) -> None:
 
 def test_inspection_fail_holds_vehicle_pass_does_not_return(store: Store) -> None:
     vehicle_id, driver_id = _base.make_ready(store)
+    fail = {
+        "code": "INSP-F",
+        "result": "fail",
+        "inspection_date": "2026-05-20",
+        "expiry_date": "2026-06-20",
+    }
     with pytest.raises(ValidationError, match="defects must say"):
-        _base.make_inspection(
-            store,
-            vehicle_id,
-            code="INSP-F",
-            result="fail",
-            inspection_date="2026-05-20",
-            expiry_date="2026-06-20",
-        )
+        _base.make_inspection(store, vehicle_id, **fail)
     failed = _base.make_inspection(
-        store,
-        vehicle_id,
-        code="INSP-F",
-        result="fail",
-        inspection_date="2026-05-20",
-        expiry_date="2026-06-20",
-        defects="brake imbalance, cracked windscreen",
+        store, vehicle_id, defects="brake imbalance, cracked windscreen", **fail
     )
     assert not fleet.get_inspection(store, failed).passed
     vehicle = fleet.get_vehicle(store, vehicle_id)
