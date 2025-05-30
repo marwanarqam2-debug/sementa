@@ -329,13 +329,124 @@ def job_ageing(store: Store, *, today: datetime.date | None = None) -> list[dict
     return [bands[band] for band in sorted(bands, key=lambda name: order[name])]
 
 
+def seasonal_demand(store: Store) -> list[dict[str, object]]:
+    """Trips starting by calendar month, all years folded together.
+
+    Collecting and harvest peaks repeat with the seasons, not
+    the year: folding years shows which months the fleet is
+    fought over, so renewals and services can be diary-planned
+    into the quiet months instead of the peak.
+    """
+    months: dict[int, dict[str, object]] = {
+        month: {"month": month, "trips": 0, "completed": 0, "distance_km": 0, "vehicle_days": 0}
+        for month in range(1, 13)
+    }
+    for trip in fleet.list_trips(store, limit=10000):
+        entry = months[trip.start_date.month]
+        validation.bump(entry, "trips")
+        entry["vehicle_days"] = int(str(entry["vehicle_days"])) + trip.window_days
+        if trip.status == "completed":
+            validation.bump(entry, "completed")
+            if trip.distance_km is not None:
+                entry["distance_km"] = int(str(entry["distance_km"])) + trip.distance_km
+    rows = [months[month] for month in range(1, 13) if int(str(months[month]["trips"]))]
+    return sorted(rows, key=lambda r: (-int(str(r["vehicle_days"])), int(str(r["month"]))))
+
+
+def cost_per_km(store: Store) -> list[dict[str, object]]:
+    """Fuel and workshop cost per completed kilometre, by vehicle.
+
+    Only vehicles with completed distance appear: a rate over
+    no distance is noise.  Fuel bought and jobs completed are
+    period costs set against period distance, so the figure
+    compares vehicles fairly only over a season, not a week.
+    """
+    rows: list[dict[str, object]] = []
+    for vehicle in fleet.list_vehicles(store, limit=10000):
+        trips = fleet.vehicle_trips(store, vehicle.id)
+        distance = sum(trip.distance_km or 0 for trip in trips if trip.status == "completed")
+        if not distance:
+            continue
+        fuel_cents = sum(log.total_cost_cents for log in fleet.vehicle_fuel_logs(store, vehicle.id))
+        job_cents = sum(
+            job.cost_cents or 0
+            for job in fleet.vehicle_jobs(store, vehicle.id)
+            if job.status == "completed"
+        )
+        rows.append(
+            {
+                "vehicle_code": vehicle.code,
+                "kind": vehicle.kind,
+                "distance_km": distance,
+                "fuel_cost_cents": fuel_cents,
+                "job_cost_cents": job_cents,
+                "total_cost_cents": fuel_cents + job_cents,
+                "cost_per_km_cents": round((fuel_cents + job_cents) / distance, 2),
+            }
+        )
+    return sorted(rows, key=lambda r: (-float(str(r["cost_per_km_cents"])), str(r["vehicle_code"])))
+
+
+def licence_coverage(store: Store) -> list[dict[str, object]]:
+    """Live drivers and vehicles by required licence category.
+
+    The mismatch is the story: three minibuses and one d1
+    driver is a roster that fails the first sick day, however
+    healthy each vehicle looks on its own.  Suspended drivers
+    are counted apart, because they cannot cover anything
+    until reinstated.
+    """
+    categories: dict[str, dict[str, object]] = {
+        category: {
+            "licence_category": category,
+            "active_drivers": 0,
+            "suspended_drivers": 0,
+            "vehicles_requiring": 0,
+        }
+        for category in declarations.FLEET_LICENCE_CATEGORIES
+    }
+    for driver in fleet.list_drivers(store, limit=10000):
+        if not driver.live:
+            continue
+        entry = categories.setdefault(
+            driver.licence_category,
+            {
+                "licence_category": driver.licence_category,
+                "active_drivers": 0,
+                "suspended_drivers": 0,
+                "vehicles_requiring": 0,
+            },
+        )
+        validation.bump(
+            entry, "active_drivers" if driver.status == "active" else "suspended_drivers"
+        )
+    for vehicle in fleet.list_vehicles(store, limit=10000):
+        if vehicle.live:
+            validation.bump(categories[vehicle.required_licence], "vehicles_requiring")
+    rows: list[dict[str, object]] = []
+    for category in declarations.FLEET_LICENCE_CATEGORIES:
+        entry = categories[category]
+        if not any(int(str(entry[key])) for key in entry if key != "licence_category"):
+            continue
+        entry["drivers_per_vehicle"] = (
+            round(int(str(entry["active_drivers"])) / int(str(entry["vehicles_requiring"])), 2)
+            if int(str(entry["vehicles_requiring"]))
+            else None
+        )
+        rows.append(entry)
+    return rows
+
+
 __all__ = [
+    "cost_per_km",
     "driver_load",
     "fuel_economy",
     "inspection_outcomes",
     "job_ageing",
+    "licence_coverage",
     "licence_horizon",
     "purpose_mix",
+    "seasonal_demand",
     "trip_trend",
     "vehicle_age_profile",
     "workshop_burden",

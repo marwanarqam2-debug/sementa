@@ -253,3 +253,15 @@ def test_fleet_analysis_reads_the_shape(store: Store) -> None:
     assert outcomes[0]["fail_percent"] == 0.0
     ageing = fleet_analysis.job_ageing(store)
     assert ageing[0]["age_band"] == "0-7" and ageing[0]["critical"] == 1
+
+    seasonal = fleet_analysis.seasonal_demand(store)
+    assert seasonal[0]["month"] == 6 and seasonal[0]["vehicle_days"] == 3
+    costs = fleet_analysis.cost_per_km(store)
+    assert costs[0]["vehicle_code"] == "VEH-1" and costs[0]["distance_km"] == 500
+    assert costs[0]["fuel_cost_cents"] == 12000
+    assert costs[0]["cost_per_km_cents"] == 24.0
+    coverage = fleet_analysis.licence_coverage(store)
+    by_category = {row["licence_category"]: row for row in coverage}
+    assert by_category["b"]["active_drivers"] == 2
+    assert by_category["c"]["vehicles_requiring"] == 1
+    assert by_category["c"]["drivers_per_vehicle"] == 0.0

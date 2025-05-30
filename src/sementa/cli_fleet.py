@@ -194,6 +194,9 @@ _FLEET_COMMANDS = (
     ("age-profile", "live vehicles by age band, overdue beside size"),
     ("inspection-outcomes", "inspection pass and fail by kind and year"),
     ("job-ageing", "open maintenance jobs by age band and priority"),
+    ("seasonal-demand", "trips and vehicle-days by calendar month"),
+    ("cost-per-km", "fuel and workshop cost per completed kilometre"),
+    ("licence-coverage", "drivers beside vehicles by licence category"),
 )
 
 _FLEET_HANDLERS: dict[str, cli.Handler] = {
@@ -259,6 +262,9 @@ _FLEET_HANDLERS: dict[str, cli.Handler] = {
     "age-profile": cli.answer(fleet_analysis.vehicle_age_profile),
     "inspection-outcomes": cli.answer(fleet_analysis.inspection_outcomes),
     "job-ageing": cli.answer(fleet_analysis.job_ageing),
+    "seasonal-demand": cli.answer(fleet_analysis.seasonal_demand),
+    "cost-per-km": cli.answer(fleet_analysis.cost_per_km),
+    "licence-coverage": cli.answer(fleet_analysis.licence_coverage),
 }
 
 GROUP = cli.Group(
