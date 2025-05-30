@@ -162,10 +162,9 @@ def _note_with(existing: str, addition: str) -> str:
 
 def growouts_by_status(store: Store, contract_id: int) -> dict[str, int]:
     """One contract's planting counts, every status named at zero."""
-    counts = dict.fromkeys(declarations.GROWOUT_STATUSES, 0)
-    for planting in contract_growouts(store, contract_id):
-        counts[planting.status] += 1
-    return counts
+    return validation.status_counts(
+        declarations.GROWOUT_STATUSES, contract_growouts(store, contract_id)
+    )
 
 
 def open_growouts(

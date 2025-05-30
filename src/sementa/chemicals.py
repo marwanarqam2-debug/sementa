@@ -180,10 +180,9 @@ def storage_blockers(hazard_class: str, storage_zone: str) -> list[str]:
 
 def batches_by_status(store: Store, product_id: int) -> dict[str, int]:
     """One product's batch counts, every status named even at zero."""
-    counts = dict.fromkeys(declarations.CHEMICAL_BATCH_STATUSES, 0)
-    for batch in product_batches(store, product_id):
-        counts[batch.status] += 1
-    return counts
+    return validation.status_counts(
+        declarations.CHEMICAL_BATCH_STATUSES, product_batches(store, product_id)
+    )
 
 
 def usable_quantity(store: Store, product_id: int) -> float:

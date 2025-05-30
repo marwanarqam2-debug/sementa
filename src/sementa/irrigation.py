@@ -36,8 +36,6 @@ Leak incidents record where the water went instead.
 """
 
 import datetime
-from collections.abc import Sequence
-from typing import Any
 
 from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
@@ -381,22 +379,16 @@ _move_leak = make_transition(
 )
 
 
-def _counts(statuses: tuple[str, ...], records: Sequence[Any]) -> dict[str, int]:
-    """Status counts with every status named at zero."""
-    counts = dict.fromkeys(statuses, 0)
-    for record in records:
-        counts[record.status] += 1
-    return counts
-
-
 def schedules_by_status(store: Store, zone_id: int) -> dict[str, int]:
     """One zone's schedule counts, every status named at zero."""
-    return _counts(declarations.IRRIGATION_SCHEDULE_STATUSES, zone_schedules(store, zone_id))
+    return validation.status_counts(
+        declarations.IRRIGATION_SCHEDULE_STATUSES, zone_schedules(store, zone_id)
+    )
 
 
 def runs_by_status(store: Store, zone_id: int) -> dict[str, int]:
     """One zone's run counts, every status named at zero."""
-    return _counts(declarations.IRRIGATION_RUN_STATUSES, zone_runs(store, zone_id))
+    return validation.status_counts(declarations.IRRIGATION_RUN_STATUSES, zone_runs(store, zone_id))
 
 
 def overlapping_schedules(

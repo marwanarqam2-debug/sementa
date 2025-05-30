@@ -36,7 +36,6 @@ cost and whether the vehicle may go again.
 """
 
 import datetime
-from collections.abc import Sequence
 
 from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
@@ -355,22 +354,18 @@ _move_job = make_transition(
 )
 
 
-def _counts(statuses: tuple[str, ...], records: Sequence[object]) -> dict[str, int]:
-    """Status counts with every status named at zero."""
-    counts = dict.fromkeys(statuses, 0)
-    for record in records:
-        counts[record.status] += 1  # type: ignore[attr-defined]
-    return counts
-
-
 def trips_by_status(store: Store, vehicle_id: int) -> dict[str, int]:
     """One vehicle's trip counts, every status named at zero."""
-    return _counts(declarations.FLEET_TRIP_STATUSES, vehicle_trips(store, vehicle_id))
+    return validation.status_counts(
+        declarations.FLEET_TRIP_STATUSES, vehicle_trips(store, vehicle_id)
+    )
 
 
 def jobs_by_status(store: Store, vehicle_id: int) -> dict[str, int]:
     """One vehicle's job counts, every status named at zero."""
-    return _counts(declarations.FLEET_JOB_STATUSES, vehicle_jobs(store, vehicle_id))
+    return validation.status_counts(
+        declarations.FLEET_JOB_STATUSES, vehicle_jobs(store, vehicle_id)
+    )
 
 
 def latest_inspection(

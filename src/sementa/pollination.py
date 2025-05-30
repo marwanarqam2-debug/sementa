@@ -170,10 +170,9 @@ _move_assignment = make_transition(
 
 def assignments_by_status(store: Store, colony_id: int) -> dict[str, int]:
     """One colony's assignment counts, every status named at zero."""
-    counts = dict.fromkeys(declarations.POLLINATION_ASSIGNMENT_STATUSES, 0)
-    for assignment in colony_assignments(store, colony_id):
-        counts[assignment.status] += 1
-    return counts
+    return validation.status_counts(
+        declarations.POLLINATION_ASSIGNMENT_STATUSES, colony_assignments(store, colony_id)
+    )
 
 
 def overlapping_assignments(
