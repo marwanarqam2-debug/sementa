@@ -497,6 +497,84 @@ def method_notes(store: Store) -> dict[str, object]:
             "Dashboard healthy is the negation of its attention lines and the CLI turns "
             "that into exit 1, warnings included; zero counts stay silent, so silence is "
             "the only all-clear.",
+            "The census vehicle grid names every kind and status at zero, but its driver, "
+            "trip, and job breakdowns are grouped counts that omit absent values and "
+            "include retired history; licence coverage, by contrast, counts live drivers "
+            "and live vehicles only, so the two driver totals legitimately disagree.",
+            "Licence coverage understates pickup cover: c1 drivers satisfy a b "
+            "requirement at the booking gate, yet no vehicle kind requires c1, so they "
+            "sit in their own row with zero vehicles requiring them and never lift the b "
+            "drivers-per-vehicle ratio.",
+            "The briefing's one-sentence reading is a priority ladder, not a summary of "
+            "everything wrong: unroadworthy vehicles outrank expired licences, which "
+            "outrank critical jobs, then overdue service, then overdue trips, and lower "
+            "rungs stay invisible until the rung above clears.",
+            "Busiest vehicles in the briefing are the top five by all-time completed "
+            "distance, retired vehicles included, so a sold pickup can headline the list; "
+            "read it as delivered history, not current capacity.",
+            "Vehicle quality deductions are priced, not just counted: failed, expired, or "
+            "never-inspected roadworthiness costs 25, expiring 8, service overdue 20, due "
+            "soon 8, each critical job 15, each high job 5, each overdue trip 8, each "
+            "anomalous segment 10, and missing fuel logs or notes 5 each, so two vehicles "
+            "with the same score can need entirely different mornings.",
+            "The maintenance-due queue sorts overdue vehicles first and then by "
+            "kilometres to service, never by days; a vehicle overdue purely by calendar "
+            "with thousands of kilometres in hand can sit below one a few kilometres past "
+            "its interval, so read both clocks before working the list top-down.",
+            "The job queue ranks inside each priority by days overdue against the due "
+            "date, with no due date counting as zero: a job due tomorrow therefore ranks "
+            "below an identical job with no due date at all, which rewards leaving due "
+            "dates blank unless the coordinator watches for it.",
+            "Overdue-trip days are measured from different promises by status: booked and "
+            "approved trips age from their start date, in-progress trips from their end "
+            "date, so equal days_overdue figures can mean never went and never came back.",
+            "Upcoming trips look 14 days ahead by default, both endpoints included, and "
+            "list only booked and approved starts; a vehicle already out on a long "
+            "expedition never appears there, however soon its return matters.",
+            "Fuel anomalies and the dashboard line they feed are all-time, not "
+            "period-bound, and include retired vehicles; one bad segment from two seasons "
+            "ago keeps the dashboard unhealthy until the underlying log is understood, "
+            "because segments are evidence, not alerts that expire.",
+            "Utilisation includes retired vehicles and sorts by completed distance, and "
+            "its latest consumption figure is simply the last full-tank segment whenever "
+            "it closed; a vehicle parked since last season can show a fresh-looking rate "
+            "that predates its storage.",
+            "Driver hours counts consecutive days into tomorrow by looking backwards from "
+            "tomorrow, so it states the run ending today; it does not count a trip booked "
+            "for tomorrow itself, and the seventh-day refusal still happens at booking "
+            "against that start date.",
+            "Trip trend credits a journey entirely to its start year: a collecting "
+            "expedition spanning New Year puts all its distance and driving hours in the "
+            "earlier year, and cancelled trips swell that year's denominator without "
+            "adding a kilometre.",
+            "Purpose mix lists only purposes with at least one trip and sorts by trip "
+            "count, not distance; a purpose of many short glasshouse runs outranks a few "
+            "long collecting expeditions, so read trips and distance as separate answers.",
+            "Workshop burden counts cancelled jobs in the kind's total but in neither "
+            "open nor completed nor cost, so a kind with heavy cancellations looks busy "
+            "while delivering little; the gap between jobs and open-plus-completed is the "
+            "cancellation story.",
+            "Fuel economy attributes every log to the vehicle's current fuel type, so "
+            "reclassifying a vehicle moves its whole fuel history between rows; the "
+            "vehicles column counts distinct vehicles behind the litres, which is the "
+            "denominator that says whether a price is a fleet figure or one pickup.",
+            "Vehicle age is calendar-year subtraction, not age at a date: a vehicle "
+            "manufactured late in its year jumps a band every January, and mean odometer "
+            "per band mixes hard-worked and parked vehicles, so quote the overdue and "
+            "in-maintenance counts beside any replacement argument.",
+            "Inspection outcomes count every inspection recorded in the year, retired "
+            "vehicles included, and an advisory pass counts as passed; a rising pass "
+            "share can therefore hide a growing pile of advisory defects heading for the "
+            "job queue.",
+            "Seasonal demand folds all years by start month and credits a trip's whole "
+            "inclusive window to that month, so a three-week expedition starting 28 "
+            "October makes October look fought over and November quiet; plan renewals "
+            "against vehicle-days with that spill in mind.",
+            "Cost per completed kilometre is an all-time ratio of purchases and "
+            "completed-job costs to completed distance, with uncosted jobs entering as "
+            "zero and vehicles without completed distance excluded entirely; it compares "
+            "vehicles fairly over seasons, and punishes the one whose workshop actually "
+            "records costs.",
         ],
     }
 

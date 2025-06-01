@@ -69,6 +69,37 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Give every spare key a named holder and record alarm/immobiliser behaviour; a "
         "flat key fob at a remote regeneration plot is a recovery job, not an "
         "inconvenience.",
+        "Weigh the vehicle empty on a weighbridge and record front and rear axle loads "
+        "separately; a load inside total payload can still overload the rear axle once "
+        "water, camping kit, and a full seed harvest sit behind it.",
+        "Measure ground clearance at the lowest point, wading depth, and approach angle, "
+        "and write them where route planners will see them; the collecting site a van "
+        "cannot reach without grounding is a booking error made at registration.",
+        "Record towing capacity, tow-ball size, trailer plug type, and whether a trailer "
+        "brake controller is fitted, so the glasshouse trailer is matched to a vehicle "
+        "that may legally and electrically pull it.",
+        "State the roof load limit and whether a roof tent, rack, or spare wheel already "
+        "spends part of it; herbarium presses carried high raise the centre of gravity on "
+        "every cambered track.",
+        "For vehicles with a fridge or cooled box, record the auxiliary battery capacity, "
+        "charging source, and how many hours the box holds temperature with the engine "
+        "off; that number decides whether recalcitrant seed survives a night without "
+        "mains power.",
+        "Identify rated recovery points front and rear and any winch capacity, and mark "
+        "decorative tie-downs as not for recovery; a snatch strap on a tie-down tears "
+        "bodywork instead of freeing a bogged pickup.",
+        "Register each driver's working languages and community liaison experience beside "
+        "the licence; border posts and village collecting permissions are negotiated in "
+        "words before they are stamped on paper.",
+        "Record first-aid, defensive-driving, and 4x4 or trailer competence with their "
+        "own expiry dates, apart from licence and medical; a licence category says "
+        "nothing about low-range driving in sand with a loaded trailer.",
+        "Note the insurer's minimum driver age and years-licensed condition for each "
+        "vehicle, where one exists; a legally licensed young driver can still be "
+        "uninsured on the minibus.",
+        "Log the satellite communicator or tracker identity fitted to the vehicle, its "
+        "subscription renewal date, and who monitors it; an expired subscription is "
+        "discovered exactly when a remote crew needs it.",
     ),
     "booking": (
         "Preview the trip first: licence category, expiry through the return date, seats, "
@@ -117,6 +148,37 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "seed window closes first and record why, so the loser can replan early.",
         "Put the destination as the furthest site, not the first town, so overlap, hours, "
         "and fuel arguments later use the journey that was actually intended.",
+        "Book the arrival at a remote site for daylight, working backwards from sunset at "
+        "the destination rather than departure convenience; finding a campsite, a "
+        "population, or a flooded drift in the dark spends the safety margin the plan was "
+        "meant to keep.",
+        "For high-altitude collecting, build an acclimatisation day into the window "
+        "before heavy driving or climbing to populations; altitude sickness in the only "
+        "licensed driver strands the whole expedition.",
+        "Split safety-duplicate samples across two vehicles or two travel days whenever "
+        "the collection cannot be repeated; one accident or theft should not be able to "
+        "take both halves of an irreplaceable accession.",
+        "Sequence the route by perishability: moist, recalcitrant, or already-germinating "
+        "material travels home first, while dry orthodox seed and herbarium sheets can "
+        "wait for the later leg.",
+        "Book volume as well as weight for seedling trays, presses, and empty boxes, "
+        "which fill a van long before they trouble its payload; a booking that fits by "
+        "kilograms can still fail at the door.",
+        "Name the rendezvous point and time for guides, permit officers, and community "
+        "liaisons in the booking notes, with a phone fallback; an escort waiting at the "
+        "wrong junction burns a collecting day as surely as a breakdown.",
+        "Reserve the trailer as its own booking decision, including reversing access at "
+        "the glasshouse loading bay and where it parks overnight; a trailer nobody booked "
+        "is a trailer somebody else is using.",
+        "Pre-position fuel, water, or sample kit with a cache trip before a long "
+        "expedition where stations are sparse, and record who holds the cache key or "
+        "access code.",
+        "During seasonal peaks, roster one vehicle as standby rather than booking every "
+        "vehicle solid; the first breakdown in harvest week then has an answer that is "
+        "not cancelling a regeneration harvest.",
+        "After major repair, book a loaded shakedown run before the vehicle takes a "
+        "remote collecting window; faults that hide unloaded announce themselves under "
+        "expedition weight near home instead of far from it.",
     ),
     "approving": (
         "Approve only when the vehicle is active, roadworthiness runs past the return "
@@ -164,6 +226,36 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "If approval is refused, tell the collecting team the same day which gate failed "
         "and what would clear it, so they can swap driver, vehicle, or dates while "
         "options exist.",
+        "Match the preallocated accession numbers and label stock against the permit's "
+        "species list and quantity limits before approving; collecting beyond a permit "
+        "quota is a legal problem no vehicle gate can see.",
+        "Where CITES-listed or otherwise controlled species are targeted, sight the "
+        "export and import permits together and check they name the same material, "
+        "quantities, and border crossing as the route.",
+        "Send a test message on the satellite communicator or radio and confirm the base "
+        "contact received it, and check phone credit and roaming for every country on the "
+        "route; communications approved on paper fail silently.",
+        "Release toll, border-fee, and per-diem cash as a separately reconciled envelope "
+        "with denominations the posts actually accept, distinct from fuel money, so a "
+        "border queue is not paid for out of the diesel float.",
+        "Agree written abort thresholds before departure -- river height, wind, heat, "
+        "road state, or a driver unwell -- and who may call the abort without arguing "
+        "with the collecting schedule from the field.",
+        "Have a second person check dangerous-goods stowage: ethanol for wet specimens "
+        "upright, sealed, ventilated, and away from ignition, and gas cylinders secured "
+        "with valves protected, never loose among seed boxes.",
+        "Start the cold-chain data logger and record its identity against the trip, and "
+        "confirm coolant packs are frozen solid for the longest leg without power, not "
+        "merely cold at departure.",
+        "Confirm quarantine or isolation space is free for incoming material that must "
+        "not enter the main store on arrival, separate from drying-room capacity; a full "
+        "isolation bench turns a border success into a biosecurity improvisation.",
+        "Take a same-week fitness declaration from the driver -- illness, new medication, "
+        "poor sleep, a family emergency -- and treat a honest 'not fit' as a roster "
+        "change, not a character judgement.",
+        "Approve the alternative route and the gate keys, plot access codes, and "
+        "landowner permissions for regeneration sites along it; a diversion that ends at "
+        "a locked gate is not an alternative.",
     ),
     "driving": (
         "Start against the odometer reading at the gate, not the figure somebody "
@@ -215,6 +307,37 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Hand over keys, fuel card, logbook, and defect list person to person on return, "
         "and say aloud anything the notes might soften; the next crew inherits your "
         "silences.",
+        "Ventilate any compartment carrying ethanol specimens and enforce no smoking near "
+        "the vehicle at stops; vapour in a hot canopy is a fire risk riding with the "
+        "collection it preserves.",
+        "Stop on a schedule to water and ventilate live seedlings and check their "
+        "temperature, not only at fuel stops; a tray of regeneration stock can cook "
+        "between two otherwise well-planned halts.",
+        "Descend long loaded grades in a low gear and stop to let brakes cool at the "
+        "first smell or lengthening pedal; brake fade on a mountain return with a full "
+        "harvest gives little warning twice.",
+        "Slow right down at dawn and dusk in livestock and wildlife country and expect "
+        "animals around blind rises; most animal strikes happen in the low-light hour "
+        "when the crew is hurrying for camp.",
+        "On corrugations, find the speed that stops the load hammering and stay there "
+        "even if it is slow; vibration breaks glass jars, shakes seed from packets, and "
+        "loosens every strap and bolt on the vehicle.",
+        "At a border, declare seed and plant material, present the permits, and keep "
+        "sealed packets sealed unless an inspector directs otherwise, noting any opened "
+        "packet on the chain-of-custody record with the officer's stamp.",
+        "Take a short break out of the seat roughly every two hours to stretch and rest "
+        "eyes, separate from the daily hours cap; the cap limits the day, the breaks "
+        "protect the hours inside it.",
+        "Park clear of the target population and walk the last stretch where tracks would "
+        "cross it, and stay on existing tracks elsewhere; the fleet must not trample or "
+        "seed-contaminate the stand it came to conserve.",
+        "Use a spotter for reversing at the glasshouse, loading bay, and crowded field "
+        "stations, with pedestrians excluded from the manoeuvring area; seedling trays "
+        "and presses block the rear view exactly where people stand.",
+        "If the vehicle breaks down with irreplaceable samples aboard, move the samples "
+        "to shade first, keep them under a named person's custody, and agree the recovery "
+        "method -- flatbed for all-wheel-drive vehicles, tow speed and distance limits "
+        "for the rest -- before accepting a tow.",
     ),
     "fuelling": (
         "Fill to full where consumption matters, and say so: segments between full tanks "
@@ -261,6 +384,36 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "purchases first, before opening the bonnet or questioning the driver.",
         "Top up before long weekends and seasonal peaks when rural stations close or run "
         "dry, and say in the notes when a fill was precautionary rather than needed.",
+        "In cold highland work, fill with winter-grade diesel where it exists and carry a "
+        "spare fuel filter; waxed fuel on a frosty morning at a regeneration plot stops "
+        "the vehicle as completely as an empty tank.",
+        "Prefer busy stations with fast fuel turnover, and avoid filling while a tanker "
+        "is delivering and stirring sediment and water into the pumps; the cheapest litre "
+        "that blocks a filter is the dearest.",
+        "Bond and earth containers when transferring fuel from jerry cans, keep the "
+        "nozzle in contact with the filler neck, and never transfer beside a running "
+        "engine or a camp stove.",
+        "Leave expansion headspace in jerry cans filled in cool mornings for hot "
+        "afternoons, and vent them away from seed boxes; a weeping can perfumes a whole "
+        "collection with diesel.",
+        "Track LPG tank inspection expiry and any pressure-vessel test date beside the "
+        "vehicle record; an out-of-test tank can be refused at the pump in the middle of "
+        "a collecting route.",
+        "Reconcile the bulk tank monthly: dips against litres issued to vehicles, with "
+        "evaporation and spillage stated, so a slow leak or quiet theft shows as a number "
+        "rather than a suspicion.",
+        "Guard fuel-card PINs and require the odometer to be entered at the pump where "
+        "the card demands it; a card lent with its PIN written on it will eventually fuel "
+        "somebody else's vehicle.",
+        "Recalculate range for roof loads, trailers, headwinds, and altitude before "
+        "remote legs, using the worst recent segment rather than the expected figure; "
+        "accessories and weather tax every litre the plan counted.",
+        "Rotate stored petrol first-in-first-out and date every can, because petrol ages "
+        "in months; stale fuel reserved for an emergency becomes the reason the emergency "
+        "vehicle will not start.",
+        "After an engine rebuild, a tyre-size change, or a permanent load change, "
+        "re-baseline the expected consumption from fresh full-tank segments instead of "
+        "flagging the vehicle against a figure its old configuration earned.",
     ),
     "maintaining": (
         "Book service by whichever clock loses first, kilometres or calendar, inside the "
@@ -312,6 +465,37 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "When retiring a vehicle, cancel insurance and permits, remove plates and fuel "
         "cards, and archive its keys and papers with the record, so the ghost vehicle "
         "stops costing money.",
+        "Read tyre wear patterns at every service -- shoulder, centre, feathering, one "
+        "corner only -- and correct alignment, pressures, or suspension from the pattern "
+        "before fitting new rubber to repeat it.",
+        "Test brake-fluid moisture and coolant concentration on a calendar schedule, not "
+        "by colour; both degrade parked through the off-season and fail on the first "
+        "mountain descent or hot glasshouse run.",
+        "Track timing-belt age and kilometres as its own deadline with the consequence "
+        "stated; a belt that snaps on an interference engine converts a service item into "
+        "an engine replacement.",
+        "Inspect chassis, tow-bar, roof-rack, and recovery-point welds for cracks and "
+        "coastal or fertiliser corrosion each season, especially on vehicles that carry "
+        "water and wet soil samples.",
+        "Calibrate fridge and cooled-box thermometers against a reference, check door "
+        "seals with a paper-strip test, and log the result; a box that reports 4 degrees "
+        "while holding 12 loses viability invisibly.",
+        "Audit fire-extinguisher pressure and service dates and restock first-aid kits "
+        "after any use and at expiry; safety kit that is present but expired is "
+        "decoration at an incident.",
+        "Renew tracker and satellite-communicator subscriptions, SIMs, and backup "
+        "batteries on the workshop calendar alongside services, so remote-recovery kit is "
+        "maintained with the vehicle it protects.",
+        "Quarantine parts cannibalised from a retired donor vehicle with their origin and "
+        "condition labelled, and never fit a safety-critical donor part -- brakes, "
+        "steering, seatbelts -- of unknown history.",
+        "Load-test jacks and axle stands and calibrate torque wrenches on schedule; "
+        "workshop equipment that fails under a loaded pickup injures the mechanic the "
+        "fleet depends on in peak season.",
+        "For intermittent faults, record the exact conditions -- hot or cold, loaded, "
+        "corrugations, altitude -- and road-test under those conditions before closing "
+        "the job as not found; a fault that only appears loaded on gravel will reappear "
+        "loaded on gravel.",
     ),
 }
 
@@ -379,11 +563,13 @@ _GLOSSARY: dict[str, str] = {
     "turns for fuel whatever the collecting plan says",
     "actual driving hours": "hours really driven, recorded at completion and bounded only by the "
     "window itself; exceeding the plan is visible, not silently rewritten",
-    "service interval (kilometres)": "distance allowed between services for that "
-    "vehicle, set for its terrain; reaching it makes service overdue even if "
-    "the calendar is young",
-    "service interval (days)": "the calendar clock beside the kilometre one; a "
-    "pickup parked through the off-season still falls due while barely moving",
+    "service interval (kilometres)": "distance allowed between services for "
+    "that vehicle, set for its "
+    "terrain; reaching it makes service overdue even if the calendar is "
+    "young",
+    "service interval (days)": "the calendar clock beside the kilometre one; "
+    "a pickup parked through "
+    "the off-season still falls due while barely moving",
     "kilometres to service": "service interval minus kilometres since the last service; zero or "
     "negative means overdue, and the figure may honestly go below zero",
     "due soon": "inside the warning window -- 1,000 km or 30 days to service, 30 days "
@@ -425,8 +611,8 @@ _GLOSSARY: dict[str, str] = {
     "excess percent": "how far a segment's rate sits above the vehicle's expected figure, in "
     "percent; the anomaly flag fires beyond 25",
     "weighted cost per litre": "total cents divided by total litres across "
-    "logs, so a small expensive fill cannot outvote a tankful the way an "
-    "average of prices would",
+    "logs, so a small expensive "
+    "fill cannot outvote a tankful the way an average of prices would",
     "money in cents": "fuel and job costs stored as exact integer cents; fractional cents are "
     "refused at entry rather than rounded into somebody else's money",
     "dashboard attention": "the non-zero problem lines on the fleet dashboard, warnings included; "
@@ -446,13 +632,93 @@ _GLOSSARY: dict[str, str] = {
     "licence horizon": "live drivers grouped by the month their licence or earlier medical "
     "expires, with already-expired gathered under one heading for action",
     "inspection fail share": "failed inspections as a percentage of "
-    "inspections of that kind in that year, kinds kept apart so emissions "
-    "advisories cannot mimic a roadworthiness crisis",
+    "inspections of that kind in that "
+    "year, kinds kept apart so emissions advisories cannot mimic a "
+    "roadworthiness crisis",
     "backdated fuel log": "a purchase entered after later logs exist; it must still fit the "
     "odometer sequence in both directions or it is refused with the "
     "offending log named",
     "zero-distance segment": "two full tanks at the same odometer reading; skipped rather than "
     "divided by, because a rate over no distance is noise wearing a uniform",
+    "axle load": "weight carried by one axle, front or rear, judged against its own "
+    "limit; a load inside total payload can still overload the rear axle",
+    "ground clearance": "height of the vehicle's lowest point above the ground, with wading "
+    "depth and approach angle the figures that decide whether a collecting "
+    "site is reachable at all",
+    "roof load limit": "maximum weight the roof and rack may carry; presses and spare wheels "
+    "carried high also raise the centre of gravity on cambered tracks",
+    "towing capacity": "the heaviest trailer the vehicle may pull, braked and unbraked stated "
+    "apart, with tow-ball and plug compatibility beside it",
+    "auxiliary battery": "the second battery that runs fridge, lights, and communications with "
+    "the engine off; its capacity sets how long cooled seed survives a "
+    "night without mains",
+    "recovery point": "a rated attachment for winching or snatching a bogged vehicle, "
+    "distinct from a tie-down, which tears bodywork if used for recovery",
+    "low range": "the transfer-box gearing for slow, high-torque driving in sand, mud, "
+    "and steep ground; competence in it is separate from holding the "
+    "licence category",
+    "diff lock": "a device forcing wheels on an axle, or both axles, to turn together "
+    "for traction; used briefly and deliberately, it also fights steering "
+    "on firm ground",
+    "cold-chain logger": "a temperature recorder travelling with cooled samples, its identity "
+    "tied to the trip, proving afterwards what the seed actually endured "
+    "rather than what was intended",
+    "chain of custody": "the signed record of who held samples at each handover, including "
+    "border inspections that opened a packet, so an accession's journey can "
+    "be audited",
+    "phytosanitary certificate": "the plant-health document attesting material meets the importing "
+    "country's requirements; it travels with the seed, not in an office "
+    "file",
+    "CITES permit": "the controlled-species trade permit pair, export and import, that must "
+    "name the same material and quantities as the load crossing the border",
+    "carnet de passages": "the customs document letting a vehicle enter a country temporarily "
+    "without paying import duty, discharged on exit; losing it can strand "
+    "the vehicle at the border",
+    "recalcitrant seed": "seed that dies if dried or chilled like orthodox seed and must travel "
+    "moist and fast; it sets the route order and the return date",
+    "safety duplicate in transit": "the second half of an irreplaceable collection travelling by a "
+    "different vehicle or day, so one accident cannot take the whole "
+    "accession",
+    "relay driver": "a second licensed driver meeting the vehicle en route so it keeps "
+    "moving while each driver stays inside hours and rest discipline",
+    "standby vehicle": "a vehicle deliberately left unbooked in peak season as the breakdown "
+    "answer, instead of every vehicle being promised solid",
+    "shakedown run": "a loaded test drive after major repair, near home, before a remote "
+    "window; faults that hide unloaded announce themselves under weight",
+    "abort threshold": "a limit agreed before departure -- river height, heat, wind, driver "
+    "unwell -- at which the trip turns back without re-arguing the schedule "
+    "from the field",
+    "micro-break": "a short stop out of the seat roughly every two hours for eyes and "
+    "circulation, protecting the hours inside the daily cap rather than "
+    "extending them",
+    "brake fade": "loss of braking on long loaded descents as brakes overheat, announced "
+    "by smell and a lengthening pedal; low gears and cooling stops are the "
+    "remedy",
+    "diesel waxing": "fuel thickening in cold weather until filters block, prevented by "
+    "winter-grade diesel and a spare filter on highland work",
+    "bulk tank reconciliation": "monthly comparison of bulk-tank dips against litres issued to "
+    "vehicles, with evaporation stated, turning leaks and theft into a "
+    "visible number",
+    "vehicle-days": "inclusive window length summed over trips, the seasonal demand figure; "
+    "a trip spanning a month boundary credits all its days to its start "
+    "month",
+    "age band": "live vehicles grouped 0-4, 5-9, 10-14, and 15+ years by calendar-year "
+    "subtraction from manufacture year, with service-overdue counts beside "
+    "each band",
+    "cost per completed kilometre": "all-time fuel bought plus completed-job "
+    "cost divided by completed "
+    "distance for one vehicle; uncosted jobs enter as zero, so the figure "
+    "flatters vehicles whose costs go unrecorded",
+    "drivers per vehicle": "active drivers of a category divided by live vehicles requiring it; "
+    "suspended drivers are excluded, and no vehicle kind requires c1, so c1 "
+    "cover of pickups never appears in the ratio",
+    "job due date": "the date a maintenance job is promised by, separate from its age; the "
+    "queue ranks overdue-by-due-date inside each priority before age",
+    "fitness declaration": "the driver's same-week statement of illness, medication, sleep, or "
+    "distraction before an expedition, treated as roster information rather "
+    "than a character judgement",
+    "cache trip": "a preliminary run pre-positioning fuel, water, or sample kit along a "
+    "sparse route, with the cache key or access code held by a named person",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (
@@ -612,6 +878,96 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "that went out must come back into the register whatever happened meanwhile. It "
         "records end odometer and actual hours, advances the vehicle odometer, and leaves "
         "the maintenance hold for a person to clear afterwards.",
+    ),
+    (
+        "Can I book last month's expedition now to get it into the register?",
+        "Booking has no gate against a window in the past, only against an end before its "
+        "start, so the historical window books if licence, capacity, overlap, hours, and "
+        "rest judged against those dates all pass. Approval and starting then judge "
+        "today's vehicle -- active standing, critical jobs now open, and the kilometre "
+        "service clock as it stands now against the old start date -- so a vehicle "
+        "serviced since can still refuse its own history. Record history promptly, or "
+        "expect to argue with the present.",
+    ),
+    (
+        "Can I register a driver whose licence already expired last month?",
+        "Yes. Registration records the licence as printed, expired included, and the "
+        "expiry queue then names it while trip gates refuse it. A register that cannot "
+        "record bad news would simply not hear about the lapsed licence until rostering.",
+    ),
+    (
+        "The renewal card expires today. Will recording it be refused as already past?",
+        "No: renewal refuses an expiry before today, so expiry today records, though it "
+        "buys no driving beyond today. A plain renewal also keeps the existing category; "
+        "the category changes only when a new one is stated with the renewal.",
+    ),
+    (
+        "The crew is ready a day early. Can the trip start before its booked start date?",
+        "The start gate refuses a start date after the window ends and rechecks every "
+        "approval gate, but it does not refuse starting before the booked start. That is "
+        "still a diary decision, not a free one: overlap, rest, and service were judged "
+        "against the booked window, so rebook if the early start collides with another "
+        "hold.",
+    ),
+    (
+        "The trip is approved but the mission is called off. Cancel it, or must it run?",
+        "Cancel it with the reason: booked and approved trips may both cancel, freeing "
+        "vehicle and driver. Once in progress a trip cannot cancel at all; it must "
+        "complete against an end odometer and actual hours, even if the collecting came "
+        "to nothing.",
+    ),
+    (
+        "We returned three days after the window ended. Can completion still record it?",
+        "Yes. Completion refuses a completed date before the started date or in the "
+        "future, but not one after the booked end; the late return records honestly and "
+        "the trip leaves the overdue list by completing. Actual hours must still fit "
+        "inside 24 hours per booked window day.",
+    ),
+    (
+        "Can I log tomorrow's planned fuel purchase today so the paperwork is done?",
+        "No. A fuel date in the future is refused; the log records a purchase that "
+        "happened, pinned to an odometer reading somebody saw. Litres must also sit "
+        "between 0.01 and 10000, and the full-tank flag is 0 or 1, nothing between.",
+    ),
+    (
+        "The fuel receipt names a different driver from the trip's driver. Will the log refuse it?",
+        "No. A fuel log naming a trip must name that trip's own vehicle, and that is "
+        "checked; the driver named is only checked to exist. Crediting fuel to the driver "
+        "who actually bought it is therefore a recording discipline, not something the "
+        "gate enforces.",
+    ),
+    (
+        "I recorded an old failed inspection after a newer pass. Why is the vehicle held "
+        "when its standing reads roadworthy?",
+        "Standing follows the latest inspection by date, so the newer pass governs and "
+        "reads roadworthy. But recording any roadworthiness fail holds an active vehicle "
+        "in maintenance at once, whatever its date. Return the vehicle in words once you "
+        "have confirmed the fail is the superseded one; the hold is cleared by a person, "
+        "not by the calendar.",
+    ),
+    (
+        "Can I schedule a workshop hold to begin the moment a collecting vehicle gets back?",
+        "Not by hand: the maintenance hold refuses a vehicle with a trip in progress and "
+        "tells you to hold it when it returns. A failed roadworthiness inspection "
+        "recorded meanwhile does hold it, because the vehicle is still active on paper; "
+        "either way, completion still records the return and leaves the hold for a person "
+        "to clear.",
+    ),
+    (
+        "The pickup has a booking next month but we are selling it now. Can I retire it?",
+        "No. Retirement refuses while any open trip -- booked, approved, or in progress "
+        "-- still holds the vehicle, and names those trips. Cancel or complete them "
+        "first; the same rule protects a driver with open trips from being retired out "
+        "from under a roster.",
+    ),
+    (
+        "The service was done at a reading below the vehicle's current odometer. Will "
+        "completing the job refuse it?",
+        "Only if the reading is below the reading the job was reported at, or the "
+        "completed date predates the report. A reading below the vehicle's current figure "
+        "completes, leaves the odometer where it is, and a service job still resets "
+        "last-service to that lower reading -- so kilometres since service immediately "
+        "includes the gap. Check for a misread digit before closing it.",
     ),
 )
 
