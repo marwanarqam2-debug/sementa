@@ -103,6 +103,80 @@ def briefing(store: Store, *, today: datetime.date | None = None) -> dict[str, o
     }
 
 
+def seasonal_readiness(store: Store, *, today: datetime.date | None = None) -> dict[str, object]:
+    """Whether the fleet could take next month's peak, judged plainly.
+
+    Readiness is the minimum of three independent ceilings, not
+    an average: roadworthy vehicles, drivers whose licence and
+    medical cover the whole of next month, and vehicles whose
+    service clocks survive it.  A fleet with ten vehicles and
+    two licensed drivers is a two-vehicle fleet, and saying so
+    before the collecting season is the entire point.  Each
+    ceiling names its limiting codes so the remedy -- renew,
+    inspect, service -- attaches to a person or a vehicle, not
+    to a percentage.
+    """
+    as_of = validation.resolve_today(today)
+    if as_of.month == 12:
+        window_start = datetime.date(as_of.year + 1, 1, 1)
+        window_end = datetime.date(as_of.year + 1, 1, 31)
+    else:
+        window_start = datetime.date(as_of.year, as_of.month + 1, 1)
+        following = window_start + datetime.timedelta(days=32)
+        window_end = following.replace(day=1) - datetime.timedelta(days=1)
+    roadworthy: list[str] = []
+    service_ready: list[str] = []
+    held: list[str] = []
+    for vehicle in fleet.list_vehicles(store, limit=10000):
+        if not vehicle.live:
+            continue
+        inspection = fleet.latest_inspection(store, vehicle.id)
+        if (
+            vehicle.status == "active"
+            and inspection is not None
+            and inspection.passed
+            and inspection.expiry_date >= window_end
+        ):
+            roadworthy.append(vehicle.code)
+        else:
+            held.append(vehicle.code)
+        state = fleet.service_state(vehicle, window_start)
+        if vehicle.status == "active" and not state["overdue"]:
+            service_ready.append(vehicle.code)
+    licensed: list[str] = []
+    lapsing: list[str] = []
+    for driver in fleet.list_drivers(store, limit=10000):
+        if driver.status != "active":
+            continue
+        covers = driver.licence_expiry_date >= window_end and (
+            driver.medical_expiry_date is None or driver.medical_expiry_date >= window_end
+        )
+        (licensed if covers else lapsing).append(driver.code)
+    ceilings = {
+        "roadworthy_vehicles": len(roadworthy),
+        "licensed_drivers": len(licensed),
+        "service_ready_vehicles": len(service_ready),
+    }
+    limiting = min(ceilings, key=lambda name: ceilings[name])
+    return {
+        "as_of": as_of.isoformat(),
+        "window_start": window_start.isoformat(),
+        "window_end": window_end.isoformat(),
+        "ceilings": ceilings,
+        "limiting_ceiling": limiting,
+        "ready_vehicles": min(ceilings.values()),
+        "roadworthy_codes": roadworthy,
+        "held_codes": held,
+        "licensed_codes": licensed,
+        "lapsing_codes": lapsing,
+        "reading": (
+            f"{min(ceilings.values())} vehicle(s) could be crewed through "
+            f"{window_start.strftime('%B %Y')}; {limiting.replace('_', ' ')} "
+            "is the ceiling that binds first"
+        ),
+    }
+
+
 def vehicle_briefing(
     store: Store, vehicle_id: int, *, today: datetime.date | None = None
 ) -> dict[str, object]:
@@ -589,6 +663,7 @@ __all__ = [
     "glossary",
     "method_notes",
     "portfolio_quality",
+    "seasonal_readiness",
     "trip_preview",
     "vehicle_briefing",
     "vehicle_quality",

@@ -3,7 +3,7 @@
 import pytest
 
 from conftest import run, run_json, run_ok
-from sementa import fleet_analysis
+from sementa import fleet_analysis, fleet_depth
 from sementa.store import Store
 from test_fleet_depth import seed_trouble
 
@@ -250,3 +250,8 @@ def test_fleet_analysis_reads_the_shape(store: Store) -> None:
     assert by_category["b"]["active_drivers"] == 2
     assert by_category["c"]["vehicles_requiring"] == 1
     assert by_category["c"]["drivers_per_vehicle"] == 0.0
+
+    readiness = fleet_depth.seasonal_readiness(store)
+    assert readiness["window_start"] == "2026-07-01"
+    assert readiness["ceilings"]["licensed_drivers"] == 1  # type: ignore[index]
+    assert readiness["ready_vehicles"] == 1
