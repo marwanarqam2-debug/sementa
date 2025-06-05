@@ -255,3 +255,6 @@ def test_fleet_analysis_reads_the_shape(store: Store) -> None:
     assert readiness["window_start"] == "2026-07-01"
     assert readiness["ceilings"]["licensed_drivers"] == 1  # type: ignore[index]
     assert readiness["ready_vehicles"] == 1
+
+    scenarios = fleet_depth.worked_scenarios(store)
+    assert scenarios["count"] == 10

@@ -450,6 +450,94 @@ def fuel_preview(
     }
 
 
+def worked_scenarios(store: Store) -> dict[str, object]:
+    """Worked fleet judgements, numbers attached, for training.
+
+    Each scenario states the facts, the gate that decides, and
+    the answer the system gives, so a new coordinator can test
+    their intuition against the register before a real mission
+    depends on it.  The scenarios are deliberately the ones
+    that surprise people: branches that do not cross, endpoints
+    that overlap, and clocks judged at the far end of a trip.
+    """
+    scenarios = [
+        {
+            "title": "Truck licence, minibus booking",
+            "facts": "Driver holds category c; minibus requires d1.",
+            "gate": "licence branch at booking",
+            "answer": "Refused. Seniority and truck experience do not "
+            "satisfy a passenger-carrying category.",
+        },
+        {
+            "title": "Licence expires on the return date",
+            "facts": "Trip ends 2022-06-03; licence expiry is 2022-06-03.",
+            "gate": "expiry judged against trip end, inclusive",
+            "answer": "Allowed. Expiry on the final day still covers "
+            "that day; the day after would refuse.",
+        },
+        {
+            "title": "Morning return, afternoon departure",
+            "facts": "One vehicle, trip A ends and trip B starts 2022-06-03.",
+            "gate": "inclusive window overlap",
+            "answer": "Refused as overlapping. Calendar-day windows "
+            "cannot express a same-day turnaround; book B from 06-04 "
+            "or shorten A with the reason recorded.",
+        },
+        {
+            "title": "Service due mid-trip by kilometres",
+            "facts": "Vehicle 400 km from service; route is 900 km.",
+            "gate": "service judged at trip start",
+            "answer": "Approval passes the gate, so the approver must "
+            "project kilometres personally and service before "
+            "departure or split the route at a workshop town.",
+        },
+        {
+            "title": "Brake job completed, service clock unmoved",
+            "facts": "Thorough brake repair, kind brake, cost recorded.",
+            "gate": "only kind service resets service clocks",
+            "answer": "Service remains due on its own clocks. "
+            "Repairs fix defects; they do not buy service interval.",
+        },
+        {
+            "title": "Consumption 12.5 against expected 10.0",
+            "facts": "Full-tank segment rate exactly 25 percent over.",
+            "gate": "anomaly strictly above expected plus 25 percent",
+            "answer": "Not flagged. 12.51 would flag; the boundary "
+            "is stated so arguments end at the number.",
+        },
+        {
+            "title": "Seventh day after six short days",
+            "facts": "Driver rostered six consecutive days, each two hours.",
+            "gate": "consecutive driving days, hours irrelevant",
+            "answer": "Refused. The rest rule counts days on the "
+            "roster, because fatigue accumulates by calendar too.",
+        },
+        {
+            "title": "Inspection fails while vehicle is out",
+            "facts": "Roadworthiness fail recorded during a trip.",
+            "gate": "latest inspection governs; completion unrechecked",
+            "answer": "Vehicle is held in maintenance at once, yet "
+            "the trip may still complete into the register; a "
+            "later pass plus a person returns it.",
+        },
+        {
+            "title": "Fuel log backdated past its neighbour",
+            "facts": "New log dated before an existing log, odometer higher.",
+            "gate": "fuel odometer monotonic in date order, both ways",
+            "answer": "Refused naming the offending log. One of the "
+            "readings is wrong and must be found, not averaged.",
+        },
+        {
+            "title": "Dashboard silent, licence expiring in 50 days",
+            "facts": "No expired anything; one licence inside 60 days.",
+            "gate": "dashboard attention includes warning queues",
+            "answer": "Dashboard exits 1. Healthy means nothing "
+            "flagged at all, so renewal happens while cheap.",
+        },
+    ]
+    return {"scenarios": scenarios, "count": len(scenarios)}
+
+
 def method_notes(store: Store) -> dict[str, object]:
     """Definitions and thresholds behind the fleet reports."""
     return {
@@ -667,4 +755,5 @@ __all__ = [
     "trip_preview",
     "vehicle_briefing",
     "vehicle_quality",
+    "worked_scenarios",
 ]
