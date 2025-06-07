@@ -737,6 +737,67 @@ def method_notes(store: Store) -> dict[str, object]:
             "zero and vehicles without completed distance excluded entirely; it compares "
             "vehicles fairly over seasons, and punishes the one whose workshop actually "
             "records costs.",
+            "Seasonal readiness is a minimum of ceilings, never an average: roadworthy "
+            "vehicles, licensed drivers, and service-ready vehicles each cap the crewed "
+            "fleet independently.",
+            "Readiness judges next calendar month whole: a licence expiring mid-month "
+            "does not cover that month, however healthy it looks today.",
+            "Held codes in readiness name vehicles failing status or inspection; lapsing "
+            "codes name drivers whose papers end inside the window.",
+            "Worked scenarios are training judgements with the deciding gate named; when "
+            "practice disagrees with a scenario, the gate code is the authority to check.",
+            "Licence coverage counts active drivers only; suspended drivers cover nothing "
+            "until reinstated, whatever their category.",
+            "Drivers per vehicle below one means a single absence grounds that category; "
+            "exactly one means no cover for sickness or leave.",
+            "Age profile bands live vehicles only; retired vehicles are replacement "
+            "history, not next season's capacity.",
+            "Mean odometer in an age band hides spread: read it beside service-overdue "
+            "count before arguing for replacement.",
+            "Job ageing bands open jobs by reported date; a critical job in the oldest "
+            "band is a management failure, not a workshop queue.",
+            "Overdue in job ageing means due date passed, separate from age: a young job "
+            "can already be overdue if promised quickly.",
+            "Licence horizon buckets by the earlier of licence and medical expiry, "
+            "because the earlier date grounds the driver.",
+            "Expired licences gather under one horizon heading rather than their lapse "
+            "month; the action is identical whenever they lapsed.",
+            "Purpose mix distance counts completed trips only; booked distance would "
+            "credit intentions as kilometres.",
+            "Workshop burden sorts critical-open first because many cheap completed jobs "
+            "matter less than one steering defect waiting.",
+            "Driver load share is distance share among completed trips; many short trips "
+            "can lead hours while trailing distance.",
+            "Zero-cost fuel logs drag weighted cost per litre down; treat a suspiciously "
+            "cheap fuel type as missing receipts first.",
+            "Utilisation fuel bought is not fuel burned on completed trips; the columns "
+            "stay apart so nobody divides one by the other unknowingly.",
+            "Driver hours consecutive-days-into-tomorrow looks forward one day so "
+            "tomorrow's roster can respect rest before breaking it.",
+            "Vehicle summary utilisation is the same row as the utilisation report, not a "
+            "second calculation that could drift from it.",
+            "Briefing busiest vehicles are the top five by completed distance; idle "
+            "vehicles appear in utilisation, not the briefing headline.",
+            "Quality portfolio grades live vehicles worst first; a retired vehicle graded "
+            "alone keeps its standing note for the record.",
+            "Inspection outcomes keep kinds apart because safety and emissions fails are "
+            "evidence, while roadworthiness fails hold vehicles.",
+            "Fail share with few inspections is volatile; the inspections count beside it "
+            "says how much weight the share can bear.",
+            "Trip trend completion share includes open and cancelled trips in the "
+            "denominator, so a year still in progress reads honestly low.",
+            "Seasonal demand vehicle-days count booked window length, so a month of long "
+            "expeditions outranks a month of many day trips.",
+            "Compare cost per kilometre over a season, not a week: fuel bought in one "
+            "month may burn in the next.",
+            "No vehicle kind requires category c1 in the current declarations, so c1 "
+            "drivers appear with no vehicles requiring them.",
+            "Readiness limiting ceiling names the binding constraint; fixing a "
+            "non-limiting ceiling first buys no crewed vehicles.",
+            "Scenario answers state the gate, not just the verdict, so coordinators learn "
+            "which rule to check next time.",
+            "Method notes interpret thresholds; declarations hold the numbers, and "
+            "changing a threshold changes both gate and note together.",
         ],
     }
 
