@@ -40,7 +40,8 @@ import datetime
 from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
-from sementa.store import Store, make_transition, transactional
+from sementa.store import Store, make_transition
+from sementa.store import transactional as _transactional
 from sementa.store_factories import make_child_lister, make_code_getter, make_getter, make_lister
 
 
@@ -778,7 +779,7 @@ def _advance_odometer(store: Store, vehicle: FleetVehicle, reading_km: int, deta
         )
 
 
-@transactional
+@_transactional
 def create_vehicle(
     store: Store,
     *,
@@ -851,7 +852,7 @@ def create_vehicle(
     return get_vehicle(store, vehicle_id)
 
 
-@transactional
+@_transactional
 def vehicle_maintenance(store: Store, vehicle_id: int, *, reason: str) -> FleetVehicle:
     """Hold a vehicle in the yard, reason kept, bookings untouched.
 
@@ -879,7 +880,7 @@ def vehicle_maintenance(store: Store, vehicle_id: int, *, reason: str) -> FleetV
     )
 
 
-@transactional
+@_transactional
 def return_vehicle(store: Store, vehicle_id: int, *, notes: str = "") -> FleetVehicle:
     """Return a held vehicle to the roster, reason cleared."""
     vehicle = get_vehicle(store, vehicle_id)
@@ -897,7 +898,7 @@ def return_vehicle(store: Store, vehicle_id: int, *, notes: str = "") -> FleetVe
     )
 
 
-@transactional
+@_transactional
 def retire_vehicle(store: Store, vehicle_id: int, *, reason: str) -> FleetVehicle:
     """Retire a vehicle for good; open trips must be settled first."""
     vehicle = get_vehicle(store, vehicle_id)
@@ -922,7 +923,7 @@ def retire_vehicle(store: Store, vehicle_id: int, *, reason: str) -> FleetVehicl
     )
 
 
-@transactional
+@_transactional
 def record_odometer(
     store: Store, vehicle_id: int, *, odometer_km: int, notes: str = ""
 ) -> FleetVehicle:
@@ -952,7 +953,7 @@ def record_odometer(
     return get_vehicle(store, vehicle_id)
 
 
-@transactional
+@_transactional
 def create_driver(
     store: Store,
     *,
@@ -995,7 +996,7 @@ def create_driver(
     return get_driver(store, driver_id)
 
 
-@transactional
+@_transactional
 def suspend_driver(store: Store, driver_id: int, *, reason: str) -> FleetDriver:
     """Suspend a driver from trips, reason kept, licence untouched."""
     driver = get_driver(store, driver_id)
@@ -1013,7 +1014,7 @@ def suspend_driver(store: Store, driver_id: int, *, reason: str) -> FleetDriver:
     )
 
 
-@transactional
+@_transactional
 def reinstate_driver(store: Store, driver_id: int) -> FleetDriver:
     """Return a suspended driver to the roster, reason cleared."""
     driver = get_driver(store, driver_id)
@@ -1027,7 +1028,7 @@ def reinstate_driver(store: Store, driver_id: int) -> FleetDriver:
     )
 
 
-@transactional
+@_transactional
 def retire_driver(store: Store, driver_id: int, *, reason: str) -> FleetDriver:
     """Retire a driver from driving; open trips settled first."""
     driver = get_driver(store, driver_id)
@@ -1052,7 +1053,7 @@ def retire_driver(store: Store, driver_id: int, *, reason: str) -> FleetDriver:
     )
 
 
-@transactional
+@_transactional
 def renew_licence(
     store: Store,
     driver_id: int,
@@ -1112,7 +1113,7 @@ def renew_licence(
     return get_driver(store, driver_id)
 
 
-@transactional
+@_transactional
 def book_trip(
     store: Store,
     *,
@@ -1194,7 +1195,7 @@ def book_trip(
     return get_trip(store, trip_id)
 
 
-@transactional
+@_transactional
 def approve_trip(store: Store, trip_id: int, *, approved_by: str) -> FleetTrip:
     """Approve a booking once every gate holds, approver named.
 
@@ -1218,7 +1219,7 @@ def approve_trip(store: Store, trip_id: int, *, approved_by: str) -> FleetTrip:
     )
 
 
-@transactional
+@_transactional
 def start_trip(
     store: Store,
     trip_id: int,
@@ -1264,7 +1265,7 @@ def start_trip(
     return moved
 
 
-@transactional
+@_transactional
 def complete_trip(
     store: Store,
     trip_id: int,
@@ -1318,7 +1319,7 @@ def complete_trip(
     return moved
 
 
-@transactional
+@_transactional
 def cancel_trip(store: Store, trip_id: int, *, reason: str) -> FleetTrip:
     """Call a booked or approved trip off, reason kept, holds freed."""
     trip = get_trip(store, trip_id)
@@ -1336,7 +1337,7 @@ def cancel_trip(store: Store, trip_id: int, *, reason: str) -> FleetTrip:
     )
 
 
-@transactional
+@_transactional
 def record_fuel(
     store: Store,
     *,
@@ -1406,7 +1407,7 @@ def record_fuel(
     return get_fuel_log(store, log_id)
 
 
-@transactional
+@_transactional
 def report_job(
     store: Store,
     *,
@@ -1459,7 +1460,7 @@ def report_job(
     return get_job(store, job_id)
 
 
-@transactional
+@_transactional
 def start_job(store: Store, job_id: int, *, workshop: str = "") -> FleetMaintenanceJob:
     """Send a job to the workshop, naming it where known."""
     job = get_job(store, job_id)
@@ -1477,7 +1478,7 @@ def start_job(store: Store, job_id: int, *, workshop: str = "") -> FleetMaintena
     )
 
 
-@transactional
+@_transactional
 def complete_job(
     store: Store,
     job_id: int,
@@ -1545,7 +1546,7 @@ def complete_job(
     return moved
 
 
-@transactional
+@_transactional
 def cancel_job(store: Store, job_id: int, *, reason: str) -> FleetMaintenanceJob:
     """Cancel a job with the reason: duplicate, not found, superseded."""
     job = get_job(store, job_id)
@@ -1563,7 +1564,7 @@ def cancel_job(store: Store, job_id: int, *, reason: str) -> FleetMaintenanceJob
     )
 
 
-@transactional
+@_transactional
 def record_inspection(
     store: Store,
     *,

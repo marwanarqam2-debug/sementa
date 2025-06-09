@@ -802,6 +802,7 @@ def method_notes(store: Store) -> dict[str, object]:
     }
 
 
+# Public depth surface: briefings, quality, previews, guidance.
 __all__ = [
     "approve_preview",
     "briefing",
