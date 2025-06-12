@@ -258,3 +258,7 @@ def test_fleet_analysis_reads_the_shape(store: Store) -> None:
 
     scenarios = fleet_depth.worked_scenarios(store)
     assert scenarios["count"] == 10
+
+    driver_brief = fleet_depth.driver_briefing(store, 1)
+    assert driver_brief["kinds_covered"] == ["pickup", "van"]
+    assert "ready to book" in str(driver_brief["reading"])

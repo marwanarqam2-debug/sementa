@@ -219,6 +219,68 @@ def vehicle_briefing(
     return {**summary, "reading": reading}
 
 
+def driver_briefing(
+    store: Store, driver_id: int, *, today: datetime.date | None = None
+) -> dict[str, object]:
+    """One driver's standing, with a plain-language reading of it.
+
+    The reading follows the order a roster decision meets the
+    facts: retired and suspended first, because no licence
+    argument overrides them; then expired papers; then papers
+    expiring inside the warning window, where renewal is still
+    cheap; then rest, because a licensed driver on a seventh
+    consecutive day is still not available tomorrow.  Kinds the
+    driver may legally take are named from the licence branch,
+    not inferred from what they drove last season.
+    """
+    as_of = validation.resolve_today(today)
+    summary = fleet_reports.driver_summary(store, driver_id, today=as_of)
+    driver = fleet.get_driver(store, driver_id)
+    licence_days = int(str(summary["licence_days_left"]))
+    medical_days = summary["medical_days_left"]
+    medical_left = int(str(medical_days)) if medical_days is not None else None
+    soonest = licence_days if medical_left is None else min(licence_days, medical_left)
+    kinds = [kind for kind in declarations.FLEET_VEHICLE_KINDS if driver.licence_covers(kind)]
+    hours = summary["hours"]
+    consecutive = (
+        int(str(hours["consecutive_days_into_tomorrow"])) if isinstance(hours, dict) else 0
+    )
+    if driver.status == "retired":
+        reading = f"retired ({driver.status_reason}); past trips stay attributed"
+    elif driver.status == "suspended":
+        reading = (
+            f"suspended ({driver.status_reason}); booking refuses outright, "
+            "and the licence clock keeps running meanwhile"
+        )
+    elif soonest < 0:
+        reading = (
+            f"papers expired {-soonest} day(s) ago; renew before any "
+            "roster is written around this driver"
+        )
+    elif soonest <= declarations.FLEET_LICENCE_WARNING_DAYS:
+        reading = (
+            f"papers expire in {soonest} day(s), inside the warning "
+            "window; renew now while trips can still be promised"
+        )
+    elif consecutive >= declarations.FLEET_MAX_CONSECUTIVE_DRIVING_DAYS:
+        reading = (
+            f"licensed for {', '.join(kinds)}, but tomorrow would be "
+            "a seventh consecutive driving day; roster the rest day"
+        )
+    else:
+        reading = (
+            f"active, licensed for {', '.join(kinds)}, papers current "
+            f"for {soonest} day(s); ready to book"
+        )
+    return {
+        **summary,
+        "reading": reading,
+        "kinds_covered": kinds,
+        "soonest_paper_days": soonest,
+        "consecutive_days_into_tomorrow": consecutive,
+    }
+
+
 def vehicle_quality(
     store: Store, vehicle_id: int, *, today: datetime.date | None = None
 ) -> dict[str, object]:
@@ -808,6 +870,7 @@ __all__ = [
     "briefing",
     "checklist",
     "complete_preview",
+    "driver_briefing",
     "frequently_asked",
     "fuel_preview",
     "glossary",
