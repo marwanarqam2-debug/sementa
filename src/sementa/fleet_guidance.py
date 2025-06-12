@@ -580,8 +580,8 @@ _GLOSSARY: dict[str, str] = {
     "clocks",
     "job priority": "low, normal, high, or critical; only critical blocks trip approval, "
     "which is why inflating priorities destroys the signal",
-    "job ageing": "open jobs banded by days since reported -- 0-7, 8-30, 31-90, 91+ -- "
-    "separating a queue that is moving from one being ignored",
+    "job ageing": "open maintenance jobs grouped by days since reported, separating "
+    "moving queues from ignored ones",
     "inspection kind": "roadworthiness, safety, or emissions; only roadworthiness gates trips, "
     "the others are evidence kept beside it",
     "advisory pass": "a pass with defects recorded; the vehicle may go, and the defects are "
@@ -699,12 +699,10 @@ _GLOSSARY: dict[str, str] = {
     "bulk tank reconciliation": "monthly comparison of bulk-tank dips against litres issued to "
     "vehicles, with evaporation stated, turning leaks and theft into a "
     "visible number",
-    "vehicle-days": "inclusive window length summed over trips, the seasonal demand figure; "
-    "a trip spanning a month boundary credits all its days to its start "
-    "month",
-    "age band": "live vehicles grouped 0-4, 5-9, 10-14, and 15+ years by calendar-year "
-    "subtraction from manufacture year, with service-overdue counts beside "
-    "each band",
+    "vehicle-days": "booked window days summed across trips, the seasonal demand measure "
+    "that long expeditions dominate",
+    "age band": "manufacture-year grouping for live vehicles, read beside overdue "
+    "counts before replacement arguments",
     "cost per completed kilometre": "all-time fuel bought plus completed-job "
     "cost divided by completed "
     "distance for one vehicle; uncosted jobs enter as zero, so the figure "
@@ -719,6 +717,35 @@ _GLOSSARY: dict[str, str] = {
     "than a character judgement",
     "cache trip": "a preliminary run pre-positioning fuel, water, or sample kit along a "
     "sparse route, with the cache key or access code held by a named person",
+    "crewed vehicle": "a roadworthy vehicle with a licensed driver and service margin; "
+    "readiness counts the minimum of those ceilings",
+    "limiting ceiling": "the smallest readiness ceiling, naming whether vehicles, drivers, or "
+    "service binds first",
+    "held vehicle": "a live vehicle kept from next month's work by status or inspection "
+    "standing, named by code in readiness",
+    "lapsing driver": "an active driver whose licence or medical ends inside the readiness window",
+    "expedition spill": "a trip starting late in a month crediting its whole window to that "
+    "month in seasonal demand",
+    "uncosted job": "a completed maintenance job with no cost recorded, entering "
+    "cost-per-kilometre as zero",
+    "category cover": "active drivers per live vehicle requiring that licence category",
+    "sick-day cover": "the second licensed driver who makes a category survivable when the "
+    "first is ill",
+    "mean odometer": "average kilometres in an age band, hiding spread between pampered and "
+    "hammered vehicles",
+    "promised date": "a job due date whose passing makes even a young job overdue",
+    "horizon bucket": "licence expiries grouped by the month action must happen, expired "
+    "gathered first",
+    "completion denominator": "all trips starting in a year, open and cancelled included, behind a "
+    "completion share",
+    "critical-open sort": "workshop burden ordering that puts kinds with critical open jobs "
+    "before merely busy kinds",
+    "distance share": "one driver's completed kilometres as a share of all completed kilometres",
+    "missing receipts": "the likely explanation for a fuel type whose weighted price looks "
+    "implausibly cheap",
+    "briefing headline": "the one-sentence fleet reading naming the worst standing problem first",
+    "training scenario": "a worked judgement stating facts, deciding gate, and answer for "
+    "coordinator practice",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (
@@ -968,6 +995,42 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "completes, leaves the odometer where it is, and a service job still resets "
         "last-service to that lower reading -- so kilometres since service immediately "
         "includes the gap. Check for a misread digit before closing it.",
+    ),
+    (
+        "Readiness says two vehicles but we own six. Is the report broken?",
+        "No. Readiness is the minimum ceiling: roadworthy vehicles, licensed drivers "
+        "covering next month, and service-ready vehicles. Six vehicles with two drivers "
+        "covering the month is a two-vehicle fleet until renewals land.",
+    ),
+    (
+        "Why does seasonal demand make October look impossible?",
+        "A long expedition starting 28 October credits its whole inclusive window to "
+        "October. Read vehicle-days with that spill in mind and check November before "
+        "cancelling anything.",
+    ),
+    (
+        "Cost per kilometre says the old truck is cheapest. Trust it?",
+        "Only if its jobs record costs. Uncosted completed jobs enter as zero, flattering "
+        "vehicles whose workshop never writes figures down. Check costed jobs in workshop "
+        "burden first.",
+    ),
+    (
+        "A c1 driver is idle while minibuses queue. Can she cover?",
+        "No vehicle kind requires c1 and branches do not cross: c1 does not satisfy d1 "
+        "for a minibus. Coverage showing c1 surplus beside d1 shortage is a training or "
+        "hiring signal, not a roster fix.",
+    ),
+    (
+        "Job ageing shows a critical job at 100 days. What now?",
+        "That is no longer a workshop queue but a decision somebody avoided: fix it, "
+        "retire the vehicle honestly, or cancel the job with the reason. Approval gates "
+        "will keep refusing its trips meanwhile.",
+    ),
+    (
+        "Licence horizon puts a driver under expired though licence runs to 2027. Why?",
+        "The bucket uses the earlier of licence and medical expiry. A medical that lapsed "
+        "grounds the driver exactly as a licence does, so the horizon names the earlier "
+        "date.",
     ),
 )
 
