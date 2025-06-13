@@ -100,6 +100,17 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Log the satellite communicator or tracker identity fitted to the vehicle, its "
         "subscription renewal date, and who monitors it; an expired subscription is "
         "discovered exactly when a remote crew needs it.",
+        "Record whether the vehicle may tow, the rated trailer mass, and the hitch type; "
+        "a herbarium press on a trailer is a different booking from seed boxes in the "
+        "bed.",
+        "Note air-conditioning and cab heating honestly in the register; crews crossing "
+        "altitude in winter plan clothing and sample protection around the truth.",
+        "Photograph the odometer and fuel gauge at handover between custodians, so the "
+        "next dispute starts from evidence.",
+        "Record roof-rack and canopy load limits separately from payload; seedling trays "
+        "on a roof fail differently from sacks in the bed.",
+        "Name the workshop that holds the service history and whether parts for this "
+        "model are stocked locally or ordered in.",
     ),
     "booking": (
         "Preview the trip first: licence category, expiry through the return date, seats, "
@@ -179,6 +190,16 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "After major repair, book a loaded shakedown run before the vehicle takes a "
         "remote collecting window; faults that hide unloaded announce themselves under "
         "expedition weight near home instead of far from it.",
+        "Ask whether samples must stay below a temperature ceiling and book the cooled "
+        "vehicle, not merely an available one.",
+        "State the latest acceptable return time, not only the date, where seed "
+        "processing or a ferry connection depends on it.",
+        "Book a second driver as passenger where the route exceeds one driver's hours, "
+        "and licence-check them before departure.",
+        "Check payload against the heaviest single item as well as total mass; a "
+        "generator that fits by weight may not fit by door.",
+        "Leave the destination contact and expected arrival window with the approver, so "
+        "overdue means something precise.",
     ),
     "approving": (
         "Approve only when the vehicle is active, roadworthiness runs past the return "
@@ -256,6 +277,16 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Approve the alternative route and the gate keys, plot access codes, and "
         "landowner permissions for regeneration sites along it; a diversion that ends at "
         "a locked gate is not an alternative.",
+        "Confirm the approver has seen the route, load, and return date, not only the "
+        "vehicle code on a list.",
+        "Check that critical-job clearance is recorded as completed work, not a promise "
+        "from the workshop.",
+        "Verify insurance covers the named driver and the countries on the route for the "
+        "whole window.",
+        "Refuse approval where the return load would exceed payload even if the outward "
+        "load is light.",
+        "Record any condition attached to approval -- daylight driving only, no river "
+        "crossing -- in the trip notes.",
     ),
     "driving": (
         "Start against the odometer reading at the gate, not the figure somebody "
@@ -338,6 +369,16 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "to shade first, keep them under a named person's custody, and agree the recovery "
         "method -- flatbed for all-wheel-drive vehicles, tow speed and distance limits "
         "for the rest -- before accepting a tow.",
+        "Stop and record defects when they appear, with odometer and place; a defect "
+        "reported at return has lost its evidence.",
+        "Keep seed samples shaded, ventilated, and away from fuel containers for the "
+        "whole journey, including stops.",
+        "Reassess the route after rain rather than honouring the plan; a washed crossing "
+        "is a new booking decision.",
+        "Hand the vehicle back with fuel, cleanliness, and kit state noted, so the next "
+        "crew inherits facts.",
+        "Report near misses without blame; the next crew on that road is the audience "
+        "that matters.",
     ),
     "fuelling": (
         "Fill to full where consumption matters, and say so: segments between full tanks "
@@ -414,6 +455,16 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "After an engine rebuild, a tyre-size change, or a permanent load change, "
         "re-baseline the expected consumption from fresh full-tank segments instead of "
         "flagging the vehicle against a figure its old configuration earned.",
+        "Record adulterated or suspect fuel at once with station and receipt; consumption "
+        "arguments later need the provenance.",
+        "Never carry loose fuel beside seed samples; vapour and spills destroy viability "
+        "and credibility together.",
+        "Reconcile fuel card statements against logs monthly, while drivers still "
+        "remember the journeys.",
+        "Note generator or equipment fuel drawn from a vehicle tank, or consumption "
+        "segments will accuse the driver.",
+        "Fill before remote legs even when the gauge looks adequate; range arithmetic "
+        "assumes stations that exist.",
     ),
     "maintaining": (
         "Book service by whichever clock loses first, kilometres or calendar, inside the "
@@ -496,256 +547,301 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "corrugations, altitude -- and road-test under those conditions before closing "
         "the job as not found; a fault that only appears loaded on gravel will reappear "
         "loaded on gravel.",
+        "Keep a parts shelf list per vehicle model -- filters, belts, brake pads -- so "
+        "service does not wait on couriers.",
+        "Review repeat defects by kind each season; three brake jobs is a driving, load, "
+        "or workshop question.",
+        "Dispose of waste oil, tyres, and batteries through recorded routes, not behind "
+        "the workshop.",
+        "Store seasonal vehicles with battery, tyres, and fuel treated for standing, and "
+        "record the preparation.",
+        "Audit spare keys and documents annually against the register; missing paper is a "
+        "defect like any other.",
     ),
 }
 
 _GLOSSARY: dict[str, str] = {
-    "passenger seats": "seats for passengers, driver excluded; the capacity gate counts this "
-    "way everywhere",
-    "payload": "the load in kilograms a vehicle may carry, seed, water, and kit "
-    "included, judged at booking",
-    "required licence": "the category a vehicle kind demands; branches do not cross, truck is "
-    "not minibus",
-    "licence expiry": "the date driving stops being legal, judged against the trip's end, not "
-    "its start",
-    "roadworthiness": "the latest inspection's verdict: passed and valid, failed, expired, or "
-    "never inspected",
-    "service clocks": "kilometres and calendar since the last service; whichever runs out "
-    "first falls due",
-    "critical job": "open work that blocks trip approval; the vehicle should not carry "
-    "collectors until it closes",
-    "trip window": "one inclusive date range holding vehicle and driver; touching "
-    "endpoints already overlap",
-    "driving hours": "hours at the wheel per planned day, capped, with actual hours recorded "
-    "on return",
-    "rest day": "a clear day before the seventh consecutive driving day; planned, not "
-    "taken when somebody collapses",
-    "full tank": "a fill to full, the anchor consumption is measured between; part fills "
-    "join the next segment",
-    "consumption segment": "distance and litres between two full tanks, judged against the "
-    "expected figure",
-    "anomalous segment": "a segment burning far above expected: leak, siphoning, load, or a "
-    "mislogged fill",
-    "odometer discipline": "readings move forward only, at start, completion, fuel, and correction "
-    "alike",
-    "vehicle kind": "motorcycle, pickup, van, truck, minibus, or bus; the kind, not the "
-    "seat count on the day, fixes the licence category required",
-    "live vehicle": "active or in maintenance: still inspected, fuelled, reported, and "
-    "graded; only retired vehicles leave the live fleet",
-    "maintenance hold": "a vehicle kept in the yard with a stated reason; future bookings "
-    "stand, but approval and starting refuse until a person returns it",
-    "status reason": "the words recorded with a reasoned status -- maintenance, retirement, "
-    "suspension -- so the next coordinator knows why, not just that",
-    "suspended driver": "a driver removed from trips by decision while the licence clock keeps "
-    "running; suspension is a judgement, expiry is a date",
-    "licence branch": "one family of categories, goods or passenger or motorcycle; higher "
-    "categories cover lower ones inside a branch and nothing across "
-    "branches",
-    "category upgrade": "a renewed licence recorded with a new category; a plain renewal "
-    "without a stated category never changes the category held",
-    "medical expiry": "the date a driver's medical fitness certificate lapses; judged against "
-    "the trip end exactly like licence expiry, and the earlier date grounds "
-    "the driver",
-    "purpose kind": "why the vehicle is going -- collecting, field work, delivery, "
-    "maintenance run, training, or other -- so kilometres that collected "
-    "nothing can be explained",
-    "open trip": "booked, approved, or in progress: still holding its vehicle and driver "
-    "against overlapping windows, endpoints included",
+    "passenger seats": "seats for passengers, driver excluded; the capacity gate "
+    "counts this way everywhere",
+    "payload": "the load in kilograms a vehicle may carry, seed, water, "
+    "and kit included, judged at booking",
+    "required licence": "the category a vehicle kind demands; branches do not "
+    "cross, truck is not minibus",
+    "licence expiry": "the date driving stops being legal, judged against the "
+    "trip's end, not its start",
+    "roadworthiness": "the latest inspection's verdict: passed and valid, failed, "
+    "expired, or never inspected",
+    "service clocks": "kilometres and calendar since the last service; whichever "
+    "runs out first falls due",
+    "critical job": "open work that blocks trip approval; the vehicle should "
+    "not carry collectors until it closes",
+    "trip window": "one inclusive date range holding vehicle and driver; "
+    "touching endpoints already overlap",
+    "driving hours": "hours at the wheel per planned day, capped, with actual "
+    "hours recorded on return",
+    "rest day": "a clear day before the seventh consecutive driving day; "
+    "planned, not taken when somebody collapses",
+    "full tank": "a fill to full, the anchor consumption is measured "
+    "between; part fills join the next segment",
+    "consumption segment": "distance and litres between two full tanks, judged against "
+    "the expected figure",
+    "anomalous segment": "a segment burning far above expected: leak, siphoning, "
+    "load, or a mislogged fill",
+    "odometer discipline": "readings move forward only, at start, completion, fuel, "
+    "and correction alike",
+    "vehicle kind": "motorcycle, pickup, van, truck, minibus, or bus; the kind, "
+    "not the seat count on the day, fixes the licence category "
+    "required",
+    "live vehicle": "active or in maintenance: still inspected, fuelled, "
+    "reported, and graded; only retired vehicles leave the live "
+    "fleet",
+    "maintenance hold": "a vehicle kept in the yard with a stated reason; future "
+    "bookings stand, but approval and starting refuse until a "
+    "person returns it",
+    "status reason": "the words recorded with a reasoned status -- maintenance, "
+    "retirement, suspension -- so the next coordinator knows "
+    "why, not just that",
+    "suspended driver": "a driver removed from trips by decision while the licence "
+    "clock keeps running; suspension is a judgement, expiry is "
+    "a date",
+    "licence branch": "one family of categories, goods or passenger or "
+    "motorcycle; higher categories cover lower ones inside a "
+    "branch and nothing across branches",
+    "category upgrade": "a renewed licence recorded with a new category; a plain "
+    "renewal without a stated category never changes the "
+    "category held",
+    "medical expiry": "the date a driver's medical fitness certificate lapses; "
+    "judged against the trip end exactly like licence expiry, "
+    "and the earlier date grounds the driver",
+    "purpose kind": "why the vehicle is going -- collecting, field work, "
+    "delivery, maintenance run, training, or other -- so "
+    "kilometres that collected nothing can be explained",
+    "open trip": "booked, approved, or in progress: still holding its "
+    "vehicle and driver against overlapping windows, endpoints "
+    "included",
     "approved trip": "a booking that has passed every gate -- active vehicle, "
-    "roadworthiness, service, no critical job -- with the approver named",
-    "overdue trip": "a booked or approved trip whose start has passed, or a vehicle still "
-    "out past its return date; never went and never came back are kept "
-    "apart by status",
-    "consecutive-day run": "unbroken rostered driving days immediately before a start date, "
-    "counting booked and completed days alike; one clear day resets it to "
-    "zero",
-    "turnaround point": "the fuel gauge reading agreed before a remote leg at which the vehicle "
-    "turns for fuel whatever the collecting plan says",
-    "actual driving hours": "hours really driven, recorded at completion and bounded only by the "
-    "window itself; exceeding the plan is visible, not silently rewritten",
-    "service interval (kilometres)": "distance allowed between services for "
-    "that vehicle, set for its "
-    "terrain; reaching it makes service overdue even if the calendar is "
-    "young",
-    "service interval (days)": "the calendar clock beside the kilometre one; "
-    "a pickup parked through "
-    "the off-season still falls due while barely moving",
-    "kilometres to service": "service interval minus kilometres since the last service; zero or "
-    "negative means overdue, and the figure may honestly go below zero",
-    "due soon": "inside the warning window -- 1,000 km or 30 days to service, 30 days "
-    "to inspection expiry -- but not yet overdue; a diary entry, not a "
-    "refusal",
-    "job kind": "what sort of workshop work a job is -- service, repair, tyre, brake, "
-    "engine, electrical, body, other; only service resets the service "
-    "clocks",
-    "job priority": "low, normal, high, or critical; only critical blocks trip approval, "
-    "which is why inflating priorities destroys the signal",
-    "job ageing": "open maintenance jobs grouped by days since reported, separating "
-    "moving queues from ignored ones",
-    "inspection kind": "roadworthiness, safety, or emissions; only roadworthiness gates trips, "
-    "the others are evidence kept beside it",
-    "advisory pass": "a pass with defects recorded; the vehicle may go, and the defects are "
-    "next season's job queue arriving early",
-    "superseding pass": "a later roadworthiness pass that outvotes an earlier fail; it clears "
-    "the defect judgement but does not by itself return the vehicle to the "
-    "roster",
-    "return to service": "a person moving a held vehicle back to active after looking at the "
-    "whole queue; deliberately manual, never a side effect of a pass",
-    "service reset": "completion of a kind=service job moving last-service odometer, date, "
-    "and next due date together; no other job kind does this",
-    "preview blocker": "a refusal reason named by a rehearsal -- trip, approve, complete, or "
-    "fuel preview -- using the same logic as the operation it rehearses",
-    "vehicle quality grade": "housekeeping score for a live vehicle, deducting for failed "
-    "inspection, overdue service, critical jobs, overdue trips, and "
-    "anomalous fuel",
-    "census live total": "active plus maintenance vehicles of a kind, beside the all-status "
-    "total; the gap between them is the retired history still on the books",
-    "utilisation": "delivered work per vehicle -- completed trips, odometer kilometres, "
-    "fuel bought -- with idle vehicles included so the fleet cannot flatter "
-    "itself",
-    "driver-load share": "one driver's completed distance as a percentage of all completed "
-    "distance; concentration here is a rest-rule and renewal risk, not a "
-    "league table",
-    "fuel bought": "litres purchased in a period, which is not fuel burned on completed "
-    "trips; the reports keep the two columns apart on purpose",
-    "excess percent": "how far a segment's rate sits above the vehicle's expected figure, in "
-    "percent; the anomaly flag fires beyond 25",
-    "weighted cost per litre": "total cents divided by total litres across "
-    "logs, so a small expensive "
-    "fill cannot outvote a tankful the way an average of prices would",
-    "money in cents": "fuel and job costs stored as exact integer cents; fractional cents are "
-    "refused at entry rather than rounded into somebody else's money",
-    "dashboard attention": "the non-zero problem lines on the fleet dashboard, warnings included; "
-    "each line is a count with its reason attached",
-    "healthy dashboard": "no attention lines at all -- not merely nothing expired, but nothing "
-    "expiring, due soon, critical, overdue, or anomalous either",
-    "completion percent": "completed trips as a share of all trips starting in that year, open "
-    "and cancelled included in the denominator; no trips means not "
-    "assessed, never zero",
-    "purpose mix": "trips and completed distance split by purpose kind, showing how much "
-    "of the fleet's life is collecting and how much is everything else",
-    "workshop burden": "jobs by kind with open, critical-open, completed, and cost stated "
-    "together, so a kind that is cheap because nobody records costs is "
-    "visible",
-    "costed job": "a completed job that recorded its cost; the count beside any cost "
-    "total says how much of the burden that total actually covers",
-    "licence horizon": "live drivers grouped by the month their licence or earlier medical "
-    "expires, with already-expired gathered under one heading for action",
-    "inspection fail share": "failed inspections as a percentage of "
-    "inspections of that kind in that "
-    "year, kinds kept apart so emissions advisories cannot mimic a "
-    "roadworthiness crisis",
-    "backdated fuel log": "a purchase entered after later logs exist; it must still fit the "
-    "odometer sequence in both directions or it is refused with the "
-    "offending log named",
-    "zero-distance segment": "two full tanks at the same odometer reading; skipped rather than "
-    "divided by, because a rate over no distance is noise wearing a uniform",
-    "axle load": "weight carried by one axle, front or rear, judged against its own "
-    "limit; a load inside total payload can still overload the rear axle",
-    "ground clearance": "height of the vehicle's lowest point above the ground, with wading "
-    "depth and approach angle the figures that decide whether a collecting "
-    "site is reachable at all",
-    "roof load limit": "maximum weight the roof and rack may carry; presses and spare wheels "
-    "carried high also raise the centre of gravity on cambered tracks",
-    "towing capacity": "the heaviest trailer the vehicle may pull, braked and unbraked stated "
-    "apart, with tow-ball and plug compatibility beside it",
-    "auxiliary battery": "the second battery that runs fridge, lights, and communications with "
-    "the engine off; its capacity sets how long cooled seed survives a "
-    "night without mains",
-    "recovery point": "a rated attachment for winching or snatching a bogged vehicle, "
-    "distinct from a tie-down, which tears bodywork if used for recovery",
-    "low range": "the transfer-box gearing for slow, high-torque driving in sand, mud, "
-    "and steep ground; competence in it is separate from holding the "
-    "licence category",
-    "diff lock": "a device forcing wheels on an axle, or both axles, to turn together "
-    "for traction; used briefly and deliberately, it also fights steering "
-    "on firm ground",
-    "cold-chain logger": "a temperature recorder travelling with cooled samples, its identity "
-    "tied to the trip, proving afterwards what the seed actually endured "
-    "rather than what was intended",
-    "chain of custody": "the signed record of who held samples at each handover, including "
-    "border inspections that opened a packet, so an accession's journey can "
-    "be audited",
-    "phytosanitary certificate": "the plant-health document attesting material meets the importing "
-    "country's requirements; it travels with the seed, not in an office "
-    "file",
-    "CITES permit": "the controlled-species trade permit pair, export and import, that must "
-    "name the same material and quantities as the load crossing the border",
-    "carnet de passages": "the customs document letting a vehicle enter a country temporarily "
-    "without paying import duty, discharged on exit; losing it can strand "
-    "the vehicle at the border",
-    "recalcitrant seed": "seed that dies if dried or chilled like orthodox seed and must travel "
-    "moist and fast; it sets the route order and the return date",
-    "safety duplicate in transit": "the second half of an irreplaceable collection travelling by a "
-    "different vehicle or day, so one accident cannot take the whole "
-    "accession",
-    "relay driver": "a second licensed driver meeting the vehicle en route so it keeps "
-    "moving while each driver stays inside hours and rest discipline",
-    "standby vehicle": "a vehicle deliberately left unbooked in peak season as the breakdown "
-    "answer, instead of every vehicle being promised solid",
-    "shakedown run": "a loaded test drive after major repair, near home, before a remote "
-    "window; faults that hide unloaded announce themselves under weight",
-    "abort threshold": "a limit agreed before departure -- river height, heat, wind, driver "
-    "unwell -- at which the trip turns back without re-arguing the schedule "
-    "from the field",
-    "micro-break": "a short stop out of the seat roughly every two hours for eyes and "
-    "circulation, protecting the hours inside the daily cap rather than "
-    "extending them",
-    "brake fade": "loss of braking on long loaded descents as brakes overheat, announced "
-    "by smell and a lengthening pedal; low gears and cooling stops are the "
-    "remedy",
-    "diesel waxing": "fuel thickening in cold weather until filters block, prevented by "
-    "winter-grade diesel and a spare filter on highland work",
-    "bulk tank reconciliation": "monthly comparison of bulk-tank dips against litres issued to "
-    "vehicles, with evaporation stated, turning leaks and theft into a "
-    "visible number",
-    "vehicle-days": "booked window days summed across trips, the seasonal demand measure "
-    "that long expeditions dominate",
-    "age band": "manufacture-year grouping for live vehicles, read beside overdue "
-    "counts before replacement arguments",
-    "cost per completed kilometre": "all-time fuel bought plus completed-job "
-    "cost divided by completed "
-    "distance for one vehicle; uncosted jobs enter as zero, so the figure "
-    "flatters vehicles whose costs go unrecorded",
-    "drivers per vehicle": "active drivers of a category divided by live vehicles requiring it; "
-    "suspended drivers are excluded, and no vehicle kind requires c1, so c1 "
-    "cover of pickups never appears in the ratio",
-    "job due date": "the date a maintenance job is promised by, separate from its age; the "
-    "queue ranks overdue-by-due-date inside each priority before age",
-    "fitness declaration": "the driver's same-week statement of illness, medication, sleep, or "
-    "distraction before an expedition, treated as roster information rather "
-    "than a character judgement",
-    "cache trip": "a preliminary run pre-positioning fuel, water, or sample kit along a "
-    "sparse route, with the cache key or access code held by a named person",
-    "crewed vehicle": "a roadworthy vehicle with a licensed driver and service margin; "
-    "readiness counts the minimum of those ceilings",
-    "limiting ceiling": "the smallest readiness ceiling, naming whether vehicles, drivers, or "
-    "service binds first",
-    "held vehicle": "a live vehicle kept from next month's work by status or inspection "
-    "standing, named by code in readiness",
+    "roadworthiness, service, no critical job -- with the "
+    "approver named",
+    "overdue trip": "a booked or approved trip whose start has passed, or a "
+    "vehicle still out past its return date; never went and "
+    "never came back are kept apart by status",
+    "consecutive-day run": "unbroken rostered driving days immediately before a start "
+    "date, counting booked and completed days alike; one clear "
+    "day resets it to zero",
+    "turnaround point": "the fuel gauge reading agreed before a remote leg at which "
+    "the vehicle turns for fuel whatever the collecting plan "
+    "says",
+    "actual driving hours": "hours really driven, recorded at completion and bounded "
+    "only by the window itself; exceeding the plan is visible, "
+    "not silently rewritten",
+    "service interval (kilometres)": "distance allowed between services for that vehicle, set "
+    "for its terrain; reaching it makes service overdue even if "
+    "the calendar is young",
+    "service interval (days)": "the calendar clock beside the kilometre one; a pickup "
+    "parked through the off-season still falls due while barely "
+    "moving",
+    "kilometres to service": "service interval minus kilometres since the last service; "
+    "zero or negative means overdue, and the figure may "
+    "honestly go below zero",
+    "due soon": "inside the warning window -- 1,000 km or 30 days to "
+    "service, 30 days to inspection expiry -- but not yet "
+    "overdue; a diary entry, not a refusal",
+    "job kind": "what sort of workshop work a job is -- service, repair, "
+    "tyre, brake, engine, electrical, body, other; only service "
+    "resets the service clocks",
+    "job priority": "low, normal, high, or critical; only critical blocks trip "
+    "approval, which is why inflating priorities destroys the "
+    "signal",
+    "job ageing": "open maintenance jobs grouped by days since reported, "
+    "separating moving queues from ignored ones",
+    "inspection kind": "roadworthiness, safety, or emissions; only roadworthiness "
+    "gates trips, the others are evidence kept beside it",
+    "advisory pass": "a pass with defects recorded; the vehicle may go, and the "
+    "defects are next season's job queue arriving early",
+    "superseding pass": "a later roadworthiness pass that outvotes an earlier fail; "
+    "it clears the defect judgement but does not by itself "
+    "return the vehicle to the roster",
+    "return to service": "a person moving a held vehicle back to active after "
+    "looking at the whole queue; deliberately manual, never a "
+    "side effect of a pass",
+    "service reset": "completion of a kind=service job moving last-service "
+    "odometer, date, and next due date together; no other job "
+    "kind does this",
+    "preview blocker": "a refusal reason named by a rehearsal -- trip, approve, "
+    "complete, or fuel preview -- using the same logic as the "
+    "operation it rehearses",
+    "vehicle quality grade": "housekeeping score for a live vehicle, deducting for "
+    "failed inspection, overdue service, critical jobs, overdue "
+    "trips, and anomalous fuel",
+    "census live total": "active plus maintenance vehicles of a kind, beside the "
+    "all-status total; the gap between them is the retired "
+    "history still on the books",
+    "utilisation": "delivered work per vehicle -- completed trips, odometer "
+    "kilometres, fuel bought -- with idle vehicles included so "
+    "the fleet cannot flatter itself",
+    "driver-load share": "one driver's completed distance as a percentage of all "
+    "completed distance; concentration here is a rest-rule and "
+    "renewal risk, not a league table",
+    "fuel bought": "litres purchased in a period, which is not fuel burned on "
+    "completed trips; the reports keep the two columns apart on "
+    "purpose",
+    "excess percent": "how far a segment's rate sits above the vehicle's expected "
+    "figure, in percent; the anomaly flag fires beyond 25",
+    "weighted cost per litre": "total cents divided by total litres across logs, so a "
+    "small expensive fill cannot outvote a tankful the way an "
+    "average of prices would",
+    "money in cents": "fuel and job costs stored as exact integer cents; "
+    "fractional cents are refused at entry rather than rounded "
+    "into somebody else's money",
+    "dashboard attention": "the non-zero problem lines on the fleet dashboard, "
+    "warnings included; each line is a count with its reason "
+    "attached",
+    "healthy dashboard": "no attention lines at all -- not merely nothing expired, "
+    "but nothing expiring, due soon, critical, overdue, or "
+    "anomalous either",
+    "completion percent": "completed trips as a share of all trips starting in that "
+    "year, open and cancelled included in the denominator; no "
+    "trips means not assessed, never zero",
+    "purpose mix": "trips and completed distance split by purpose kind, "
+    "showing how much of the fleet's life is collecting and how "
+    "much is everything else",
+    "workshop burden": "jobs by kind with open, critical-open, completed, and cost "
+    "stated together, so a kind that is cheap because nobody "
+    "records costs is visible",
+    "costed job": "a completed job that recorded its cost; the count beside "
+    "any cost total says how much of the burden that total "
+    "actually covers",
+    "licence horizon": "live drivers grouped by the month their licence or earlier "
+    "medical expires, with already-expired gathered under one "
+    "heading for action",
+    "inspection fail share": "failed inspections as a percentage of inspections of that "
+    "kind in that year, kinds kept apart so emissions "
+    "advisories cannot mimic a roadworthiness crisis",
+    "backdated fuel log": "a purchase entered after later logs exist; it must still "
+    "fit the odometer sequence in both directions or it is "
+    "refused with the offending log named",
+    "zero-distance segment": "two full tanks at the same odometer reading; skipped "
+    "rather than divided by, because a rate over no distance is "
+    "noise wearing a uniform",
+    "axle load": "weight carried by one axle, front or rear, judged against "
+    "its own limit; a load inside total payload can still "
+    "overload the rear axle",
+    "ground clearance": "height of the vehicle's lowest point above the ground, "
+    "with wading depth and approach angle the figures that "
+    "decide whether a collecting site is reachable at all",
+    "roof load limit": "maximum weight the roof and rack may carry; presses and "
+    "spare wheels carried high also raise the centre of gravity "
+    "on cambered tracks",
+    "towing capacity": "the heaviest trailer the vehicle may pull, braked and "
+    "unbraked stated apart, with tow-ball and plug "
+    "compatibility beside it",
+    "auxiliary battery": "the second battery that runs fridge, lights, and "
+    "communications with the engine off; its capacity sets how "
+    "long cooled seed survives a night without mains",
+    "recovery point": "a rated attachment for winching or snatching a bogged "
+    "vehicle, distinct from a tie-down, which tears bodywork if "
+    "used for recovery",
+    "low range": "the transfer-box gearing for slow, high-torque driving in "
+    "sand, mud, and steep ground; competence in it is separate "
+    "from holding the licence category",
+    "diff lock": "a device forcing wheels on an axle, or both axles, to turn "
+    "together for traction; used briefly and deliberately, it "
+    "also fights steering on firm ground",
+    "cold-chain logger": "a temperature recorder travelling with cooled samples, its "
+    "identity tied to the trip, proving afterwards what the "
+    "seed actually endured rather than what was intended",
+    "chain of custody": "the signed record of who held samples at each handover, "
+    "including border inspections that opened a packet, so an "
+    "accession's journey can be audited",
+    "phytosanitary certificate": "the plant-health document attesting material meets the "
+    "importing country's requirements; it travels with the "
+    "seed, not in an office file",
+    "CITES permit": "the controlled-species trade permit pair, export and "
+    "import, that must name the same material and quantities as "
+    "the load crossing the border",
+    "carnet de passages": "the customs document letting a vehicle enter a country "
+    "temporarily without paying import duty, discharged on "
+    "exit; losing it can strand the vehicle at the border",
+    "recalcitrant seed": "seed that dies if dried or chilled like orthodox seed and "
+    "must travel moist and fast; it sets the route order and "
+    "the return date",
+    "safety duplicate in transit": "the second half of an irreplaceable collection travelling "
+    "by a different vehicle or day, so one accident cannot take "
+    "the whole accession",
+    "relay driver": "a second licensed driver meeting the vehicle en route so "
+    "it keeps moving while each driver stays inside hours and "
+    "rest discipline",
+    "standby vehicle": "a vehicle deliberately left unbooked in peak season as the "
+    "breakdown answer, instead of every vehicle being promised "
+    "solid",
+    "shakedown run": "a loaded test drive after major repair, near home, before "
+    "a remote window; faults that hide unloaded announce "
+    "themselves under weight",
+    "abort threshold": "a limit agreed before departure -- river height, heat, "
+    "wind, driver unwell -- at which the trip turns back "
+    "without re-arguing the schedule from the field",
+    "micro-break": "a short stop out of the seat roughly every two hours for "
+    "eyes and circulation, protecting the hours inside the "
+    "daily cap rather than extending them",
+    "brake fade": "loss of braking on long loaded descents as brakes "
+    "overheat, announced by smell and a lengthening pedal; low "
+    "gears and cooling stops are the remedy",
+    "diesel waxing": "fuel thickening in cold weather until filters block, "
+    "prevented by winter-grade diesel and a spare filter on "
+    "highland work",
+    "bulk tank reconciliation": "monthly comparison of bulk-tank dips against litres issued "
+    "to vehicles, with evaporation stated, turning leaks and "
+    "theft into a visible number",
+    "vehicle-days": "booked window days summed across trips, the seasonal "
+    "demand measure that long expeditions dominate",
+    "age band": "manufacture-year grouping for live vehicles, read beside "
+    "overdue counts before replacement arguments",
+    "cost per completed kilometre": "all-time fuel bought plus completed-job cost divided by "
+    "completed distance for one vehicle; uncosted jobs enter as "
+    "zero, so the figure flatters vehicles whose costs go "
+    "unrecorded",
+    "drivers per vehicle": "active drivers of a category divided by live vehicles "
+    "requiring it; suspended drivers are excluded, and no "
+    "vehicle kind requires c1, so c1 cover of pickups never "
+    "appears in the ratio",
+    "job due date": "the date a maintenance job is promised by, separate from "
+    "its age; the queue ranks overdue-by-due-date inside each "
+    "priority before age",
+    "fitness declaration": "the driver's same-week statement of illness, medication, "
+    "sleep, or distraction before an expedition, treated as "
+    "roster information rather than a character judgement",
+    "cache trip": "a preliminary run pre-positioning fuel, water, or sample "
+    "kit along a sparse route, with the cache key or access "
+    "code held by a named person",
+    "crewed vehicle": "a roadworthy vehicle with a licensed driver and service "
+    "margin; readiness counts the minimum of those ceilings",
+    "limiting ceiling": "the smallest readiness ceiling, naming whether vehicles, "
+    "drivers, or service binds first",
+    "held vehicle": "a live vehicle kept from next month's work by status or "
+    "inspection standing, named by code in readiness",
     "lapsing driver": "an active driver whose licence or medical ends inside the readiness window",
-    "expedition spill": "a trip starting late in a month crediting its whole window to that "
-    "month in seasonal demand",
-    "uncosted job": "a completed maintenance job with no cost recorded, entering "
-    "cost-per-kilometre as zero",
+    "expedition spill": "a trip starting late in a month crediting its whole window "
+    "to that month in seasonal demand",
+    "uncosted job": "a completed maintenance job with no cost recorded, "
+    "entering cost-per-kilometre as zero",
     "category cover": "active drivers per live vehicle requiring that licence category",
-    "sick-day cover": "the second licensed driver who makes a category survivable when the "
-    "first is ill",
-    "mean odometer": "average kilometres in an age band, hiding spread between pampered and "
-    "hammered vehicles",
+    "sick-day cover": "the second licensed driver who makes a category survivable "
+    "when the first is ill",
+    "mean odometer": "average kilometres in an age band, hiding spread between "
+    "pampered and hammered vehicles",
     "promised date": "a job due date whose passing makes even a young job overdue",
-    "horizon bucket": "licence expiries grouped by the month action must happen, expired "
-    "gathered first",
-    "completion denominator": "all trips starting in a year, open and cancelled included, behind a "
-    "completion share",
-    "critical-open sort": "workshop burden ordering that puts kinds with critical open jobs "
-    "before merely busy kinds",
+    "horizon bucket": "licence expiries grouped by the month action must happen, "
+    "expired gathered first",
+    "completion denominator": "all trips starting in a year, open and cancelled included, "
+    "behind a completion share",
+    "critical-open sort": "workshop burden ordering that puts kinds with critical "
+    "open jobs before merely busy kinds",
     "distance share": "one driver's completed kilometres as a share of all completed kilometres",
-    "missing receipts": "the likely explanation for a fuel type whose weighted price looks "
-    "implausibly cheap",
+    "missing receipts": "the likely explanation for a fuel type whose weighted "
+    "price looks implausibly cheap",
     "briefing headline": "the one-sentence fleet reading naming the worst standing problem first",
-    "training scenario": "a worked judgement stating facts, deciding gate, and answer for "
-    "coordinator practice",
+    "training scenario": "a worked judgement stating facts, deciding gate, and "
+    "answer for coordinator practice",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (
