@@ -42,7 +42,8 @@ from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
 from sementa.store import Store, make_transition
 from sementa.store import transactional as _transactional
-from sementa.store_factories import make_child_lister, make_code_getter, make_getter, make_lister
+from sementa.store_factories import make_child_lister, make_code_getter, make_getter
+from sementa.store_factories import make_lister as _make_lister
 
 
 class FleetVehicle(TimestampedRecord):
@@ -252,7 +253,7 @@ class FleetInspection(TimestampedRecord):
 
 get_vehicle = make_getter("fleet_vehicles", "fleet vehicle", FleetVehicle)
 get_vehicle_by_code = make_code_getter("fleet_vehicles", "fleet vehicle", FleetVehicle)
-list_vehicles = make_lister(
+list_vehicles = _make_lister(
     "fleet_vehicles",
     FleetVehicle,
     "code, id",
@@ -260,7 +261,7 @@ list_vehicles = make_lister(
 )
 get_driver = make_getter("fleet_drivers", "fleet driver", FleetDriver)
 get_driver_by_code = make_code_getter("fleet_drivers", "fleet driver", FleetDriver)
-list_drivers = make_lister(
+list_drivers = _make_lister(
     "fleet_drivers",
     FleetDriver,
     "code, id",
@@ -268,7 +269,7 @@ list_drivers = make_lister(
 )
 get_trip = make_getter("fleet_trips", "fleet trip", FleetTrip)
 get_trip_by_code = make_code_getter("fleet_trips", "fleet trip", FleetTrip)
-list_trips = make_lister(
+list_trips = _make_lister(
     "fleet_trips",
     FleetTrip,
     "start_date, code, id",
@@ -277,14 +278,14 @@ list_trips = make_lister(
 )
 get_fuel_log = make_getter("fleet_fuel_logs", "fleet fuel log", FleetFuelLog)
 get_fuel_log_by_code = make_code_getter("fleet_fuel_logs", "fleet fuel log", FleetFuelLog)
-list_fuel_logs = make_lister(
+list_fuel_logs = _make_lister(
     "fleet_fuel_logs", FleetFuelLog, "fuel_date, odometer_km, id", "vehicle_id trip_id driver_id"
 )
 get_job = make_getter("fleet_maintenance_jobs", "fleet maintenance job", FleetMaintenanceJob)
 get_job_by_code = make_code_getter(
     "fleet_maintenance_jobs", "fleet maintenance job", FleetMaintenanceJob
 )
-list_jobs = make_lister(
+list_jobs = _make_lister(
     "fleet_maintenance_jobs",
     FleetMaintenanceJob,
     "reported_date, code, id",
@@ -292,7 +293,7 @@ list_jobs = make_lister(
 )
 get_inspection = make_getter("fleet_inspections", "fleet inspection", FleetInspection)
 get_inspection_by_code = make_code_getter("fleet_inspections", "fleet inspection", FleetInspection)
-list_inspections = make_lister(
+list_inspections = _make_lister(
     "fleet_inspections",
     FleetInspection,
     "inspection_date, code, id",
