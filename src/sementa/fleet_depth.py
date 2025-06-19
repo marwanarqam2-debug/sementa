@@ -860,6 +860,35 @@ def method_notes(store: Store) -> dict[str, object]:
             "which rule to check next time.",
             "Method notes interpret thresholds; declarations hold the numbers, and "
             "changing a threshold changes both gate and note together.",
+            "Towing capacity is separate from payload: trailer mass, hitch type, and "
+            "driver category each gate a trailer booking independently.",
+            "Roof and canopy limits are not payload; seedling trays fail by crushing and "
+            "wind long before total mass matters.",
+            "Sample temperature ceilings choose the vehicle: a cooled box in a hot canopy "
+            "is not cooled transport.",
+            "Latest acceptable return time belongs in booking notes where processing, "
+            "ferries, or daylight depend on it.",
+            "A second driver carried as passenger still needs licence checking before "
+            "they may take the wheel.",
+            "Approval conditions such as daylight-only driving belong in trip notes, "
+            "where the driver will actually see them.",
+            "Defects recorded at appearance carry odometer and place; defects reported at "
+            "return have lost both.",
+            "Near-miss reporting without blame is how the next crew learns which "
+            "crossing, bend, or load nearly failed.",
+            "Suspect fuel needs station and receipt recorded at once, before consumption "
+            "segments turn it into an accusation.",
+            "Generator fuel drawn from a vehicle tank must be noted, or the vehicle's "
+            "consumption segment absorbs it.",
+            "Parts shelf lists per model turn service from courier-waiting into workshop work.",
+            "Repeat defects by kind ask a system question: driving pattern, load, "
+            "terrain, or workshop quality.",
+            "Waste oil, tyres, and batteries leave through recorded disposal routes, like "
+            "seed destruction paperwork.",
+            "Seasonal storage preparation -- battery, tyres, fuel -- is recorded so "
+            "recommissioning starts from facts.",
+            "Annual spare-key and document audit treats missing paper as a defect with an "
+            "owner and a date.",
         ],
     }
 
