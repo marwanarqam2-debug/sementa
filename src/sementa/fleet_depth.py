@@ -889,6 +889,46 @@ def method_notes(store: Store) -> dict[str, object]:
             "recommissioning starts from facts.",
             "Annual spare-key and document audit treats missing paper as a defect with an "
             "owner and a date.",
+            "Driver briefing order mirrors roster decisions: standing first, expired "
+            "papers, warning window, rest, then ready.",
+            "Kinds covered in a driver briefing come from the licence branch table, never "
+            "from recent trip history.",
+            "Soonest paper days is the minimum of licence and medical clocks; the other "
+            "clock still matters at renewal.",
+            "Consecutive days into tomorrow in a briefing warns before the seventh day is "
+            "rostered, not after.",
+            "Vehicle briefing and driver briefing share summary rows with reports, so "
+            "words and numbers cannot drift apart.",
+            "Readiness window is next calendar month whole, including its final day, "
+            "matching licence expiry inclusivity.",
+            "A vehicle inspected expiring mid-next-month is held in readiness even though "
+            "it may legally drive today.",
+            "Service-ready in readiness judges overdue at window start; kilometre "
+            "projection through the month remains the approver's job.",
+            "Licensed codes in readiness are active drivers only; suspended drivers are "
+            "neither licensed nor lapsing there.",
+            "Held codes include maintenance vehicles, because next month's ceiling should "
+            "not promise workshop promises.",
+            "Scenario count is stated beside scenarios so training material completeness "
+            "can be checked at a glance.",
+            "Glossary terms for readiness and analysis keep report vocabulary stable "
+            "between coordinators and seasons.",
+            "FAQ answers name the deciding gate so a refused coordinator knows which fact "
+            "to change.",
+            "Checklist steps are ordered by journey, not importance; skipping registering "
+            "steps surfaces at approval.",
+            "Method notes are interpretation, not thresholds: declarations remain the "
+            "single source for numbers.",
+            "Analysis denominators are stated in every row that carries a share, rate, or "
+            "percentage.",
+            "Reports queue action today; analysis reads shape over time; depth judges and "
+            "rehearses. The three do not duplicate.",
+            "Dashboard exit codes make warning queues cron-visible; silence is the only "
+            "all-clear a script should trust.",
+            "Previews write nothing and share blocker logic, so rehearsal cannot promise "
+            "what operation refuses.",
+            "Quality deductions stack per incident to prompt fixing records, not to blame "
+            "drivers or workshops.",
         ],
     }
 
