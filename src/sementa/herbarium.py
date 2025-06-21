@@ -21,7 +21,9 @@ from sementa.store_factories import (
     make_code_getter,
     make_getter,
     make_lister,
-    transactional,
+)
+from sementa.store_factories import (
+    transactional as _transactional,
 )
 from sementa.taxa import get_taxon
 
@@ -92,7 +94,7 @@ list_determinations = make_child_lister(
 )
 
 
-@transactional
+@_transactional
 def register_voucher(
     store: Store,
     *,
@@ -150,7 +152,7 @@ def register_voucher(
     return get_voucher(store, voucher_id)
 
 
-@transactional
+@_transactional
 def mount_voucher(store: Store, voucher_id: int) -> HerbariumVoucher:
     """Mark an unmounted sheet mounted and filed."""
     voucher = get_voucher(store, voucher_id)
@@ -164,7 +166,7 @@ def mount_voucher(store: Store, voucher_id: int) -> HerbariumVoucher:
     return get_voucher(store, voucher_id)
 
 
-@transactional
+@_transactional
 def mark_voucher_condition(
     store: Store, voucher_id: int, *, condition: str, reason: str = ""
 ) -> HerbariumVoucher:
@@ -202,7 +204,7 @@ def mark_voucher_condition(
     return get_voucher(store, voucher_id)
 
 
-@transactional
+@_transactional
 def digitise_voucher(store: Store, voucher_id: int, *, image_reference: str) -> HerbariumVoucher:
     """Attach the scan reference that makes a sheet digitised."""
     voucher = get_voucher(store, voucher_id)
@@ -218,7 +220,7 @@ def digitise_voucher(store: Store, voucher_id: int, *, image_reference: str) -> 
     return get_voucher(store, voucher_id)
 
 
-@transactional
+@_transactional
 def record_determination(
     store: Store,
     voucher_id: int,
@@ -325,7 +327,7 @@ list_loans = make_lister(
 )
 
 
-@transactional
+@_transactional
 def lend_voucher(
     store: Store,
     *,
@@ -379,7 +381,7 @@ def lend_voucher(
     return get_loan(store, loan_id)
 
 
-@transactional
+@_transactional
 def return_voucher(
     store: Store,
     loan_id: int,
