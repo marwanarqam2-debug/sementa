@@ -36,6 +36,7 @@ cost and whether the vehicle may go again.
 """
 
 import datetime
+import typing
 
 from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
@@ -44,6 +45,8 @@ from sementa.store import Store, make_transition
 from sementa.store import transactional as _transactional
 from sementa.store_factories import make_child_lister, make_code_getter, make_getter
 from sementa.store_factories import make_lister as _make_lister
+
+VehicleKind = typing.Literal["motorcycle", "pickup", "van", "truck", "minibus", "bus"]
 
 
 class FleetVehicle(TimestampedRecord):

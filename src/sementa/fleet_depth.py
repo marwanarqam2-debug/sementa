@@ -22,9 +22,9 @@ Quality grading in practice:
   workshop booking, the other wants a decision about a defect.
 - Critical jobs and overdue trips cost per incident, as a
   prompt to fix vehicle and diary alike -- not as blame.
-- Previews share blocker logic with the operations they
-  rehearse, so a preview that says ready and an operation that
-  refuses is a bug in one of them, never an opinion.
+- Previews rehearse with the operations' own blocker logic:
+  a ready preview followed by a refusal is a bug, never a
+  difference of opinion between two implementations.
 """
 
 import datetime
