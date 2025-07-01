@@ -337,6 +337,45 @@ def method_notes(store: Store) -> dict[str, object]:
             "what operation refuses.",
             "Quality deductions stack per incident to prompt fixing records, not to blame "
             "drivers or workshops.",
+            "VehicleKind literal mirrors declarations kinds for type readers; "
+            "declarations remain the runtime vocabulary.",
+            "Fleet notes split from depth keeps briefings readable while interpretation "
+            "grows with analysis.",
+            "Guidance checklists now cover towing, sample temperature, and seasonal "
+            "storage beside the original journey phases.",
+            "Glossary growth follows new reports: readiness, coverage, ageing, and cost "
+            "terms are defined where coordinators meet them.",
+            "FAQ growth follows surprising gates: branches, endpoints, denominators, and "
+            "warning-queue dashboards.",
+            "Analysis functions state denominators because shares without bases mislead "
+            "seasonal planning.",
+            "Driver briefing kinds covered can be empty only if declarations change; a "
+            "category always covers its own kind.",
+            "Seasonal readiness held codes include never-inspected vehicles, because "
+            "unknown roadworthiness is not readiness.",
+            "Lapsing drivers in readiness are active drivers; suspended drivers are a "
+            "separate roster problem.",
+            "Cost per kilometre excludes vehicles without completed distance rather than "
+            "printing a rate over zero.",
+            "Licence coverage rows with no drivers and no vehicles are omitted; empty "
+            "categories are not findings.",
+            "Age profile mean odometer is rounded to whole kilometres; precision beyond "
+            "that is theatre.",
+            "Inspection outcomes year is inspection year, not expiry year, so fail share "
+            "tracks workshop quality over time.",
+            "Job ageing oldest days is the maximum age in band, naming how bad the worst "
+            "ignored job is.",
+            "Seasonal demand sorts by vehicle-days, not trip count, because long "
+            "expeditions consume the fleet.",
+            "Purpose mix sorts by trips, then name, so equal purposes read "
+            "deterministically between meetings.",
+            "Workshop burden costed jobs beside cost prevents unrecorded-cost kinds "
+            "looking efficient.",
+            "Driver load sorts by distance, then code, so concentration arguments start "
+            "from the busiest driver.",
+            "Fuel economy sorts by litres bought, putting the main fuel first regardless of price.",
+            "Licence horizon categories count drivers by held category, not by kinds they "
+            "could drive.",
         ],
     }
 
