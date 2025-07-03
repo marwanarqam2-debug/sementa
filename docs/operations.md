@@ -2103,3 +2103,15 @@ move. `briefing` gives the one-sentence position, `quality` and
 `preview-fuel` rehearse the gated moves with the operations' own
 blocker logic. `checklist`, `glossary`, `faq`, and `methods`
 answer without any vehicle on record.
+
+`fleet licence-horizon`, `trip-trend`, `purpose-mix`,
+`workshop-burden`, `driver-load`, `fuel-economy`,
+`age-profile`, `inspection-outcomes`, `job-ageing`,
+`seasonal-demand`, `cost-per-km`, and `licence-coverage`
+read the fleet's shape over time, each stating its
+denominator. `fleet seasonal-readiness` gives next month's
+crewed-vehicle ceiling as the minimum of roadworthy
+vehicles, licensed drivers, and service-ready vehicles,
+naming held and lapsing codes. `fleet driver-briefing`
+and `fleet scenarios` give one driver's standing in words
+and worked gate judgements for coordinator training.
