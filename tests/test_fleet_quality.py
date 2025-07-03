@@ -254,7 +254,12 @@ def test_fleet_analysis_reads_the_shape(store: Store) -> None:
     readiness = fleet_depth.seasonal_readiness(store)
     assert readiness["window_start"] == "2026-07-01"
     assert readiness["ceilings"]["licensed_drivers"] == 1  # type: ignore[index]
-    assert readiness["ready_vehicles"] == 1
+    # Every seeded vehicle crosses its 180-day service clock on
+    # 2022-06-30, so none survives July without a service first:
+    # the service ceiling, not licences, binds at zero.
+    assert readiness["ceilings"]["service_ready_vehicles"] == 0  # type: ignore[index]
+    assert readiness["limiting_ceiling"] == "service_ready_vehicles"
+    assert readiness["ready_vehicles"] == 0
 
     scenarios = fleet_depth.worked_scenarios(store)
     assert scenarios["count"] == 10

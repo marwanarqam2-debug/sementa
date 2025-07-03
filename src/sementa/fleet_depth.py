@@ -149,7 +149,7 @@ def seasonal_readiness(store: Store, *, today: datetime.date | None = None) -> d
             roadworthy.append(vehicle.code)
         else:
             held.append(vehicle.code)
-        state = fleet.service_state(vehicle, window_start)
+        state = fleet.service_state(vehicle, window_end)
         if vehicle.status == "active" and not state["overdue"]:
             service_ready.append(vehicle.code)
     licensed: list[str] = []
