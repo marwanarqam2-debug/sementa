@@ -3,8 +3,9 @@
 import pytest
 
 from conftest import run, run_json, run_ok
-from sementa import fleet_analysis, fleet_depth
+from sementa import fleet, fleet_analysis, fleet_depth
 from sementa.store import Store
+from test_fleet import make_driver, make_job, make_ready, make_trip, make_vehicle
 from test_fleet_depth import seed_trouble
 
 
@@ -267,3 +268,125 @@ def test_fleet_analysis_reads_the_shape(store: Store) -> None:
     driver_brief = fleet_depth.driver_briefing(store, 1)
     assert driver_brief["kinds_covered"] == ["pickup", "van"]
     assert "ready to book" in str(driver_brief["reading"])
+
+
+def test_briefing_readings_follow_priority(store: Store) -> None:
+    """Each briefing sentence fires only when higher troubles clear."""
+    assert "fleet is current" in str(fleet_depth.briefing(store)["reading"])
+    driver_id = make_driver(store, licence_expiry_date="2026-05-01")
+    assert "already expired" in str(fleet_depth.briefing(store)["reading"])
+    fleet.renew_licence(store, driver_id, licence_expiry_date="2028-01-01")
+    vehicle_id = make_vehicle(store, code="VEH-9")
+    from test_fleet import make_inspection
+
+    make_inspection(store, vehicle_id)
+    make_job(store, vehicle_id, priority="critical", description="brake failure")
+    assert "critical maintenance" in str(fleet_depth.briefing(store)["reading"])
+    job_id = fleet.list_jobs(store)[0].id
+    fleet.cancel_job(store, job_id, reason="workshop found no fault")
+    fleet.record_odometer(store, vehicle_id, odometer_km=56000, notes="long survey")
+    assert "service overdue" in str(fleet_depth.briefing(store)["reading"])
+
+
+def test_vehicle_and_driver_briefing_states(store: Store) -> None:
+    """Retired, held, critical, overdue, suspended, expired readings."""
+    vehicle_id, driver_id = make_ready(store)
+    make_job(store, vehicle_id, priority="critical", description="steering play")
+    reading = str(fleet_depth.vehicle_briefing(store, vehicle_id)["reading"])
+    assert "critical" in reading and "approval will refuse" in reading
+    fleet.cancel_job(store, fleet.list_jobs(store)[0].id, reason="no fault found")
+    fleet.record_odometer(store, vehicle_id, odometer_km=56000, notes="survey")
+    reading = str(fleet_depth.vehicle_briefing(store, vehicle_id)["reading"])
+    assert "service overdue" in reading
+    fleet.vehicle_maintenance(store, vehicle_id, reason="gearbox rebuild")
+    reading = str(fleet_depth.vehicle_briefing(store, vehicle_id)["reading"])
+    assert "held in maintenance" in reading
+    fleet.return_vehicle(store, vehicle_id)
+    fleet.retire_vehicle(store, vehicle_id, reason="frame corrosion")
+    reading = str(fleet_depth.vehicle_briefing(store, vehicle_id)["reading"])
+    assert reading.startswith("retired (frame corrosion)")
+
+    fleet.suspend_driver(store, driver_id, reason="medical review")
+    reading = str(fleet_depth.driver_briefing(store, driver_id)["reading"])
+    assert "suspended (medical review)" in reading
+    fleet.reinstate_driver(store, driver_id)
+    fleet.retire_driver(store, driver_id, reason="left the institute")
+    reading = str(fleet_depth.driver_briefing(store, driver_id)["reading"])
+    assert reading.startswith("retired (left the institute)")
+
+    expired = make_driver(store, code="DRV-2", licence_expiry_date="2026-05-20")
+    reading = str(fleet_depth.driver_briefing(store, expired)["reading"])
+    assert "papers expired 12 day(s) ago" in reading
+    warning = make_driver(store, code="DRV-3", licence_expiry_date="2026-07-01")
+    reading = str(fleet_depth.driver_briefing(store, warning)["reading"])
+    assert "inside the warning" in reading
+
+
+def test_readiness_december_window_and_retired_skipped(store: Store) -> None:
+    """December readiness judges January; retired vehicles are skipped."""
+    import datetime
+
+    vehicle_id, _driver_id = make_ready(store)
+    fleet.retire_vehicle(store, vehicle_id, reason="sold")
+    readiness = fleet_depth.seasonal_readiness(store, today=datetime.date(2026, 12, 15))
+    assert readiness["window_start"] == "2027-01-01"
+    assert readiness["window_end"] == "2027-01-31"
+    assert readiness["held_codes"] == []
+    assert readiness["ready_vehicles"] == 0
+
+
+def test_analysis_edges_retired_cancelled_and_old(store: Store) -> None:
+    """Analysis folds retired, cancelled, costed, and aged records."""
+    vehicle_id, driver_id = make_ready(store)
+    retired = make_driver(store, code="DRV-8", licence_expiry_date="2025-01-01")
+    fleet.retire_driver(store, retired, reason="moved away")
+    medical = make_driver(
+        store,
+        code="DRV-9",
+        licence_expiry_date="2028-01-01",
+        medical_expiry_date="2026-05-01",
+    )
+    fleet.suspend_driver(store, medical, reason="medical review")
+    horizon = fleet_analysis.licence_horizon(store)
+    assert horizon[0]["period"] == "expired" and horizon[0]["drivers"] == 1
+    coverage = {r["licence_category"]: r for r in fleet_analysis.licence_coverage(store)}
+    assert coverage["b"]["suspended_drivers"] == 1
+
+    cancelled = make_trip(store, vehicle_id, driver_id, code="TRIP-X")
+    fleet.cancel_trip(store, cancelled, reason="site flooded")
+    trend = fleet_analysis.trip_trend(store)
+    assert trend[0]["cancelled"] == 1 and trend[0]["open"] == 0
+
+    job_id = make_job(store, vehicle_id, kind="brake", priority="high")
+    fleet.start_job(store, job_id, workshop="city workshop")
+    fleet.complete_job(store, job_id, completed_odometer_km=50100, cost="120.00")
+    burden = fleet_analysis.workshop_burden(store)
+    brake = next(r for r in burden if r["kind"] == "brake")
+    assert brake["completed"] == 1 and brake["cost_cents"] == 12000
+
+    for index, year in enumerate((2024, 2019, 2014, 2005), start=2):
+        old = make_vehicle(
+            store,
+            code=f"VEH-{index}",
+            manufacture_year=year,
+            odometer_km=90000,
+            last_service_odometer_km=85000,
+        )
+        if index == 2:
+            fleet.vehicle_maintenance(store, old, reason="engine rebuild")
+    ages = fleet_analysis.vehicle_age_profile(store)
+    assert [r["age_band"] for r in ages] == ["0-4", "5-9", "10-14", "15+"]
+    assert sum(int(str(r["in_maintenance"])) for r in ages) == 1
+
+    for index, reported in enumerate(("2026-05-20", "2026-04-15", "2026-01-01"), start=2):
+        make_job(
+            store,
+            vehicle_id,
+            code=f"JOB-{index}",
+            priority="high",
+            reported_date=reported,
+            due_date="2026-05-25",
+        )
+    ageing = fleet_analysis.job_ageing(store)
+    assert [r["age_band"] for r in ageing] == ["8-30", "31-90", "91+"]
+    assert all(int(str(r["overdue"])) == 1 for r in ageing)
