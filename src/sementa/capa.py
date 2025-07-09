@@ -147,10 +147,9 @@ _move_finding = make_transition(
 
 def findings_by_status(store: Store, audit_id: int) -> dict[str, int]:
     """One audit's finding counts, every status named even at zero."""
-    counts = dict.fromkeys(declarations.AUDIT_FINDING_STATUSES, 0)
-    for finding in audit_findings(store, audit_id):
-        counts[finding.status] += 1
-    return counts
+    return validation.status_counts(
+        declarations.AUDIT_FINDING_STATUSES, audit_findings(store, audit_id)
+    )
 
 
 def unverified_findings(store: Store, audit_id: int) -> list[AuditFinding]:

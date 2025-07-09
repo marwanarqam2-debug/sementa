@@ -537,6 +537,22 @@ def percent(part: float, whole: float, *, digits: int = 1) -> float | None:
     return round(100.0 * part / whole, digits)
 
 
+def status_counts(
+    statuses: tuple[str, ...], records: typing.Iterable[typing.Any]
+) -> dict[str, int]:
+    """Counts per status with every status named even at zero.
+
+    Census and summary rows keep a stable shape between
+    meetings: a status nobody currently holds reads 0, it does
+    not vanish and change the grid.  Domain modules restated
+    this loop per registry; it lives here once.
+    """
+    counts = dict.fromkeys(statuses, 0)
+    for record in records:
+        counts[record.status] += 1
+    return counts
+
+
 def bump(entry: dict[str, object], key: str, amount: int = 1) -> None:
     """Increment a counter cell in a report row being built.
 

@@ -155,3 +155,74 @@ def test_lister_pagination_is_keyword_only(store: Store) -> None:
     # one filter spec means a second positional is an error.
     with pytest.raises(TypeError, match="too many filter values"):
         list_donors(store, "signed", 1)
+
+
+def test_latest_records_one_row_per_group(store: Store) -> None:
+    from sementa import irrigation
+
+    zone_a = irrigation.create_zone(
+        store,
+        code="ZONE-A",
+        name="A plot",
+        site_kind="regeneration",
+        area_m2=50.0,
+        target_moisture_min_percent=20.0,
+        target_moisture_max_percent=35.0,
+        location="Plot A",
+    )
+    zone_b = irrigation.create_zone(
+        store,
+        code="ZONE-B",
+        name="B plot",
+        site_kind="glasshouse",
+        area_m2=30.0,
+        target_moisture_min_percent=25.0,
+        target_moisture_max_percent=40.0,
+        location="Bench B",
+    )
+    irrigation.record_moisture(
+        store,
+        zone_id=zone_a.id,
+        code="MST-A1",
+        moisture_percent=22.0,
+        reader="sam",
+        reading_date="2026-05-28",
+    )
+    irrigation.record_moisture(
+        store,
+        zone_id=zone_a.id,
+        code="MST-A2",
+        moisture_percent=18.0,
+        reader="sam",
+        reading_date="2026-05-31",
+    )
+    irrigation.record_moisture(
+        store,
+        zone_id=zone_b.id,
+        code="MST-B1",
+        moisture_percent=33.0,
+        reader="jo",
+        reading_date="2026-05-30",
+    )
+    latest = store.latest_records(
+        "irrigation_moisture_readings",
+        irrigation.MoistureReading,
+        "zone_id",
+        "reading_date DESC, id DESC",
+    )
+    by_zone = {row.zone_id: row.code for row in latest}
+    assert by_zone == {zone_a.id: "MST-A2", zone_b.id: "MST-B1"}
+    with pytest.raises(StoreError):
+        store.latest_records(
+            "irrigation_moisture_readings",
+            irrigation.MoistureReading,
+            "zone_id; DROP TABLE irrigation_zones",
+            "id DESC",
+        )
+    with pytest.raises(StoreError):
+        store.latest_records(
+            "irrigation_moisture_readings",
+            irrigation.MoistureReading,
+            "zone_id",
+            "id DESC; DROP TABLE irrigation_zones",
+        )

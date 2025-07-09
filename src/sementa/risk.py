@@ -13,7 +13,8 @@ import datetime
 from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
-from sementa.store import Store, make_code_getter, make_getter, make_lister, transactional
+from sementa.store import Store, make_code_getter, make_getter, make_lister
+from sementa.store import transactional as _transactional
 
 _SCOPE_TABLES = {
     "chamber": ("chambers", "chamber"),
@@ -70,7 +71,7 @@ def band_for(score: int) -> str:
     return "low"
 
 
-@transactional
+@_transactional
 def register_risk(
     store: Store,
     *,
@@ -121,7 +122,7 @@ list_risks = make_lister(
 )
 
 
-@transactional
+@_transactional
 def set_risk_status(store: Store, risk_id: int, status: str, *, reason: str = "") -> Risk:
     risk = get_risk(store, risk_id)
     target = validation.require_choice("status", status, declarations.RISK_STATUSES)
@@ -138,7 +139,7 @@ def set_risk_status(store: Store, risk_id: int, status: str, *, reason: str = ""
     return get_risk(store, risk_id)
 
 
-@transactional
+@_transactional
 def rescore_risk(store: Store, risk_id: int, *, likelihood: int, impact: int, reason: str) -> Risk:
     """Re-score after review; the old score stays in the audit trail."""
     risk = get_risk(store, risk_id)
@@ -161,7 +162,7 @@ def rescore_risk(store: Store, risk_id: int, *, likelihood: int, impact: int, re
     return get_risk(store, risk_id)
 
 
-@transactional
+@_transactional
 def add_action(
     store: Store,
     risk_id: int,
@@ -198,7 +199,7 @@ list_actions = make_lister(
 )
 
 
-@transactional
+@_transactional
 def complete_action(store: Store, action_id: int, *, done_date: str | None = None) -> RiskAction:
     action = get_action(store, action_id)
     if action.status != "open":

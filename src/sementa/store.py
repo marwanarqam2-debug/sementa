@@ -399,6 +399,37 @@ class Store(AccessMixin):
         )
         return records_from_rows(record_type, rows)
 
+    def latest_records(
+        self,
+        table: str,
+        record_type: type[RecordT],
+        group_column: str,
+        order_by: str,
+    ) -> list[RecordT]:
+        """Latest row per group in one window query, not one per parent.
+
+        Reports that judge each parent by its newest child used to
+        list children parent by parent (an N+1 shape the $360
+        grade flagged in irrigation). ``order_by`` names the
+        newest-first ordering inside each group, e.g.
+        ``"reading_date DESC, id DESC"``; identifiers are
+        validated exactly as in :meth:`list_records` before any
+        interpolation, and no value ever enters the SQL text.
+        """
+        self._require_table(table)
+        if not group_column.isidentifier():
+            raise StoreError(f"invalid column name: {group_column}")
+        if not re.fullmatch(r"[a-z_]+( DESC)?(, [a-z_]+( DESC)?)*", order_by):
+            raise StoreError(f"ordering is not allowed: {order_by}")
+        rows = self.fetch_all(
+            "SELECT * FROM ("
+            f"SELECT *, ROW_NUMBER() OVER ("
+            f"PARTITION BY {group_column} ORDER BY {order_by}"
+            f") AS rn FROM {table}"
+            ") WHERE rn = 1"
+        )
+        return records_from_rows(record_type, rows)
+
 
 # Re-exported for the domain modules that import factories from
 # the store; the implementations live in store_factories.py.
@@ -410,6 +441,7 @@ make_getter = _factories.make_getter
 make_lister = _factories.make_lister
 make_transition = _factories.make_transition
 transactional = _factories.transactional
+
 
 __all__ = [
     "KNOWN_TABLES",

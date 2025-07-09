@@ -129,6 +129,36 @@ __all__ = [
     "FEEDBACK_CONDITIONS",
     "FEEDBACK_OUTCOMES",
     "FEEDBACK_STAGES",
+    "FLEET_DRIVER_STATUSES",
+    "FLEET_DRIVER_TRANSITIONS",
+    "FLEET_FUEL_ANOMALY_PERCENT",
+    "FLEET_FUEL_TYPES",
+    "FLEET_INSPECTION_KINDS",
+    "FLEET_INSPECTION_RESULTS",
+    "FLEET_INSPECTION_WARNING_DAYS",
+    "FLEET_JOB_KINDS",
+    "FLEET_JOB_PRIORITIES",
+    "FLEET_JOB_PRIORITY_RANK",
+    "FLEET_JOB_STATUSES",
+    "FLEET_JOB_TRANSITIONS",
+    "FLEET_LICENCE_CATEGORIES",
+    "FLEET_LICENCE_SATISFIES",
+    "FLEET_LICENCE_WARNING_DAYS",
+    "FLEET_LIVE_DRIVER_STATUSES",
+    "FLEET_LIVE_VEHICLE_STATUSES",
+    "FLEET_MAX_CONSECUTIVE_DRIVING_DAYS",
+    "FLEET_MAX_DRIVING_HOURS_PER_DAY",
+    "FLEET_OPEN_JOB_STATUSES",
+    "FLEET_OPEN_TRIP_STATUSES",
+    "FLEET_REQUIRED_LICENCE",
+    "FLEET_SERVICE_WARNING_DAYS",
+    "FLEET_SERVICE_WARNING_KM",
+    "FLEET_TRIP_PURPOSES",
+    "FLEET_TRIP_STATUSES",
+    "FLEET_TRIP_TRANSITIONS",
+    "FLEET_VEHICLE_KINDS",
+    "FLEET_VEHICLE_STATUSES",
+    "FLEET_VEHICLE_TRANSITIONS",
     "FULFILMENT_BACKORDER_STATUSES",
     "FULFILMENT_BACKORDER_TRANSITIONS",
     "FULFILMENT_EXPIRY_WARNING_DAYS",
@@ -1951,3 +1981,137 @@ IRRIGATION_LEAK_STALE_DAYS = 7
 # Schedules ending inside this window are named while the next
 # regime can still be planned without a dry gap between them.
 IRRIGATION_SCHEDULE_ENDING_SOON_DAYS = 7
+
+# Vehicle fleet for collecting missions and field work: missions
+# record where the collectors went and permits record that they
+# may, but neither records the vehicle that carried them, who was
+# licensed to drive it, or whether it was roadworthy that week.
+# This domain records the vehicle (kind, seats, payload, odometer,
+# service clocks), the driver (licence category and expiry), the
+# trip (booked, approved, driven, completed against the odometer),
+# the fuel that trip burned, the maintenance jobs that keep the
+# vehicle honest, and the roadworthiness inspections that say it
+# may go at all.
+FLEET_VEHICLE_KINDS = tuple("motorcycle pickup van truck minibus bus".split())
+# The licence category each kind demands. Stated as data, never
+# inferred from seats or payload at call time: a minibus with two
+# seats removed is still a minibus to the licensing authority.
+FLEET_REQUIRED_LICENCE: dict[str, str] = {
+    "motorcycle": "a",
+    "pickup": "b",
+    "van": "b",
+    "truck": "c",
+    "minibus": "d1",
+    "bus": "d",
+}
+# Licence categories a driver may hold, smallest vehicle first
+# within each branch. "a" (motorcycle) is its own branch: no car
+# or truck category covers it, and it covers nothing else.
+FLEET_LICENCE_CATEGORIES = tuple("a b c1 c d1 d".split())
+# For each required category, the held categories that satisfy
+# it. Higher categories in a branch cover lower ones (a full
+# truck licence drives a pickup; a bus licence drives a
+# minibus), but branches do not cross: "c" does not drive a
+# minibus and "d" does not drive a truck.
+FLEET_LICENCE_SATISFIES: dict[str, tuple[str, ...]] = {
+    "a": ("a",),
+    "b": ("b", "c1", "c", "d1", "d"),
+    "c1": ("c1", "c"),
+    "c": ("c",),
+    "d1": ("d1", "d"),
+    "d": ("d",),
+}
+# What the tank burns. No electric kind: a fuel log in litres
+# cannot describe a charge, and pretending otherwise would poison
+# the consumption figures. Charging belongs to a later domain.
+FLEET_FUEL_TYPES = tuple("diesel petrol hybrid lpg".split())
+# A vehicle is active, held in maintenance (workshop, awaiting
+# parts, failed inspection), or retired. Maintenance and retired
+# both carry a status_reason; returning to active clears it.
+# Retired is terminal: a replacement vehicle is a new record, so
+# trip and fuel history stays with the machine that earned it.
+FLEET_VEHICLE_STATUSES = tuple("active maintenance retired".split())
+FLEET_VEHICLE_TRANSITIONS = transitions(
+    "active>maintenance,retired maintenance>active,retired retired>"
+)
+# Vehicles that may still be inspected, fuelled, or worked on.
+FLEET_LIVE_VEHICLE_STATUSES = tuple("active maintenance".split())
+# A driver is active, suspended (licence held, medical lapsed,
+# under review), or retired from driving. Suspended and retired
+# both carry a status_reason; reinstatement clears it. A driver
+# whose licence merely expires stays active and is flagged by
+# the expiry queue -- expiry is a date, suspension is a decision.
+FLEET_DRIVER_STATUSES = tuple("active suspended retired".split())
+FLEET_DRIVER_TRANSITIONS = transitions("active>suspended,retired suspended>active,retired retired>")
+# Drivers still on the roster for expiry reporting.
+FLEET_LIVE_DRIVER_STATUSES = tuple("active suspended".split())
+# Why the vehicle is going. Collecting and field work are the
+# seed bank's own journeys; delivery and maintenance runs explain
+# the kilometres that collected nothing.
+FLEET_TRIP_PURPOSES = tuple("collecting field_work delivery maintenance_run training other".split())
+# One trip is one booking of one vehicle and one driver over an
+# inclusive date window: booked, approved once every gate holds,
+# in progress from the start odometer reading, completed against
+# the end reading, or cancelled with the reason. Booked and
+# approved trips both hold vehicle and driver against overlapping
+# windows, endpoints included -- a vehicle returning Monday is
+# not free Monday morning.
+FLEET_TRIP_STATUSES = tuple("booked approved in_progress completed cancelled".split())
+FLEET_TRIP_TRANSITIONS = transitions(
+    "booked>approved,cancelled approved>in_progress,cancelled "
+    "in_progress>completed completed> cancelled>"
+)
+# Trips that still hold vehicle and driver against overlap.
+FLEET_OPEN_TRIP_STATUSES = tuple("booked approved in_progress".split())
+# What kind of work a maintenance job is. Only "service" resets
+# the vehicle's service clocks on completion; a brake repair,
+# however thorough, is not a service.
+FLEET_JOB_KINDS = tuple("service repair tyre brake engine electrical body other".split())
+# Job urgency, worst word last in the tuple and first in the
+# queue via the rank. An open critical job blocks trip approval:
+# critical means the vehicle should not carry collectors, and
+# the register says so before the road does.
+FLEET_JOB_PRIORITIES = tuple("low normal high critical".split())
+FLEET_JOB_PRIORITY_RANK: dict[str, int] = {
+    "critical": 0,
+    "high": 1,
+    "normal": 2,
+    "low": 3,
+}
+# A job is open, in progress at the workshop, completed with
+# date and odometer, or cancelled with the reason (duplicate
+# report, fault not found, vehicle retired first).
+FLEET_JOB_STATUSES = tuple("open in_progress completed cancelled".split())
+FLEET_JOB_TRANSITIONS = transitions(
+    "open>in_progress,completed,cancelled " "in_progress>completed,cancelled completed> cancelled>"
+)
+FLEET_OPEN_JOB_STATUSES = tuple("open in_progress".split())
+# Inspections that judge whether the vehicle may go: the annual
+# roadworthiness test, a pre-mission safety check, and emissions.
+# Only roadworthiness gates trips; the others are evidence.
+FLEET_INSPECTION_KINDS = tuple("roadworthiness safety emissions".split())
+# Pass or fail, nothing between: an advisory pass is a pass with
+# defects recorded, a fail is a vehicle that stays in the yard.
+# The latest roadworthiness result governs -- a fail supersedes
+# an earlier pass however much validity that pass had left.
+FLEET_INSPECTION_RESULTS = tuple("pass fail".split())
+# A licence (or medical) expiring inside this window joins the
+# expiry queue while renewal is still a diary entry, not a
+# cancelled mission.
+FLEET_LICENCE_WARNING_DAYS = 60
+# Roadworthiness expiring inside this window is named while the
+# test can still be booked around the collecting calendar.
+FLEET_INSPECTION_WARNING_DAYS = 30
+# Service falling due inside this many kilometres, or this many
+# days, joins the maintenance-due queue before it is overdue.
+FLEET_SERVICE_WARNING_KM = 1000
+FLEET_SERVICE_WARNING_DAYS = 30
+# Driving-hours discipline: no planned day over this many hours
+# at the wheel, and no seventh consecutive driving day -- the
+# weekly rest is planned, not taken when somebody collapses.
+FLEET_MAX_DRIVING_HOURS_PER_DAY = 9.0
+FLEET_MAX_CONSECUTIVE_DRIVING_DAYS = 6
+# Fuel consumption between full tanks more than this share above
+# the vehicle's expected figure is anomalous: leak, siphoning,
+# heavy load, or a log entry that belongs to another vehicle.
+FLEET_FUEL_ANOMALY_PERCENT = 25.0

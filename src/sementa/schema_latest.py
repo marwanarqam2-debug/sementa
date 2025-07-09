@@ -1903,4 +1903,222 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_leak_incidents_tank" " ON leak_incidents(tank_id, status)",
         ),
     ),
+    (
+        54,
+        "fleet vehicles drivers trips fuel maintenance and inspections",
+        (
+            """
+        CREATE TABLE fleet_vehicles (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL,
+            kind TEXT NOT NULL
+                CHECK (kind IN ('motorcycle','pickup','van',
+                    'truck','minibus','bus')),
+            registration_plate TEXT NOT NULL,
+            fuel_type TEXT NOT NULL DEFAULT 'diesel'
+                CHECK (fuel_type IN ('diesel','petrol',
+                    'hybrid','lpg')),
+            manufacture_year INTEGER NOT NULL
+                CHECK (manufacture_year BETWEEN 1980 AND 2100),
+            passenger_seats INTEGER NOT NULL
+                CHECK (passenger_seats BETWEEN 0 AND 100),
+            payload_kg REAL NOT NULL CHECK (payload_kg >= 0),
+            odometer_km INTEGER NOT NULL DEFAULT 0
+                CHECK (odometer_km >= 0),
+            expected_litres_per_100km REAL NOT NULL
+                CHECK (expected_litres_per_100km > 0),
+            service_interval_km INTEGER NOT NULL DEFAULT 10000
+                CHECK (service_interval_km BETWEEN 1000 AND 100000),
+            service_interval_days INTEGER NOT NULL DEFAULT 180
+                CHECK (service_interval_days BETWEEN 30 AND 1095),
+            last_service_odometer_km INTEGER NOT NULL DEFAULT 0
+                CHECK (last_service_odometer_km >= 0),
+            last_service_date TEXT,
+            next_service_due_date TEXT,
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active','maintenance','retired')),
+            status_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (last_service_odometer_km <= odometer_km),
+            CHECK (next_service_due_date IS NULL
+                OR last_service_date IS NULL
+                OR next_service_due_date >= last_service_date),
+            CHECK ((status IN ('maintenance','retired'))
+                = (status_reason != ''))
+        )
+        """,
+            """
+        CREATE TABLE fleet_drivers (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL,
+            licence_number TEXT NOT NULL,
+            licence_category TEXT NOT NULL
+                CHECK (licence_category IN ('a','b','c1','c',
+                    'd1','d')),
+            licence_expiry_date TEXT NOT NULL,
+            medical_expiry_date TEXT,
+            phone TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active','suspended','retired')),
+            status_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((status IN ('suspended','retired'))
+                = (status_reason != ''))
+        )
+        """,
+            """
+        CREATE TABLE fleet_trips (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            vehicle_id INTEGER NOT NULL
+                REFERENCES fleet_vehicles(id),
+            driver_id INTEGER NOT NULL
+                REFERENCES fleet_drivers(id),
+            mission_id INTEGER REFERENCES missions(id),
+            purpose_kind TEXT NOT NULL DEFAULT 'collecting'
+                CHECK (purpose_kind IN ('collecting','field_work',
+                    'delivery','maintenance_run','training','other')),
+            purpose TEXT NOT NULL,
+            destination TEXT NOT NULL DEFAULT '',
+            start_date TEXT NOT NULL,
+            end_date TEXT NOT NULL,
+            passengers INTEGER NOT NULL DEFAULT 0
+                CHECK (passengers BETWEEN 0 AND 100),
+            load_kg REAL NOT NULL DEFAULT 0
+                CHECK (load_kg >= 0),
+            driving_hours_per_day REAL NOT NULL DEFAULT 0
+                CHECK (driving_hours_per_day >= 0
+                    AND driving_hours_per_day <= 24),
+            status TEXT NOT NULL DEFAULT 'booked'
+                CHECK (status IN ('booked','approved',
+                    'in_progress','completed','cancelled')),
+            approved_by TEXT NOT NULL DEFAULT '',
+            start_odometer_km INTEGER
+                CHECK (start_odometer_km IS NULL
+                    OR start_odometer_km >= 0),
+            end_odometer_km INTEGER
+                CHECK (end_odometer_km IS NULL
+                    OR end_odometer_km >= 0),
+            actual_driving_hours REAL
+                CHECK (actual_driving_hours IS NULL
+                    OR actual_driving_hours >= 0),
+            started_date TEXT,
+            completed_date TEXT,
+            closed_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (end_date >= start_date),
+            CHECK ((status IN ('in_progress','completed'))
+                = (start_odometer_km IS NOT NULL)),
+            CHECK ((status IN ('in_progress','completed'))
+                = (started_date IS NOT NULL)),
+            CHECK ((status = 'completed')
+                = (end_odometer_km IS NOT NULL)),
+            CHECK ((status = 'completed')
+                = (completed_date IS NOT NULL)),
+            CHECK ((status = 'completed')
+                = (actual_driving_hours IS NOT NULL)),
+            CHECK (end_odometer_km IS NULL
+                OR start_odometer_km IS NULL
+                OR end_odometer_km >= start_odometer_km),
+            CHECK (completed_date IS NULL OR started_date IS NULL
+                OR completed_date >= started_date),
+            CHECK ((status = 'cancelled') = (closed_reason != ''))
+        )
+        """,
+            """
+        CREATE TABLE fleet_fuel_logs (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            vehicle_id INTEGER NOT NULL
+                REFERENCES fleet_vehicles(id),
+            trip_id INTEGER REFERENCES fleet_trips(id),
+            driver_id INTEGER REFERENCES fleet_drivers(id),
+            fuel_date TEXT NOT NULL,
+            odometer_km INTEGER NOT NULL CHECK (odometer_km >= 0),
+            litres REAL NOT NULL CHECK (litres > 0),
+            total_cost_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (total_cost_cents >= 0),
+            full_tank INTEGER NOT NULL DEFAULT 1
+                CHECK (full_tank IN (0, 1)),
+            station TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
+        )
+        """,
+            """
+        CREATE TABLE fleet_maintenance_jobs (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            vehicle_id INTEGER NOT NULL
+                REFERENCES fleet_vehicles(id),
+            kind TEXT NOT NULL DEFAULT 'repair'
+                CHECK (kind IN ('service','repair','tyre','brake',
+                    'engine','electrical','body','other')),
+            priority TEXT NOT NULL DEFAULT 'normal'
+                CHECK (priority IN ('low','normal','high',
+                    'critical')),
+            description TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open','in_progress',
+                    'completed','cancelled')),
+            reported_date TEXT NOT NULL,
+            due_date TEXT,
+            odometer_km INTEGER NOT NULL DEFAULT 0
+                CHECK (odometer_km >= 0),
+            workshop TEXT NOT NULL DEFAULT '',
+            completed_date TEXT,
+            completed_odometer_km INTEGER
+                CHECK (completed_odometer_km IS NULL
+                    OR completed_odometer_km >= 0),
+            cost_cents INTEGER
+                CHECK (cost_cents IS NULL OR cost_cents >= 0),
+            closed_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (due_date IS NULL OR due_date >= reported_date),
+            CHECK ((status = 'completed')
+                = (completed_date IS NOT NULL)),
+            CHECK ((status = 'completed')
+                = (completed_odometer_km IS NOT NULL)),
+            CHECK (completed_date IS NULL
+                OR completed_date >= reported_date),
+            CHECK ((status = 'cancelled') = (closed_reason != ''))
+        )
+        """,
+            """
+        CREATE TABLE fleet_inspections (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            vehicle_id INTEGER NOT NULL
+                REFERENCES fleet_vehicles(id),
+            kind TEXT NOT NULL DEFAULT 'roadworthiness'
+                CHECK (kind IN ('roadworthiness','safety',
+                    'emissions')),
+            inspection_date TEXT NOT NULL,
+            expiry_date TEXT NOT NULL,
+            result TEXT NOT NULL
+                CHECK (result IN ('pass','fail')),
+            inspector TEXT NOT NULL,
+            odometer_km INTEGER NOT NULL DEFAULT 0
+                CHECK (odometer_km >= 0),
+            defects TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (expiry_date > inspection_date),
+            CHECK (result != 'fail' OR defects != '')
+        )
+        """,
+            "CREATE INDEX idx_fleet_vehicles_status" " ON fleet_vehicles(status, kind)",
+            "CREATE INDEX idx_fleet_drivers_status"
+            " ON fleet_drivers(status, licence_expiry_date)",
+            "CREATE INDEX idx_fleet_trips_vehicle"
+            " ON fleet_trips(vehicle_id, status, start_date, end_date)",
+            "CREATE INDEX idx_fleet_trips_driver"
+            " ON fleet_trips(driver_id, status, start_date, end_date)",
+            "CREATE INDEX idx_fleet_trips_window" " ON fleet_trips(status, start_date, end_date)",
+            "CREATE INDEX idx_fleet_trips_mission" " ON fleet_trips(mission_id, status)",
+            "CREATE INDEX idx_fleet_fuel_logs_vehicle"
+            " ON fleet_fuel_logs(vehicle_id, fuel_date, odometer_km)",
+            "CREATE INDEX idx_fleet_fuel_logs_trip" " ON fleet_fuel_logs(trip_id)",
+            "CREATE INDEX idx_fleet_jobs_vehicle"
+            " ON fleet_maintenance_jobs(vehicle_id, status, priority)",
+            "CREATE INDEX idx_fleet_jobs_queue"
+            " ON fleet_maintenance_jobs(status, priority, due_date)",
+            "CREATE INDEX idx_fleet_inspections_vehicle"
+            " ON fleet_inspections(vehicle_id, kind, inspection_date)",
+        ),
+    ),
 )
