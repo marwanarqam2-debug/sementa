@@ -2121,4 +2121,214 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             " ON fleet_inspections(vehicle_id, kind, inspection_date)",
         ),
     ),
+    (
+        55,
+        "substrate recipes ingredient lots batches treatments quality allocations",
+        (
+            """
+        CREATE TABLE substrate_recipes (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL,
+            crop_group TEXT NOT NULL DEFAULT 'general'
+                CHECK (crop_group IN ('general','seedlings',
+                    'acid_loving','salt_tolerant','orchids')),
+            shelf_life_days INTEGER NOT NULL DEFAULT 90
+                CHECK (shelf_life_days BETWEEN 1 AND 1095),
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft','active','retired')),
+            status_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((status = 'retired') = (status_reason != ''))
+        )
+        """,
+            """
+        CREATE TABLE substrate_recipe_components (
+            id INTEGER PRIMARY KEY,
+            recipe_id INTEGER NOT NULL
+                REFERENCES substrate_recipes(id),
+            ingredient_kind TEXT NOT NULL
+                CHECK (ingredient_kind IN ('peat','coir','bark',
+                    'perlite','vermiculite','sand','loam','compost',
+                    'grit')),
+            proportion_percent REAL NOT NULL
+                CHECK (proportion_percent > 0
+                    AND proportion_percent <= 100),
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            UNIQUE (recipe_id, ingredient_kind)
+        )
+        """,
+            """
+        CREATE TABLE substrate_ingredient_lots (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            ingredient_kind TEXT NOT NULL
+                CHECK (ingredient_kind IN ('peat','coir','bark',
+                    'perlite','vermiculite','sand','loam','compost',
+                    'grit')),
+            supplier TEXT NOT NULL DEFAULT '',
+            initial_volume_litres REAL NOT NULL
+                CHECK (initial_volume_litres > 0),
+            remaining_volume_litres REAL NOT NULL
+                CHECK (remaining_volume_litres >= 0),
+            received_date TEXT NOT NULL,
+            expiry_date TEXT NOT NULL,
+            storage_kind TEXT NOT NULL DEFAULT 'dry_store'
+                CHECK (storage_kind IN ('dry_store','glasshouse',
+                    'cold_store','outdoor','covered_bay')),
+            storage_location TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'available'
+                CHECK (status IN ('available','quarantined',
+                    'depleted','expired','retired')),
+            status_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (expiry_date >= received_date),
+            CHECK (remaining_volume_litres <= initial_volume_litres),
+            CHECK ((status IN ('quarantined','expired','retired'))
+                = (status_reason != '')),
+            CHECK (status != 'depleted'
+                OR remaining_volume_litres = 0)
+        )
+        """,
+            """
+        CREATE TABLE substrate_batches (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            recipe_id INTEGER NOT NULL
+                REFERENCES substrate_recipes(id),
+            volume_litres REAL NOT NULL CHECK (volume_litres > 0),
+            mixed_date TEXT NOT NULL,
+            expiry_date TEXT NOT NULL,
+            storage_kind TEXT NOT NULL DEFAULT 'dry_store'
+                CHECK (storage_kind IN ('dry_store','glasshouse',
+                    'cold_store','outdoor','covered_bay')),
+            storage_location TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'mixed'
+                CHECK (status IN ('mixed','treated','ready',
+                    'quarantined','expired','disposed')),
+            status_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (expiry_date >= mixed_date),
+            CHECK ((status IN ('quarantined','expired','disposed'))
+                = (status_reason != ''))
+        )
+        """,
+            """
+        CREATE TABLE substrate_batch_ingredients (
+            id INTEGER PRIMARY KEY,
+            batch_id INTEGER NOT NULL
+                REFERENCES substrate_batches(id),
+            ingredient_lot_id INTEGER NOT NULL
+                REFERENCES substrate_ingredient_lots(id),
+            ingredient_kind TEXT NOT NULL
+                CHECK (ingredient_kind IN ('peat','coir','bark',
+                    'perlite','vermiculite','sand','loam','compost',
+                    'grit')),
+            volume_litres REAL NOT NULL CHECK (volume_litres > 0),
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            UNIQUE (batch_id, ingredient_lot_id)
+        )
+        """,
+            """
+        CREATE TABLE substrate_treatment_runs (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            batch_id INTEGER NOT NULL
+                REFERENCES substrate_batches(id),
+            method TEXT NOT NULL DEFAULT 'pasteurisation'
+                CHECK (method IN ('steam_sterilisation',
+                    'pasteurisation','solarisation','hot_water')),
+            planned_date TEXT NOT NULL,
+            completed_date TEXT,
+            temperature_c REAL
+                CHECK (temperature_c IS NULL
+                    OR (temperature_c >= 0 AND temperature_c <= 200)),
+            duration_minutes INTEGER
+                CHECK (duration_minutes IS NULL
+                    OR duration_minutes BETWEEN 1 AND 10080),
+            operator TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned','completed',
+                    'failed','cancelled')),
+            closed_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((status IN ('completed','failed'))
+                = (completed_date IS NOT NULL)),
+            CHECK (status != 'completed'
+                OR (temperature_c IS NOT NULL
+                    AND duration_minutes IS NOT NULL)),
+            CHECK ((status IN ('failed','cancelled'))
+                = (closed_reason != ''))
+        )
+        """,
+            """
+        CREATE TABLE substrate_quality_tests (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            batch_id INTEGER NOT NULL
+                REFERENCES substrate_batches(id),
+            crop_group TEXT NOT NULL
+                CHECK (crop_group IN ('general','seedlings',
+                    'acid_loving','salt_tolerant','orchids')),
+            test_date TEXT NOT NULL,
+            ph REAL NOT NULL CHECK (ph >= 0 AND ph <= 14),
+            ec_ms_cm REAL NOT NULL
+                CHECK (ec_ms_cm >= 0 AND ec_ms_cm <= 20),
+            ph_min REAL NOT NULL CHECK (ph_min >= 0 AND ph_min <= 14),
+            ph_max REAL NOT NULL CHECK (ph_max >= 0 AND ph_max <= 14),
+            ec_min REAL NOT NULL
+                CHECK (ec_min >= 0 AND ec_min <= 20),
+            ec_max REAL NOT NULL
+                CHECK (ec_max >= 0 AND ec_max <= 20),
+            tester TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (ph_min < ph_max),
+            CHECK (ec_min < ec_max)
+        )
+        """,
+            """
+        CREATE TABLE substrate_allocations (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            batch_id INTEGER NOT NULL
+                REFERENCES substrate_batches(id),
+            destination_kind TEXT NOT NULL DEFAULT 'bench'
+                CHECK (destination_kind IN ('bench','trial',
+                    'regeneration','glasshouse','nursery')),
+            destination_code TEXT NOT NULL,
+            volume_litres REAL NOT NULL CHECK (volume_litres > 0),
+            allocated_date TEXT NOT NULL,
+            closed_date TEXT,
+            status TEXT NOT NULL DEFAULT 'allocated'
+                CHECK (status IN ('allocated','used',
+                    'returned','cancelled')),
+            closed_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((status != 'allocated')
+                = (closed_date IS NOT NULL)),
+            CHECK (closed_date IS NULL
+                OR closed_date >= allocated_date),
+            CHECK ((status IN ('returned','cancelled'))
+                = (closed_reason != ''))
+        )
+        """,
+            "CREATE INDEX idx_substrate_recipes_status" " ON substrate_recipes(status, crop_group)",
+            "CREATE INDEX idx_substrate_components_recipe"
+            " ON substrate_recipe_components(recipe_id, ingredient_kind)",
+            "CREATE INDEX idx_substrate_lots_stock"
+            " ON substrate_ingredient_lots(ingredient_kind, status,"
+            " expiry_date)",
+            "CREATE INDEX idx_substrate_batches_status"
+            " ON substrate_batches(status, expiry_date)",
+            "CREATE INDEX idx_substrate_batches_recipe"
+            " ON substrate_batches(recipe_id, status, mixed_date)",
+            "CREATE INDEX idx_substrate_batch_ingredients_batch"
+            " ON substrate_batch_ingredients(batch_id, ingredient_kind)",
+            "CREATE INDEX idx_substrate_batch_ingredients_lot"
+            " ON substrate_batch_ingredients(ingredient_lot_id)",
+            "CREATE INDEX idx_substrate_treatments_batch"
+            " ON substrate_treatment_runs(batch_id, status, planned_date)",
+            "CREATE INDEX idx_substrate_quality_batch"
+            " ON substrate_quality_tests(batch_id, test_date, id)",
+            "CREATE INDEX idx_substrate_allocations_batch"
+            " ON substrate_allocations(batch_id, status, allocated_date)",
+            "CREATE INDEX idx_substrate_allocations_destination"
+            " ON substrate_allocations(destination_kind, destination_code,"
+            " status)",
+        ),
+    ),
 )
