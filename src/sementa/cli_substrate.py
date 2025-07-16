@@ -15,7 +15,7 @@ the gated operations they rehearse.
 """
 
 from sementa import cli_support as cli
-from sementa import substrate, substrate_depth, substrate_reports
+from sementa import substrate, substrate_analysis, substrate_depth, substrate_reports
 
 _SUBSTRATE_COMMANDS = (
     (
@@ -170,6 +170,18 @@ _SUBSTRATE_COMMANDS = (
         "batch_id:int --volume-litres:float --allocated-date",
     ),
     ("methods", "substrate definitions, bands, and thresholds"),
+    ("lot-expiry-horizon", "ingredient lot expiries by month, expired first"),
+    ("ingredient-stock-cover", "usable stock per ingredient, in average batches covered"),
+    ("batch-trend", "batches by mixed year, ready and quarantined shares"),
+    ("recipe-mix", "each recipe's share of mixed batch volume"),
+    ("treatment-outcomes", "treatment runs by method and year, fail share"),
+    ("quality-flags", "quality tests by crop group, pH/EC flag counts"),
+    ("allocation-demand", "allocations by destination kind, holding volume"),
+    ("batch-ageing", "live batches by age band since mixing"),
+    ("supplier-profile", "ingredient lots by supplier, drawn and usable"),
+    ("crop-group-demand", "recipes, batch volume, and demand by crop group"),
+    ("waste-profile", "quarantined, expired, and returned litres by stock"),
+    ("storage-profile", "lots and batches by storage kind, held volume"),
 )
 
 _SUBSTRATE_HANDLERS: dict[str, cli.Handler] = {
@@ -224,6 +236,18 @@ _SUBSTRATE_HANDLERS: dict[str, cli.Handler] = {
     "preview-treatment": cli.answer(substrate_depth.treatment_preview, by="batch_id"),
     "preview-allocation": cli.answer(substrate_depth.allocation_preview, by="batch_id"),
     "methods": cli.answer(substrate_depth.method_notes),
+    "lot-expiry-horizon": cli.answer(substrate_analysis.lot_expiry_horizon),
+    "ingredient-stock-cover": cli.answer(substrate_analysis.ingredient_stock_cover),
+    "batch-trend": cli.answer(substrate_analysis.batch_trend),
+    "recipe-mix": cli.answer(substrate_analysis.recipe_mix),
+    "treatment-outcomes": cli.answer(substrate_analysis.treatment_outcomes),
+    "quality-flags": cli.answer(substrate_analysis.quality_flags),
+    "allocation-demand": cli.answer(substrate_analysis.allocation_demand),
+    "batch-ageing": cli.answer(substrate_analysis.batch_ageing),
+    "supplier-profile": cli.answer(substrate_analysis.supplier_profile),
+    "crop-group-demand": cli.answer(substrate_analysis.crop_group_demand),
+    "waste-profile": cli.answer(substrate_analysis.waste_profile),
+    "storage-profile": cli.answer(substrate_analysis.storage_profile),
 }
 
 GROUP = cli.Group(
