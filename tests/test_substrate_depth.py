@@ -226,20 +226,20 @@ def test_previews_share_blockers(store: Store) -> None:
 
 def test_guidance_and_methods(store: Store) -> None:
     for phase in ("recipes", "stock", "mixing", "treatment", "quality", "allocation"):
-        assert substrate_depth.checklist(store, phase)["step_count"] == 6
+        assert substrate_depth.checklist(store, phase)["step_count"] == 20
     with pytest.raises(ValidationError, match="phase"):
         substrate_depth.checklist(store, "lunch")
     terms = substrate_depth.glossary(store)["terms"]
-    assert len(terms) == 14  # type: ignore[arg-type]
+    assert len(terms) == 60  # type: ignore[arg-type]
     questions = substrate_depth.frequently_asked(store)["questions"]
-    assert len(questions) == 8  # type: ignore[arg-type]
+    assert len(questions) == 24  # type: ignore[arg-type]
     methods = substrate_depth.method_notes(store)
     assert methods["lot_low_percent"] == 20.0
     bands = methods["crop_bands"]
     assert bands["seedlings"]["ec_max"] == 1.2  # type: ignore[index]
     thresholds = methods["treatment_thresholds"]
     assert thresholds["pasteurisation"]["max_temperature_c"] == 85.0  # type: ignore[index]
-    assert len(methods["notes"]) == 8  # type: ignore[arg-type]
+    assert len(methods["notes"]) == 38  # type: ignore[arg-type]
 
 
 def test_substrate_cli_end_to_end(db: str, capsys: pytest.CaptureFixture[str]) -> None:

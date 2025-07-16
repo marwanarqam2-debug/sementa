@@ -37,6 +37,7 @@ from sementa import (
     validation,
 )
 from sementa.store import Store
+from sementa.substrate_notes import method_notes
 
 # Guidance words live in substrate_guidance; accessors are
 # re-exported here because the CLI asks the depth module, as
@@ -345,44 +346,6 @@ def allocation_preview(
         else None,
         "ready": not blockers,
         "blockers": blockers,
-    }
-
-
-def method_notes(store: Store) -> dict[str, object]:
-    """Definitions and thresholds behind the substrate reports."""
-    return {
-        "recipe_total_tolerance_percent": (declarations.SUBSTRATE_RECIPE_TOTAL_TOLERANCE),
-        "lot_low_percent": declarations.SUBSTRATE_LOT_LOW_PERCENT,
-        "expiry_warning_days": declarations.SUBSTRATE_EXPIRY_WARNING_DAYS,
-        "quality_stale_days": declarations.SUBSTRATE_QUALITY_STALE_DAYS,
-        "ingredient_kinds": list(declarations.SUBSTRATE_INGREDIENT_KINDS),
-        "crop_bands": {
-            group: {
-                "ph_min": band[0],
-                "ph_max": band[1],
-                "ec_min": band[2],
-                "ec_max": band[3],
-            }
-            for group, band in declarations.SUBSTRATE_CROP_BANDS.items()
-        },
-        "treatment_thresholds": {
-            method: {
-                "min_temperature_c": window[0],
-                "max_temperature_c": window[1],
-                "min_duration_minutes": window[2],
-            }
-            for method, window in declarations.SUBSTRATE_TREATMENT_THRESHOLDS.items()
-        },
-        "notes": [
-            "Proportions sum to 100 percent before a recipe activates.",
-            "Mixing deducts usable lots expiry-first, or refuses whole.",
-            "Treated is not ready: quality must also pass its crop band.",
-            "Pasteurisation has a ceiling; hotter can fail the batch.",
-            "Failed treatment or quality quarantines, with figures kept.",
-            "Rework owes fresh treatment and quality passes, no shortcut.",
-            "Allocations never promise past the batch's unpromised volume.",
-            "Expiry is judged by date, whatever the status still says.",
-        ],
     }
 
 
