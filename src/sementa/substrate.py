@@ -425,22 +425,16 @@ def treatment_shortfall(method: str, temperature_c: float, duration_minutes: int
     return misses
 
 
-def _counts(statuses: tuple[str, ...], records: list[object]) -> dict[str, int]:
-    """Status counts with every status named at zero."""
-    counts = dict.fromkeys(statuses, 0)
-    for record in records:
-        counts[record.status] += 1  # type: ignore[attr-defined]
-    return counts
-
-
 def batches_by_status(store: Store, recipe_id: int) -> dict[str, int]:
     """One recipe's batch counts, every status named at zero."""
-    return _counts(declarations.SUBSTRATE_BATCH_STATUSES, recipe_batches(store, recipe_id))
+    return validation.status_counts(
+        declarations.SUBSTRATE_BATCH_STATUSES, recipe_batches(store, recipe_id)
+    )
 
 
 def allocations_by_status(store: Store, batch_id: int) -> dict[str, int]:
     """One batch's allocation counts, every status named at zero."""
-    return _counts(
+    return validation.status_counts(
         declarations.SUBSTRATE_ALLOCATION_STATUSES,
         batch_allocations(store, batch_id),
     )
