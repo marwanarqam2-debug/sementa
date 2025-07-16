@@ -2115,3 +2115,98 @@ vehicles, licensed drivers, and service-ready vehicles,
 naming held and lapsing codes. `fleet driver-briefing`
 and `fleet scenarios` give one driver's standing in words
 and worked gate judgements for coordinator training.
+
+# Substrate and growing media
+
+Glasshouse bookings reserve benches and regeneration cycles
+reserve plots; neither records what the seedlings grew in. The
+`substrate` group records the medium itself: the recipe it was
+mixed from, the ingredient lots it drew down, the heat treatment
+and pH/EC test it passed, and the benches it was promised to.
+
+## Concepts
+
+- **Recipe** — one mix as ingredient proportions by volume, with
+  a crop group and shelf life. Drafts take component edits;
+  activation requires proportions summing to 100 percent; active
+  recipes never change, so a revised mix is a new recipe.
+- **Ingredient lot** — one delivered lot of coir, perlite, bark,
+  and the like, with remainder, expiry date, and storage place.
+  Quarantined lots are held out of mixing with the reason.
+- **Batch** — one mixing of one recipe. Mixing deducts usable
+  lots first-expiry-first-out and records every draw. A batch is
+  `mixed`, then `treated`, then `ready`; failures quarantine it.
+- **Treatment run** — one heat run judged on measured
+  temperature and duration against the method's window.
+  Pasteurisation has a ceiling as well as a floor: too hot
+  releases manganese and ammonia, so it fails.
+- **Quality test** — one pH/EC judgement against the crop
+  group's band, snapshotted onto the test. Pass readies the
+  batch; fail quarantines it for rework, retreatment, retest.
+- **Allocation** — one promise of ready batch volume to a bench,
+  trial, or plot. Allocated and used volume both count against
+  the batch; returned and cancelled release it.
+
+## Gates worth knowing
+
+- Mixing refuses on any ingredient shortfall, naming every short
+  ingredient at once, and deducts nothing on refusal.
+  Quarantined, depleted, and expired-by-date lots never feed a
+  batch, whatever their status row says.
+- Only a ready, unexpired batch takes allocations, and promises
+  together never exceed its volume. Use rechecks the batch: a
+  batch quarantined since allocation must not reach a bench on
+  an old promise.
+- A failed treatment or quality test is recorded with its
+  figures, never refused as bad news, and quarantines the batch.
+  Equipment breakdown fails the run without quarantining; the
+  batch simply still owes a treatment.
+- Expiry is a date, not a status somebody remembers to set.
+  Reports name batches and lots past expiry even while their
+  status still says ready or available.
+- A ready batch whose last quality pass is stale is named for
+  retest: pH drifts in store, and last month's pass does not
+  describe this month's bench.
+
+## Example
+
+```sh
+sementa substrate recipe-add --code RCP-1 \
+  --name "Seedling coir perlite" --crop-group seedlings
+sementa substrate component-add 1 --ingredient-kind coir \
+  --proportion-percent 60
+sementa substrate component-add 1 --ingredient-kind perlite \
+  --proportion-percent 40
+sementa substrate recipe-activate 1
+sementa substrate lot-receive --code LOT-COIR-1 \
+  --ingredient-kind coir --volume-litres 1000 \
+  --expiry-date 2022-12-01 --received-date 2022-05-01
+sementa substrate lot-receive --code LOT-PER-1 \
+  --ingredient-kind perlite --volume-litres 500 \
+  --expiry-date 2022-12-01 --received-date 2022-05-01
+sementa substrate preview-mixing 1 --volume-litres 500
+sementa substrate batch-mix --code BAT-1 --recipe-id 1 \
+  --volume-litres 500 --mixed-date 2022-05-20
+sementa substrate treatment-plan --code TRT-1 --batch-id 1 \
+  --planned-date 2022-05-21
+sementa substrate treatment-complete 1 --temperature-c 75 \
+  --duration-minutes 45
+sementa substrate quality-record --code QC-1 --batch-id 1 \
+  --ph 6.0 --ec-ms-cm 1.0 --tester sam --test-date 2022-05-22
+sementa substrate allocation-add --code ALC-1 --batch-id 1 \
+  --destination-code BENCH-3 --volume-litres 200
+sementa substrate quarantined   # exits 1 if any batch is held
+sementa substrate dashboard     # exits 1 while attention stands
+```
+
+## Reports and exit codes
+
+`low-stock`, `expired-stock`, `quarantined`, `expired-batches`,
+and `allocations-at-risk` exit 1 when they flag anything, and
+`dashboard` exits 1 while its attention list is non-empty, so
+cron can shout while media can still be remade. `briefing` gives
+the one-sentence position, `quality` and `portfolio-quality`
+grade live batches worst first, and the four `preview-*`
+commands rehearse the gated moves with the operations' own
+blocker logic. `checklist`, `glossary`, `faq`, and `methods`
+answer without any recipe on record.

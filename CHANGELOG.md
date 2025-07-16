@@ -5,6 +5,18 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.62.0] - 2023-12-25
+
+### Added
+
+- Substrate and growing media (migration 55): recipes with
+  proportions summing to 100 percent, ingredient lots drawn
+  first-expiry-first-out at mixing with every draw recorded,
+  heat treatment judged on measured temperature and duration
+  against method windows, pH/EC quality tests against crop
+  bands, and allocations that never promise past a batch's
+  unpromised volume.
+
 ## [0.61.0] - 2023-12-25
 
 ### Added
