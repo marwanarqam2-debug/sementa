@@ -130,13 +130,10 @@ def ingredient_stock(
                     ),
                     2,
                 ),
-                "next_expiry_date": min((lot.expiry_date for lot in usable), default=None),
+                "next_expiry_date": (
+                    min(lot.expiry_date for lot in usable).isoformat() if usable else None
+                ),
             }
-        )
-        rows[-1]["next_expiry_date"] = (
-            rows[-1]["next_expiry_date"].isoformat()  # type: ignore[union-attr]
-            if rows[-1]["next_expiry_date"] is not None
-            else None
         )
     rows.sort(key=lambda row: (float(str(row["usable_litres"])), str(row["ingredient_kind"])))
     return rows
