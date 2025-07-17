@@ -4,20 +4,33 @@ import datetime
 
 import pytest
 
+import test_substrate as _base
 from sementa import substrate
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.store import Store
-from test_substrate import (
+
+(
     TODAY,
-    make_active_recipe,
-    make_allocation,
-    make_batch,
-    make_lot,
-    make_ready_batch,
-    make_recipe,
-    make_stocked,
-    make_test,
     make_treatment,
+    make_test,
+    make_stocked,
+    make_recipe,
+    make_ready_batch,
+    make_lot,
+    make_batch,
+    make_allocation,
+    make_active_recipe,
+) = (
+    _base.TODAY,
+    _base.make_treatment,
+    _base.make_test,
+    _base.make_stocked,
+    _base.make_recipe,
+    _base.make_ready_batch,
+    _base.make_lot,
+    _base.make_batch,
+    _base.make_allocation,
+    _base.make_active_recipe,
 )
 
 

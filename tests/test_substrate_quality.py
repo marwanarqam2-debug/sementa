@@ -16,6 +16,36 @@ from test_substrate import (
 )
 
 
+def _component_cli(db: str, kind: str, percent: str) -> None:
+    run_ok(
+        db,
+        "substrate",
+        "component-add",
+        "1",
+        "--ingredient-kind",
+        kind,
+        "--proportion-percent",
+        percent,
+    )
+
+
+def _allocate_cli(db: str, code: str, bench: str, litres: str, *extra: str) -> int:
+    return run(
+        db,
+        "substrate",
+        "allocation-add",
+        "--code",
+        code,
+        "--batch-id",
+        "1",
+        "--destination-code",
+        bench,
+        "--volume-litres",
+        litres,
+        *extra,
+    )
+
+
 def test_previews_share_blockers(store: Store) -> None:
     recipe_id = make_recipe(store)
     make_component(store, recipe_id)
@@ -83,30 +113,12 @@ def test_substrate_cli_end_to_end(db: str, capsys: pytest.CaptureFixture[str]) -
         "--crop-group",
         "seedlings",
     )
-    run_ok(
-        db,
-        "substrate",
-        "component-add",
-        "1",
-        "--ingredient-kind",
-        "coir",
-        "--proportion-percent",
-        "60",
-    )
+    _component_cli(db, "coir", "60")
     # Activation refuses at 60 percent; preview says why.
     code, payload = run_json(db, capsys, "substrate", "preview-activation", "1")
     assert code == 0 and payload["ready"] is False  # type: ignore[index]
     assert run(db, "substrate", "recipe-activate", "1") == 1
-    run_ok(
-        db,
-        "substrate",
-        "component-add",
-        "1",
-        "--ingredient-kind",
-        "perlite",
-        "--proportion-percent",
-        "40",
-    )
+    _component_cli(db, "perlite", "40")
     run_ok(db, "substrate", "recipe-activate", "1")
     run_ok(
         db,
@@ -158,22 +170,7 @@ def test_substrate_cli_end_to_end(db: str, capsys: pytest.CaptureFixture[str]) -
         "Bay 4",
     )
     # Untreated batch cannot allocate; dashboard flags the wait.
-    assert (
-        run(
-            db,
-            "substrate",
-            "allocation-add",
-            "--code",
-            "ALC-1",
-            "--batch-id",
-            "1",
-            "--destination-code",
-            "BENCH-3",
-            "--volume-litres",
-            "200",
-        )
-        == 1
-    )
+    assert _allocate_cli(db, "ALC-1", "BENCH-3", "200") == 1
     assert run(db, "substrate", "dashboard") == 1
     run_ok(
         db,
@@ -215,37 +212,8 @@ def test_substrate_cli_end_to_end(db: str, capsys: pytest.CaptureFixture[str]) -
     )
     code, payload = run_json(db, capsys, "substrate", "ready-batches")
     assert code == 0 and payload[0]["available_litres"] == 500.0  # type: ignore[index]
-    run_ok(
-        db,
-        "substrate",
-        "allocation-add",
-        "--code",
-        "ALC-1",
-        "--batch-id",
-        "1",
-        "--destination-code",
-        "BENCH-3",
-        "--volume-litres",
-        "200",
-        "--allocated-date",
-        "2026-05-23",
-    )
-    assert (
-        run(
-            db,
-            "substrate",
-            "allocation-add",
-            "--code",
-            "ALC-2",
-            "--batch-id",
-            "1",
-            "--destination-code",
-            "BENCH-4",
-            "--volume-litres",
-            "301",
-        )
-        == 1
-    )
+    assert _allocate_cli(db, "ALC-1", "BENCH-3", "200", "--allocated-date", "2026-05-23") == 0
+    assert _allocate_cli(db, "ALC-2", "BENCH-4", "301") == 1
     run_ok(db, "substrate", "allocation-use", "1")
     assert run(db, "substrate", "quarantined") == 0
     assert run(db, "substrate", "dashboard") == 0

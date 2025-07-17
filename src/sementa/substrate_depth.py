@@ -295,12 +295,7 @@ def treatment_preview(
         blockers.append("temperature_c and duration_minutes are both required")
         misses: list[str] = []
     else:
-        temperature = validation.require_number(
-            "temperature_c", temperature_c, minimum=0.0, maximum=200.0
-        )
-        duration = validation.require_int(
-            "duration_minutes", duration_minutes, minimum=1, maximum=10080
-        )
+        temperature, duration = substrate.treatment_figures(temperature_c, duration_minutes)
         misses = substrate.treatment_shortfall(method, temperature, duration)
         blockers.extend(misses)
     return {

@@ -2,19 +2,19 @@
 
 import datetime
 
+import test_substrate as _base
 from sementa import substrate, substrate_analysis
 from sementa.store import Store
-from test_substrate import (
-    make_active_recipe,
-    make_allocation,
-    make_batch,
-    make_lot,
-    make_ready_batch,
-    make_recipe,
-    make_test,
-    make_treatment,
-)
 from test_substrate_depth import seed_trouble
+
+make_active_recipe = _base.make_active_recipe
+make_allocation = _base.make_allocation
+make_batch = _base.make_batch
+make_lot = _base.make_lot
+make_ready_batch = _base.make_ready_batch
+make_recipe = _base.make_recipe
+make_test = _base.make_test
+make_treatment = _base.make_treatment
 
 
 def test_analysis_empty_store(store: Store) -> None:
