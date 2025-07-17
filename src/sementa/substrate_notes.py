@@ -92,6 +92,82 @@ _NOTES: tuple[str, ...] = (
     "Status reasons are present exactly where the lifecycle demands "
     "them -- quarantined, expired, disposed, retired, failed, "
     "returned, cancelled -- and empty elsewhere by schema check.",
+    "Lot expiry horizon groups stock-holding lots by expiry month "
+    "with expired first; quarantined lots stay in their month, "
+    "retired and depleted leave, and available litres count only "
+    "available, unexpired remainder.",
+    "Ingredient stock cover divides usable litres by the mean draw "
+    "per batch that drew the kind; a kind never drawn reports cover "
+    "as None beside its batches-drawing count, never as invented "
+    "infinity.",
+    "Stock cover sorts thinnest first, so the kind heading the list "
+    "is the next mixing refusal being scheduled; held and expired "
+    "litres sit beside usable, not inside it.",
+    "Batch trend reads today's status against the year mixed, so a "
+    "past year still showing quarantined batches is a backlog it "
+    "left behind; ready and quarantined shares divide by that "
+    "year's batch count.",
+    "Recipe mix volume share divides by all batch volume ever "
+    "mixed; a draft that never mixed appears with zero batches as "
+    "the finding, while a retired recipe with no batches leaves the "
+    "report as history.",
+    "Treatment fail share divides by closed runs, completed plus "
+    "failed; planned and cancelled runs prove nothing about a "
+    "method and stay out of the denominator.",
+    "Treatment means divide by measured runs only, so a run failed "
+    "for a stuck valve with no temperature recorded cannot drag a "
+    "method's mean toward zero.",
+    "Quality flag analysis groups tests by the crop group judged, "
+    "not the recipe's group, and reads flags against each test's "
+    "snapshotted band, preserving historical verdicts under later "
+    "band changes.",
+    "Allocation demand share divides by holding litres across "
+    "destination kinds; returned and cancelled volume is demand "
+    "that evaporated and is stated beside holding, never netted "
+    "against it.",
+    "Batch ageing bands live batches at 0-14, 15-30, 31-60, and "
+    "61-plus days since mixing; expired-by-date counts live batches "
+    "past expiry whatever their status says.",
+    "Supplier profile joins draws back to the lot's supplier and "
+    "divides remaining share by litres that supplier delivered; "
+    "lots received without a supplier gather under unknown, which "
+    "is a recording finding.",
+    "Crop-group demand joins batches through their recipe's group, "
+    "and unpromised ready litres subtract holding volume batch by "
+    "batch, so an over-promised group cannot hide behind an "
+    "unclaimed ready batch.",
+    "Waste profile gives each kind its own denominator: batch kinds "
+    "divide by all batch volume, lot kinds by litres delivered, "
+    "allocation kinds by litres ever promised; one shared "
+    "denominator would compare unlike stocks.",
+    "Quarantined volume in the waste profile is at-risk, not yet "
+    "waste, and an expired-by-date lot counts once as expired even "
+    "while quarantined, so no litre is flagged twice within its "
+    "stock.",
+    "Storage profile adds lot remainder to batch volume as total "
+    "held under one roof, with share dividing by held litres across "
+    "storage kinds; expired-by-date counts lots and batches still "
+    "recorded live past their date.",
+    "Latest test means latest test date, then latest row, so two "
+    "tests on one day resolve to the later recorded; stale-quality "
+    "reads that test's age past 30 days on ready, unexpired batches "
+    "only.",
+    "Expiring queues accept a within-days window from 0 to 365, "
+    "defaulting to the 14-day warning line; widening the window for "
+    "a stocktake does not move the warning threshold the dashboard "
+    "grades against.",
+    "Ingredient-stock expired litres count expired-status lots plus "
+    "available lots past their date, but not quarantined lots past "
+    "theirs; the expired-stock queue is the wider list and includes "
+    "those quarantined lots.",
+    "Batch ageing counts ready and quarantined separately but lumps "
+    "mixed and treated together as awaiting, so a rising awaiting "
+    "figure needs the treatment and quality queues to say which "
+    "proof is missing.",
+    "Allocations at risk sort oldest allocated first and name age "
+    "in days, so the bench promised longest ago heads the "
+    "re-promising list; a ready, in-date batch never appears, "
+    "however old its promise.",
 )
 
 

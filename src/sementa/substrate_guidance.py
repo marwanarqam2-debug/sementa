@@ -66,6 +66,47 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Check the census by crop group before drafting another general "
         "mix; a bench short of seedling media needs that gap filled, "
         "not a fifth general recipe.",
+        "Work inside the nine ingredient kinds -- peat, coir, bark, "
+        "perlite, vermiculite, sand, loam, compost, grit. Biochar, leaf "
+        "mould, or pumice has no component row; never shoehorn a novel "
+        "material in as compost to make the recipe save.",
+        "A single component at 100 percent activates, so pure grit or "
+        "pure bark is a lawful recipe; expect the quality test to judge "
+        "it lean for most crop groups and plan feeding accordingly "
+        "rather than calling the band wrong.",
+        "To change a share in draft, remove the component and re-add it "
+        "at the new figure; there is no edit-in-place, and the running "
+        "total is rejudged on the re-add.",
+        "Keep every share at or above the 0.01 percent floor and honest "
+        "at two decimals: a trace amendment below that cannot be a "
+        "component, so record it in recipe notes with its dose per "
+        "litre instead of rounding it into existence.",
+        "Design the recipe for its treatment window: loam- and "
+        "compost-heavy mixes carry the weed-seed and pathogen load that "
+        "justifies steam at 100 C, while bark structure breaks down "
+        "under repeated steaming and suits gentler pasteurisation at "
+        "70-85 C.",
+        "Aim initial pH toward the end of the band opposite your "
+        "irrigation water: alkaline borehole water pushes pH up over a "
+        "crop, so a seedling mix starting at 6.2 has nowhere to drift "
+        "but out of its 5.5-6.2 band.",
+        "Match particle size to cell size, not only pot depth: coarse "
+        "perlite bridges across small plug cells and leaves air gaps "
+        "around seed, while fine grades in large pots compact and hold "
+        "a perched water table.",
+        "Draft seasonal variants where benches swing wet to dry: a "
+        "winter mix wants more grit and bark for drainage under low "
+        "evaporation, a summer mix more coir or vermiculite against "
+        "rapid drying between waterings.",
+        "Prove a peat-free successor against the recipe it replaces in "
+        "a paired trial -- same sowing date, bench, and watering, split "
+        "across both mixes -- so the comparison measures the medium, "
+        "not the weather that week.",
+        "Remember shelf life starts at mixing, not at ingredient "
+        "delivery: a 90-day recipe mixed from lots expiring tomorrow "
+        "still expires 90 days after mixing, so short shelf lives "
+        "belong on compost-rich mixes that sour in store, not on the "
+        "lots feeding them.",
     ),
     "stock": (
         "Record every delivered lot with supplier, volume, received "
@@ -111,6 +152,46 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "buried.",
         "Expired stock still holding volume stays on the expired report "
         "until expired or retired; do not let it pad the usable figure.",
+        "Receive each delivery as its own lot even when the supplier "
+        "and kind match last week's: merging deliveries in one record "
+        "destroys the separate expiry dates first-expiry-first-out "
+        "drawing depends on.",
+        "Check the date pair on receipt: received date cannot be in the "
+        "future and expiry cannot predate receipt, but expiry on the "
+        "received day itself is lawful -- that lot is usable that day "
+        "and refused by mixing the next.",
+        "Record the volume actually delivered in loose litres, not the "
+        "volume ordered or the cubic metres on the invoice; a short "
+        "delivery recorded in full becomes a mixing shortfall "
+        "discovered at the mixer.",
+        "Fill the supplier field even though it may be left blank: "
+        "blank-supplier lots gather under unknown in the supplier "
+        "profile, and a recall cannot be traced to a supplier nobody "
+        "named.",
+        "Inspect compost and loam lots for sprouting weed seedlings and "
+        "sour, ammonia, or rotten-egg smells on arrival; either sign "
+        "means immature or anaerobic material, and quarantine with that "
+        "reason beats discovering it in a seedling quality failure.",
+        "A quarantined, expired, or retired lot refuses a stock "
+        "correction -- its remainder is evidence. If the count is "
+        "genuinely wrong, release an in-date quarantined lot first, "
+        "then correct it as available stock.",
+        "A positive correction revives a depleted lot to available when "
+        "a torn bale turns up, but revival does not move its expiry "
+        "date; an expired revived lot is still skipped by mixing until "
+        "expired or retired.",
+        "Spoiled stock need not wait for its date: a lot may be marked "
+        "expired with the spoilage reason before expiry, unlike a "
+        "batch. A depleted lot cannot take that path; retire it with "
+        "the reason instead.",
+        "Same-expiry lots draw oldest-received first, so put the "
+        "earlier delivery at the front of the bay when two lots share "
+        "an expiry date; the draw order assumes the shelf agrees with "
+        "it.",
+        "Do not read the low-stock queue as total scarcity: it names "
+        "only available, unexpired lots at or below 20 percent "
+        "remaining, so a quarantined near-empty lot and an expired full "
+        "one are both invisible there by design.",
     ),
     "mixing": (
         "Preview the mix first: every short ingredient names itself "
@@ -157,6 +238,43 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "delivery; never substitute an ingredient off-recipe.",
         "Note ambient conditions for outdoor mixing in batch notes; "
         "rain-soaked mixing explains a later sour, salty test.",
+        "Size the batch so its smallest component survives rounding: "
+        "draws round to two decimals, so a 0.2 percent share of a "
+        "2-litre batch owes 0.00 litres and the batch mixes without "
+        "that ingredient ever being drawn.",
+        "Mix on the real day: a future mixed date is refused, and the "
+        "mixed date also anchors treatment planning, quality tests, and "
+        "allocations, none of which may predate it.",
+        "One batch carries one storage kind and one location, so media "
+        "split between the dry store and a covered bay is two batches "
+        "with two codes, not one batch with a location note hoping to "
+        "cover both.",
+        "Pre-wet peat and coir and let the mix rest before treatment: "
+        "dry pockets insulate pathogens from steam, and a mix tested "
+        "before it has equilibrated reads the wetting water, not the "
+        "medium.",
+        "Work lime or sulphur amendments through the whole volume and "
+        "allow reaction time before judging pH; a pocket of unmixed "
+        "lime gives one alkaline scoop and a batch that is acid "
+        "everywhere else.",
+        "Screen loam and compost for stones, glass, plastic, and wire "
+        "as they go in; heat treatment kills biology, not sharps, and a "
+        "stone in a plug tray is a failed cell.",
+        "Judge mixing moisture by the squeeze test -- a handful holds "
+        "together, releases no free water -- because saturated media "
+        "heats unevenly and slumps, while dusty media sheds treatment "
+        "steam and blows off measure.",
+        "Allow for settling when sizing a batch for a known pot count: "
+        "loose litres compact in pots, so a batch exactly matching "
+        "summed pot volume leaves the last trays short even though "
+        "allocation arithmetic was satisfied.",
+        "If an ingredient lot is quarantined after batches were mixed "
+        "from it, those batches are not held automatically; trace the "
+        "draws, quarantine each affected batch by hand with the lot "
+        "named, and let at-risk allocations surface the promised ones.",
+        "Record operator, mixer, and water added in batch notes while "
+        "mixing; when a batch later fails quality, those notes separate "
+        "a recipe problem from a wet Tuesday with a new crew member.",
     ),
     "treatment": (
         "Plan the run against the batch and name the operator, so a "
@@ -202,6 +320,46 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "rework decision.",
         "Check probe calibration against boiling water monthly; a probe "
         "reading 5 C high passes runs that never treated.",
+        "Plan runs only against live batches -- mixed, treated, ready, "
+        "or quarantined. An expired or disposed batch refuses a plan, "
+        "and a run planned while live refuses completion if the batch "
+        "expires before it heats; fail or cancel that run instead.",
+        "A planned date may sit in the future and need only follow the "
+        "mixed date; completion is the dated fact, refused in the "
+        "future and before mixing, so the plan is a diary entry, not "
+        "evidence of heating.",
+        "Guard against duplicate planned runs on one batch: nothing "
+        "stops two plans standing, and completing the second after a "
+        "quality pass steps a ready batch back to treated. Cancel the "
+        "superseded plan with its reason.",
+        "A quarantined batch whose only fault was treatment figures may "
+        "be retreated directly: a passing run moves it to treated, "
+        "still owing quality. Rework to mixed is for batches needing "
+        "lime, leaching, or blending first.",
+        "Load the rig for steam paths, not maximum fill: bags packed "
+        "tight leave cold seams the core probe may miss, and the "
+        "recorded temperature then certifies the probe's neighbourhood, "
+        "not the load.",
+        "For solarisation, seal edges and weight the cover so wind "
+        "cannot lift it mid-run; the 45 C for 240 minutes window is "
+        "judged at the core, and a lifted cover bleeds the heat the "
+        "duration was counting on.",
+        "Hot-water runs suit small, dense lots, but drain and spread "
+        "media straight after its 80-90 C, 10-minute window; media left "
+        "soaking cools into an anaerobic soup that recolonises faster "
+        "than it was cleaned.",
+        "Rotate methods deliberately: repeated steam on the same recipe "
+        "degrades bark and coir structure and empties suppressive "
+        "biology, so reserve 100 C runs for loam and compost of unknown "
+        "history.",
+        "Write the probe position in run notes -- depth, bag, corner -- "
+        "so a borderline pass can be repeated or challenged; an "
+        "unlocated temperature is an anecdote with a unit.",
+        "After a failed run, decide from the named misses before "
+        "re-planning: below-minimum wants a hotter or longer run, "
+        "above-ceiling wants a gentler method, and too-short wants the "
+        "clock started at core temperature, not the rig repeated "
+        "unchanged.",
     ),
     "quality": (
         "Test treated batches promptly; a treated batch without a test "
@@ -244,6 +402,46 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "judge a batch that did not exist.",
         "Rinse electrodes between batches and store them wet; salt "
         "carry-over from a salty batch fakes the next reading.",
+        "Readings outside the recordable ranges refuse rather than "
+        "record: pH must sit within 0-14 and EC within 0-20 mS/cm, and "
+        "a tester must be named, so an EC of 25 is a meter or dilution "
+        "problem to solve, not a salty verdict to file.",
+        "Check which crop group the latest test judged before trusting "
+        "ready: a pass naming salt-tolerant readies a treated batch, "
+        "and allocation does not recheck crop group, so seedling "
+        "benches must confirm the pass was for seedlings.",
+        "Conversely, a failing test naming another group quarantines "
+        "the batch even if its own recipe band would have passed; judge "
+        "exploratory tests knowing the verdict, not the intention, "
+        "moves the status.",
+        "Retesting a ready batch is a wager with named stakes: a pass "
+        "refreshes the evidence, a fail quarantines the batch and puts "
+        "its standing allocations at risk, so retest before promising, "
+        "not after.",
+        "Let amended media equilibrate before the deciding test: lime "
+        "keeps reacting and leached salts keep redistributing for days, "
+        "and a test taken an hour after rework grades the adjustment, "
+        "not the batch.",
+        "Watch paired flags for the story one flag hides: acid with "
+        "salty suggests unwashed coir or rich compost, alkaline with "
+        "lean suggests limed but exhausted media, and each pairing "
+        "wants a different rework.",
+        "A lean pass near the floor -- orchids at EC 0.3, seedlings at "
+        "0.5 -- leaves no feed reserve; note the feeding regime the "
+        "bench must start, because the band certifies safety, not "
+        "sufficiency for a long crop.",
+        "Compare tests only within their snapshotted bands and extract "
+        "method: a pass under last year's band and a fail under today's "
+        "may describe identical media, and the snapshot, not memory, "
+        "settles which applied.",
+        "Sample after treatment cooling, not from a hot core: "
+        "temperature shifts pH readings and steam condensate dilutes "
+        "EC, so a hot sample can pass a batch that fails at bench "
+        "temperature.",
+        "Trend a recipe's tests, not just a batch's: repeated salty "
+        "flags across batches indict the compost share or coir washing "
+        "in the recipe, and the fix is a successor recipe, not endless "
+        "leaching of its batches.",
     ),
     "allocation": (
         "Allocate only ready, unexpired batches, and never more than "
@@ -287,6 +485,44 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "stale queue and retest anything past the month mark.",
         "If a promised batch is quarantined, re-promise from another "
         "ready batch the same day; at-risk allocations do not heal.",
+        "Allocation and use on the expiry date itself are lawful; the "
+        "day after is refused. Diary bench work against that edge "
+        "explicitly instead of treating the expiry week as uniformly "
+        "safe.",
+        "Closed dates obey the promise: used, returned, and cancelled "
+        "dates before the allocated date refuse, so record closures on "
+        "their real day and never tidy a return back into last month.",
+        "Disposal is blocked only by standing allocated promises; used "
+        "allocations do not block it, so a batch fully potted out may "
+        "be disposed of with its used history intact for traceability.",
+        "An expired batch may go straight to disposal once promises are "
+        "settled -- expiry then disposal is two records where one "
+        "suffices, unless the shelf-life evidence itself is what the "
+        "audit needs.",
+        "Before allocating, confirm the ready pass judged the crop "
+        "group the destination will grow; destination kind and code "
+        "describe where media goes, and nothing in the allocation gate "
+        "checks the crop against the test.",
+        "Promise regeneration and trial destinations their volume "
+        "before general glasshouse demand in sowing season: holding "
+        "litres are first-come, and the destination report only shows "
+        "the starvation after the fact.",
+        "Return volume the day a trial downsizes, not at potting: "
+        "returned litres rejoin the unpromised pool immediately, while "
+        "a stale promise blocks benches that could have used the media "
+        "in date.",
+        "When re-promising after a quarantine, allocate the replacement "
+        "before cancelling the at-risk promise where volume allows, so "
+        "the bench holds a live claim throughout and the cancellation "
+        "reason can name its successor batch.",
+        "Never reuse a destination code for a different bench after a "
+        "glasshouse re-layout: codes run to 80 characters and are free "
+        "text, so only discipline keeps last season's promises pointing "
+        "at the bench they meant.",
+        "Reconcile used litres against pot counts at the end of a "
+        "sowing: a wide gap means spillage, over-firming, or unrecorded "
+        "top-ups, each of which corrupts the next batch-size "
+        "calculation drawn from history.",
     ),
 }
 
@@ -411,6 +647,98 @@ _GLOSSARY: dict[str, str] = {
     "outdoor, or covered bay -- shaping how it ages",
     "treatment window": "a method's passing figures together: minimum temperature, any "
     "ceiling, and minimum duration",
+    "container capacity": "water a mix holds after free drainage in its actual pot; "
+    "shallower containers hold proportionally more, so the same "
+    "recipe waters differently in trays and deep pots",
+    "available water": "the share of held water roots can actually extract before "
+    "wilting, narrower than total water-holding capacity and the "
+    "figure irrigation intervals really turn on",
+    "cation exchange capacity": "a mix's ability to hold positively charged nutrients such as "
+    "calcium, potassium, and ammonium against leaching; high in "
+    "vermiculite and loam, low in perlite and grit",
+    "starter charge": "fertiliser incorporated at mixing to carry young plants until "
+    "bench feeding begins; it lifts EC, so a charged seedling mix "
+    "can fail its 1.2 mS/cm ceiling before sowing",
+    "controlled-release fertiliser": (
+        "coated granules metering nutrients over weeks; release speeds "
+        "with temperature, so a warm bench can push a passing batch "
+        "salty after its quality test"
+    ),
+    "wetting agent": "surfactant helping water re-enter dried peat or coir; an "
+    "amendment recorded in notes, not one of the nine ingredient "
+    "kinds a recipe component may name",
+    "dolomitic lime": "calcium-magnesium carbonate raising pH while adding magnesium, "
+    "slower and gentler than hydrated lime when reworking an "
+    "acid-flagged batch",
+    "elemental sulphur": "acidifying amendment oxidised by soil bacteria over weeks, "
+    "used against an alkaline flag where a fast acid drench would "
+    "overshoot the band floor",
+    "nitrogen drawdown": "microbes decomposing fresh bark or wood fibre immobilising "
+    "nitrogen, starving plants in a mix whose EC passed; aged bark "
+    "and a starter charge are the defences",
+    "carbon-to-nitrogen ratio": "balance governing compost maturity and nitrogen drawdown; "
+    "high-ratio material keeps decomposing in the pot and robs the "
+    "crop it was meant to feed",
+    "compost maturity": "whether compost has finished its hot, ammonia-releasing phase; "
+    "immature compost scorches seedlings, sprouts weed seed, and "
+    "fails quality however good its analysis",
+    "ammonium toxicity": "root damage from ammonium accumulating in cold, wet, or "
+    "over-steamed media, a chemical injury heat treatment can cause "
+    "while succeeding biologically",
+    "osmotic stress": "roots unable to take up water against a salty solution, "
+    "wilting in wet media; the mechanism behind the salty flag's "
+    "seedling scorch at EC above the band ceiling",
+    "nutrient lockout": "nutrients present but unavailable because pH sits outside the "
+    "crop's range, so feeding a locked-out bench raises EC without "
+    "curing the deficiency",
+    "iron chlorosis": "yellowing between leaf veins when high pH locks up iron, the "
+    "classic visible symptom of an alkaline flag in acid-loving "
+    "material judged above pH 5.5",
+    "fungus gnats": "small flies breeding in moist organic media whose larvae graze "
+    "seedling roots and spread damping-off fungi; adults on a "
+    "delivered lot are a quarantine reason",
+    "Pythium": "water-mould root rot thriving in wet, poorly drained, "
+    "biologically empty media, often the first recoloniser after "
+    "steam sterilisation at 100 C",
+    "Rhizoctonia": "fungus causing wirestem and damping-off at the soil line, "
+    "carried in loam and compost and a principal target of "
+    "pasteurisation's 70-85 C window",
+    "weed seed bank": "dormant weed seed carried in loam and compost lots, surviving "
+    "storage and germinating in trays; heat treatment and lot "
+    "inspection are its two checkpoints",
+    "volunteer seedlings": "uninvited seedlings from the weed seed bank appearing in a "
+    "sown tray, evidence a batch's treatment or its ingredient lots "
+    "need tracing through the draws",
+    "biological vacuum": "near-sterile media after steam treatment, open to whichever "
+    "organism arrives first; a pathogen arriving before suppressive "
+    "biology faces no competition",
+    "recolonisation": "microbes repopulating treated media from air, water, tools, "
+    "and hands; speed and identity of recolonisers decide whether "
+    "treatment gains survive to the bench",
+    "anaerobic pocket": "oxygen-free zone in saturated, compacted media producing sour "
+    "volatile acids and root toxins; the smell is grounds to "
+    "quarantine before the expiry date",
+    "slumping": "mix volume collapsing as bark and compost decompose and fines "
+    "migrate down, dropping the surface in pots and strangling "
+    "air-filled porosity over a long crop",
+    "surface crusting": "fine particles sealing the media surface after watering, "
+    "shedding later water and trapping emerging seedlings; coarse "
+    "top-dressing and gentler watering prevent it",
+    "algae mat": "green film on constantly wet media surfaces, harmless itself "
+    "but marking over-watering and harbouring fungus gnats and "
+    "shore flies around seedling benches",
+    "plug tray": "tray of small individual cells for raising seedlings, where "
+    "particle size, crusting, and EC ceilings bite hardest because "
+    "each cell holds almost no buffering volume",
+    "pricking out": "transplanting seedlings from a sowing tray into individual "
+    "pots, the moment allocated seedling media is actually consumed "
+    "and marked used",
+    "firming": "pressing media around seed or roots to remove air pockets; "
+    "over-firming destroys the air spaces perlite and bark were "
+    "proportioned to provide",
+    "biochar": "pyrolysed carbon amendment holding water and nutrients in its "
+    "pores; unstockable as a lot and unnameable as a component "
+    "under the closed kind list",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (
@@ -574,6 +902,96 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "promised failed media; then quarantined batches, expired live "
         "batches, mixed batches awaiting treatment, and treated batches "
         "awaiting quality, as the briefing reading orders them.",
+    ),
+    (
+        "Can a recipe be one ingredient at 100 percent?",
+        "Yes: activation needs at least one component summing to 100 "
+        "within 0.01 points, so pure bark or pure grit activates. The "
+        "quality band still judges it, and pure mineral media usually "
+        "flag lean against EC floors such as 0.8 for general or 0.5 for "
+        "seedlings.",
+    ),
+    (
+        "Where does biochar go in a recipe?",
+        "Nowhere as a component: ingredient kinds are closed at peat, "
+        "coir, bark, perlite, vermiculite, sand, loam, compost, and "
+        "grit. Record biochar or any other amendment in recipe and "
+        "batch notes with its dose, and never disguise it as compost, "
+        "which would falsify draws.",
+    ),
+    (
+        "How do I change a component share before activation?",
+        "Remove the component and re-add it at the new share; "
+        "components change only in draft, one row per ingredient, and "
+        "the re-add is refused if it takes the running total past 100, "
+        "so lower another share first when raising one.",
+    ),
+    (
+        "A lot expires the day it is received. Usable?",
+        "That day, yes: expiry may equal the received date, and mixing "
+        "draws lots expiring on the mixed date itself. The next day the "
+        "same lot is skipped however full, and release from quarantine "
+        "past expiry is refused.",
+    ),
+    (
+        "A depleted lot turned up behind the bays. Revive it?",
+        "Correct its remainder to the counted figure: a positive "
+        "correction within the delivered volume returns a depleted lot "
+        "to available. Its expiry date does not move, so an expired "
+        "revived lot still cannot feed mixing until expired or retired "
+        "on paper.",
+    ),
+    (
+        "The quarantined lot's remainder is wrong. Correct it?",
+        "Not while quarantined: corrections take only available or "
+        "depleted lots, because a held lot's remainder is evidence. "
+        "Inspect and release it if in date and holding volume, then "
+        "correct; otherwise expire or retire it with the reason.",
+    ),
+    (
+        "A tiny trial batch mixed without its smallest ingredient?",
+        "Probably rounding: each draw rounds to two decimals, so 0.2 "
+        "percent of 2 litres owes 0.00 and nothing draws, while the "
+        "plan shows no shortfall. Size trial batches so the smallest "
+        "share owes at least a few hundredths of a litre.",
+    ),
+    (
+        "Half the batch sits in the dry store, half outside. One record?",
+        "No: a batch carries one storage kind and one location, and the "
+        "halves will age differently. Mix two batches with separate "
+        "codes, or move the whole batch and let the record describe "
+        "where it actually sits.",
+    ),
+    (
+        "Must a treatment-failed batch rework before retreating?",
+        "Only if it needs adjustment. A quarantined batch may take a "
+        "new planned run directly, and a pass inside the method window "
+        "moves it to treated, still owing quality. Lime, leaching, or "
+        "blending first means rework to mixed, with the adjustment in "
+        "the reason.",
+    ),
+    (
+        "Two treatment runs are planned on one batch. Harm?",
+        "Yes: nothing prevents duplicate plans, and completing the "
+        "second after a quality pass steps a ready batch back to "
+        "treated, owing a fresh test. Cancel the superseded plan with "
+        "its reason so only one run stands.",
+    ),
+    (
+        "EC read 25 and the test refused to record. Why?",
+        "Recordable ranges are pH 0-14 and EC 0-20 mS/cm with a named "
+        "tester; beyond them is a meter, dilution, or extract error, "
+        "not a verdict. Recheck the saturated extract and calibration, "
+        "then record the true reading, which will quarantine the batch "
+        "if salty.",
+    ),
+    (
+        "The batch is ready, so any bench may take it?",
+        "Check the latest test's crop group first. A pass naming "
+        "another group readies a treated batch, and allocation checks "
+        "only ready status, expiry, and unpromised volume -- not crop "
+        "fit. A salt-tolerant pass at EC 3.0 would scorch seedlings at "
+        "their 1.2 ceiling.",
     ),
 )
 
