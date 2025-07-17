@@ -15,7 +15,13 @@ the gated operations they rehearse.
 """
 
 from sementa import cli_support as cli
-from sementa import substrate, substrate_analysis, substrate_depth, substrate_reports
+from sementa import (
+    substrate,
+    substrate_analysis,
+    substrate_depth,
+    substrate_reports,
+    substrate_scenarios,
+)
 
 _SUBSTRATE_COMMANDS = (
     (
@@ -147,6 +153,10 @@ _SUBSTRATE_COMMANDS = (
     ("allocations-at-risk", "promises against failed batches (exit 1 if any)"),
     ("dashboard", "substrate health (exit 1 if attention)"),
     ("briefing", "the media position as managers read it"),
+    ("scenarios", "worked gate judgements for media training"),
+    ("seasonal-readiness", "next month's media ceiling in litres"),
+    ("recipe-briefing", "one recipe's standing in words", "recipe_id:int"),
+    ("lot-briefing", "one ingredient lot's standing in words", "lot_id:int"),
     ("checklist", "ordered steps for one substrate phase", "phase"),
     ("glossary", "substrate terms in teaching order"),
     ("faq", "questions media keepers ask first"),
@@ -226,6 +236,10 @@ _SUBSTRATE_HANDLERS: dict[str, cli.Handler] = {
     "allocations-at-risk": cli.flagged_answer(substrate_reports.allocations_at_risk),
     "dashboard": cli.dashboard(substrate_reports.substrate_dashboard),
     "briefing": cli.answer(substrate_depth.briefing),
+    "scenarios": cli.answer(substrate_scenarios.worked_scenarios),
+    "seasonal-readiness": cli.answer(substrate_scenarios.seasonal_readiness),
+    "recipe-briefing": cli.answer(substrate_scenarios.recipe_briefing, by="recipe_id"),
+    "lot-briefing": cli.answer(substrate_scenarios.lot_briefing, by="lot_id"),
     "checklist": cli.answer(substrate_depth.checklist),
     "glossary": cli.answer(substrate_depth.glossary),
     "faq": cli.answer(substrate_depth.frequently_asked),
