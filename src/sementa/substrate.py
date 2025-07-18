@@ -427,7 +427,12 @@ def treatment_figures(
     temperature_c: float | None, duration_minutes: int | None
 ) -> tuple[float, int]:
     """Measured treatment figures, validated once for core and preview."""
-    temperature, duration = treatment_figures(temperature_c, duration_minutes)
+    temperature = validation.require_number(
+        "temperature_c", temperature_c, minimum=0.0, maximum=200.0
+    )
+    duration = validation.require_int(
+        "duration_minutes", duration_minutes, minimum=1, maximum=10080
+    )
     return temperature, duration
 
 
