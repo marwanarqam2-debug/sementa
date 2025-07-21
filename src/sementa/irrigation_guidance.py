@@ -19,1136 +19,706 @@ from sementa import guidance
 
 _CHECKLISTS: dict[str, tuple[str, ...]] = {
     "planning": (
-        "Register each zone with the moisture band its crop wants;"
-        " a band copied from another crop flags nonsense.",
-        "Size the source against the thirstiest week, not the"
-        " average one, and record capacity before promising runs.",
-        "Dip or gauge every tank at registration; level starts as"
-        " evidence, not as an assumption of full.",
-        "Match method to crop and ground: drip for roots, mist"
-        " for leaves, flood only where waste is acceptable.",
-        "Name zone locations as the signs in the field read, so"
-        " the register and the plot reconcile at a glance.",
-        "Plan refill routes and rationing order before the low"
-        " line arrives; drought is the wrong day to improvise.",
-        "Check pipes, valves, and emitters before the season's"
-        " first schedule, while repairs are still cheap.",
-        "Planning check: zone reviewed before watering decisions.",
-        "Planning check: band reviewed before watering decisions.",
-        "Planning check: source reviewed before watering decisions.",
-        "Planning check: capacity reviewed before watering decisions.",
-        "Planning check: level reviewed before watering decisions.",
-        "Planning check: method reviewed before watering decisions.",
-        "Planning check: location reviewed before watering decisions.",
-        "Planning check: area reviewed before watering decisions.",
-        "Planning check: crop reviewed before watering decisions.",
-        "Planning check: soil reviewed before watering decisions.",
-        "Planning check: drainage reviewed before watering decisions.",
-        "Planning check: shade reviewed before watering decisions.",
-        "Planning check: wind reviewed before watering decisions.",
-        "Planning check: frost reviewed before watering decisions.",
-        "Planning check: access reviewed before watering decisions.",
-        "Planning check: signage reviewed before watering decisions.",
-        "Planning check: map reviewed before watering decisions.",
-        "Planning note: aspect considered in watering plans.",
-        "Planning note: slope considered in watering plans.",
-        "Planning note: soil considered in watering plans.",
-        "Planning note: depth considered in watering plans.",
-        "Planning note: stone considered in watering plans.",
-        "Planning note: pan considered in watering plans.",
-        "Planning note: compaction considered in watering plans.",
-        "Planning note: infiltration considered in watering plans.",
-        "Planning note: runoff considered in watering plans.",
-        "Planning note: erosion considered in watering plans.",
-        "Planning note: mulch considered in watering plans.",
-        "Planning note: cover considered in watering plans.",
-        "Planning note: crop considered in watering plans.",
-        "Planning note: rotation considered in watering plans.",
-        "Planning note: fallow considered in watering plans.",
-        "Planning note: shelter considered in watering plans.",
-        "Planning practice: aspect checked each season.",
-        "Planning practice: slope checked each season.",
-        "Planning practice: depth checked each season.",
-        "Planning practice: stone checked each season.",
-        "Planning practice: pan checked each season.",
-        "Planning practice: compaction checked each season.",
-        "Planning practice: infiltration checked each season.",
-        "Planning practice: runoff checked each season.",
-        "Planning practice: erosion checked each season.",
-        "Planning practice: mulch checked each season.",
-        "Planning practice: cover checked each season.",
-        "Planning practice: rotation checked each season.",
-        "Planning practice: fallow checked each season.",
-        "Planning practice: shelter checked each season.",
-        "Planning practice: contour checked each season.",
-        "Planning practice: terrace checked each season.",
-        "Planning detail: fence inspected during rounds.",
-        "Planning detail: gate inspected during rounds.",
-        "Planning detail: path inspected during rounds.",
-        "Planning detail: road inspected during rounds.",
-        "Planning detail: bridge inspected during rounds.",
-        "Planning detail: culvert inspected during rounds.",
-        "Planning detail: drain inspected during rounds.",
-        "Planning detail: ditch inspected during rounds.",
-        "Planning detail: pond inspected during rounds.",
-        "Planning detail: stream inspected during rounds.",
-        "Planning detail: well inspected during rounds.",
-        "Planning detail: spring inspected during rounds.",
-        "Planning detail: borehole inspected during rounds.",
-        "Planning detail: pipeline inspected during rounds.",
-        "Planning detail: hydrant inspected during rounds.",
-        "Planning detail: valve inspected during rounds.",
-        "Planning detail: chamber inspected during rounds.",
-        "Map water points before season starts.",
-        "Confirm abstraction licence limits annually.",
-        "Record zone areas for volume maths.",
-        "Check drainage outlets stay clear.",
-        "Plan refill access for tankers.",
+        "Give every watered place its own zone code and pick its site "
+        "kind from glasshouse, orchard, regeneration, nursery, or "
+        "field; the census groups by that kind, so a mislabelled plot "
+        "hides in the wrong row.",
+        "Set the moisture band from the crop in the ground, with the "
+        "minimum strictly below the maximum inside 0 to 100 percent; a "
+        "band with no width is refused because it would flag every "
+        "reading ever taken.",
+        "Record area in square metres at registration, between 0.01 and "
+        "1,000,000, because water-use reporting divides delivered "
+        "litres by that area to expose thirsty small plots.",
+        "Write the location exactly as the field sign reads it; a live "
+        "zone with no location loses quality points and, worse, cannot "
+        "be found by the crew sent to water it.",
+        "Put crop, band reasoning, and intended source in the zone "
+        "notes at creation; empty notes cost quality points and leave "
+        "next season guessing why the band sits where it does.",
+        "Register each source under its real kind -- tank, rainwater, "
+        "borehole, mains, or reservoir -- since borehole and mains "
+        "capacity means a daily abstraction limit, not a vessel volume.",
+        "Dip or gauge a tank before registering it and enter that "
+        "figure as the opening level; level may not exceed capacity, "
+        "and assuming full invents water the first run will try to "
+        "spend.",
+        "Size capacity against the thirstiest week the zones it feeds "
+        "can demand, remembering a single planned draw larger than "
+        "capacity is refused outright however full the tank stands.",
+        "Treat 20 percent of capacity as the low line: an active source "
+        "at or below it appears in the low-tank queue, so arrange "
+        "refill or rationing while runs can still be promised honestly.",
+        "Decide the rationing order among zones before any source "
+        "crosses the low line; drought-day improvisation tends to water "
+        "the loudest plot, not the accession that matters.",
+        "Match method to what needs wetting -- drip for roots, mist for "
+        "leaves and propagation, sprinkler for broad cover, flood only "
+        "where waste is acceptable, hand for the odd corner -- because "
+        "litres are reported per method and never compare cleanly "
+        "across them.",
+        "Walk pipes, valves, emitters, and filters before the first "
+        "schedule is planned, while a weeping joint is a repair and not "
+        "yet a leak incident with estimated loss attached.",
+        "Confirm tanker or bowser access to each tank and note it "
+        "beside the source; a refill that cannot physically reach the "
+        "filler is a plan, not water.",
+        "Check drainage outlets and soakaways in flood and sprinkler "
+        "zones before the season, since a blocked outlet turns a "
+        "correct volume into standing water and a wet flag.",
+        "Plan shade, windbreak, or mulch where evaporation steals the "
+        "margin, and record the measure in zone notes so a dry trend is "
+        "read against what was already tried.",
+        "Keep one zone per crop-and-band combination: two crops sharing "
+        "a zone share one band, so the thirstier one reads dry or the "
+        "other reads wet and neither flag means anything.",
+        "When a plot is replanted with a different crop, retire the old "
+        "zone and register a new one; retired is terminal precisely so "
+        "the new crop's moisture history never mixes with the old.",
+        "Pause a fallow or lifted zone with the reason stated instead "
+        "of deleting it from attention; paused zones keep history "
+        "readable, take readings, but accept no new schedules or runs.",
+        "Before retiring a tank, drain or transfer its remaining level "
+        "on paper first, because retirement is terminal, its level "
+        "becomes history, and retired sources refuse refills.",
+        "Reconcile the zone register against the ground each season "
+        "using the site-kind census, which names every kind-and-status "
+        "cell at zero, so a missing glasshouse compartment shows as an "
+        "empty cell rather than silence.",
     ),
     "scheduling": (
-        "One zone, one regime at a time: overlapping windows"
-        " refuse, boundary days included, so stagger honestly.",
-        "Preview the schedule before promising the plot; overlaps"
-        " and paused zones name themselves in the blockers.",
-        "Set interval and planned volume from the band and the"
-        " weather, not from last season's diary alone.",
-        "Planning against a tank in maintenance is allowed;"
-        " activation is not, so chase the pump repair early.",
-        "Cancel with the reason when plans change; a cancelled"
-        " window frees the zone and explains the dry gap.",
-        "Watch the ending-soon queue weekly and plan the next"
-        " regime before the current window closes.",
-        "Never stretch a window quietly to cover a missed start;"
-        " cancel, explain, and schedule the truth.",
-        "Scheduling check: window reviewed before watering decisions.",
-        "Scheduling check: overlap reviewed before watering decisions.",
-        "Scheduling check: interval reviewed before watering decisions.",
-        "Scheduling check: volume reviewed before watering decisions.",
-        "Scheduling check: tank reviewed before watering decisions.",
-        "Scheduling check: regime reviewed before watering decisions.",
-        "Scheduling check: season reviewed before watering decisions.",
-        "Scheduling check: boundary reviewed before watering decisions.",
-        "Scheduling check: planned reviewed before watering decisions.",
-        "Scheduling check: active reviewed before watering decisions.",
-        "Scheduling check: complete reviewed before watering decisions.",
-        "Scheduling check: cancel reviewed before watering decisions.",
-        "Scheduling check: preview reviewed before watering decisions.",
-        "Scheduling check: horizon reviewed before watering decisions.",
-        "Scheduling check: ending reviewed before watering decisions.",
-        "Scheduling check: missed reviewed before watering decisions.",
-        "Scheduling note: harvest considered in watering plans.",
-        "Scheduling note: flowering considered in watering plans.",
-        "Scheduling note: fruiting considered in watering plans.",
-        "Scheduling note: germination considered in watering plans.",
-        "Scheduling note: transplant considered in watering plans.",
-        "Scheduling note: hardening considered in watering plans.",
-        "Scheduling note: pruning considered in watering plans.",
-        "Scheduling note: thinning considered in watering plans.",
-        "Scheduling note: grafting considered in watering plans.",
-        "Scheduling note: pollination considered in watering plans.",
-        "Scheduling note: frost considered in watering plans.",
-        "Scheduling note: heatwave considered in watering plans.",
-        "Scheduling note: drought considered in watering plans.",
-        "Scheduling note: rainfall considered in watering plans.",
-        "Scheduling note: forecast considered in watering plans.",
-        "Scheduling practice: harvest checked each season.",
-        "Scheduling practice: flowering checked each season.",
-        "Scheduling practice: fruiting checked each season.",
-        "Scheduling practice: germination checked each season.",
-        "Scheduling practice: transplant checked each season.",
-        "Scheduling practice: hardening checked each season.",
-        "Scheduling practice: pruning checked each season.",
-        "Scheduling practice: thinning checked each season.",
-        "Scheduling practice: grafting checked each season.",
-        "Scheduling practice: pollination checked each season.",
-        "Scheduling practice: frost checked each season.",
-        "Scheduling practice: heatwave checked each season.",
-        "Scheduling practice: drought checked each season.",
-        "Scheduling practice: rainfall checked each season.",
-        "Scheduling practice: forecast checked each season.",
-        "Scheduling detail: sowing inspected during rounds.",
-        "Scheduling detail: emergence inspected during rounds.",
-        "Scheduling detail: tillering inspected during rounds.",
-        "Scheduling detail: jointing inspected during rounds.",
-        "Scheduling detail: booting inspected during rounds.",
-        "Scheduling detail: heading inspected during rounds.",
-        "Scheduling detail: anthesis inspected during rounds.",
-        "Scheduling detail: grainfill inspected during rounds.",
-        "Scheduling detail: maturity inspected during rounds.",
-        "Scheduling detail: senescence inspected during rounds.",
-        "Scheduling detail: harvest inspected during rounds.",
-        "Scheduling detail: storage inspected during rounds.",
-        "Scheduling detail: threshing inspected during rounds.",
-        "Scheduling detail: cleaning inspected during rounds.",
-        "Scheduling detail: drying inspected during rounds.",
-        "Align regimes with crop stage calendars.",
-        "Avoid watering before forecast rain.",
-        "Stagger zones against tank capacity.",
-        "Review ending windows weekly.",
-        "Cancel regimes for harvested plots.",
+        "Hold one regime per zone at a time: a new window that touches "
+        "any open schedule -- planned or active -- is refused, and "
+        "touching includes sharing a single boundary day.",
+        "Stagger successor regimes to start the day after the "
+        "predecessor ends, never on its last day, or both crews water "
+        "the plot on the boundary or each assumes the other did.",
+        "Preview a proposed window before promising it to the plot "
+        "team; the preview runs the same blocker logic as creation, so "
+        "a ready preview and a refused creation cannot disagree.",
+        "Only an active zone takes a schedule, so resume a paused zone "
+        "deliberately first and record why it returns to the roster "
+        "rather than scheduling around its pause.",
+        "Planning against a tank in maintenance is allowed because "
+        "windows are known before pumps return, but diary the repair: "
+        "activation will refuse until that source is active again.",
+        "Choose interval days between 1 and 90 from the band width and "
+        "forecast, not habit; a narrow band in a hot week wants short "
+        "intervals, a wide band in cool weather tolerates long ones.",
+        "State the schedule's planned volume as the per-regime promise "
+        "it is, knowing each individual run still has to pass its own "
+        "capacity-and-level gate when planned.",
+        "Activate early if lines are laid before the window opens -- "
+        "activation may precede the start date -- but never after the "
+        "end date, because a window already past is missed, not late.",
+        "When a planned window ends unstarted it lands in the "
+        "missed-schedules queue and costs the zone ten quality points "
+        "each; cancel it with the reason instead of leaving it to "
+        "accuse.",
+        "Review the ending-soon queue weekly: open schedules finishing "
+        "within seven days are named there while the next regime can "
+        "still be planned without a dry gap between them.",
+        "Cancel a regime the moment the crop is harvested, lifted, or "
+        "replanned, with the reason kept; cancellation frees the zone's "
+        "window and explains the dry gap that follows.",
+        "Complete an active schedule only when its window has genuinely "
+        "run its course; completing early releases the zone to a "
+        "successor but falsifies the regime history the season review "
+        "reads.",
+        "Read the schedule horizon by ending month before committing "
+        "labour, and clear the overdue bucket first -- those open "
+        "windows already ended and their planned litres are fiction.",
+        "Spread regimes drawing on one tank across the week so their "
+        "runs do not all demand the same morning's level; the tank gate "
+        "checks each run singly, not the crowd.",
+        "Align window dates with crop stage -- germination and "
+        "transplanting want frequent small water, ripening often wants "
+        "restraint -- and note the stage in the schedule notes.",
+        "Hold off scheduling flood or sprinkler regimes ahead of "
+        "forecast heavy rain, but keep the window planned rather than "
+        "cancelled if the rain may miss; cancelling frees the zone to a "
+        "conflicting regime.",
+        "If a schedule is refused for overlap, read the blocker text: "
+        "it names the holding schedule's code, status, method, and "
+        "dates, which is everything needed to negotiate the stagger.",
+        "Never stretch a window quietly to cover a missed start; cancel "
+        "with the reason and schedule the truth, because window length "
+        "in days is computed inclusively and audited against runs.",
+        "Check that the tank named on the schedule is the tank the "
+        "lines actually draw from, since every run under the schedule "
+        "must name that same zone and tank or be refused.",
+        "An active zone with no open schedule loses eight quality "
+        "points for the plain reason that nobody has promised it water; "
+        "the fix is a regime, not an apology in the notes.",
     ),
     "watering": (
-        "Plan the run against today's level: a draw larger than"
-        " the tank holds refuses before the valve opens.",
-        "Start rechecks the level, because another crew's run"
-        " may have drained the promise since planning.",
-        "Complete with the actual volume that flowed; completion"
-        " deducts it from the level in the same breath.",
-        "Record failure with its reason and deduct nothing;"
-        " escaped water is a leak or a dipped correction.",
-        "Name the operator on every run, so a strange draw has" " somebody who can explain it.",
-        "Emergency hand watering still gets a run, unscheduled"
-        " and honest, rather than living outside the register.",
-        "Dip the tank after any run whose meter reading looks" " wrong; arithmetic is not a gauge.",
-        "Watering check: run reviewed before watering decisions.",
-        "Watering check: planned reviewed before watering decisions.",
-        "Watering check: actual reviewed before watering decisions.",
-        "Watering check: operator reviewed before watering decisions.",
-        "Watering check: start reviewed before watering decisions.",
-        "Watering check: complete reviewed before watering decisions.",
-        "Watering check: fail reviewed before watering decisions.",
-        "Watering check: cancel reviewed before watering decisions.",
-        "Watering check: draw reviewed before watering decisions.",
-        "Watering check: level reviewed before watering decisions.",
-        "Watering check: refill reviewed before watering decisions.",
-        "Watering check: dip reviewed before watering decisions.",
-        "Watering check: emergency reviewed before watering decisions.",
-        "Watering check: unscheduled reviewed before watering decisions.",
-        "Watering check: variance reviewed before watering decisions.",
-        "Watering check: litres reviewed before watering decisions.",
-        "Watering check: timing reviewed before watering decisions.",
-        "Watering note: morning considered in watering plans.",
-        "Watering note: evening considered in watering plans.",
-        "Watering note: night considered in watering plans.",
-        "Watering note: wind considered in watering plans.",
-        "Watering note: evaporation considered in watering plans.",
-        "Watering note: drift considered in watering plans.",
-        "Watering note: overspray considered in watering plans.",
-        "Watering note: puddling considered in watering plans.",
-        "Watering note: runoff considered in watering plans.",
-        "Watering note: infiltration considered in watering plans.",
-        "Watering note: saturation considered in watering plans.",
-        "Watering note: aeration considered in watering plans.",
-        "Watering note: root considered in watering plans.",
-        "Watering note: depth considered in watering plans.",
-        "Watering note: salinity considered in watering plans.",
-        "Watering note: flushing considered in watering plans.",
-        "Watering practice: morning checked each season.",
-        "Watering practice: evening checked each season.",
-        "Watering practice: night checked each season.",
-        "Watering practice: wind checked each season.",
-        "Watering practice: evaporation checked each season.",
-        "Watering practice: drift checked each season.",
-        "Watering practice: overspray checked each season.",
-        "Watering practice: puddling checked each season.",
-        "Watering practice: saturation checked each season.",
-        "Watering practice: aeration checked each season.",
-        "Watering practice: root checked each season.",
-        "Watering practice: salinity checked each season.",
-        "Watering practice: flushing checked each season.",
-        "Watering practice: timing checked each season.",
-        "Watering practice: pressure checked each season.",
-        "Watering practice: flow checked each season.",
-        "Watering detail: bucket inspected during rounds.",
-        "Watering detail: can inspected during rounds.",
-        "Watering detail: hose inspected during rounds.",
-        "Watering detail: lance inspected during rounds.",
-        "Watering detail: sprinkler inspected during rounds.",
-        "Watering detail: drip inspected during rounds.",
-        "Watering detail: mist inspected during rounds.",
-        "Watering detail: flood inspected during rounds.",
-        "Watering detail: furrow inspected during rounds.",
-        "Watering detail: basin inspected during rounds.",
-        "Watering detail: border inspected during rounds.",
-        "Watering detail: check inspected during rounds.",
-        "Watering detail: sprinkler inspected during rounds.",
-        "Watering detail: gun inspected during rounds.",
-        "Watering detail: boom inspected during rounds.",
-        "Watering detail: pivot inspected during rounds.",
-        "Watering detail: linear inspected during rounds.",
-        "Watering detail: traveller inspected during rounds.",
-        "Check emitters before each run.",
-        "Watch pressure gauges during runs.",
-        "Record operator and start time.",
-        "Confirm actual volume at completion.",
-        "Report leaks seen while watering.",
+        "Plan each run against today's level, not the schedule's "
+        "optimism: planned volume must be positive, no more than "
+        "capacity, and no more than the source holds right now.",
+        "Expect the gate to retest at start, because another crew's "
+        "completed run may have drained the promise since planning; a "
+        "refused start means refill or split, not argue.",
+        "Refill before promising a draw the level cannot cover, and "
+        "remember refill itself refuses to overfill past capacity or to "
+        "add water to a retired source.",
+        "Refilling a tank in maintenance is ordinary -- fill it while "
+        "the pump is out -- so use the downtime to return it to service "
+        "already full.",
+        "Name the operator on every run, up to eighty characters of "
+        "who; when a draw looks strange, the register should point at a "
+        "person who can explain it.",
+        "A run under a schedule must name that schedule's own zone and "
+        "tank, and the schedule must still be open; water use must "
+        "never credit the wrong plot.",
+        "Emergency hand watering still gets a run, planned without a "
+        "schedule and honest about it; standalone runs report under the "
+        "unscheduled method bucket rather than inventing one.",
+        "Complete a running run with the volume that actually flowed, "
+        "between 0.01 litres and the level present; completion deducts "
+        "that actual draw from the tank in the same transaction as the "
+        "status change.",
+        "Completion deliberately does not recheck zone or tank status "
+        "-- water that flowed before a tank entered maintenance still "
+        "flowed -- but it does recheck capacity and level, so a misread "
+        "meter refuses.",
+        "If completion refuses because actual volume exceeds the level, "
+        "dip the tank or correct the meter reading; do not shrink the "
+        "figure to fit, because the variance percent is evidence about "
+        "the lines.",
+        "Watch variance percent after completion, actual against "
+        "planned: repeated positive variance means emitters, pressure, "
+        "or timing deliver more than the regime assumes, and the "
+        "planned volume should change.",
+        "Record a failed run with its reason and deduct nothing; "
+        "whatever escaped is a leak incident or a dipped level "
+        "correction, stated as itself, not smuggled into an unmeasured "
+        "draw.",
+        "Cancel a planned run before the valve opens when rain or a "
+        "crop change makes it needless, reason kept; a running run "
+        "cannot be cancelled, only completed or failed, because water "
+        "is already moving.",
+        "Date completion no earlier than the start date and never in "
+        "the future; the register refuses both, since a run cannot "
+        "finish before it began or tomorrow.",
+        "Check emitters, nozzles, and pressure at the far end of the "
+        "lateral during the first minutes of a run, when a blocked line "
+        "is still a small dry patch rather than a flagged zone.",
+        "Dip the tank after any run whose meter reading looks wrong and "
+        "record the dipped level; the old arithmetic stays in the "
+        "audit, and the gap itself is information.",
+        "Open runs past their date collect in the overdue queue, "
+        "longest first, and each costs the zone eight quality points; "
+        "deliver them or close them with reasons, oldest first.",
+        "Split a watering that exceeds the level into two honest runs "
+        "either side of a refill instead of planning one impossible "
+        "draw and hoping the gate blinks -- it will not.",
+        "Water early or late in hot weather to cut evaporation and "
+        "drift, and note the timing when a run's variance or the next "
+        "reading surprises, while the sky that caused it is remembered.",
+        "Report any leak seen while watering before leaving the plot, "
+        "against the zone, the tank, or both; the run record explains "
+        "delivery, the leak incident explains the rest.",
     ),
     "monitoring": (
-        "Read moisture at a stated depth with a stated method,"
-        " so readings compare across weeks and readers.",
-        "Record dry and wet readings exactly as read; an"
-        " out-of-band flag is evidence, not an accusation.",
-        "Read active zones inside the stale window; unmeasured"
-        " is not moist, however comfortable last week looked.",
-        "Judge each reading against the band snapshotted with"
-        " it, even after the zone's target is retuned.",
-        "Calibrate probes against gravimetric samples when flags"
-        " and crops disagree about the same soil.",
-        "Answer a dry flag with water or a reason, promptly;"
-        " the queue is a crop decision, not a report ornament.",
-        "Note weather beside surprising readings while the sky"
-        " that caused them is still remembered.",
-        "Monitoring check: reading reviewed before watering decisions.",
-        "Monitoring check: moisture reviewed before watering decisions.",
-        "Monitoring check: depth reviewed before watering decisions.",
-        "Monitoring check: probe reviewed before watering decisions.",
-        "Monitoring check: reader reviewed before watering decisions.",
-        "Monitoring check: dry reviewed before watering decisions.",
-        "Monitoring check: wet reviewed before watering decisions.",
-        "Monitoring check: range reviewed before watering decisions.",
-        "Monitoring check: deviation reviewed before watering decisions.",
-        "Monitoring check: stale reviewed before watering decisions.",
-        "Monitoring check: band reviewed before watering decisions.",
-        "Monitoring check: snapshot reviewed before watering decisions.",
-        "Monitoring check: trend reviewed before watering decisions.",
-        "Monitoring check: season reviewed before watering decisions.",
-        "Monitoring check: calibration reviewed before watering decisions.",
-        "Monitoring check: sample reviewed before watering decisions.",
-        "Monitoring note: probe considered in watering plans.",
-        "Monitoring note: tensiometer considered in watering plans.",
-        "Monitoring note: neutron considered in watering plans.",
-        "Monitoring note: capacitance considered in watering plans.",
-        "Monitoring note: resistance considered in watering plans.",
-        "Monitoring note: gypsum considered in watering plans.",
-        "Monitoring note: block considered in watering plans.",
-        "Monitoring note: sample considered in watering plans.",
-        "Monitoring note: auger considered in watering plans.",
-        "Monitoring note: gravimetric considered in watering plans.",
-        "Monitoring note: oven considered in watering plans.",
-        "Monitoring note: drying considered in watering plans.",
-        "Monitoring note: calibration considered in watering plans.",
-        "Monitoring note: drift considered in watering plans.",
-        "Monitoring note: battery considered in watering plans.",
-        "Monitoring note: cable considered in watering plans.",
-        "Monitoring practice: probe checked each season.",
-        "Monitoring practice: tensiometer checked each season.",
-        "Monitoring practice: neutron checked each season.",
-        "Monitoring practice: capacitance checked each season.",
-        "Monitoring practice: resistance checked each season.",
-        "Monitoring practice: gypsum checked each season.",
-        "Monitoring practice: auger checked each season.",
-        "Monitoring practice: gravimetric checked each season.",
-        "Monitoring practice: oven checked each season.",
-        "Monitoring practice: calibration checked each season.",
-        "Monitoring practice: drift checked each season.",
-        "Monitoring practice: battery checked each season.",
-        "Monitoring practice: cable checked each season.",
-        "Monitoring practice: sample checked each season.",
-        "Monitoring practice: depth checked each season.",
-        "Monitoring detail: rain inspected during rounds.",
-        "Monitoring detail: gauge inspected during rounds.",
-        "Monitoring detail: thermometer inspected during rounds.",
-        "Monitoring detail: hygrometer inspected during rounds.",
-        "Monitoring detail: anemometer inspected during rounds.",
-        "Monitoring detail: barometer inspected during rounds.",
-        "Monitoring detail: pyranometer inspected during rounds.",
-        "Monitoring detail: lysimeter inspected during rounds.",
-        "Monitoring detail: atmometer inspected during rounds.",
-        "Monitoring detail: pan inspected during rounds.",
-        "Monitoring detail: evaporation inspected during rounds.",
-        "Monitoring detail: soil inspected during rounds.",
-        "Monitoring detail: thermometer inspected during rounds.",
-        "Monitoring detail: leaf inspected during rounds.",
-        "Monitoring detail: wetness inspected during rounds.",
-        "Probe at consistent depths weekly.",
-        "Calibrate probes each season start.",
-        "Record reader names with readings.",
-        "Flag dry zones same day.",
-        "Re-read after watering to confirm.",
+        "Read moisture at a stated depth -- fifteen centimetres unless "
+        "the crop argues otherwise, anywhere from 0.1 to 300 -- so "
+        "readings compare across weeks, readers, and seasons.",
+        "Record the method with every reading, probe, sensor, or "
+        "gravimetric; a gravimetric figure is weighed and oven-dried "
+        "truth, and mixing methods silently breaks the trend.",
+        "Name the reader on each reading; when flags and crop disagree, "
+        "the first calibration question is whose probe, pushed how "
+        "deep, in which corner.",
+        "Enter dry and wet readings exactly as read, never softened: "
+        "out-of-band values are recorded and flagged, never refused, "
+        "because the flag is the evidence the next watering argues "
+        "from.",
+        "Know the flag edges: below the band minimum reads dry, above "
+        "the maximum reads wet, and exactly on either endpoint counts "
+        "as in range.",
+        "Use deviation percent to triage the dry queue -- it states how "
+        "far below the floor the latest reading sits, and the report "
+        "orders flagged zones furthest out first.",
+        "Judge each reading against the band snapshotted onto it at "
+        "reading time; retuning a zone's target next season never "
+        "rewrites last season's evidence or its flags.",
+        "Read every active zone inside seven days; past that stale "
+        "window the zone is unmeasured, which the reports keep separate "
+        "from dry because the remedies differ -- probe versus water.",
+        "A zone never read at all appears in the stale queue as "
+        "unmeasured and costs fifteen quality points, more than a wet "
+        "reading, because nobody knows anything about it.",
+        "Paused zones still take readings -- they are live, not retired "
+        "-- so keep an eye on fallow ground you intend to replant, but "
+        "expect retired zones to refuse readings outright.",
+        "Re-read a zone after watering it rather than assuming delivery "
+        "landed; until a fresh reading exists, the latest flag still "
+        "says whatever it said before the run.",
+        "Calibrate probes against gravimetric samples from the same "
+        "depth when flags and crop appearance disagree, and note the "
+        "calibration beside the readings it affects.",
+        "Probe several spots in a large or uneven zone and record the "
+        "representative figure with the spread in notes; one reading "
+        "beside a drip emitter flatters the whole plot.",
+        "Avoid reading immediately after a run at emitter depth only -- "
+        "surface wetness over dry rootzone is the classic false "
+        "in-range -- and wait for water to redistribute.",
+        "Note weather beside surprising readings: heavy rain explains a "
+        "wet flag on a drip regime, a hot wind explains a dry one, and "
+        "both stop needless band retuning.",
+        "Answer a dry flag with water or a recorded reason the same "
+        "day; an active zone reading dry costs twenty-five quality "
+        "points, the heaviest single deduction, because it predicts "
+        "crop loss.",
+        "Treat a wet flag as a fault too, worth ten points: roots "
+        "suffocate, salts and disease move, and the tank paid for water "
+        "the crop did not want.",
+        "Compare dry share by site kind in the moisture-flags analysis "
+        "before blaming weather; if glasshouse zones flag dry far "
+        "oftener than field zones, the regime or the probes differ, not "
+        "the sky.",
+        "Keep reading dates honest and never future-dated; the register "
+        "refuses tomorrow's reading, and backdating one to hide a stale "
+        "week corrupts the queue everyone steers by.",
+        "When a zone's band is retuned, take a fresh reading under the "
+        "new target promptly so the standing flag reflects the new "
+        "regime instead of the snapshot of the old.",
     ),
     "leaks": (
-        "Report every leak against its zone, its tank, or both;"
-        " a leak with no owner joins no queue.",
-        "State severity by water leaving, not by inconvenience:"
-        " critical outranks a week of weeping joints.",
-        "Investigate before repairing where the source is"
-        " unclear, and append findings as they are found.",
-        "Estimate loss where it can be estimated; the figure"
-        " argues for pipe replacement better than adjectives.",
-        "Repair notes say what was done, in words a stranger"
-        " could repeat: part, place, and method.",
-        "Close only with the repair note on record; a leak"
-        " closed on a shrug teaches the next crew nothing.",
-        "Confirm the repair held before closing, especially" " after pressure returns to the line.",
-        "Leaks check: report reviewed before watering decisions.",
-        "Leaks check: severity reviewed before watering decisions.",
-        "Leaks check: location reviewed before watering decisions.",
-        "Leaks check: loss reviewed before watering decisions.",
-        "Leaks check: investigate reviewed before watering decisions.",
-        "Leaks check: repair reviewed before watering decisions.",
-        "Leaks check: close reviewed before watering decisions.",
-        "Leaks check: note reviewed before watering decisions.",
-        "Leaks check: pressure reviewed before watering decisions.",
-        "Leaks check: pipe reviewed before watering decisions.",
-        "Leaks check: joint reviewed before watering decisions.",
-        "Leaks check: valve reviewed before watering decisions.",
-        "Leaks check: seal reviewed before watering decisions.",
-        "Leaks check: burst reviewed before watering decisions.",
-        "Leaks check: seep reviewed before watering decisions.",
-        "Leaks check: drip reviewed before watering decisions.",
-        "Leaks check: flood reviewed before watering decisions.",
-        "Leaks note: pressure considered in watering plans.",
-        "Leaks note: drop considered in watering plans.",
-        "Leaks note: flow considered in watering plans.",
-        "Leaks note: meter considered in watering plans.",
-        "Leaks note: acoustic considered in watering plans.",
-        "Leaks note: listening considered in watering plans.",
-        "Leaks note: rod considered in watering plans.",
-        "Leaks note: tracer considered in watering plans.",
-        "Leaks note: dye considered in watering plans.",
-        "Leaks note: excavation considered in watering plans.",
-        "Leaks note: shoring considered in watering plans.",
-        "Leaks note: isolation considered in watering plans.",
-        "Leaks note: drain considered in watering plans.",
-        "Leaks note: repair considered in watering plans.",
-        "Leaks note: clamp considered in watering plans.",
-        "Leaks note: saddle considered in watering plans.",
-        "Leaks note: fusion considered in watering plans.",
-        "Leaks practice: pressure checked each season.",
-        "Leaks practice: drop checked each season.",
-        "Leaks practice: flow checked each season.",
-        "Leaks practice: acoustic checked each season.",
-        "Leaks practice: listening checked each season.",
-        "Leaks practice: tracer checked each season.",
-        "Leaks practice: dye checked each season.",
-        "Leaks practice: excavation checked each season.",
-        "Leaks practice: shoring checked each season.",
-        "Leaks practice: isolation checked each season.",
-        "Leaks practice: drain checked each season.",
-        "Leaks practice: clamp checked each season.",
-        "Leaks practice: saddle checked each season.",
-        "Leaks practice: fusion checked each season.",
-        "Leaks practice: joint checked each season.",
-        "Leaks practice: seal checked each season.",
-        "Leaks detail: washer inspected during rounds.",
-        "Leaks detail: gasket inspected during rounds.",
-        "Leaks detail: seal inspected during rounds.",
-        "Leaks detail: thread inspected during rounds.",
-        "Leaks detail: tape inspected during rounds.",
-        "Leaks detail: compound inspected during rounds.",
-        "Leaks detail: solvent inspected during rounds.",
-        "Leaks detail: weld inspected during rounds.",
-        "Leaks detail: fusion inspected during rounds.",
-        "Leaks detail: electrofusion inspected during rounds.",
-        "Leaks detail: mechanical inspected during rounds.",
-        "Leaks detail: joint inspected during rounds.",
-        "Leaks detail: flange inspected during rounds.",
-        "Leaks detail: bolt inspected during rounds.",
-        "Leaks detail: nut inspected during rounds.",
-        "Leaks detail: stud inspected during rounds.",
-        "Leaks detail: washer inspected during rounds.",
-        "Isolate leaking sections immediately.",
-        "Estimate loss before repair starts.",
-        "Photograph damage for records.",
-        "Test repairs under pressure.",
-        "Close only after confirmation holds.",
+        "Report every leak against its zone, its tank, or both -- at "
+        "least one must be named, because a leak with no owner joins no "
+        "queue and loses water anonymously.",
+        "Write the location, up to 160 characters, as directions a "
+        "stranger can follow: which lateral, which joint, how far from "
+        "the valve chamber, not merely the plot name.",
+        "Grade severity by water leaving, low for a weeping joint to "
+        "watch, medium for a steady drip, high for a split, critical "
+        "when water leaves faster than the crop receives it.",
+        "Know the queue order is worst severity first, then oldest "
+        "report, so a fresh critical outranks a month of weeping joints "
+        "and an old high outranks yesterday's high.",
+        "Estimate loss in litres where it can be estimated, even "
+        "roughly; the figure argues for pipe replacement in the budget "
+        "meeting better than adjectives, and leak burden totals it by "
+        "severity.",
+        "Isolate the leaking section at the nearest valve before "
+        "investigating, especially on a pressurised main, and note "
+        "which zones lose supply while it is isolated.",
+        "Move the incident to investigating when someone is actually "
+        "looking, appending findings as they are found; the status "
+        "tells the next shift whether eyes have been on it.",
+        "Photograph or sketch damage before excavation where records "
+        "matter, and note ground conditions -- roots, stones, vehicle "
+        "tracks -- that explain why the pipe failed there.",
+        "Repair notes say what was done in words a stranger could "
+        "repeat: part replaced, place, method, within five hundred "
+        "characters; 'fixed leak' teaches the next crew nothing.",
+        "Repaired is not closed: the joint is fixed, but closing waits "
+        "for whoever confirms the repair held after pressure returns to "
+        "the line.",
+        "Closing demands a repair note on the record, supplied at "
+        "repair time or in the closing call itself for a leak fixed on "
+        "the spot; without one, closure is refused however dry the "
+        "ground looks.",
+        "Preview a closure when unsure: the preview names whether a "
+        "note exists and every blocker, using the same gate as the real "
+        "close, so rehearsal cannot promise what closing refuses.",
+        "Date closure no earlier than the report date and never ahead "
+        "of today; a leak cannot be closed before it was reported, and "
+        "the register checks.",
+        "An open leak older than seven days is stale, past a weekly "
+        "inspection round; age sits beside severity in the queue, so "
+        "chase stale mediums before they become highs.",
+        "Serious open leaks -- high or critical -- cost the zone "
+        "fifteen quality points each, minor ones five each; the grade "
+        "is a prompt to fix pipe, not blame for the reporter.",
+        "Reconcile unexplained tank-level gaps against open leaks "
+        "before assuming evaporation: dip the tank, compare arithmetic, "
+        "and let the difference size the loss estimate.",
+        "Test the repair under full working pressure and walk the "
+        "downstream emitters afterwards; a clamped joint that starves "
+        "the far lateral has moved the problem, not solved it.",
+        "If a burst drains a tank below the low line, refill only after "
+        "isolation, or the refill feeds the leak and the level "
+        "arithmetic lies about both.",
+        "Feed repeat locations into replacement planning: three "
+        "incidents on one lateral is a pipe at end of life, and leak "
+        "burden by severity shows whether the estate's losses are many "
+        "small or few catastrophic.",
+        "Never close a leak to tidy the queue while water still moves; "
+        "closed is terminal, so a recurrence needs a new incident and "
+        "the history then reads as two small leaks instead of one "
+        "stubborn one.",
     ),
     "review": (
-        "Read the dashboard before the anecdotes: dry zones, low"
-        " tanks, serious leaks, and overdue runs first.",
-        "Compare delivered litres per zone and per method with"
-        " counts beside totals, never promises beside deliveries.",
-        "Grade zones worst first and act on dry, stale, or"
-        " leaking plots before the next hot week.",
-        "Reconcile tank arithmetic against dipped levels; the"
-        " gap is evaporation, hand watering, or a leak.",
-        "Feed leak history into pipe and emitter replacement"
-        " plans while the failures are still attributable.",
-        "Retune moisture bands from crop evidence, knowing old"
-        " readings keep the band they were judged by.",
-        "Close the season pausing or retiring zones honestly, so"
-        " next season starts from a census that tells truth.",
-        "Review check: season reviewed before watering decisions.",
-        "Review check: litres reviewed before watering decisions.",
-        "Review check: method reviewed before watering decisions.",
-        "Review check: zone reviewed before watering decisions.",
-        "Review check: tank reviewed before watering decisions.",
-        "Review check: leak reviewed before watering decisions.",
-        "Review check: dry reviewed before watering decisions.",
-        "Review check: wet reviewed before watering decisions.",
-        "Review check: stale reviewed before watering decisions.",
-        "Review check: dashboard reviewed before watering decisions.",
-        "Review check: quality reviewed before watering decisions.",
-        "Review check: briefing reviewed before watering decisions.",
-        "Review check: portfolio reviewed before watering decisions.",
-        "Review check: horizon reviewed before watering decisions.",
-        "Review check: trend reviewed before watering decisions.",
-        "Review check: burden reviewed before watering decisions.",
-        "Review check: flags reviewed before watering decisions.",
-        "Review note: yield considered in watering plans.",
-        "Review note: quality considered in watering plans.",
-        "Review note: germination considered in watering plans.",
-        "Review note: vigour considered in watering plans.",
-        "Review note: mortality considered in watering plans.",
-        "Review note: survival considered in watering plans.",
-        "Review note: growth considered in watering plans.",
-        "Review note: canopy considered in watering plans.",
-        "Review note: fruit considered in watering plans.",
-        "Review note: seed considered in watering plans.",
-        "Review note: harvest considered in watering plans.",
-        "Review note: storage considered in watering plans.",
-        "Review note: viability considered in watering plans.",
-        "Review note: longevity considered in watering plans.",
-        "Review note: regeneration considered in watering plans.",
-        "Review note: accession considered in watering plans.",
-        "Review practice: yield checked each season.",
-        "Review practice: quality checked each season.",
-        "Review practice: germination checked each season.",
-        "Review practice: vigour checked each season.",
-        "Review practice: mortality checked each season.",
-        "Review practice: survival checked each season.",
-        "Review practice: growth checked each season.",
-        "Review practice: canopy checked each season.",
-        "Review practice: fruit checked each season.",
-        "Review practice: seed checked each season.",
-        "Review practice: storage checked each season.",
-        "Review practice: viability checked each season.",
-        "Review practice: longevity checked each season.",
-        "Review practice: regeneration checked each season.",
-        "Review practice: accession checked each season.",
-        "Review detail: accession inspected during rounds.",
-        "Review detail: lot inspected during rounds.",
-        "Review detail: viability inspected during rounds.",
-        "Review detail: germination inspected during rounds.",
-        "Review detail: vigour inspected during rounds.",
-        "Review detail: purity inspected during rounds.",
-        "Review detail: moisture inspected during rounds.",
-        "Review detail: health inspected during rounds.",
-        "Review detail: quarantine inspected during rounds.",
-        "Review detail: distribution inspected during rounds.",
-        "Review detail: regeneration inspected during rounds.",
-        "Review detail: characterisation inspected during rounds.",
-        "Review detail: evaluation inspected during rounds.",
-        "Review detail: documentation inspected during rounds.",
-        "Review detail: backup inspected during rounds.",
-        "Review detail: safety inspected during rounds.",
-        "Total litres by zone and method.",
-        "Compare yield against water spent.",
-        "List leaks and repair costs.",
-        "Update bands from season evidence.",
-        "Plan capacity for next season.",
+        "Start the morning with the dashboard, not anecdotes: dry "
+        "zones, low tanks, serious leaks, overdue runs, missed "
+        "schedules, stale readings, wet zones, and ending regimes, in "
+        "that health order.",
+        "Read the briefing sentence as the priority it encodes -- "
+        "serious leaks first, then dry zones, then low tanks, then "
+        "overdue runs, then unmeasured plots -- and argue with it only "
+        "with fresher evidence.",
+        "Compare delivered litres per zone with run counts beside the "
+        "totals, never promises beside deliveries; only completed runs "
+        "drew water, and the buckets count nothing else.",
+        "Use litres per square metre to compare zones of different "
+        "sizes fairly; the thirstiest-first table alone rewards big "
+        "plots for being big.",
+        "Read water use by method before judging efficiency, "
+        "remembering standalone emergency runs sit in the unscheduled "
+        "bucket and mist litres wet leaves while drip litres wet roots.",
+        "Check method performance as schedules and planned litres per "
+        "method, but do not mistake it for delivery -- a method can "
+        "dominate planning and still fail at the valve.",
+        "Grade every live zone and work the portfolio worst first; "
+        "retired zones are excluded from grading because grading "
+        "history teaches nothing, though their record stays readable.",
+        "Understand the deduction shape before disputing a grade: dry "
+        "costs most, then unmeasured, serious leaks and missed windows "
+        "per incident, overdue runs per run, and failed runs a flat six "
+        "however many.",
+        "Reconcile tank arithmetic against dipped levels at season end; "
+        "the accumulated gap is evaporation, unrecorded hand watering, "
+        "or leakage, and each explanation wants a different fix.",
+        "Read the tank summary's promised litres -- planned volume on "
+        "open runs -- before approving new regimes against that source, "
+        "so three plots are not promised the same water.",
+        "Follow run trend by year, completed against failed against "
+        "still open with actual litres, to see whether reliability is "
+        "improving or the estate is quietly watering less.",
+        "Set next season's capacity from the thirstiest zones' "
+        "delivered litres and the low-tank history, not from averages "
+        "that hide the hot fortnight when everything drank at once.",
+        "Retune moisture bands from crop evidence gathered across the "
+        "season -- flags, deviation, yield, vigour -- knowing old "
+        "readings keep the band they were judged by.",
+        "Review leak burden by severity with open beside closed and "
+        "estimated loss totalled; a falling count with rising loss "
+        "means fewer, worse failures, which is a different budget "
+        "conversation.",
+        "Close the season by completing or cancelling every open "
+        "schedule with reasons, so next season's overlap gate is not "
+        "haunted by regimes nobody intends to run.",
+        "Pause zones going fallow and retire zones leaving irrigation, "
+        "each with its reason, so the census tells the truth about what "
+        "will drink next year.",
+        "Return maintained tanks to service or retire them before the "
+        "new season's planning; a source left in maintenance silently "
+        "refuses every activation planned against it.",
+        "Audit operator and reader names for gaps -- runs and readings "
+        "without people attached are where unexplained draws and "
+        "doubtful flags breed.",
+        "Check the thresholds themselves in method notes -- twenty "
+        "percent low line, seven days for stale readings, stale leaks, "
+        "and ending-soon -- before blaming crews for queues those "
+        "numbers create.",
+        "Write the season's water story per zone from its summary -- "
+        "band, latest flag, schedules by status, runs by status, "
+        "out-of-range readings, open leaks, litres used -- while the "
+        "people who watered it can still correct it.",
     ),
 }
 
 _GLOSSARY: dict[str, str] = {
-    "irrigation zone": "one watered place -- glasshouse, orchard,"
-    " regeneration plot -- with the moisture band its crop wants",
-    "target band": "the soil-moisture percent range a zone wants,"
-    " minimum below maximum, judged at a stated depth",
-    "tank": "one water source -- tank, rainwater store, borehole,"
-    " mains feed, or reservoir -- with capacity and level",
-    "capacity": "what a source could hold, or for borehole and"
-    " mains the abstraction limit a draw is checked against",
-    "level": "what a source holds today, in litres and percent;"
-    " completed runs deduct their actual draw from it",
-    "low line": "the level share at or below which an active"
-    " source is named low while refill or rationing is cheap",
-    "schedule": "one zone's watering promise over one inclusive"
-    " window, with method, interval, and planned volume",
-    "overlap": "two open schedules for one zone whose windows"
-    " touch, endpoints included; refused, never merged quietly",
-    "run": "one watering: planned volume promised, started at the"
-    " valve, completed with the volume that actually flowed",
-    "planned volume": "the litres a run promises to draw, checked"
-    " against capacity and level before it is promised",
-    "actual volume": "the litres a completed run really drew,"
-    " deducted from the tank level at completion",
-    "moisture reading": "one soil-moisture percent at a depth and"
-    " method, flagged dry, wet, or in range against its band",
-    "dry zone": "an active zone whose latest reading sits below"
-    " its band; distinct from a zone merely unmeasured",
-    "leak incident": "one reported leak against a zone or tank,"
-    " closed only when a repair note says what was done",
-    "drip": "Watering term: drip in irrigation work.",
-    "emitter": "Watering term: emitter in irrigation work.",
-    "sprinkler": "Watering term: sprinkler in irrigation work.",
-    "mist": "Watering term: mist in irrigation work.",
-    "fogger": "Watering term: fogger in irrigation work.",
-    "flood": "Watering term: flood in irrigation work.",
-    "furrow": "Watering term: furrow in irrigation work.",
-    "basin": "Watering term: basin in irrigation work.",
-    "border": "Watering term: border in irrigation work.",
-    "check": "Watering term: check in irrigation work.",
-    "levee": "Watering term: levee in irrigation work.",
-    "dyke": "Watering term: dyke in irrigation work.",
-    "channel": "Watering term: channel in irrigation work.",
-    "flume": "Watering term: flume in irrigation work.",
-    "siphon": "Watering term: siphon in irrigation work.",
-    "pump": "Watering term: pump in irrigation work.",
-    "borehole": "Watering term: borehole in irrigation work.",
-    "well": "Watering term: well in irrigation work.",
-    "spring": "Watering term: spring in irrigation work.",
-    "stream": "Watering term: stream in irrigation work.",
-    "river": "Watering term: river in irrigation work.",
-    "reservoir": "Watering term: reservoir in irrigation work.",
-    "dam": "Watering term: dam in irrigation work.",
-    "butt": "Watering term: butt in irrigation work.",
-    "cistern": "Watering term: cistern in irrigation work.",
-    "header": "Watering term: header in irrigation work.",
-    "gravity": "Watering term: gravity in irrigation work.",
-    "pressure": "Watering term: pressure in irrigation work.",
-    "booster": "Watering term: booster in irrigation work.",
-    "filter": "Watering term: filter in irrigation work.",
-    "screen": "Watering term: screen in irrigation work.",
-    "disc": "Watering term: disc in irrigation work.",
-    "sand": "Watering term: sand in irrigation work.",
-    "media": "Watering term: media in irrigation work.",
-    "gravel": "Watering term: gravel in irrigation work.",
-    "carbon": "Watering term: carbon in irrigation work.",
-    "ultraviolet": "Watering term: ultraviolet in irrigation work.",
-    "chlorination": "Watering term: chlorination in irrigation work.",
-    "fertigation": "Watering term: fertigation in irrigation work.",
-    "injector": "Watering term: injector in irrigation work.",
-    "venturi": "Watering term: venturi in irrigation work.",
-    "dosing": "Watering term: dosing in irrigation work.",
-    "nutrient": "Watering term: nutrient in irrigation work.",
-    "acid": "Watering term: acid in irrigation work.",
-    "alkali": "Watering term: alkali in irrigation work.",
-    "salinity": "Watering term: salinity in irrigation work.",
-    "conductivity": "Watering term: conductivity in irrigation work.",
-    "alkalinity": "Watering term: alkalinity in irrigation work.",
-    "hardness": "Watering term: hardness in irrigation work.",
-    "iron": "Watering term: iron in irrigation work.",
-    "manganese": "Watering term: manganese in irrigation work.",
-    "sediment": "Watering term: sediment in irrigation work.",
-    "algae": "Watering term: algae in irrigation work.",
-    "biofilm": "Watering term: biofilm in irrigation work.",
-    "slime": "Watering term: slime in irrigation work.",
-    "scale": "Watering term: scale in irrigation work.",
-    "corrosion": "Watering term: corrosion in irrigation work.",
-    "galvanised": "Watering term: galvanised in irrigation work.",
-    "polyethylene": "Watering term: polyethylene in irrigation work.",
-    "pvc": "Watering term: pvc in irrigation work.",
-    "upvc": "Watering term: upvc in irrigation work.",
-    "hdpe": "Watering term: hdpe in irrigation work.",
-    "mdpe": "Watering term: mdpe in irrigation work.",
-    "copper": "Watering term: copper in irrigation work.",
-    "brass": "Watering term: brass in irrigation work.",
-    "stainless": "Watering term: stainless in irrigation work.",
-    "valve": "Watering term: valve in irrigation work.",
-    "gate": "Watering term: gate in irrigation work.",
-    "globe": "Watering term: globe in irrigation work.",
-    "ball": "Watering term: ball in irrigation work.",
-    "butterfly": "Watering term: butterfly in irrigation work.",
-    "nonreturn": "Watering term: nonreturn in irrigation work.",
-    "reducing": "Watering term: reducing in irrigation work.",
-    "sustaining": "Watering term: sustaining in irrigation work.",
-    "relief": "Watering term: relief in irrigation work.",
-    "air": "Watering term: air in irrigation work.",
-    "release": "Watering term: release in irrigation work.",
-    "vacuum": "Watering term: vacuum in irrigation work.",
-    "breaker": "Watering term: breaker in irrigation work.",
-    "hydrant": "Watering term: hydrant in irrigation work.",
-    "standpipe": "Watering term: standpipe in irrigation work.",
-    "hose": "Watering term: hose in irrigation work.",
-    "reel": "Watering term: reel in irrigation work.",
-    "lance": "Watering term: lance in irrigation work.",
-    "nozzle": "Watering term: nozzle in irrigation work.",
-    "wand": "Watering term: wand in irrigation work.",
-    "rose": "Watering term: rose in irrigation work.",
-    "coupling": "Watering term: coupling in irrigation work.",
-    "camlock": "Watering term: camlock in irrigation work.",
-    "thread": "Watering term: thread in irrigation work.",
-    "union": "Watering term: union in irrigation work.",
-    "flange": "Watering term: flange in irrigation work.",
-    "gasket": "Watering term: gasket in irrigation work.",
-    "seal": "Watering term: seal in irrigation work.",
-    "washer": "Watering term: washer in irrigation work.",
-    "tape": "Watering term: tape in irrigation work.",
-    "sealant": "Watering term: sealant in irrigation work.",
-    "solvent": "Watering term: solvent in irrigation work.",
-    "weld": "Watering term: weld in irrigation work.",
-    "compression": "Watering term: compression in irrigation work.",
-    "fitting": "Watering term: fitting in irrigation work.",
-    "elbow": "Watering term: elbow in irrigation work.",
-    "tee": "Watering term: tee in irrigation work.",
-    "reducer": "Watering term: reducer in irrigation work.",
-    "adapter": "Watering term: adapter in irrigation work.",
-    "cap": "Watering term: cap in irrigation work.",
-    "plug": "Watering term: plug in irrigation work.",
-    "nipple": "Watering term: nipple in irrigation work.",
-    "bush": "Watering term: bush in irrigation work.",
-    "socket": "Watering term: socket in irrigation work.",
-    "manifold": "Watering term: manifold in irrigation work.",
-    "lateral": "Watering term: lateral in irrigation work.",
-    "mainline": "Watering term: mainline in irrigation work.",
-    "submain": "Watering term: submain in irrigation work.",
-    "riser": "Watering term: riser in irrigation work.",
-    "stake": "Watering term: stake in irrigation work.",
-    "peg": "Watering term: peg in irrigation work.",
-    "clip": "Watering term: clip in irrigation work.",
-    "tie": "Watering term: tie in irrigation work.",
-    "wire": "Watering term: wire in irrigation work.",
-    "trellis": "Watering term: trellis in irrigation work.",
-    "mulch": "Watering term: mulch in irrigation work.",
-    "compost": "Watering term: compost in irrigation work.",
-    "soil": "Watering term: soil in irrigation work.",
-    "silt": "Watering term: silt in irrigation work.",
-    "clay": "Watering term: clay in irrigation work.",
-    "loam": "Watering term: loam in irrigation work.",
-    "peat": "Watering term: peat in irrigation work.",
-    "coir": "Watering term: coir in irrigation work.",
-    "perlite": "Watering term: perlite in irrigation work.",
-    "vermiculite": "Watering term: vermiculite in irrigation work.",
-    "bark": "Watering term: bark in irrigation work.",
-    "stone": "Watering term: stone in irrigation work.",
-    "drainage": "Watering term: drainage in irrigation work.",
-    "soakaway": "Watering term: soakaway in irrigation work.",
-    "swale": "Watering term: swale in irrigation work.",
-    "pond": "Watering term: pond in irrigation work.",
-    "wetland": "Watering term: wetland in irrigation work.",
-    "reedbed": "Watering term: reedbed in irrigation work.",
-    "evaporation": "Watering term: evaporation in irrigation work.",
-    "transpiration": "Watering term: transpiration in irrigation work.",
-    "humidity": "Watering term: humidity in irrigation work.",
-    "temperature": "Watering term: temperature in irrigation work.",
-    "dewpoint": "Watering term: dewpoint in irrigation work.",
-    "vapour": "Watering term: vapour in irrigation work.",
-    "deficit": "Watering term: deficit in irrigation work.",
-    "stomata": "Watering term: stomata in irrigation work.",
-    "wilting": "Watering term: wilting in irrigation work.",
-    "turgor": "Watering term: turgor in irrigation work.",
-    "rootzone": "Watering term: rootzone in irrigation work.",
-    "canopy": "Watering term: canopy in irrigation work.",
-    "shading": "Watering term: shading in irrigation work.",
-    "netting": "Watering term: netting in irrigation work.",
-    "fleece": "Watering term: fleece in irrigation work.",
-    "cloche": "Watering term: cloche in irrigation work.",
-    "tunnel": "Watering term: tunnel in irrigation work.",
-    "glasshouse": "Watering term: glasshouse in irrigation work.",
-    "polytunnel": "Watering term: polytunnel in irrigation work.",
-    "shadehouse": "Watering term: shadehouse in irrigation work.",
-    "nursery": "Watering term: nursery in irrigation work.",
-    "propagation": "Watering term: propagation in irrigation work.",
-    "bench": "Watering term: bench in irrigation work.",
-    "capillary": "Watering term: capillary in irrigation work.",
-    "matting": "Watering term: matting in irrigation work.",
-    "ebb": "Watering term: ebb in irrigation work.",
-    "hydroponic": "Watering term: hydroponic in irrigation work.",
-    "aeroponic": "Watering term: aeroponic in irrigation work.",
-    "substrate": "Watering term: substrate in irrigation work.",
-    "rockwool": "Watering term: rockwool in irrigation work.",
-    "foam": "Watering term: foam in irrigation work.",
-    "tray": "Watering term: tray in irrigation work.",
-    "pot": "Watering term: pot in irrigation work.",
-    "container": "Watering term: container in irrigation work.",
-    "bag": "Watering term: bag in irrigation work.",
-    "bed": "Watering term: bed in irrigation work.",
-    "plot": "Watering term: plot in irrigation work.",
-    "row": "Watering term: row in irrigation work.",
-    "ridge": "Watering term: ridge in irrigation work.",
-    "mound": "Watering term: mound in irrigation work.",
-    "terrace": "Watering term: terrace in irrigation work.",
-    "contour": "Watering term: contour in irrigation work.",
-    "berm": "Watering term: berm in irrigation work.",
-    "hedge": "Watering term: hedge in irrigation work.",
-    "windbreak": "Watering term: windbreak in irrigation work.",
-    "shelterbelt": "Watering term: shelterbelt in irrigation work.",
-    "aquifer": "Irrigation science term: aquifer in watering work.",
-    "artesian": "Irrigation science term: artesian in watering work.",
-    "confined": "Irrigation science term: confined in watering work.",
-    "unconfined": "Irrigation science term: unconfined in watering work.",
-    "water": "Irrigation science term: water in watering work.",
-    "table": "Irrigation science term: table in watering work.",
-    "drawdown": "Irrigation science term: drawdown in watering work.",
-    "cone": "Irrigation science term: cone in watering work.",
-    "depression": "Irrigation science term: depression in watering work.",
-    "recharge": "Irrigation science term: recharge in watering work.",
-    "discharge": "Irrigation science term: discharge in watering work.",
-    "baseflow": "Irrigation science term: baseflow in watering work.",
-    "runoff": "Irrigation science term: runoff in watering work.",
-    "infiltration": "Irrigation science term: infiltration in watering work.",
-    "percolation": "Irrigation science term: percolation in watering work.",
-    "leaching": "Irrigation science term: leaching in watering work.",
-    "rise": "Irrigation science term: rise in watering work.",
-    "field": "Irrigation science term: field in watering work.",
-    "point": "Irrigation science term: point in watering work.",
-    "available": "Irrigation science term: available in watering work.",
-    "total": "Irrigation science term: total in watering work.",
-    "readily": "Irrigation science term: readily in watering work.",
-    "depletion": "Irrigation science term: depletion in watering work.",
-    "management": "Irrigation science term: management in watering work.",
-    "allowable": "Irrigation science term: allowable in watering work.",
-    "coefficient": "Irrigation science term: coefficient in watering work.",
-    "distribution": "Irrigation science term: distribution in watering work.",
-    "uniformity": "Irrigation science term: uniformity in watering work.",
-    "emission": "Irrigation science term: emission in watering work.",
-    "application": "Irrigation science term: application in watering work.",
-    "efficiency": "Irrigation science term: efficiency in watering work.",
-    "conveyance": "Irrigation science term: conveyance in watering work.",
-    "storage": "Irrigation science term: storage in watering work.",
-    "overall": "Irrigation science term: overall in watering work.",
-    "productivity": "Irrigation science term: productivity in watering work.",
-    "crop": "Irrigation science term: crop in watering work.",
-    "requirement": "Irrigation science term: requirement in watering work.",
-    "reference": "Irrigation science term: reference in watering work.",
-    "evapotranspiration": "Irrigation science term: evapotranspiration in watering work.",
-    "basal": "Irrigation science term: basal in watering work.",
-    "dual": "Irrigation science term: dual in watering work.",
-    "stress": "Irrigation science term: stress in watering work.",
-    "root": "Irrigation science term: root in watering work.",
-    "depth": "Irrigation science term: depth in watering work.",
-    "fraction": "Irrigation science term: fraction in watering work.",
-    "irrigation": "Irrigation science term: irrigation in watering work.",
-    "interval": "Irrigation science term: interval in watering work.",
-    "gross": "Irrigation science term: gross in watering work.",
-    "net": "Irrigation science term: net in watering work.",
-    "threshold": "Irrigation science term: threshold in watering work.",
-    "tolerance": "Irrigation science term: tolerance in watering work.",
-    "yield": "Irrigation science term: yield in watering work.",
-    "response": "Irrigation science term: response in watering work.",
-    "factor": "Irrigation science term: factor in watering work.",
-    "harvest": "Irrigation science term: harvest in watering work.",
-    "index": "Irrigation science term: index in watering work.",
-    "biomass": "Irrigation science term: biomass in watering work.",
-    "stomatal": "Irrigation science term: stomatal in watering work.",
-    "conductance": "Irrigation science term: conductance in watering work.",
-    "leaf": "Irrigation science term: leaf in watering work.",
-    "potential": "Irrigation science term: potential in watering work.",
-    "osmotic": "Irrigation science term: osmotic in watering work.",
-    "adjustment": "Irrigation science term: adjustment in watering work.",
-    "maintenance": "Irrigation science term: maintenance in watering work.",
-    "cell": "Irrigation science term: cell in watering work.",
-    "expansion": "Irrigation science term: expansion in watering work.",
-    "photosynthesis": "Irrigation science term: photosynthesis in watering work.",
-    "respiration": "Irrigation science term: respiration in watering work.",
-    "photorespiration": "Irrigation science term: photorespiration in watering work.",
-    "chlorophyll": "Irrigation science term: chlorophyll in watering work.",
-    "fluorescence": "Irrigation science term: fluorescence in watering work.",
-    "thermal": "Irrigation science term: thermal in watering work.",
-    "imaging": "Irrigation science term: imaging in watering work.",
-    "remote": "Irrigation science term: remote in watering work.",
-    "sensing": "Irrigation science term: sensing in watering work.",
-    "satellite": "Irrigation science term: satellite in watering work.",
-    "drone": "Irrigation science term: drone in watering work.",
-    "multispectral": "Irrigation science term: multispectral in watering work.",
-    "normalised": "Irrigation science term: normalised in watering work.",
-    "difference": "Irrigation science term: difference in watering work.",
-    "vegetation": "Irrigation science term: vegetation in watering work.",
-    "area": "Irrigation science term: area in watering work.",
-    "content": "Irrigation science term: content in watering work.",
-    "nitrogen": "Irrigation science term: nitrogen in watering work.",
-    "status": "Irrigation science term: status in watering work.",
-    "disease": "Irrigation science term: disease in watering work.",
-    "pest": "Irrigation science term: pest in watering work.",
-    "weed": "Irrigation science term: weed in watering work.",
-    "competition": "Irrigation science term: competition in watering work.",
-    "ground": "Irrigation science term: ground in watering work.",
-    "cover": "Irrigation science term: cover in watering work.",
-    "bare": "Irrigation science term: bare in watering work.",
-    "residue": "Irrigation science term: residue in watering work.",
-    "stubble": "Irrigation science term: stubble in watering work.",
-    "tillage": "Irrigation science term: tillage in watering work.",
-    "no-till": "Irrigation science term: no-till in watering work.",
-    "minimum": "Irrigation science term: minimum in watering work.",
-    "farming": "Irrigation science term: farming in watering work.",
-    "terracing": "Irrigation science term: terracing in watering work.",
-    "bunding": "Irrigation science term: bunding in watering work.",
-    "dams": "Irrigation science term: dams in watering work.",
-    "farm": "Irrigation science term: farm in watering work.",
-    "ponds": "Irrigation science term: ponds in watering work.",
-    "rainwater": "Irrigation science term: rainwater in watering work.",
-    "harvesting": "Irrigation science term: harvesting in watering work.",
-    "rooftop": "Irrigation science term: rooftop in watering work.",
-    "catchment": "Irrigation science term: catchment in watering work.",
-    "first": "Irrigation science term: first in watering work.",
-    "flush": "Irrigation science term: flush in watering work.",
-    "diverter": "Irrigation science term: diverter in watering work.",
-    "underground": "Irrigation science term: underground in watering work.",
-    "lined": "Irrigation science term: lined in watering work.",
-    "floating": "Irrigation science term: floating in watering work.",
-    "shade": "Irrigation science term: shade in watering work.",
-    "balls": "Irrigation science term: balls in watering work.",
-    "suppression": "Irrigation science term: suppression in watering work.",
-    "fence": "Field term: fence around watering zones.",
-    "path": "Field term: path around watering zones.",
-    "road": "Field term: road around watering zones.",
-    "bridge": "Field term: bridge around watering zones.",
-    "culvert": "Field term: culvert around watering zones.",
-    "ditch": "Field term: ditch around watering zones.",
-    "pipeline": "Field term: pipeline around watering zones.",
-    "chamber": "Field term: chamber around watering zones.",
-    "sowing": "Field term: sowing around watering zones.",
-    "emergence": "Field term: emergence around watering zones.",
-    "tillering": "Field term: tillering around watering zones.",
-    "jointing": "Field term: jointing around watering zones.",
-    "booting": "Field term: booting around watering zones.",
-    "heading": "Field term: heading around watering zones.",
-    "anthesis": "Field term: anthesis around watering zones.",
-    "grainfill": "Field term: grainfill around watering zones.",
-    "maturity": "Field term: maturity around watering zones.",
-    "senescence": "Field term: senescence around watering zones.",
-    "threshing": "Field term: threshing around watering zones.",
-    "bucket": "Field term: bucket around watering zones.",
-    "gun": "Field term: gun around watering zones.",
-    "boom": "Field term: boom around watering zones.",
-    "pivot": "Field term: pivot around watering zones.",
-    "linear": "Field term: linear around watering zones.",
-    "traveller": "Field term: traveller around watering zones.",
-    "gauge": "Field term: gauge around watering zones.",
-    "thermometer": "Field term: thermometer around watering zones.",
-    "hygrometer": "Field term: hygrometer around watering zones.",
-    "anemometer": "Field term: anemometer around watering zones.",
-    "barometer": "Field term: barometer around watering zones.",
-    "pyranometer": "Field term: pyranometer around watering zones.",
-    "lysimeter": "Field term: lysimeter around watering zones.",
-    "atmometer": "Field term: atmometer around watering zones.",
-    "compound": "Field term: compound around watering zones.",
-    "electrofusion": "Field term: electrofusion around watering zones.",
-    "bolt": "Field term: bolt around watering zones.",
-    "stud": "Field term: stud around watering zones.",
-    "accession": "Field term: accession around watering zones.",
-    "viability": "Field term: viability around watering zones.",
-    "purity": "Field term: purity around watering zones.",
-    "quarantine": "Field term: quarantine around watering zones.",
-    "characterisation": "Field term: characterisation around watering zones.",
-    "evaluation": "Field term: evaluation around watering zones.",
-    "documentation": "Field term: documentation around watering zones.",
-    "backup": "Field term: backup around watering zones.",
+    "irrigation zone": "one watered place -- glasshouse compartment, orchard block, "
+    "regeneration plot, nursery bed, or field -- carrying the "
+    "moisture band its crop wants",
+    "site kind": "which of glasshouse, orchard, regeneration, nursery, or field "
+    "a zone is; the census and moisture-flag analysis group zones "
+    "by it",
+    "target band": "the soil-moisture percent range a zone wants, minimum strictly "
+    "below maximum, against which every reading is flagged",
+    "band width": "maximum minus minimum of the target band in percentage points; "
+    "narrow bands flag often and want short watering intervals",
+    "live zone": "an active or paused zone: still readable, reportable, and "
+    "graded, unlike a retired zone whose record is history",
+    "paused zone": "fallow or lifted ground held on the register with its reason; "
+    "readable and measurable, yet barred from fresh regimes and "
+    "watering",
+    "retired zone": "a zone stopped for good, terminally; it refuses readings, and "
+    "a replanted plot starts as a fresh zone with clean history",
+    "tank": "the register's word for any water source -- tank, rainwater "
+    "store, borehole, mains feed, or reservoir -- with capacity and "
+    "level",
+    "source kind": "the classification deciding what capacity means: stored volume "
+    "for a vessel, a daily abstraction ceiling for borehole or "
+    "mains supply",
+    "capacity": "the most a source could hold, or the abstraction limit for "
+    "borehole and mains; no single planned or actual draw may "
+    "exceed it",
+    "level": "what a source holds today in litres; completed runs deduct "
+    "their actual draw from it, refills and dips move it back up",
+    "level percent": "level as a rounded share of capacity, the figure the low line "
+    "and the emptiest-first tank table are judged on",
+    "low line": "the one-fifth-of-capacity mark where a working source gets "
+    "flagged for topping up or sharing out what remains",
+    "empty source": "a source whose level has reached zero or below, whatever the "
+    "schedule promises; every run gate against it refuses",
+    "refill": "adding a stated volume to a source, refused if it would pass "
+    "capacity or if the source is retired, allowed during "
+    "maintenance",
+    "dipped level": "a level corrected to what dipstick or gauge actually says, "
+    "overwriting run arithmetic with the old figure kept in the "
+    "audit",
+    "maintenance tank": "a source taken out of service with a reason, level preserved; "
+    "it refuses runs and schedule activation but accepts refills",
+    "schedule": "one zone's watering promise over one inclusive window, naming "
+    "tank, method, interval days, and planned volume",
+    "window": "a schedule's start-to-end span counted inclusively, so a "
+    "regime ending Monday and one starting Monday overlap on Monday",
+    "overlap": "two open schedules for one zone whose windows touch, endpoints "
+    "included; creation refuses and names the holding schedule",
+    "open schedule": "a planned or active schedule still holding its zone against "
+    "overlapping windows; completed and cancelled ones hold nothing",
+    "interval days": "how often a regime waters, from 1 to 90 days, chosen against "
+    "band width and weather rather than habit",
+    "method": "how water reaches the crop -- drip, sprinkler, mist, flood, or "
+    "hand; litres are reported per method because they mean "
+    "different things",
+    "activation": "starting a planned schedule, allowed before its window opens "
+    "but refused after it ends, and only with zone and tank both "
+    "active",
+    "missed schedule": "a planned regime whose window ended unstarted; it queues for "
+    "cancellation with a reason and costs quality points",
+    "ending soon": "the seven-day warning horizon on a regime about to expire, "
+    "giving planners time to line up whatever follows it",
+    "run": "one watering, planned against zone and tank, started at the "
+    "valve, and completed with the volume that actually flowed",
+    "planned volume": "the litres a schedule or run promises to draw, checked against "
+    "capacity and today's level before the promise stands",
+    "actual volume": "the litres a completed run really drew, deducted from the tank "
+    "level in the same transaction as completion",
+    "variance percent": "actual draw against planned once a run completes, signed; "
+    "repeated positive variance indicts emitters, pressure, or "
+    "timing",
+    "run gate": "the shared check that zone and tank are active and the volume "
+    "is positive, within capacity, and within today's level",
+    "standalone run": "a run with no schedule, such as emergency hand watering; its "
+    "litres report under the unscheduled method bucket",
+    "failed run": "a running watering recorded as failed with its reason, "
+    "deducting nothing; escaped water belongs to a leak or a dip "
+    "correction",
+    "overdue run": "an open run past its date, queued longest-overdue first; each "
+    "one costs its zone quality points until delivered or closed",
+    "promised litres": "planned volume summed over a tank's open runs, the water "
+    "already spoken for before new regimes are approved",
+    "moisture reading": "one soil-moisture percent at a stated depth and method by a "
+    "named reader, flagged against the band snapshot it carries",
+    "band snapshot": "the zone's target minimum and maximum copied onto a reading, "
+    "so later retuning never rewrites that day's flag",
+    "dry flag": "a latest reading below the band minimum; the heaviest quality "
+    "deduction and the first watering argument of the day",
+    "wet flag": "a reading above the band maximum, endpoints excluded; roots, "
+    "disease pressure, and the tank all object to it",
+    "in range": "a reading inside its snapshotted band, endpoints included; "
+    "exactly on the floor or ceiling counts as satisfactory",
+    "deviation": "how far outside the band a reading sits in percentage points, "
+    "zero when in range; it orders the flagged queues furthest-out "
+    "first",
+    "stale reading": "an active zone with no reading inside seven days, or none "
+    "ever; unmeasured is reported separately from dry on purpose",
+    "gravimetric": "moisture judged by weighing a soil sample, oven-drying it, and "
+    "weighing again; the slow truth probes are calibrated against",
+    "probe depth": "the centimetres below surface a reading was taken at, "
+    "defaulting to fifteen; unstated depth makes readings "
+    "incomparable",
+    "leak incident": "one reported leak against a zone, a tank, or both, moving open "
+    "to investigating to repaired to closed with a note",
+    "severity": "how fast water is leaving, low, medium, high, or critical; the "
+    "queue sorts worst first, then oldest report",
+    "estimated loss": "the litres a leak is judged to have lost, totalled by severity "
+    "in leak burden to argue for pipe replacement",
+    "repair note": "what was done to fix a leak, in repeatable words up to five "
+    "hundred characters; closing is refused without one on record",
+    "repaired": "the intermediate state after mending, before anybody has "
+    "watched the joint hold with the line back at working pressure",
+    "stale leak": "an incident that has survived a full inspection cycle "
+    "unresolved; the queue prints its age next to how badly it "
+    "leaks",
+    "leak burden": "leaks grouped by severity with open beside closed and "
+    "estimated loss totalled, worst severity first",
+    "dashboard": "the morning counts -- dry, low, serious leaks, overdue, "
+    "missed, stale, wet, ending soon -- with the queues behind them",
+    "briefing": "the dashboard translated into one priority sentence, serious "
+    "leaks before dry zones before low tanks before overdue runs",
+    "zone quality": "a housekeeping grade for a live zone, deducting for dry or "
+    "stale readings, missed windows, overdue runs, leaks, and "
+    "missing context",
+    "portfolio quality": "every live zone graded worst first, the call list for the "
+    "week's watering, probing, and pipe work",
+    "water use by zone": "delivered litres and completed counts per zone, thirstiest "
+    "first, idle zones included, with litres per square metre",
+    "water use by method": "delivered litres grouped by the schedule's method, every "
+    "method named at zero, standalone runs under unscheduled",
+    "schedule horizon": "open schedule windows grouped by ending month with planned "
+    "litres, overdue windows bucketed first for clearing",
+    "run trend": "the year-by-year ledger of deliveries, failures, unfinished "
+    "work, and litres actually drawn",
+    "preview": "a rehearsal of a gated move -- scheduling, promising a draw, "
+    "completing, closing a leak -- naming every blocker before "
+    "commitment",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (
     (
-        "Why can a run not promise more than the tank holds?",
-        "Because the crop would discover the shortfall mid-run."
-        " Planned volume is checked against capacity and today's"
-        " level when planned and again when started; refill first,"
-        " or split the watering honestly.",
+        "Why refuse a run larger than today's level if a refill is coming tomorrow?",
+        "Because the promise would be spent before the water exists. "
+        "Planned volume is checked against capacity and current level "
+        "at planning and again at start; refill first, then plan, or "
+        "split the watering either side of the refill.",
     ),
     (
-        "Two schedules only touch on one day. Why refuse?",
-        "On that boundary day two regimes would water one zone,"
-        " or each crew would assume the other had. Overlapping"
-        " open windows refuse, endpoints included; stagger them.",
+        "Two regimes share only the boundary day. What is the harm?",
+        "On that day two crews hold instructions for one plot, so it is "
+        "watered twice or by neither. Open windows that touch, "
+        "endpoints included, refuse; start the successor the day after "
+        "its predecessor ends.",
     ),
     (
-        "The reading is far below the band. Must I record it?",
-        "Yes. Out-of-band readings are recorded and flagged dry,"
-        " never refused. The flag is the evidence the next"
-        " watering argues from; hiding it keeps the register"
-        " moist and the crop dry.",
+        "Can a schedule be planned against a tank in maintenance?",
+        "Yes, because windows are known before pumps return. Activation "
+        "is the gated step: it refuses until zone and tank are both "
+        "active, and it also refuses once the window has already ended.",
     ),
     (
-        "Can I close a leak the crew fixed on the spot?",
-        "Yes, if the closing call carries the repair note saying"
-        " what was done. Closing without a note, on the record or"
-        " in the call, is refused either way.",
+        "The probe says far below the band. Should the reading be entered at all?",
+        "Yes, unedited. That single figure puts the zone in the dry "
+        "queue ordered by deviation and triggers the heaviest quality "
+        "deduction, which is exactly the pressure that gets it watered "
+        "today.",
     ),
     (
-        "The tank arithmetic and the dip disagree. Which wins?",
-        "The dip. Record the dipped level and the old figure"
-        " stays in the audit; the gap is evaporation, unrecorded"
-        " hand watering, or a leak worth reporting.",
+        "What does the twenty percent figure on the tank table mean?",
+        "It marks sources down to their last fifth. The queue sorts "
+        "them emptiest-share first, so the tank nearest drawing air "
+        "gets the tanker, the transfer, or the rationing decision "
+        "before the others.",
     ),
     (
-        "Can I schedule against a tank in maintenance?",
-        "Planning is allowed, because windows are known before"
-        " pumps return. Activation refuses a tank that is not"
-        " active, so the regime cannot start on a dry promise.",
+        "A run failed halfway with water everywhere. What is deducted?",
+        "Nothing. A failed run records its reason and deducts no "
+        "volume; the escaped water is entered as a leak incident with "
+        "estimated loss, or corrected by dipping the tank, stated as "
+        "what it is.",
     ),
     (
-        "A run failed halfway. What volume is deducted?",
-        "None. A failed run records its reason and deducts"
-        " nothing; water that escaped is a leak incident or a"
-        " dipped level correction, stated as what it is.",
+        "Why does completion refuse an actual volume above the level?",
+        "A draw larger than the source held is a misreading, not a "
+        "watering. Dip the tank or correct the meter, then complete "
+        "with the true figure; shrinking it to fit destroys the "
+        "variance evidence.",
     ),
     (
-        "The zone was watered but not read again. Is it dry?",
-        "It is unmeasured, and the stale queue says so. Dry"
-        " judges the latest reading only; after watering, read"
-        " the zone again rather than assuming the water landed.",
+        "The crew fixed a leak on the spot. Can it close without a repair step?",
+        "Yes, if the closing call itself carries the repair note saying "
+        "what was done. Closing with no note anywhere -- neither from "
+        "repair time nor in the call -- is refused either way.",
     ),
     (
-        "Why does a run refuse beyond tank level?",
-        "Planned volume is a promise; promises beyond water held refuse up front.",
+        "Repaired and closed sound the same. Why two statuses?",
+        "One is the mender saying the joint was remade, the other is a "
+        "later check -- ideally different eyes -- watching it stay dry "
+        "once pressure returned. Until that confirmation, the incident "
+        "stays open.",
     ),
     (
-        "Can schedules touch on boundary days?",
-        "No. Inclusive windows touching already count as overlap for one zone.",
+        "Tank arithmetic and the dipstick disagree. Which figure wins?",
+        "The dip. Record the dipped level and the old arithmetic stays "
+        "in the audit trail; the gap is evaporation, unrecorded hand "
+        "watering, or a leak worth reporting and sizing.",
     ),
     (
-        "What does completion deduct?",
-        "Actual volume drawn, from tank level in the same transaction.",
+        "A zone was watered yesterday but still shows dry. Is the report broken?",
+        "No. Dry judges the latest reading, and watering does not "
+        "rewrite it. Re-read the zone after the water redistributes; "
+        "until then the standing flag honestly says what was last "
+        "measured.",
     ),
     (
-        "Are dry readings refused?",
-        "Never. Dry readings record and flag; bad news is evidence.",
+        "What separates a stale zone from a dry zone?",
+        "Dry means the latest reading sits below the band; stale means "
+        "no reading inside seven days, or none ever. One wants water, "
+        "the other wants a probe, so the queues are kept apart.",
     ),
     (
-        "What closes a leak?",
-        "A repair note in words, confirmed held after repair.",
+        "Can readings still be taken on a paused zone?",
+        "Yes. Paused zones are live: history readable, readings "
+        "accepted, quality graded. What they refuse is new schedules "
+        "and runs. Retired zones refuse readings too, because their "
+        "record is closed history.",
     ),
     (
-        "Why snapshot moisture bands?",
-        "Retuning a zone never rewrites flags judged against old bands.",
+        "Why must a run under a schedule name the same tank as the schedule?",
+        "Attribution. If the lines genuinely draw elsewhere, either "
+        "plan the run standalone as unscheduled or fix the regime to "
+        "name the true source; forcing a mismatch would bill litres to "
+        "a plot that never drank.",
     ),
     (
-        "What is a stale zone?",
-        "Active and unmeasured inside the window, or never read.",
+        "Emergency hand watering happened with no schedule. How is it recorded?",
+        "As a standalone run planned against the zone and tank, "
+        "completed with its actual volume. In method reporting its "
+        "litres sit in the unscheduled bucket rather than inventing a "
+        "method.",
     ),
     (
-        "Can paused zones take schedules?",
-        "No. Paused zones keep history but take no new promises.",
+        "What does a repeated positive variance percent tell us?",
+        "Actual draws keep exceeding planned ones, so emitters, "
+        "pressure, or run timing deliver more than the regime assumes. "
+        "Adjust planned volumes or the hardware; do not keep being "
+        "surprised by the tank.",
     ),
     (
-        "What does horizon show?",
-        "Open schedule windows grouped by ending month, overdue first.",
+        "Why can a schedule activate before its window starts but not after it ends?",
+        "Lines can be laid early, so early activation is harmless. "
+        "After the end date the window is missed, not late: cancel it "
+        "with the reason and schedule a truthful new window.",
     ),
     (
-        "How are methods compared?",
-        "Schedules and planned litres by method, mist apart from flood.",
+        "A planned window ended unstarted. What should happen to it?",
+        "It sits in the missed-schedules queue costing quality points. "
+        "Cancel it with the reason it never ran, which frees the zone "
+        "and explains the dry gap to whoever reviews the season.",
     ),
     (
-        "Which leaks rank first?",
-        "Worst severity first, open beside closed with estimated loss.",
+        "How is leak severity chosen, and how does the queue order work?",
+        "Severity grades water leaving, from a weeping joint at low to "
+        "critical when loss outpaces delivery. The queue sorts worst "
+        "severity first, then oldest report, with stale age shown past "
+        "seven days.",
     ),
     (
-        "What do moisture flags show?",
-        "Dry, wet, and in-range readings by site kind with dry share.",
+        "Why does zone quality punish an unmeasured zone more than a wet one?",
+        "A wet reading is known trouble worth ten points; no reading at "
+        "all is unknown trouble worth fifteen, because nobody can say "
+        "whether the crop is drowning or dying. Probing is the cheap "
+        "fix.",
     ),
     (
-        "When does a tank warn low?",
-        "At or below the low percent of capacity.",
+        "Do completed litres include planned, failed, or cancelled runs?",
+        "No. Water-use buckets fold in completed runs only, with counts "
+        "beside litres. Promises, failures, and cancellations drew "
+        "nothing the register can swear to, so they add nothing.",
     ),
     (
-        "Can maintenance tanks be planned?",
-        "Planning may name one; starting a run may not.",
+        "The band was retuned, but old readings still flag against the " "old target. Bug?",
+        "Deliberate. Each reading snapshots the band at reading time, "
+        "so retuning never rewrites history. Take a fresh reading under "
+        "the new band to move the zone's standing flag.",
     ),
     (
-        "What does a failed run deduct?",
-        "Nothing. Failed runs keep reasons and deduct no water.",
+        "What do previews add if the real operation refuses anyway?",
+        "They run the identical blocker logic without committing, "
+        "naming every obstacle -- overlap, inactive tank, excess "
+        "volume, missing repair note -- so the fix happens before the "
+        "attempt, not after a refusal.",
     ),
     (
-        "How does the season review read?",
-        "Litres by method and zone, leaks and flags beside totals.",
-    ),
-    (
-        "How is available water judged?",
-        "Between field capacity and wilting point, by soil and root depth.",
-    ),
-    (
-        "Why water in the morning?",
-        "Less evaporation and drift, leaves dry before night disease pressure.",
-    ),
-    (
-        "What does uniformity measure?",
-        "How evenly emitters or sprinklers spread water across the zone.",
-    ),
-    (
-        "When is leaching needed?",
-        "When salts accumulate beyond crop tolerance in the root zone.",
-    ),
-    (
-        "What does a tensiometer read?",
-        "Soil water tension, how hard roots must pull for water.",
-    ),
-    (
-        "How are leaks located?",
-        "Pressure drops, flow changes, listening, and inspection in sequence.",
-    ),
-    (
-        "Why record estimated loss?",
-        "Litres lost rank repairs and explain tank level corrections.",
-    ),
-    (
-        "What is deficit irrigation?",
-        "Deliberate under-watering at tolerant stages to save water.",
-    ),
-    (
-        "How does mulch help?",
-        "It shades soil, cuts evaporation, and slows weed competition.",
-    ),
-    (
-        "What is rainwater harvesting?",
-        "Catchment, first-flush diversion, and storage for later runs.",
-    ),
-    (
-        "Why check distribution uniformity?",
-        "Uneven spread leaves dry plants beside overwatered ones.",
-    ),
-    (
-        "What does crop coefficient do?",
-        "It scales reference evapotranspiration to the crop and stage.",
-    ),
-    (
-        "When do roots need aeration?",
-        "After saturation, before roots suffocate in waterlogged soil.",
-    ),
-    (
-        "How is salinity monitored?",
-        "Conductivity of water and soil extract against crop thresholds.",
-    ),
-    (
-        "What is a check dam?",
-        "A small barrier slowing runoff and encouraging infiltration.",
-    ),
-    (
-        "Why review yield beside litres?",
-        "Water productivity joins harvest outcome to water spent.",
-    ),
-    (
-        "What is field capacity?",
-        "Water soil holds after drainage, the upper limit for roots.",
-    ),
-    (
-        "What is wilting point?",
-        "Water held too tightly for roots to extract any more.",
-    ),
-    (
-        "Why measure uniformity?",
-        "Even spread means no dry plants beside overwatered ones.",
-    ),
-    (
-        "When is deficit watering safe?",
-        "At drought-tolerant stages, with moisture monitored closely.",
-    ),
-    (
-        "How does mulch save water?",
-        "Shade cuts evaporation and weeds steal less from the zone.",
-    ),
-    (
-        "What does a flow meter reveal?",
-        "Draw changes that betray leaks before soil shows them.",
-    ),
-    (
-        "Why isolate before repair?",
-        "Dry pipes repair safely and loss stops while work proceeds.",
-    ),
-    (
-        "What is a saddle clamp?",
-        "A fitting sealing a branch or repair onto a main pipe.",
-    ),
-    (
-        "How is probe calibration done?",
-        "Against gravimetric samples oven-dried and weighed.",
-    ),
-    (
-        "What does canopy temperature show?",
-        "Stressed crops run hotter as transpiration slows.",
-    ),
-    (
-        "Why contour on slopes?",
-        "Level lines hold rain and irrigation where roots need it.",
-    ),
-    (
-        "What buffers dry-season demand?",
-        "Ponds, cisterns, and tanks filled in wet months.",
-    ),
-    (
-        "How are salts flushed?",
-        "Extra water beyond crop need carries salts below roots.",
-    ),
-    (
-        "What is emission uniformity?",
-        "How evenly drip emitters discharge along a lateral.",
-    ),
-    (
-        "Why record operator names?",
-        "Runs answer to people, and questions find them fast.",
-    ),
-    (
-        "How does review close the season?",
-        "Litres, leaks, flags, and yield read together per zone.",
+        "Which number should settle an argument about whether a zone is overwatered?",
+        "Litres per square metre from water use by zone, read beside "
+        "its wet flags and deviation. Raw litres reward big plots; the "
+        "per-area figure compares a nursery bed with a field fairly.",
     ),
 )
 
