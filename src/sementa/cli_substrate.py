@@ -19,6 +19,7 @@ from sementa import (
     substrate,
     substrate_analysis,
     substrate_depth,
+    substrate_planning,
     substrate_reports,
     substrate_scenarios,
 )
@@ -192,6 +193,40 @@ _SUBSTRATE_COMMANDS = (
     ("crop-group-demand", "recipes, batch volume, and demand by crop group"),
     ("waste-profile", "quarantined, expired, and returned litres by stock"),
     ("storage-profile", "lots and batches by storage kind, held volume"),
+    (
+        "reorder-plan",
+        "ingredient orders to restore stated cover",
+        "--lookback-days=90:int --target-cover-days=60:int",
+    ),
+    (
+        "mixing-plan",
+        "one proposed mix rehearsed lot by lot",
+        "recipe_id:int --volume-litres!:float --mixed-date",
+    ),
+    ("treatment-queue-plan", "planned treatment runs, expiry first"),
+    (
+        "allocation-plan",
+        "split a bench request across ready batches",
+        "--volume-litres!:float"
+        " --destination-kind=bench@SUBSTRATE_DESTINATION_KINDS"
+        " --destination-code= --allocated-date"
+        " --crop-group@SUBSTRATE_CROP_GROUPS",
+    ),
+    (
+        "expiry-risk-plan",
+        "ready litres expiring before demand",
+        "--horizon-days=30:int --expected-demand-litres:float",
+    ),
+    (
+        "ingredient-draw-history",
+        "ingredient draws by mixed month",
+        "--ingredient-kind@SUBSTRATE_INGREDIENT_KINDS",
+    ),
+    (
+        "recipe-capacity-plan",
+        "what each active recipe could still mix",
+        "--batch-volume-litres=500:float",
+    ),
 )
 
 _SUBSTRATE_HANDLERS: dict[str, cli.Handler] = {
@@ -262,6 +297,13 @@ _SUBSTRATE_HANDLERS: dict[str, cli.Handler] = {
     "crop-group-demand": cli.answer(substrate_analysis.crop_group_demand),
     "waste-profile": cli.answer(substrate_analysis.waste_profile),
     "storage-profile": cli.answer(substrate_analysis.storage_profile),
+    "reorder-plan": cli.answer(substrate_planning.reorder_plan),
+    "mixing-plan": cli.answer(substrate_planning.mixing_plan, by="recipe_id"),
+    "treatment-queue-plan": cli.answer(substrate_planning.treatment_queue_plan),
+    "allocation-plan": cli.answer(substrate_planning.allocation_plan),
+    "expiry-risk-plan": cli.answer(substrate_planning.expiry_risk_plan),
+    "ingredient-draw-history": cli.answer(substrate_planning.ingredient_draw_history),
+    "recipe-capacity-plan": cli.answer(substrate_planning.recipe_capacity_plan),
 }
 
 GROUP = cli.Group(
