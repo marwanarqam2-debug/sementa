@@ -19,6 +19,7 @@ from sementa import (
     substrate,
     substrate_analysis,
     substrate_depth,
+    substrate_export,
     substrate_planning,
     substrate_reports,
     substrate_scenarios,
@@ -227,6 +228,13 @@ _SUBSTRATE_COMMANDS = (
         "what each active recipe could still mix",
         "--batch-volume-litres=500:float",
     ),
+    ("export-recipes", "every recipe with mix and crop band as CSV"),
+    ("export-lots", "every ingredient lot, remainder judged, as CSV"),
+    ("export-batches", "every batch, available litres stated, as CSV"),
+    ("export-allocations", "every allocation, holding or released, as CSV"),
+    ("export-treatments", "every treatment run against its window as CSV"),
+    ("export-quality", "every quality test with band snapshot as CSV"),
+    ("export-summary", "register sizes, status counts, and litres"),
 )
 
 _SUBSTRATE_HANDLERS: dict[str, cli.Handler] = {
@@ -304,6 +312,13 @@ _SUBSTRATE_HANDLERS: dict[str, cli.Handler] = {
     "expiry-risk-plan": cli.answer(substrate_planning.expiry_risk_plan),
     "ingredient-draw-history": cli.answer(substrate_planning.ingredient_draw_history),
     "recipe-capacity-plan": cli.answer(substrate_planning.recipe_capacity_plan),
+    "export-recipes": cli.answer(substrate_export.recipes_csv),
+    "export-lots": cli.answer(substrate_export.lots_csv),
+    "export-batches": cli.answer(substrate_export.batches_csv),
+    "export-allocations": cli.answer(substrate_export.allocations_csv),
+    "export-treatments": cli.answer(substrate_export.treatments_csv),
+    "export-quality": cli.answer(substrate_export.quality_csv),
+    "export-summary": cli.answer(substrate_export.export_summary),
 }
 
 GROUP = cli.Group(
