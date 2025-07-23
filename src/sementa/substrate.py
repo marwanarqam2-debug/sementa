@@ -495,7 +495,7 @@ def activation_blockers(store: Store, recipe_id: int) -> list[str]:
     return blockers
 
 
-def _usable_lots(store: Store, ingredient_kind: str, on_date: datetime.date) -> list[IngredientLot]:
+def usable_lots(store: Store, ingredient_kind: str, on_date: datetime.date) -> list[IngredientLot]:
     """Available, unexpired lots of one ingredient, expiry first."""
     lots = [
         lot
@@ -523,7 +523,7 @@ def ingredient_plan(
     rows: list[dict[str, object]] = []
     for component in recipe_components(store, recipe_id):
         required = round(volume_litres * component.proportion_percent / 100.0, 2)
-        lots = _usable_lots(store, component.ingredient_kind, mixed_date)
+        lots = usable_lots(store, component.ingredient_kind, mixed_date)
         available = round(sum(lot.remaining_volume_litres for lot in lots), 2)
         rows.append(
             {
@@ -1008,7 +1008,7 @@ def mix_batch(
     )
     for component in recipe_components(store, recipe_id):
         owed = round(volume * component.proportion_percent / 100.0, 2)
-        for lot in _usable_lots(store, component.ingredient_kind, mixed):
+        for lot in usable_lots(store, component.ingredient_kind, mixed):
             if owed <= 0:
                 break
             drawn = round(min(owed, lot.remaining_volume_litres), 2)
@@ -1639,4 +1639,5 @@ __all__ = [
     "treatment_figures",
     "treatment_meets",
     "treatment_shortfall",
+    "usable_lots",
 ]

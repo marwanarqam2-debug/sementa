@@ -192,12 +192,12 @@ def lot_register(store: Store) -> list[dict[str, object]]:
     """Every ingredient lot, remainder and low flag judged."""
     return [
         {
-            "lot_id": lot.id,
             "lot_code": lot.code,
-            "ingredient_kind": lot.ingredient_kind,
+            "lot_id": lot.id,
             "supplier": lot.supplier,
-            "status": lot.status,
+            "ingredient_kind": lot.ingredient_kind,
             "status_reason": lot.status_reason,
+            "status": lot.status,
             "initial_volume_litres": lot.initial_volume_litres,
             "remaining_volume_litres": lot.remaining_volume_litres,
             "drawn_litres": round(lot.initial_volume_litres - lot.remaining_volume_litres, 2),
@@ -225,12 +225,12 @@ def batch_register(store: Store) -> list[dict[str, object]]:
         latest = max(tests, key=lambda row: (row.test_date, row.id), default=None)
         rows.append(
             {
-                "batch_id": batch.id,
                 "batch_code": batch.code,
-                "recipe_code": recipe.code,
+                "batch_id": batch.id,
                 "crop_group": recipe.crop_group,
-                "status": batch.status,
+                "recipe_code": recipe.code,
                 "status_reason": batch.status_reason,
+                "status": batch.status,
                 "live": batch.live,
                 "volume_litres": batch.volume_litres,
                 "allocated_litres": allocated,

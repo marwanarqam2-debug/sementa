@@ -117,12 +117,12 @@ def test_recipe_and_lot_registers_exact(store: Store) -> None:
             "remaining_volume_litres": 220.0,
             "drawn_litres": 280.0,
             "remaining_percent": 44.0,
-            "low": False,
-            "draw_count": 3,
-            "received_date": "2026-05-01",
-            "expiry_date": "2026-12-01",
-            "storage_kind": "dry_store",
             "storage_location": "Bay 2",
+            "storage_kind": "dry_store",
+            "expiry_date": "2026-12-01",
+            "received_date": "2026-05-01",
+            "draw_count": 3,
+            "low": False,
         },
     ]
 

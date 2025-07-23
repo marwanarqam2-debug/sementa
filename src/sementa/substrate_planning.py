@@ -51,24 +51,7 @@ def _plan_date(
     return validation.parse_date(field, value)
 
 
-def _usable_lots(
-    store: Store, ingredient_kind: str, on_date: datetime.date
-) -> list[substrate.IngredientLot]:
-    """Available, unexpired lots of one ingredient, expiry first.
-
-    The mixing gate's lot set and order -- expiry, then received
-    date, then row -- restated here so a plan proposes exactly
-    the draws mixing would make.
-    """
-    lots = [
-        lot
-        for lot in substrate.list_lots(
-            store, status="available", ingredient_kind=ingredient_kind, limit=10000
-        )
-        if lot.remaining_volume_litres > 0 and lot.expiry_date >= on_date
-    ]
-    lots.sort(key=lambda lot: (lot.expiry_date, lot.received_date, lot.id))
-    return lots
+_usable_lots = substrate.usable_lots
 
 
 def _usable_by_kind(

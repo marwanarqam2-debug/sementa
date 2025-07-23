@@ -342,10 +342,10 @@ def test_lot_briefing_low_expiring_and_expired_by_date(store: Store) -> None:
 
     soon_id = make_lot(
         store,
-        code="LOT-SOON",
-        ingredient_kind="bark",
-        volume_litres=200.0,
         expiry_date="2026-06-10",
+        volume_litres=200.0,
+        ingredient_kind="bark",
+        code="LOT-SOON",
     )
     soon = substrate_scenarios.lot_briefing(store, soon_id)
     assert soon["reading"] == (
