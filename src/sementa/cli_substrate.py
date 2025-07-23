@@ -20,6 +20,7 @@ from sementa import (
     substrate_analysis,
     substrate_depth,
     substrate_export,
+    substrate_history,
     substrate_planning,
     substrate_reports,
     substrate_scenarios,
@@ -235,6 +236,20 @@ _SUBSTRATE_COMMANDS = (
     ("export-treatments", "every treatment run against its window as CSV"),
     ("export-quality", "every quality test with band snapshot as CSV"),
     ("export-summary", "register sizes, status counts, and litres"),
+    ("batch-trace", "one batch: recipe, lot draws, proof, destinations", "batch_id:int"),
+    ("lot-trace", "one lot forward: draws, batches, benches reached", "lot_id:int"),
+    ("recipe-trace", "one recipe: components, batches, outcomes", "recipe_id:int"),
+    (
+        "allocation-trace",
+        "one promise back to batch, lots, and proof",
+        "allocation_id:int",
+    ),
+    ("supplier-trace", "everything one supplier fed, share stated", "supplier"),
+    (
+        "destination-trace",
+        "every allocation to one destination, standing stated",
+        "destination_code --destination-kind@SUBSTRATE_DESTINATION_KINDS",
+    ),
 )
 
 _SUBSTRATE_HANDLERS: dict[str, cli.Handler] = {
@@ -319,6 +334,12 @@ _SUBSTRATE_HANDLERS: dict[str, cli.Handler] = {
     "export-treatments": cli.answer(substrate_export.treatments_csv),
     "export-quality": cli.answer(substrate_export.quality_csv),
     "export-summary": cli.answer(substrate_export.export_summary),
+    "batch-trace": cli.answer(substrate_history.batch_trace, by="batch_id"),
+    "lot-trace": cli.answer(substrate_history.lot_trace, by="lot_id"),
+    "recipe-trace": cli.answer(substrate_history.recipe_trace, by="recipe_id"),
+    "allocation-trace": cli.answer(substrate_history.allocation_trace, by="allocation_id"),
+    "supplier-trace": cli.answer(substrate_history.supplier_trace, pos="supplier"),
+    "destination-trace": cli.answer(substrate_history.destination_trace, pos="destination_code"),
 }
 
 GROUP = cli.Group(
