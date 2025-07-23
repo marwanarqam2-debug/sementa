@@ -309,6 +309,15 @@ def _rate(passed: int, total: int) -> float | None:
     return round(100.0 * passed / total, 1) if total else None
 
 
+def _batches_and_recipes(
+    store: Store, batches: dict[int, substrate.SubstrateBatch], as_of: datetime.date
+) -> dict[str, object]:
+    """Batch rows and recipe codes for a trace's batch set."""
+    return {
+        **_batches_and_recipes(store, batches, as_of),
+    }
+
+
 def batch_trace(
     store: Store, batch_id: int, *, today: datetime.date | None = None
 ) -> dict[str, object]:
@@ -385,10 +394,7 @@ def lot_trace(
         "draws": draw_rows,
         "drawn_litres": drawn,
         "drawn_share_of_initial_percent": round(100.0 * drawn / lot.initial_volume_litres, 1),
-        "batches": [_batch_row(store, batches[key], as_of) for key in sorted(batches)],
-        "recipe_codes": sorted(
-            {substrate.get_recipe(store, row.recipe_id).code for row in batches.values()}
-        ),
+        **_batches_and_recipes(store, batches, as_of),
         "destinations": _destination_rows(store, pairs, as_of),
     }
 
@@ -536,10 +542,7 @@ def supplier_trace(
         "initial_litres": round(sum(row.initial_volume_litres for row in lots), 2),
         "remaining_litres": round(sum(row.remaining_volume_litres for row in lots), 2),
         "drawn_litres": drawn,
-        "batches": [_batch_row(store, batches[key], as_of) for key in sorted(batches)],
-        "recipe_codes": sorted(
-            {substrate.get_recipe(store, row.recipe_id).code for row in batches.values()}
-        ),
+        **_batches_and_recipes(store, batches, as_of),
         "destinations": _destination_rows(store, pairs, as_of),
     }
 
@@ -591,10 +594,7 @@ def destination_trace(
         "litres_by_status": litres,
         "holding_litres": round(litres["allocated"] + litres["used"], 2),
         "at_risk_allocations": sum(1 for row in rows if row["at_risk"]),
-        "batches": [_batch_row(store, batches[key], as_of) for key in sorted(batches)],
-        "recipe_codes": sorted(
-            {substrate.get_recipe(store, row.recipe_id).code for row in batches.values()}
-        ),
+        **_batches_and_recipes(store, batches, as_of),
         "suppliers": sorted(suppliers),
         "first_allocated_date": min(dates).isoformat() if dates else None,
         "last_allocated_date": max(dates).isoformat() if dates else None,

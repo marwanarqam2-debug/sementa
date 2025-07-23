@@ -4,19 +4,19 @@ import datetime
 
 import pytest
 
+import test_substrate as _base
 from sementa import substrate, substrate_history
 from sementa.errors import NotFoundError, ValidationError
 from sementa.store import Store
-from test_substrate import (
-    make_active_recipe,
-    make_allocation,
-    make_batch,
-    make_lot,
-    make_recipe,
-    make_stocked,
-    make_test,
-    make_treatment,
-)
+
+make_treatment = _base.make_treatment
+make_test = _base.make_test
+make_stocked = _base.make_stocked
+make_recipe = _base.make_recipe
+make_lot = _base.make_lot
+make_batch = _base.make_batch
+make_allocation = _base.make_allocation
+make_active_recipe = _base.make_active_recipe
 
 TODAY = datetime.date(2026, 6, 1)
 
