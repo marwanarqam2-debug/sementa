@@ -168,6 +168,66 @@ _NOTES: tuple[str, ...] = (
     "in days, so the bench promised longest ago heads the "
     "re-promising list; a ready, in-date batch never appears, "
     "however old its promise.",
+    "Reorder daily rate divides draw inside the inclusive lookback "
+    "window by the window length, so a quiet month dilutes the rate "
+    "exactly as stated.",
+    "Reorder cover is None and the order zero for a kind with no "
+    "recent draw, however empty the shelf; the plan states no rate "
+    "rather than inventing demand.",
+    "Projected runout is today plus whole days of cover, and order "
+    "litres lift usable stock to the target cover at the unrounded "
+    "daily rate, never below zero.",
+    "A mixing plan is a rehearsal with zero deduction: its per-lot "
+    "remainders are what mixing would leave, not what the store "
+    "currently holds.",
+    "Max mixable litres divide the scarcest component's usable "
+    "stock by its proportion, and are None only for a recipe with "
+    "no components to judge.",
+    "Recipe capacity ceilings judge each active recipe against the "
+    "whole usable shelf, so ceilings for recipes sharing an "
+    "ingredient must never be added together.",
+    "Capacity arithmetic never rounds a part batch upward; the "
+    "leftover litres below one whole batch remain a separate stated "
+    "figure.",
+    "Treatment queue order is batch expiry, then oldest mixed, then "
+    "earliest planned date; overdue is judged against today and "
+    "named with days overdue per run.",
+    "Queue volume is a workload figure in run-litres; distinct "
+    "batches, not run-litres, measure how much media is actually "
+    "waiting.",
+    "Allocation-plan candidates rank by expiry, mixed date, then "
+    "code, and unreached candidates stay listed at zero proposed so "
+    "the shelf behind the proposal is visible.",
+    "Allocation-plan exclusions count ready batches as expired by "
+    "date, then other crop group, then fully promised, in that "
+    "sequence so none is counted twice.",
+    "Expiry-risk demand is spent expiry-first across in-date rows, "
+    "mirroring the allocation plan; already-expired ready litres "
+    "are at risk in full.",
+    "Expiry-risk share divides by expiring plus already-expired "
+    "ready litres, the whole shelf the plan is about, not by all "
+    "ready volume.",
+    "Ingredient draw history shares divide by the month's total "
+    "across every kind, computed before any kind filter, while its "
+    "denominators describe the filtered rows.",
+    "Attribution arithmetic multiplies a destination promise by the "
+    "traced draw's fraction of batch volume; the unscaled promise "
+    "is shown only for scale.",
+    "Supplier trace matches the exact stripped supplier text on the "
+    "lot; blank text refuses and an unknown supplier traces empty "
+    "rather than gathering unknowns.",
+    "Destination trace matches the code exactly after stripping, "
+    "optionally within one kind; an unknown destination traces "
+    "empty and blank text refuses.",
+    "Seasonal pipeline litres are the smaller of best-single-recipe "
+    "ingredient cover and demonstrated treatment throughput, stated "
+    "as a conservative floor.",
+    "Seasonal ingredient cover excludes lots expiring mid-window "
+    "even though early mixing could spend them, because cover means "
+    "cover throughout the window.",
+    "Export summary row counts and lot and batch litre totals are "
+    "the completeness check for a bundle; registers keep headers "
+    "even when empty.",
 )
 
 

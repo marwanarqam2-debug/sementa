@@ -107,6 +107,42 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "still expires 90 days after mixing, so short shelf lives "
         "belong on compost-rich mixes that sour in store, not on the "
         "lots feeding them.",
+        "Read the recipe capacity plan per recipe, never summed: two "
+        "active recipes sharing coir each claim the whole usable shelf, "
+        "so adding their mixable ceilings double-counts the same "
+        "litres.",
+        "Use the limiting ingredient named by the capacity plan as the "
+        "purchasing argument; a recipe capped by perlite gains nothing "
+        "from another peat delivery however cheap.",
+        "Treat full batches in the capacity plan as a floor, not a "
+        "rounding: leftover mixable litres below one stated batch "
+        "volume are stated beside it and are not a promise.",
+        "Check the recipe briefing in its own order -- retired or draft "
+        "first, then quarantined batches, then the ready shelf, then "
+        "mixable stock -- because no stock figure overrides a status "
+        "that forbids mixing.",
+        "Before retiring a recipe, read its recipe trace: batches by "
+        "status, treatment and quality pass rates, and promised, used, "
+        "and returned volume show whether retirement ends a failure or "
+        "a workhorse.",
+        "A draft recipe appearing in recipe mix share with zero batches "
+        "is the finding, not a formatting error; decide whether it is "
+        "next season's mix or clutter to retire.",
+        "Compare a successor recipe against its predecessor in the "
+        "trace, not by anecdote: pass rates and returned volume across "
+        "all batches mixed under each name settle which mix actually "
+        "behaved.",
+        "When seasonal readiness names a limiting recipe, remember it "
+        "is the best single active recipe only; stock is not split "
+        "across recipes, so disjoint mixes could beat the stated "
+        "pipeline floor.",
+        "Audit the recipe register export against the export summary "
+        "row count before circulating it; a truncated register silently "
+        "drops the newest recipes, which are usually the ones under "
+        "discussion.",
+        "Use crop-group demand before drafting: unpromised ready litres "
+        "are subtracted batch by batch, so a group short of ready media "
+        "is visible even while another group sits overstocked.",
     ),
     "stock": (
         "Record every delivered lot with supplier, volume, received "
@@ -192,6 +228,43 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "only available, unexpired lots at or below 20 percent "
         "remaining, so a quarantined near-empty lot and an expired full "
         "one are both invisible there by design.",
+        "Read the reorder plan's lookback window before trusting its "
+        "order litres: a quiet month inside the window dilutes the "
+        "daily draw rate and shrinks every order it calculates.",
+        "An ingredient with no recent draw gets cover None and an order "
+        "of zero however empty the shelf; the plan refuses to invent "
+        "demand, so argue that purchase from the sowing programme "
+        "instead.",
+        "Diary the projected runout date, which is today plus whole "
+        "days of cover, against supplier lead time; cover that ends "
+        "before a delivery can arrive is already a mixing refusal "
+        "scheduled.",
+        "Time bulk orders from the expiry horizon's monthly shape: a "
+        "month where several lots lapse together is a cliff to order "
+        "ahead of, and quarantined volume in that month must not be "
+        "counted as cover.",
+        "Use stock cover's batches-drawing denominator when quoting "
+        "cover in batches; a kind drawn by three batches has a mean "
+        "draw too thin to support a confident reorder figure.",
+        "Trace a supplier before renewing a contract: supplier trace "
+        "folds lots, batches, and destinations together, with "
+        "destination litres attributable in proportion to that "
+        "supplier's draws from each batch.",
+        "Read the lot briefing top-down -- reasoned endings and "
+        "depletion, quarantine, expiry by date, warning window, low "
+        "line, then draw history -- and act on the first line that "
+        "applies, not the most convenient.",
+        "Check the storage profile before blaming purchasing for a "
+        "crowded store: total held adds lot remainder to batch volume "
+        "under one roof, and expired-by-date stock still occupies its "
+        "bay.",
+        "Reconcile the lot register export with the summary's lot "
+        "litres; the register states remainder and low flag per lot, so "
+        "a mismatch means the file, not the store, is wrong.",
+        "Quote waste by its own denominator: lot waste divides by "
+        "litres delivered, so a supplier whose bales mostly expire "
+        "unused reads worse than one whose stock turns over, even at "
+        "equal waste litres.",
     ),
     "mixing": (
         "Preview the mix first: every short ingredient names itself "
@@ -275,6 +348,45 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Record operator, mixer, and water added in batch notes while "
         "mixing; when a batch later fails quality, those notes separate "
         "a recipe problem from a wet Tuesday with a new crew member.",
+        "Rehearse a big mixing day with the mixing plan: proposed draws "
+        "spend lots first-expiry-first-out and state each lot's "
+        "remainder after the draw, so the crew opens bales in the order "
+        "the plan already settled.",
+        "Read max mixable litres and its limiting ingredient before "
+        "scaling a batch up; the scarcest component divided by its "
+        "proportion caps the batch however deep the other shelves are.",
+        "Check the batch expiry the mixing plan stamps -- mixed date "
+        "plus shelf life -- against the sowing date it serves; a "
+        "feasible mix that expires before potting is not feasible for "
+        "that bench.",
+        "Use ingredient draw history to size next season's orders: "
+        "draws are dated by the batch's mixed month, and a kind's share "
+        "divides by the month's total before any kind filter flatters "
+        "it.",
+        "Distinguish mixable litres from ready litres of the same "
+        "recipe in the capacity plan: mixable stock still owes mixing, "
+        "treatment, and a quality test, and cannot be promised to a "
+        "bench today.",
+        "When the mixing plan reports blockers, fix them all in one "
+        "store trip: the gate names every short ingredient at once "
+        "precisely so shortages are not discovered one refusal at a "
+        "time.",
+        "Plan pipeline volume against demonstrated treatment "
+        "throughput, not mixer size: seasonal readiness caps pipeline "
+        "litres at batch volume put through completed runs in the "
+        "trailing thirty days, scaled to the window.",
+        "After mixing, verify the batch in the batch register export: "
+        "promised and available volume are stated per batch, catching a "
+        "batch recorded at the wrong volume before allocations build on "
+        "it.",
+        "Trace a suspect batch before mixing its replacement: batch "
+        "trace joins draws with supplier and expiry, every treatment "
+        "and test, and every destination, in one timeline from mixing "
+        "to last promise.",
+        "If draw history shows one kind's mean draw climbing month on "
+        "month, check whether batch sizes grew or proportions drifted "
+        "through successor recipes; the remedy differs -- capacity in "
+        "one case, recipe review in the other.",
     ),
     "treatment": (
         "Plan the run against the batch and name the operator, so a "
@@ -360,6 +472,42 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "above-ceiling wants a gentler method, and too-short wants the "
         "clock started at core temperature, not the rig repeated "
         "unchanged.",
+        "Work the treatment queue plan in its expiry-first order: the "
+        "batch closest to expiry leads, because a run landing after "
+        "expiry treats media nobody may allocate, however long another "
+        "batch has waited.",
+        "Clear overdue runs by their named days overdue, not queue "
+        "position alone; the queue order can bury a merely late run "
+        "behind an expiring one, and the overdue flag exists to surface "
+        "it.",
+        "Reschedule any run flagged as planned after its batch's expiry "
+        "instead of leaving it standing; the plan flags rather than "
+        "drops it because moving it is a decision somebody must own.",
+        "Never quote queued litres as distinct media: a batch with two "
+        "planned runs counts twice in queued volume, and the distinct "
+        "batch count beside it is the honest denominator.",
+        "Sequence the rig against expiry-risk, not just expiry: "
+        "treating a batch whose litres expected demand cannot spend "
+        "before expiry burns rig hours that a demanded batch needed "
+        "first.",
+        "Split treatment outcomes by planned year before replacing a "
+        "rig; a method whose failures cluster in one year points at "
+        "that year's probe, crew, or fuel, not at the method itself.",
+        "Use the treatment register export to audit a rig's month: "
+        "every run sits against its method's threshold window, so "
+        "borderline passes cluster visibly instead of hiding in batch "
+        "summaries.",
+        "Feed completed-run throughput back into mixing plans: "
+        "demonstrated throughput over the trailing thirty days, not the "
+        "rig's nameplate, is what seasonal readiness will credit as "
+        "pipeline capacity.",
+        "When a batch trace shows repeated failed runs, read them as a "
+        "rig or probe story before a media story; the timeline orders "
+        "failures against treatments, tests, and promises so the "
+        "pattern is dated.",
+        "Cancel duplicate planned runs found by the queue plan before "
+        "the rig works them; queued litres counting one batch twice is "
+        "the visible symptom of a second run nobody needs.",
     ),
     "quality": (
         "Test treated batches promptly; a treated batch without a test "
@@ -442,6 +590,41 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "flags across batches indict the compost share or coir washing "
         "in the recipe, and the fix is a successor recipe, not endless "
         "leaching of its batches.",
+        "Read quality flag analysis by the crop group judged, not the "
+        "recipe's group: acid beside alkaline tells you which way to "
+        "amend, and a bare fail share cannot.",
+        "Compare flag counts across groups only with their test-count "
+        "denominators; means divide by the group's tests, so a small "
+        "orchid sample swings harder than a large general one.",
+        "Use the quality register export for meter audits: every test "
+        "carries its snapshotted band and flags, so a tester's readings "
+        "can be checked against the band that actually judged them.",
+        "Work portfolio quality worst first as the call list it is: "
+        "live batches graded by housekeeping penalties put quarantine "
+        "and expiry ahead of missing notes, in bench-risk order.",
+        "Quote a batch's quality grade with its deductions named; a "
+        "grade lost to stale evidence wants a retest, while the same "
+        "grade lost to quarantine wants rework, and the number alone "
+        "hides which.",
+        "Check the latest test's date-and-row tiebreak when two tests "
+        "share a day: the later recorded test is the standing verdict, "
+        "and stale-quality reads its age, not the earlier pass.",
+        "Trend flags through the recipe trace pass rate before blaming "
+        "a tester: a recipe whose batches fail quality across many "
+        "testers and lots is a formulation problem wearing a meter's "
+        "clothes.",
+        "Use worked scenarios to train new testers on the surprising "
+        "verdicts -- endpoints passing, a stale test the allocation "
+        "gate does not check -- before their first real batch depends "
+        "on their intuition.",
+        "Remember scenario verdicts distinguish recorded evidence from "
+        "refusal: a failing test is written and quarantines, while a "
+        "refused allocation writes nothing, so training must not teach "
+        "testers to withhold bad readings.",
+        "Before a sowing peak, clear awaiting-quality oldest-mixed "
+        "first and stale-quality together; treated-but-untested media "
+        "and ready-but-stale media are both unpromisable in practice, "
+        "for opposite reasons.",
     ),
     "allocation": (
         "Allocate only ready, unexpired batches, and never more than "
@@ -523,6 +706,44 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "sowing: a wide gap means spillage, over-firming, or unrecorded "
         "top-ups, each of which corrupts the next batch-size "
         "calculation drawn from history.",
+        "Rehearse a large bench request with the allocation plan: "
+        "candidates rank by expiry, then mixed date, then code, and "
+        "each proposed split states the remainder after the proposal "
+        "and the running total.",
+        "Treat an allocation-plan shortfall as information, not "
+        "refusal: the plan reports unfilled litres so mixing more is "
+        "the remedy, and candidates the request never reaches stay "
+        "listed at zero proposed.",
+        "Read the plan's exclusion denominators in sequence -- expired "
+        "by date, then other crop group, then fully promised -- so no "
+        "ready batch is counted twice when arguing why the shelf could "
+        "not fill a request.",
+        "Use the expiry-risk plan before a quiet month: ready litres "
+        "expiring inside the horizon are spent against expected demand "
+        "expiry-first, and what demand cannot reach is at risk in full.",
+        "Judge the expiry-risk demand proxy before acting on it: when "
+        "no figure is given, demand is holding allocation volume from "
+        "the trailing window of equal length, stated with its litres "
+        "and count.",
+        "Trace a destination by its exact code, optionally within one "
+        "kind, before a glasshouse re-layout; destination trace shows "
+        "what media arrived, from which batches, under what quality "
+        "verdict.",
+        "Check sibling allocations in an allocation trace before "
+        "cancelling one promise: what else the batch was promised to "
+        "decides whether freed litres help the bench you are trying to "
+        "rescue.",
+        "Quote recalled-lot exposure as attributable litres, not full "
+        "allocations: lot trace states each destination's share in "
+        "proportion to the lot's draw from that batch, beside the full "
+        "promise.",
+        "Reconcile the allocation register export against holding "
+        "volume by destination kind; returned and cancelled promises "
+        "stay in the register as evaporated demand, never netted "
+        "against holding.",
+        "When one request splits across several batches, label each "
+        "tray group with its own batch code at filling; a split promise "
+        "traced as one code sends a later recall to the wrong benches.",
     ),
 }
 
@@ -739,6 +960,76 @@ _GLOSSARY: dict[str, str] = {
     "biochar": "pyrolysed carbon amendment holding water and nutrients in its "
     "pores; unstockable as a lot and unnameable as a component "
     "under the closed kind list",
+    "limiting ingredient": "the component whose usable stock divided by its proportion "
+    "caps how much of a recipe can mix, named by the mixing and "
+    "capacity plans",
+    "mixable litres": "the ceiling volume a recipe could mix from usable stock today, "
+    "set by its scarcest component; still owing treatment and "
+    "quality before any promise",
+    "reorder cover": "days usable stock lasts at the recent daily draw rate, "
+    "dividing usable litres by draw inside the lookback window",
+    "lookback window": "the inclusive span of days ending today whose draws set the "
+    "reorder plan's daily rate; a quiet month inside it dilutes the "
+    "rate",
+    "projected runout date": "today plus whole days of cover, the date usable stock empties "
+    "at the recent draw pace if nothing is ordered",
+    "treatment queue": "planned runs ordered expiry-first, then oldest mixed, then "
+    "earliest planned date, the order the rig should work them",
+    "overdue run": "a treatment run planned before today and still planned, named "
+    "with its days overdue beside the queue order",
+    "queued litres": "batch volume summed per planned run, counting a batch with two "
+    "planned runs twice; the distinct batch count is its honest "
+    "companion",
+    "allocation plan": "a rehearsed split of one bench request across ready batches "
+    "expiry-first, reporting shortfall instead of refusing",
+    "expiry-risk litres": "unpromised ready volume expiring inside a horizon that "
+    "expected demand, spent expiry-first, cannot reach in time",
+    "demand proxy": "expected demand estimated from holding allocation volume in a "
+    "trailing window of equal length when the caller gives no "
+    "figure",
+    "attributable litres": "the share of a batch's allocation belonging to one traced lot "
+    "or supplier, in proportion to its draw from that batch",
+    "batch trace": "one batch whole -- recipe, draws with supplier and expiry, "
+    "treatments, tests, destinations, and a dated timeline",
+    "lot trace": "one ingredient lot forward through its draws to batches and "
+    "benches, the supplier-recall direction of traceability",
+    "recipe trace": "one recipe and what became of every batch mixed from it, with "
+    "pass rates and promised, used, and returned volume",
+    "allocation trace": "one promise traced back to its batch, recipe, lots, and proof, "
+    "with sibling allocations and at-risk standing",
+    "supplier trace": "everything one exactly-named supplier fed -- lots, batches, "
+    "destinations -- with attributable litres per destination",
+    "destination trace": "every allocation to one exact destination code, with batch "
+    "standing and quality verdict, the bench-sign question answered",
+    "closed run": "a treatment run completed or failed; the only runs counted in "
+    "a method's fail-share denominator",
+    "measured run": "a closed run carrying recorded temperature figures; treatment "
+    "means divide by these alone",
+    "register": "a flat export table of one record kind -- recipes, lots, "
+    "batches, allocations, treatments, or quality tests -- headers "
+    "even when empty",
+    "export summary": "the cover sheet of an export bundle: register row counts, "
+    "status counts, and lot and batch litres, catching a truncated "
+    "file",
+    "seasonal readiness": "litres that could be promised through next calendar month, "
+    "ready shelf plus a conservative pipeline floor",
+    "pipeline litres": "media not yet made that could still be promised, capped by the "
+    "smaller of ingredient cover and demonstrated treatment "
+    "throughput",
+    "demonstrated throughput": "batch volume put through completed treatment runs in the "
+    "trailing thirty days, scaled to the window; a proxy, not the "
+    "rig's limit",
+    "conservative floor": "a readiness figure stated as a minimum because stock is not "
+    "split across recipes, so disjoint mixes could exceed it",
+    "briefing reading": "the one-sentence plain-language ordering of what needs "
+    "attention first, at-risk allocations ahead of every other "
+    "queue",
+    "portfolio quality": "every live batch graded worst first by housekeeping "
+    "deductions, the call list for media nobody may ignore",
+    "worked scenario": "a training judgement with facts, deciding gate, and the "
+    "system's answer stated, numbers attached",
+    "full batches": "mixable litres divided by a stated batch volume and floored, "
+    "with leftover litres stated rather than rounded into a promise",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (
@@ -992,6 +1283,89 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "only ready status, expiry, and unpromised volume -- not crop "
         "fit. A salt-tolerant pass at EC 3.0 would scorch seedlings at "
         "their 1.2 ceiling.",
+    ),
+    (
+        "Two recipes each show 500 mixable litres. Can I mix 1,000?",
+        "Not from the same shelf. Each capacity ceiling judges the "
+        "whole usable stock, so recipes sharing an ingredient each "
+        "claim it in full. Mix one, then re-read the other's ceiling "
+        "against what remains.",
+    ),
+    (
+        "The shelf is empty but the reorder plan orders nothing. Why?",
+        "That ingredient had no draw inside the lookback window, so it "
+        "has no daily rate to argue from: cover is None and the order "
+        "zero. The plan will not invent demand; order from the sowing "
+        "programme and say so.",
+    ),
+    (
+        "The allocation plan shows a shortfall. Was my request refused?",
+        "No -- a shortfall is reported, not refused, and nothing was "
+        "promised. The plan shows how expiry-first candidates would "
+        "split, what remains unfilled, and how many ready batches were "
+        "excluded as expired, other-group, or fully promised.",
+    ),
+    (
+        "Queued treatment volume exceeds the media we hold. Error?",
+        "Probably duplicate plans: queued litres sum batch volume per "
+        "run, so one batch with two planned runs counts twice. The "
+        "distinct batch count beside it is the real media figure; "
+        "cancel the superseded run.",
+    ),
+    (
+        "A recalled lot fed a batch promised 200 litres to a bench. Exposure?",
+        "Only the attributable share: if the lot supplied a quarter of "
+        "that batch's volume, 50 of the 200 litres are attributable to "
+        "it. Lot trace states both figures so the recall is neither "
+        "understated nor inflated.",
+    ),
+    (
+        "Destination trace for bench B7 came back empty, but media went there?",
+        "Codes match exactly after stripping, optionally within one "
+        "kind. A bench recorded as B-7, or under glasshouse rather than "
+        "bench kind, traces empty under B7. Check the allocation "
+        "register for the code as actually written.",
+    ),
+    (
+        "Seasonal readiness credits pipeline litres we have not mixed. Trust it?",
+        "As a floor, with its proxies named: ingredient cover is the "
+        "best single recipe from lots unexpired through the window, and "
+        "treatment capacity is demonstrated throughput, not rig "
+        "capacity. Quality passing is assumed, not proxied.",
+    ),
+    (
+        "How do I know an export bundle is complete before sending it?",
+        "Check each register's row count and the lot and batch litre "
+        "totals against the export summary. The summary is the cover "
+        "sheet precisely so a truncated file is caught by its own "
+        "numbers before anyone pivots it.",
+    ),
+    (
+        "A method's mean temperature dropped after a breakdown. Real?",
+        "No: an unmeasured breakdown never enters the temperature "
+        "average at all. It shows up only in the method's failure "
+        "proportion, which is where rig reliability is judged.",
+    ),
+    (
+        "Quality flags look worse for orchids than general media. Comparable?",
+        "Only with denominators: flags group by the crop group judged "
+        "against each test's snapshotted band, and means divide by that "
+        "group's test count. A handful of orchid tests swings harder "
+        "than hundreds of general ones.",
+    ),
+    (
+        "Ready litres expire next month but demand is low. What is at risk?",
+        "The expiry-risk plan spends expected demand expiry-first "
+        "across in-date ready batches; unpromised litres demand cannot "
+        "reach are at risk, and already-expired ready litres are at "
+        "risk in full because allocation already refuses them.",
+    ),
+    (
+        "A draft recipe shows zero in recipe mix share. Delete the row?",
+        "The zero is the finding: a live draft that never mixed stays "
+        "visible, while a retired recipe with no batches leaves as "
+        "history. Either mix it, or retire it with the reason so the "
+        "share report stops carrying it.",
     ),
 )
 
