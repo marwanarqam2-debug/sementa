@@ -453,6 +453,26 @@ def quarantine_batch_with_reason(
     )
 
 
+def quality_test_row(test: QualityTest) -> dict[str, object]:
+    """One quality test flat, band snapshot and flags stated."""
+    return {
+        "quality_test_id": test.id,
+        "quality_test_code": test.code,
+        "crop_group": test.crop_group,
+        "test_date": test.test_date.isoformat(),
+        "ph": test.ph,
+        "ph_min": test.ph_min,
+        "ph_max": test.ph_max,
+        "ph_flag": test.ph_flag,
+        "ec_ms_cm": test.ec_ms_cm,
+        "ec_min": test.ec_min,
+        "ec_max": test.ec_max,
+        "ec_flag": test.ec_flag,
+        "passed": test.passed,
+        "tester": test.tester,
+    }
+
+
 def batches_by_status(store: Store, recipe_id: int) -> dict[str, int]:
     """One recipe's batch counts, every status named at zero."""
     return validation.status_counts(
@@ -1621,6 +1641,7 @@ __all__ = [
     "mix_batch",
     "mixing_blockers",
     "plan_treatment",
+    "quality_test_row",
     "quarantine_batch",
     "quarantine_batch_with_reason",
     "quarantine_lot",

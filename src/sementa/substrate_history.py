@@ -38,16 +38,10 @@ Reading the traces honestly:
 
 import datetime
 
-from sementa import declarations, substrate, validation
+from sementa import declarations, substrate, substrate_reports, validation
 from sementa.store import Store
 
-
-def _latest_test(store: Store, batch_id: int) -> substrate.QualityTest | None:
-    """A batch's most recent quality test, latest date then row."""
-    tests = substrate.batch_quality_tests(store, batch_id)
-    if not tests:
-        return None
-    return max(tests, key=lambda row: (row.test_date, row.id))
+_latest_test = substrate_reports.latest_test
 
 
 def _quality_standing(store: Store, batch_id: int) -> dict[str, object]:
@@ -87,12 +81,12 @@ def _batch_row(
         "batch_id": batch.id,
         "batch_code": batch.code,
         "recipe_id": recipe.id,
-        "recipe_code": recipe.code,
         "crop_group": recipe.crop_group,
-        "status": batch.status,
+        "recipe_code": recipe.code,
         "status_reason": batch.status_reason,
-        "volume_litres": batch.volume_litres,
+        "status": batch.status,
         "allocated_litres": allocated,
+        "volume_litres": batch.volume_litres,
         "available_litres": round(batch.volume_litres - allocated, 2),
         "mixed_date": batch.mixed_date.isoformat(),
         "expiry_date": batch.expiry_date.isoformat(),
@@ -144,24 +138,7 @@ def _treatment_row(run: substrate.TreatmentRun) -> dict[str, object]:
     }
 
 
-def _quality_row(test: substrate.QualityTest) -> dict[str, object]:
-    """One quality test with its snapshotted band and flags."""
-    return {
-        "quality_test_id": test.id,
-        "quality_test_code": test.code,
-        "crop_group": test.crop_group,
-        "test_date": test.test_date.isoformat(),
-        "ph": test.ph,
-        "ph_min": test.ph_min,
-        "ph_max": test.ph_max,
-        "ph_flag": test.ph_flag,
-        "ec_ms_cm": test.ec_ms_cm,
-        "ec_min": test.ec_min,
-        "ec_max": test.ec_max,
-        "ec_flag": test.ec_flag,
-        "passed": test.passed,
-        "tester": test.tester,
-    }
+_quality_row = substrate.quality_test_row
 
 
 def _at_risk(

@@ -340,26 +340,10 @@ def quality_register(store: Store) -> list[dict[str, object]]:
     rows: list[dict[str, object]] = []
     for test in substrate.list_quality_tests(store, limit=10000):
         batch = batches[test.batch_id]
-        rows.append(
-            {
-                "quality_test_id": test.id,
-                "quality_test_code": test.code,
-                "batch_code": batch.code,
-                "recipe_code": recipes[batch.recipe_id].code,
-                "crop_group": test.crop_group,
-                "test_date": test.test_date.isoformat(),
-                "ph": test.ph,
-                "ph_min": test.ph_min,
-                "ph_max": test.ph_max,
-                "ph_flag": test.ph_flag,
-                "ec_ms_cm": test.ec_ms_cm,
-                "ec_min": test.ec_min,
-                "ec_max": test.ec_max,
-                "ec_flag": test.ec_flag,
-                "passed": test.passed,
-                "tester": test.tester,
-            }
-        )
+        row = substrate.quality_test_row(test)
+        row["batch_code"] = batch.code
+        row["recipe_code"] = recipes[batch.recipe_id].code
+        rows.append(row)
     return rows
 
 

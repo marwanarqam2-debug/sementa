@@ -32,7 +32,7 @@ from sementa import declarations, substrate, validation
 from sementa.store import Store
 
 
-def _latest_test(store: Store, batch_id: int) -> substrate.QualityTest | None:
+def latest_test(store: Store, batch_id: int) -> substrate.QualityTest | None:
     """A batch's most recent quality test, latest date then row."""
     tests = substrate.batch_quality_tests(store, batch_id)
     if not tests:
@@ -45,7 +45,7 @@ def _batch_row(
 ) -> dict[str, object]:
     """One batch with volume, expiry, and latest test judged."""
     recipe = substrate.get_recipe(store, batch.recipe_id)
-    latest = _latest_test(store, batch.id)
+    latest = latest_test(store, batch.id)
     allocated = substrate.batch_allocated_litres(store, batch.id)
     return {
         "batch_id": batch.id,
