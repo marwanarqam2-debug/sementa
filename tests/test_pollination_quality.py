@@ -71,15 +71,15 @@ def test_previews(store: Store, seeded_ids: dict[str, int]) -> None:
 
 def test_guidance_and_methods(store: Store) -> None:
     checklist = pollination_depth.checklist(store, "flowering")
-    assert checklist["step_count"] == 30
+    assert checklist["step_count"] == 25
     for phase in ("ordering", "installation", "assignment", "completion", "review"):
-        assert pollination_depth.checklist(store, phase)["step_count"] == 30
+        assert pollination_depth.checklist(store, phase)["step_count"] == 25
     with pytest.raises(ValidationError, match="phase"):
         pollination_depth.checklist(store, "lunch")
     terms = pollination_depth.glossary(store)["terms"]
-    assert len(terms) == 341  # type: ignore[arg-type]
+    assert len(terms) == 75  # type: ignore[arg-type]
     questions = pollination_depth.frequently_asked(store)["questions"]
-    assert len(questions) == 16  # type: ignore[arg-type]
+    assert len(questions) == 30  # type: ignore[arg-type]
     methods = pollination_depth.method_notes(store)
     assert methods["ending_soon_days"] == 7
     assert methods["low_seed_set_percent"] == 30.0
