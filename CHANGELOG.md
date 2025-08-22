@@ -15,7 +15,14 @@ Keep a Changelog, and versions follow semantic versioning.
   heat treatment judged on measured temperature and duration
   against method windows, pH/EC quality tests against crop
   bands, and allocations that never promise past a batch's
-  unpromised volume.
+  unpromised volume. Analysis, planning, scenarios, seasonal
+  readiness, CSV register exports, and bale-to-bench traces.
+
+### Changed
+
+- Irrigation and pollination guidance filler replaced with
+  distinct operational entries; fleet and substrate guidance
+  expanded with real entries only.
 
 ## [0.61.0] - 2023-12-25
 

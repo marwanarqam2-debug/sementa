@@ -2210,3 +2210,24 @@ grade live batches worst first, and the four `preview-*`
 commands rehearse the gated moves with the operations' own
 blocker logic. `checklist`, `glossary`, `faq`, and `methods`
 answer without any recipe on record.
+
+Analysis commands (`lot-expiry-horizon`, `ingredient-stock-cover`,
+`batch-trend`, `recipe-mix`, `treatment-outcomes`,
+`quality-flags`, `allocation-demand`, `batch-ageing`,
+`supplier-profile`, `crop-group-demand`, `waste-profile`,
+`storage-profile`) read the media position over time, each
+stating its denominator. Planning commands (`reorder-plan`,
+`mixing-plan`, `treatment-queue-plan`, `allocation-plan`,
+`expiry-risk-plan`, `ingredient-draw-history`,
+`recipe-capacity-plan`) propose the next order, mix, treatment
+order, and bench split with shortfalls stated, never silently
+assumed. `scenarios` teaches the gates with worked judgements,
+`seasonal-readiness` gives next month's media ceiling in
+litres, and `recipe-briefing` / `lot-briefing` state one
+record's standing in words. Exports (`export-recipes`,
+`export-lots`, `export-batches`, `export-allocations`,
+`export-treatments`, `export-quality`, `export-summary`) write
+the registers as CSV, and traces (`batch-trace`, `lot-trace`,
+`recipe-trace`, `allocation-trace`, `supplier-trace`,
+`destination-trace`) walk bale to bench and back when a bench
+scorches or a supplier recalls a lot.
