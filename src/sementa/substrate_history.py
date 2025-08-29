@@ -314,7 +314,10 @@ def _batches_and_recipes(
 ) -> dict[str, object]:
     """Batch rows and recipe codes for a trace's batch set."""
     return {
-        **_batches_and_recipes(store, batches, as_of),
+        "batches": [_batch_row(store, batches[key], as_of) for key in sorted(batches)],
+        "recipe_codes": sorted(
+            {substrate.get_recipe(store, row.recipe_id).code for row in batches.values()}
+        ),
     }
 
 
