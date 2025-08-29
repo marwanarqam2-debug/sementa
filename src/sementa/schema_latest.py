@@ -2331,4 +2331,306 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             " status)",
         ),
     ),
+    (
+        56,
+        "soil fields samples lab batches nutrient panels amendment plans resampling",
+        (
+            """
+            CREATE TABLE soil_fields (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                crop_group TEXT NOT NULL DEFAULT 'general'
+                    CHECK (crop_group IN ('cereals','pulses','oilseeds',
+                        'vegetables','root_tubers','forage','fibre',
+                        'general')),
+                area_hectares REAL NOT NULL
+                    CHECK (area_hectares > 0 AND area_hectares <= 100000),
+                texture TEXT NOT NULL DEFAULT 'loam'
+                    CHECK (texture IN ('sand','loamy_sand','sandy_loam',
+                        'loam','silt_loam','clay_loam','clay','peat')),
+                irrigation_kind TEXT NOT NULL DEFAULT 'rainfed'
+                    CHECK (irrigation_kind IN ('rainfed','flood','drip',
+                        'sprinkler','furrow','none')),
+                location TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'active'
+                    CHECK (status IN ('active','resting','retired')),
+                status_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK ((status = 'retired') = (status_reason != ''))
+            )
+            """,
+            """
+            CREATE TABLE soil_samples (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                field_id INTEGER NOT NULL REFERENCES soil_fields(id),
+                sample_kind TEXT NOT NULL DEFAULT 'routine'
+                    CHECK (sample_kind IN ('baseline','routine',
+                        'diagnostic','resample','verification')),
+                sampled_date TEXT NOT NULL,
+                received_date TEXT,
+                sampler TEXT NOT NULL,
+                depth_top_cm INTEGER NOT NULL DEFAULT 0
+                    CHECK (depth_top_cm BETWEEN 0 AND 200),
+                depth_bottom_cm INTEGER NOT NULL DEFAULT 20
+                    CHECK (depth_bottom_cm BETWEEN 1 AND 300),
+                core_count INTEGER NOT NULL DEFAULT 15
+                    CHECK (core_count BETWEEN 1 AND 500),
+                moisture_condition TEXT NOT NULL DEFAULT 'moist'
+                    CHECK (moisture_condition IN ('dry','moist',
+                        'field_capacity','saturated','frozen')),
+                status TEXT NOT NULL DEFAULT 'collected'
+                    CHECK (status IN ('collected','received',
+                        'in_analysis','reported','rejected','archived')),
+                status_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK (depth_bottom_cm > depth_top_cm),
+                CHECK (received_date IS NULL
+                    OR received_date >= sampled_date),
+                CHECK ((status = 'rejected') = (status_reason != ''))
+            )
+            """,
+            """
+            CREATE TABLE soil_lab_batches (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                suite TEXT NOT NULL DEFAULT 'standard'
+                    CHECK (suite IN ('basic','standard','comprehensive',
+                        'salinity')),
+                lab_name TEXT NOT NULL DEFAULT '',
+                planned_date TEXT NOT NULL,
+                started_date TEXT,
+                completed_date TEXT,
+                analyst TEXT NOT NULL DEFAULT '',
+                capacity_samples INTEGER NOT NULL DEFAULT 40
+                    CHECK (capacity_samples BETWEEN 1 AND 1000),
+                fee_cents INTEGER NOT NULL DEFAULT 0
+                    CHECK (fee_cents >= 0),
+                status TEXT NOT NULL DEFAULT 'planned'
+                    CHECK (status IN ('planned','running','completed',
+                        'failed','cancelled')),
+                closed_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK (started_date IS NULL
+                    OR started_date >= planned_date),
+                CHECK (completed_date IS NULL
+                    OR completed_date >= planned_date),
+                CHECK (status != 'completed'
+                    OR (started_date IS NOT NULL
+                        AND completed_date IS NOT NULL)),
+                CHECK ((status IN ('failed','cancelled'))
+                    = (closed_reason != ''))
+            )
+            """,
+            """
+            CREATE TABLE soil_batch_samples (
+                id INTEGER PRIMARY KEY,
+                batch_id INTEGER NOT NULL
+                    REFERENCES soil_lab_batches(id),
+                sample_id INTEGER NOT NULL REFERENCES soil_samples(id),
+                position INTEGER NOT NULL CHECK (position >= 1),
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                UNIQUE (batch_id, sample_id),
+                UNIQUE (batch_id, position)
+            )
+            """,
+            """
+            CREATE TABLE soil_nutrient_panels (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                sample_id INTEGER NOT NULL REFERENCES soil_samples(id),
+                batch_id INTEGER NOT NULL
+                    REFERENCES soil_lab_batches(id),
+                crop_group TEXT NOT NULL
+                    CHECK (crop_group IN ('cereals','pulses','oilseeds',
+                        'vegetables','root_tubers','forage','fibre',
+                        'general')),
+                analysis_date TEXT NOT NULL,
+                analyst TEXT NOT NULL,
+                ph REAL NOT NULL CHECK (ph >= 0 AND ph <= 14),
+                ec_ds_m REAL NOT NULL
+                    CHECK (ec_ds_m >= 0 AND ec_ds_m <= 50),
+                organic_matter_percent REAL NOT NULL
+                    CHECK (organic_matter_percent >= 0
+                        AND organic_matter_percent <= 100),
+                nitrogen_mg_kg REAL NOT NULL
+                    CHECK (nitrogen_mg_kg >= 0
+                        AND nitrogen_mg_kg <= 10000),
+                phosphorus_mg_kg REAL NOT NULL
+                    CHECK (phosphorus_mg_kg >= 0
+                        AND phosphorus_mg_kg <= 10000),
+                potassium_mg_kg REAL NOT NULL
+                    CHECK (potassium_mg_kg >= 0
+                        AND potassium_mg_kg <= 100000),
+                calcium_mg_kg REAL
+                    CHECK (calcium_mg_kg IS NULL OR calcium_mg_kg >= 0),
+                magnesium_mg_kg REAL
+                    CHECK (magnesium_mg_kg IS NULL
+                        OR magnesium_mg_kg >= 0),
+                sulphur_mg_kg REAL
+                    CHECK (sulphur_mg_kg IS NULL OR sulphur_mg_kg >= 0),
+                zinc_mg_kg REAL
+                    CHECK (zinc_mg_kg IS NULL OR zinc_mg_kg >= 0),
+                boron_mg_kg REAL
+                    CHECK (boron_mg_kg IS NULL OR boron_mg_kg >= 0),
+                iron_mg_kg REAL
+                    CHECK (iron_mg_kg IS NULL OR iron_mg_kg >= 0),
+                manganese_mg_kg REAL
+                    CHECK (manganese_mg_kg IS NULL
+                        OR manganese_mg_kg >= 0),
+                copper_mg_kg REAL
+                    CHECK (copper_mg_kg IS NULL OR copper_mg_kg >= 0),
+                ph_min REAL NOT NULL, ph_max REAL NOT NULL,
+                ec_min REAL NOT NULL, ec_max REAL NOT NULL,
+                organic_matter_min REAL NOT NULL,
+                organic_matter_max REAL NOT NULL,
+                nitrogen_min REAL NOT NULL, nitrogen_max REAL NOT NULL,
+                phosphorus_min REAL NOT NULL,
+                phosphorus_max REAL NOT NULL,
+                potassium_min REAL NOT NULL,
+                potassium_max REAL NOT NULL,
+                verified_by TEXT NOT NULL DEFAULT '',
+                verified_date TEXT,
+                status TEXT NOT NULL DEFAULT 'recorded'
+                    CHECK (status IN ('recorded','verified',
+                        'superseded')),
+                status_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK (ph_min < ph_max AND ec_min < ec_max),
+                CHECK (organic_matter_min < organic_matter_max),
+                CHECK (nitrogen_min < nitrogen_max),
+                CHECK (phosphorus_min < phosphorus_max),
+                CHECK (potassium_min < potassium_max),
+                CHECK (verified_by = '' OR verified_by != analyst),
+                CHECK ((status = 'verified')
+                    = (verified_by != '' AND verified_date IS NOT NULL)
+                    OR status = 'superseded'),
+                CHECK ((status = 'superseded')
+                    = (status_reason != ''))
+            )
+            """,
+            """
+            CREATE TABLE soil_amendment_plans (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                field_id INTEGER NOT NULL REFERENCES soil_fields(id),
+                panel_id INTEGER NOT NULL
+                    REFERENCES soil_nutrient_panels(id),
+                crop_group TEXT NOT NULL
+                    CHECK (crop_group IN ('cereals','pulses','oilseeds',
+                        'vegetables','root_tubers','forage','fibre',
+                        'general')),
+                planned_date TEXT NOT NULL,
+                target_date TEXT NOT NULL,
+                applied_date TEXT,
+                verified_date TEXT,
+                verification_panel_id INTEGER
+                    REFERENCES soil_nutrient_panels(id),
+                estimated_cost_cents INTEGER NOT NULL DEFAULT 0
+                    CHECK (estimated_cost_cents >= 0),
+                actual_cost_cents INTEGER
+                    CHECK (actual_cost_cents IS NULL
+                        OR actual_cost_cents >= 0),
+                status TEXT NOT NULL DEFAULT 'draft'
+                    CHECK (status IN ('draft','approved','applied',
+                        'verified','cancelled')),
+                closed_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK (target_date >= planned_date),
+                CHECK (applied_date IS NULL
+                    OR applied_date >= planned_date),
+                CHECK (verified_date IS NULL
+                    OR (applied_date IS NOT NULL
+                        AND verified_date >= applied_date)),
+                CHECK ((status IN ('applied','verified'))
+                    = (applied_date IS NOT NULL)),
+                CHECK ((status = 'verified')
+                    = (verified_date IS NOT NULL
+                        AND verification_panel_id IS NOT NULL)),
+                CHECK ((status = 'cancelled') = (closed_reason != ''))
+            )
+            """,
+            """
+            CREATE TABLE soil_amendment_lines (
+                id INTEGER PRIMARY KEY,
+                plan_id INTEGER NOT NULL
+                    REFERENCES soil_amendment_plans(id),
+                amendment_kind TEXT NOT NULL
+                    CHECK (amendment_kind IN ('lime','dolomitic_lime',
+                        'gypsum','elemental_sulphur','compost','manure',
+                        'cover_crop','nitrogen_fertiliser',
+                        'phosphate_fertiliser','potash_fertiliser',
+                        'zinc_sulphate','borax','epsom_salt',
+                        'leaching_irrigation','drainage_work')),
+                target_analyte TEXT NOT NULL
+                    CHECK (target_analyte IN ('ph','ec_ds_m',
+                        'organic_matter_percent','nitrogen_mg_kg',
+                        'phosphorus_mg_kg','potassium_mg_kg',
+                        'calcium_mg_kg','magnesium_mg_kg',
+                        'sulphur_mg_kg','zinc_mg_kg','boron_mg_kg',
+                        'iron_mg_kg','manganese_mg_kg','copper_mg_kg',
+                        'structure')),
+                rate_kg_per_hectare REAL NOT NULL DEFAULT 0
+                    CHECK (rate_kg_per_hectare >= 0
+                        AND rate_kg_per_hectare <= 100000),
+                application_method TEXT NOT NULL DEFAULT 'broadcast'
+                    CHECK (application_method IN ('broadcast',
+                        'incorporated','banded','foliar','fertigation',
+                        'surface')),
+                timing TEXT NOT NULL DEFAULT '',
+                cost_cents INTEGER NOT NULL DEFAULT 0
+                    CHECK (cost_cents >= 0),
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                UNIQUE (plan_id, amendment_kind, target_analyte)
+            )
+            """,
+            """
+            CREATE TABLE soil_resampling_schedules (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                field_id INTEGER NOT NULL REFERENCES soil_fields(id),
+                basis_panel_id INTEGER
+                    REFERENCES soil_nutrient_panels(id),
+                sample_kind TEXT NOT NULL DEFAULT 'resample'
+                    CHECK (sample_kind IN ('baseline','routine',
+                        'diagnostic','resample','verification')),
+                due_date TEXT NOT NULL,
+                interval_days INTEGER NOT NULL DEFAULT 365
+                    CHECK (interval_days BETWEEN 1 AND 3650),
+                depth_top_cm INTEGER NOT NULL DEFAULT 0
+                    CHECK (depth_top_cm BETWEEN 0 AND 200),
+                depth_bottom_cm INTEGER NOT NULL DEFAULT 20
+                    CHECK (depth_bottom_cm BETWEEN 1 AND 300),
+                completed_sample_id INTEGER
+                    REFERENCES soil_samples(id),
+                completed_date TEXT,
+                status TEXT NOT NULL DEFAULT 'scheduled'
+                    CHECK (status IN ('scheduled','completed','missed',
+                        'cancelled')),
+                closed_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK (depth_bottom_cm > depth_top_cm),
+                CHECK ((status = 'completed')
+                    = (completed_sample_id IS NOT NULL
+                        AND completed_date IS NOT NULL)),
+                CHECK ((status IN ('missed','cancelled'))
+                    = (closed_reason != ''))
+            )
+            """,
+            "CREATE INDEX idx_soil_fields_status" " ON soil_fields(status, crop_group)",
+            "CREATE INDEX idx_soil_samples_field"
+            " ON soil_samples(field_id, status, sampled_date)",
+            "CREATE INDEX idx_soil_samples_status" " ON soil_samples(status, sampled_date)",
+            "CREATE INDEX idx_soil_batches_status" " ON soil_lab_batches(status, planned_date)",
+            "CREATE INDEX idx_soil_batch_samples_batch"
+            " ON soil_batch_samples(batch_id, position)",
+            "CREATE INDEX idx_soil_batch_samples_sample" " ON soil_batch_samples(sample_id)",
+            "CREATE INDEX idx_soil_panels_sample"
+            " ON soil_nutrient_panels(sample_id, analysis_date, id)",
+            "CREATE INDEX idx_soil_panels_batch" " ON soil_nutrient_panels(batch_id, status)",
+            "CREATE INDEX idx_soil_panels_status" " ON soil_nutrient_panels(status, analysis_date)",
+            "CREATE INDEX idx_soil_plans_field"
+            " ON soil_amendment_plans(field_id, status, target_date)",
+            "CREATE INDEX idx_soil_plans_panel" " ON soil_amendment_plans(panel_id)",
+            "CREATE INDEX idx_soil_lines_plan" " ON soil_amendment_lines(plan_id, amendment_kind)",
+            "CREATE INDEX idx_soil_schedules_field"
+            " ON soil_resampling_schedules(field_id, status, due_date)",
+            "CREATE INDEX idx_soil_schedules_due" " ON soil_resampling_schedules(status, due_date)",
+        ),
+    ),
 )
