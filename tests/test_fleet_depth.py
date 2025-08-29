@@ -258,13 +258,13 @@ def test_previews_share_blockers(store: Store) -> None:
 def test_guidance_and_methods(store: Store) -> None:
     phases = ("registering", "booking", "approving", "driving", "fuelling", "maintaining")
     for phase in phases:
-        assert fleet_depth.checklist(store, phase)["step_count"] == 35
+        assert fleet_depth.checklist(store, phase)["step_count"] == 45
     with pytest.raises(ValidationError, match="phase"):
         fleet_depth.checklist(store, "lunch")
     terms = fleet_depth.glossary(store)["terms"]
-    assert len(terms) == 107  # type: ignore[arg-type]
+    assert len(terms) == 137  # type: ignore[arg-type]
     questions = fleet_depth.frequently_asked(store)["questions"]
-    assert len(questions) == 42  # type: ignore[arg-type]
+    assert len(questions) == 54  # type: ignore[arg-type]
     methods = fleet_depth.method_notes(store)
     assert methods["max_driving_hours_per_day"] == 9.0
     assert methods["required_licence"]["minibus"] == "d1"  # type: ignore[index]

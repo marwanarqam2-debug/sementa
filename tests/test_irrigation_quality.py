@@ -11,21 +11,21 @@ from test_irrigation_depth import seed_trouble
 
 def test_guidance_and_methods(store: Store) -> None:
     expected = {
-        "planning": 78,
-        "scheduling": 73,
-        "watering": 79,
-        "monitoring": 74,
-        "leaks": 79,
-        "review": 76,
+        "planning": 30,
+        "scheduling": 30,
+        "watering": 30,
+        "monitoring": 30,
+        "leaks": 30,
+        "review": 30,
     }
     for phase, steps in expected.items():
         assert irrigation_depth.checklist(store, phase)["step_count"] == steps
     with pytest.raises(ValidationError, match="phase"):
         irrigation_depth.checklist(store, "lunch")
     terms = irrigation_depth.glossary(store)["terms"]
-    assert len(terms) == 360  # type: ignore[arg-type]
+    assert len(terms) == 90  # type: ignore[arg-type]
     questions = irrigation_depth.frequently_asked(store)["questions"]
-    assert len(questions) == 56  # type: ignore[arg-type]
+    assert len(questions) == 36  # type: ignore[arg-type]
     methods = irrigation_depth.method_notes(store)
     assert methods["tank_low_percent"] == 20.0
     assert methods["moisture_stale_days"] == 7

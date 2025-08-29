@@ -276,6 +276,11 @@ sementa --db collection.db --actor CUR-1 operator summary
 - Fleet: vehicles, drivers, trips, fuel logs, maintenance
   jobs, and inspections with licence, roadworthiness,
   odometer, and rest gates.
+- Substrate: growing-medium recipes summing to 100 percent,
+  ingredient lots drawn expiry-first at mixing, heat
+  treatment and pH/EC quality gates before a batch is
+  ready, and allocations that never over-promise volume.
+
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

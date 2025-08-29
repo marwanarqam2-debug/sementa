@@ -359,6 +359,29 @@ __all__ = [
     "SEED_TREATMENT_TYPES",
     "SOIL_TYPES",
     "STRESS_TYPES",
+    "SUBSTRATE_ALLOCATION_STATUSES",
+    "SUBSTRATE_ALLOCATION_TRANSITIONS",
+    "SUBSTRATE_BATCH_STATUSES",
+    "SUBSTRATE_BATCH_TRANSITIONS",
+    "SUBSTRATE_CROP_BANDS",
+    "SUBSTRATE_CROP_GROUPS",
+    "SUBSTRATE_DESTINATION_KINDS",
+    "SUBSTRATE_EXPIRY_WARNING_DAYS",
+    "SUBSTRATE_HOLDING_ALLOCATION_STATUSES",
+    "SUBSTRATE_INGREDIENT_KINDS",
+    "SUBSTRATE_INGREDIENT_LOT_STATUSES",
+    "SUBSTRATE_INGREDIENT_LOT_TRANSITIONS",
+    "SUBSTRATE_LIVE_BATCH_STATUSES",
+    "SUBSTRATE_LOT_LOW_PERCENT",
+    "SUBSTRATE_QUALITY_STALE_DAYS",
+    "SUBSTRATE_RECIPE_STATUSES",
+    "SUBSTRATE_RECIPE_TOTAL_TOLERANCE",
+    "SUBSTRATE_RECIPE_TRANSITIONS",
+    "SUBSTRATE_STORAGE_KINDS",
+    "SUBSTRATE_TREATMENT_METHODS",
+    "SUBSTRATE_TREATMENT_STATUSES",
+    "SUBSTRATE_TREATMENT_THRESHOLDS",
+    "SUBSTRATE_TREATMENT_TRANSITIONS",
     "SYNC_CONFLICT_STATES",
     "SYNC_DIRECTIONS",
     "SYNC_ENTITY_KINDS",
@@ -2115,3 +2138,136 @@ FLEET_MAX_CONSECUTIVE_DRIVING_DAYS = 6
 # the vehicle's expected figure is anomalous: leak, siphoning,
 # heavy load, or a log entry that belongs to another vehicle.
 FLEET_FUEL_ANOMALY_PERCENT = 25.0
+
+# Growing media for the glasshouse and regeneration benches. A recipe
+# states what a mix is (ingredient proportions by volume, summing to
+# 100 percent), ingredient lots state what the store actually holds,
+# and a mixing batch is where the two meet: mixing deducts real lots
+# first-expiry-first-out and records the draw, so a bench of seedlings
+# can be traced back to the coir bale it grew in. A batch is not
+# usable when mixed -- it must pass a heat treatment at a stated
+# temperature for a stated time, then a pH/EC quality test inside the
+# crop group's band, before allocations may promise it to a bench or
+# trial. Failed treatment or quality quarantines the batch instead
+# of quietly letting it through.
+SUBSTRATE_INGREDIENT_KINDS = tuple(
+    "peat coir bark perlite vermiculite sand loam compost grit".split()
+)
+# Crop groups carry different pH/EC expectations: seedlings scorch at
+# a feed strength a salt-tolerant crop shrugs off, and acid-loving
+# material sulks at a pH general compost calls perfect. The group is
+# chosen on the recipe and snapshotted, via its band, onto each
+# quality test.
+SUBSTRATE_CROP_GROUPS = tuple("general seedlings acid_loving salt_tolerant orchids".split())
+# Acceptable bands per crop group as (ph_min, ph_max, ec_min, ec_max),
+# EC in mS/cm by saturated-media extract. Endpoints pass. These are
+# house bands for bench media, deliberately narrower than "the plant
+# survived": a batch outside them is quarantined for adjustment or
+# disposal, not allocated on hope.
+SUBSTRATE_CROP_BANDS: dict[str, tuple[float, float, float, float]] = {
+    "general": (5.5, 6.5, 0.8, 2.0),
+    "seedlings": (5.5, 6.2, 0.5, 1.2),
+    "acid_loving": (4.5, 5.5, 0.5, 1.5),
+    "salt_tolerant": (6.0, 7.5, 1.5, 3.5),
+    "orchids": (5.5, 6.5, 0.3, 1.0),
+}
+# A recipe is drafted while proportions are argued over, activated
+# only when they sum to 100 percent, and retired when the mix is
+# superseded. Active recipes are immutable -- changing proportions
+# under batches already mixed would rewrite their traceability -- so
+# a revised mix is a new recipe. Retiring is terminal and reasoned;
+# draft and active carry no status_reason.
+SUBSTRATE_RECIPE_STATUSES = tuple("draft active retired".split())
+SUBSTRATE_RECIPE_TRANSITIONS = transitions("draft>active,retired active>retired retired>")
+# Where media and ingredients sit. Storage is recorded because a
+# batch under a leaking gutter and a batch in the dry store age
+# differently, and expiry queues are worked by walking to a place.
+SUBSTRATE_STORAGE_KINDS = tuple("dry_store glasshouse cold_store outdoor covered_bay".split())
+# One delivered lot of one ingredient. Available lots feed mixing,
+# first-expiry-first-out; quarantined lots (wet, contaminated, pest
+# signs) are held out with the reason; depleted is arithmetic, set
+# when mixing or a stock correction takes the remainder to zero and
+# carrying no reason; expired and retired are reasoned endings.
+# status_reason is therefore present exactly for quarantined,
+# expired, and retired, and the schema CHECK says so.
+SUBSTRATE_INGREDIENT_LOT_STATUSES = tuple("available quarantined depleted expired retired".split())
+SUBSTRATE_INGREDIENT_LOT_TRANSITIONS = transitions(
+    "available>quarantined,depleted,expired,retired "
+    "quarantined>available,expired,retired "
+    "depleted>available,retired expired>retired retired>"
+)
+# A mixed batch: mixed (untreated), treated (heat run passed, quality
+# test still owed), ready (quality passed, allocatable), quarantined
+# (failed treatment or quality, or held by hand -- reason always),
+# expired and disposed (reasoned endings). Rework returns a
+# quarantined batch to mixed for adjustment and retreatment; nothing
+# leaves expired except disposal. status_reason is present exactly
+# for quarantined, expired, and disposed.
+SUBSTRATE_BATCH_STATUSES = tuple("mixed treated ready quarantined expired disposed".split())
+SUBSTRATE_BATCH_TRANSITIONS = transitions(
+    "mixed>treated,quarantined,expired,disposed "
+    "treated>ready,quarantined,expired,disposed "
+    "ready>treated,quarantined,expired,disposed "
+    "quarantined>mixed,treated,expired,disposed "
+    "expired>disposed disposed>"
+)
+# Batches that still owe work or may still be allocated; quality
+# grading and the expiry queues read this set.
+SUBSTRATE_LIVE_BATCH_STATUSES = tuple("mixed treated ready quarantined".split())
+# Heat treatments. Steam sterilisation aims to kill nearly
+# everything; pasteurisation deliberately stops short, because
+# cooking media past the mid-80s releases manganese and ammonia that
+# damage seedlings worse than the fungi would have. Solarisation is
+# the slow outdoor option, judged at core temperature.
+SUBSTRATE_TREATMENT_METHODS = tuple(
+    "steam_sterilisation pasteurisation solarisation hot_water".split()
+)
+# Pass thresholds per method as (min_temp_c, max_temp_c, min_minutes),
+# max None where hotter is merely wasteful, not harmful. A completed
+# run outside its window fails: too cool or too short leaves pathogens
+# alive, too hot in pasteurisation cooks the chemistry. The run
+# record keeps the measured temperature and duration either way.
+SUBSTRATE_TREATMENT_THRESHOLDS: dict[str, tuple[float, float | None, int]] = {
+    "steam_sterilisation": (100.0, None, 30),
+    "pasteurisation": (70.0, 85.0, 30),
+    "solarisation": (45.0, None, 240),
+    "hot_water": (80.0, 90.0, 10),
+}
+# One treatment run against one batch: planned, then completed inside
+# its threshold window, or failed/cancelled with the reason. A run
+# that completes below threshold is recorded failed with the measured
+# figures in the reason, and quarantines its batch.
+SUBSTRATE_TREATMENT_STATUSES = tuple("planned completed failed cancelled".split())
+SUBSTRATE_TREATMENT_TRANSITIONS = transitions(
+    "planned>completed,failed,cancelled completed> failed> cancelled>"
+)
+# Where a ready batch is promised: a bench, a trial, a regeneration
+# plot, or the glasshouse/nursery floor generally. Destination is a
+# kind plus a free-text code matching the bench sign, not a foreign
+# key into glasshouse or trial registers.
+SUBSTRATE_DESTINATION_KINDS = tuple("bench trial regeneration glasshouse nursery".split())
+# One allocation reserves volume from one ready batch. Allocated and
+# used volume both count against the batch; returned and cancelled
+# release it, with the reason kept. closed_reason is present exactly
+# for returned and cancelled.
+SUBSTRATE_ALLOCATION_STATUSES = tuple("allocated used returned cancelled".split())
+SUBSTRATE_ALLOCATION_TRANSITIONS = transitions(
+    "allocated>used,returned,cancelled used> returned> cancelled>"
+)
+# Allocations still holding batch volume against other promises.
+SUBSTRATE_HOLDING_ALLOCATION_STATUSES = tuple("allocated used".split())
+# Recipe proportions must land within this many percentage points of
+# 100 to activate: a third each of three ingredients is 33.33 thrice,
+# and refusing that mix over 0.01 would teach staff to lie a figure.
+SUBSTRATE_RECIPE_TOTAL_TOLERANCE = 0.01
+# An available ingredient lot at or below this share of its delivered
+# volume is low: named while reordering is still cheap, not when a
+# mixing batch discovers the bale is mostly air.
+SUBSTRATE_LOT_LOW_PERCENT = 20.0
+# Lots and batches expiring inside this window join the warning
+# queues while they can still be used first or planned around.
+SUBSTRATE_EXPIRY_WARNING_DAYS = 14
+# A ready batch whose latest passing quality test is older than this
+# is stale evidence: pH drifts as media sits, so allocation queues
+# name it for retest rather than trusting last month's numbers.
+SUBSTRATE_QUALITY_STALE_DAYS = 30

@@ -70,6 +70,7 @@ from sementa import (
     cli_safety,
     cli_safety_verification,
     cli_scheduling,
+    cli_substrate,
     cli_taxonomy,
     cli_transfer,
     cli_treatment,
@@ -157,6 +158,7 @@ GROUPS = (
     cli_energy.GROUP,
     cli_irrigation.GROUP,
     cli_fleet.GROUP,
+    cli_substrate.GROUP,
 )
 
 HANDLERS: dict[str, Handler] = {
