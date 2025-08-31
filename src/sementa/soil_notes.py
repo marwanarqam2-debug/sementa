@@ -1,0 +1,175 @@
+"""Soil method notes: how to read the reports honestly.
+
+Split from soil_depth so the briefing logic stays readable beside
+the notes it cites. Each note states a denominator, a threshold,
+or a trap: what a queue counts, what it cannot see, and which
+figure to quote when arguing for laboratory capacity, amendment
+money, or a resampling walk.
+"""
+
+from sementa import declarations
+from sementa.store import Store
+
+_NOTES: tuple[str, ...] = (
+    "A field's standing is its latest verified panel; recorded and "
+    "superseded panels never argue for lime.",
+    "Nutrient status by crop group counts live fields once each, "
+    "however many panels a field has accumulated.",
+    "Unjudged fields -- live, no verified panel -- stay in the "
+    "denominator as their own column, never silently dropped.",
+    "Analyte flag counts read the latest verified panel per live "
+    "field, so they count fields running low or high, not panels.",
+    "Micronutrient flag counts divide by fields where that analyte "
+    "was measured; unmeasured is absent, never zero.",
+    "Core analyte bands are snapshotted onto the panel; "
+    "micronutrient flags read the shared micro bands at reading time.",
+    "Endpoints pass: a figure exactly on a band bound is in range "
+    "for every analyte, pH and EC included.",
+    "pH flags read acid/in_range/alkaline and EC lean/in_range/"
+    "salty; low/high buckets in reports fold those words in.",
+    "Verdict is mixed whenever low and high flags coexist; it is "
+    "never averaged into a fair or moderate middle.",
+    "A balanced verdict means no amendment is argued by that panel, "
+    "not that structure, biology, or drainage are sound.",
+    "Stale means no verified panel inside 365 days, never-sampled "
+    "fields first, then longest-stale first.",
+    "Deficient and excess field lists can both contain one mixed "
+    "field; that overlap is the finding, not double counting.",
+    "Awaiting receipt counts collected samples only; awaiting "
+    "analysis counts received plus in-analysis, oldest sampled first.",
+    "Rejected samples stay listed with reasons until archived; the "
+    "queue is the field crew's training record.",
+    "Overdue batches are open batches more than 14 days past "
+    "planned date, longest past first; completed batches never appear.",
+    "Batch completion requires a panel for every assigned sample in "
+    "that batch; panels from other batches do not discharge it.",
+    "Unverified panels sort oldest analysis first, because "
+    "verification delay is sowing delay for plans waiting on them.",
+    "Lab turnaround divides sampled-to-analysis days by panels in "
+    "completed batches of the suite; an unrun suite reports None.",
+    "Turnaround includes field-to-lab delay by design; split it at "
+    "received_date before blaming the bench.",
+    "Batch fees sum in integer cents, completed batches stated "
+    "beside all batches so planned fees are not spent twice.",
+    "Open plans are draft, approved, and applied; overdue plans are "
+    "approved and past target only, because drafts are paperwork.",
+    "Estimated cost is frozen at approval as the sum of line costs; "
+    "later line edits are impossible, so variance is honest.",
+    "Cost variance is actual less estimated cents on applied plans; "
+    "positive is over estimate, and unapplied plans contribute none.",
+    "Plan summary total kilograms are rate times field area, a "
+    "store-stock check, not a second prescription.",
+    "Suggestions follow flags, not verdicts: every out-of-band "
+    "analyte earns a material, method, and trap, in analyte order.",
+    "A flag with no suggestion-table entry still earns a drainage-"
+    "investigation line, so no finding drops between panel and plan.",
+    "Resampling due means open schedules due within 30 days, "
+    "soonest first; overdue means due date before today, longest first.",
+    "Overdue is judged by date for batches, plans, and schedules "
+    "alike; no status needs remembering to set it.",
+    "Schedule completion requires same field, scheduled depth, and "
+    "a non-rejected sample; all three refusals name the mismatch.",
+    "A spawned successor schedule is due one interval after the "
+    "answering sample was taken, not after its due date, so late "
+    "sampling does not compress the next cycle.",
+    "Missed and cancelled schedules keep their reasons and leave "
+    "the due queues; the gap in a field's series explains itself.",
+    "Field quality deducts 25 points for no verified panel, the "
+    "largest single penalty, because every other judgement about "
+    "that field is borrowed.",
+    "Stale chemistry deducts 15 points and overdue resampling 15; "
+    "one wants a sample, the other wants a diary kept, so they are "
+    "not merged.",
+    "Each deficient analyte deducts 4 points to a cap, and each "
+    "excess analyte 3 to a cap, so one catastrophic panel cannot "
+    "outweigh a field with no evidence at all.",
+    "An approved plan past target deducts 10 points; a draft plan "
+    "with no lines deducts 5 as paperwork pretending to be a plan.",
+    "Thin composites in a field's recent samples deduct 5 points; "
+    "the panel may be verified and still rest on too few cores.",
+    "Missing location and missing notes deduct 5 points each: a "
+    "field nobody can find or explain cannot be sampled on schedule.",
+    "Retired fields are noted as history in quality grading, not "
+    "scored; portfolio quality grades live fields worst first.",
+    "The briefing reading prioritises overdue resampling over "
+    "overdue batches, overdue plans, unverified panels, and stale "
+    "fields, in that order, one sentence at a time.",
+    "Dashboard attention includes deficient and excess fields and "
+    "due-soon schedules, so a healthy dashboard means nothing at "
+    "all is flagged, not merely nothing is late.",
+    "Census counts fields by crop group and status with every cell "
+    "named at zero, exposing rotations with no soil cover at all.",
+    "Field standing sorts by field code for stable reading; queues "
+    "sort by the date that makes them urgent, never by code.",
+    "Sample age counts from sampled_date to today; a received "
+    "sample's turnaround_days counts sampled to received instead.",
+    "Depth interval is identity: reports never average panels "
+    "across depths, and latest-panel logic assumes like-for-like "
+    "routine sampling unless notes say otherwise.",
+    "Crop-group override on a panel changes its band snapshot and "
+    "its census of verdicts follows the field's group, so an "
+    "override is visible in field summary, not hidden in grids.",
+    "Boron, zinc, and copper suggestions carry weighed-dose "
+    "warnings because their toxicity windows are narrow; the "
+    "suggestion is a starting point, never the dose itself.",
+    "Iron and manganese highs suggest drainage investigation, "
+    "because waterlogging mobilises both and feeding remedies "
+    "treat the symptom's shadow.",
+    "Interpretation preview shares flag and suggestion logic with "
+    "panel recording; a preview saying balanced and a panel "
+    "flagging deficient is a bug, never an opinion.",
+    "Batch completion preview shares blocker logic with completion, "
+    "naming each sample still owing its panel.",
+    "Plan approval preview shares blocker logic with approval, "
+    "including the panel-still-verified and field-still-live gates.",
+    "Resampling preview states due standing and depth discipline "
+    "for a proposed schedule without creating the obligation.",
+    "Money is integer cents in every report; means are stated for "
+    "days and rates, never for money.",
+    "Rates are kilograms per hectare as floats because agronomy "
+    "states them so; costs derived from them are still cents.",
+    "Area is hectares as a float; total kilograms round to one "
+    "decimal, enough for store stock and honest about precision.",
+    "Status reasons are present exactly where the lifecycle demands "
+    "them -- retired field, rejected sample, failed or cancelled "
+    "batch, superseded panel, cancelled plan, missed or cancelled "
+    "schedule -- and empty elsewhere by schema check.",
+    "Verification requires a second person and a date on or after "
+    "analysis; both refusals name the panel and the figures.",
+    "Plan verification requires a verified panel from the same "
+    "field analysed after application; each gate refuses separately "
+    "so the remedy is obvious.",
+    "A sample may sit in only one open batch; failed batches "
+    "release samples to received, completed batches report them, "
+    "and neither path edits a panel.",
+    "Guidance checklists run six phases -- sampling, receipt and "
+    "batches, analysis, interpretation, amendment, resampling -- "
+    "thirty steps each, in the order soil actually travels.",
+    "Export-shaped rows (panel_row, field standing, plan rows) "
+    "state codes beside ids so a printed report stays attributable "
+    "without the database open.",
+)
+
+
+def method_notes(store: Store) -> dict[str, object]:
+    """Definitions, bands, and thresholds behind the soil reports."""
+    return {
+        "min_cores_recommended": declarations.SOIL_MIN_CORES_RECOMMENDED,
+        "panel_stale_days": declarations.SOIL_PANEL_STALE_DAYS,
+        "turnaround_warning_days": declarations.SOIL_TURNAROUND_WARNING_DAYS,
+        "due_warning_days": declarations.SOIL_DUE_WARNING_DAYS,
+        "crop_groups": list(declarations.SOIL_CROP_GROUPS),
+        "analyte_units": dict(declarations.SOIL_ANALYTE_UNITS),
+        "analyte_bands": {
+            group: {analyte: {"low": band[0], "high": band[1]} for analyte, band in bands.items()}
+            for group, bands in declarations.SOIL_ANALYTE_BANDS.items()
+        },
+        "micro_bands": {
+            analyte: {"low": band[0], "high": band[1]}
+            for analyte, band in declarations.SOIL_MICRO_BANDS.items()
+        },
+        "notes": list(_NOTES),
+    }
+
+
+__all__ = ["method_notes"]
