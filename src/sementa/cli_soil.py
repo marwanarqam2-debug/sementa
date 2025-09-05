@@ -12,13 +12,21 @@ deficient and excess fields, and an unhealthy dashboard fail
 loudly in cron while amendment is still cheap. Guidance commands
 answer without any field on record. Preview commands sit beside
 the gated operations they rehearse.
-
-INTEGRATION: import this module in ``cli.py`` and add
-``cli_soil.GROUP`` to the group tuple beside ``cli_substrate``.
+Analysis, planning, export, history, and scenario commands sit
+beside the reports and previews.
 """
 
 from sementa import cli_support as cli
-from sementa import soil, soil_depth, soil_reports
+from sementa import (
+    soil,
+    soil_analysis,
+    soil_depth,
+    soil_export,
+    soil_history,
+    soil_planning,
+    soil_reports,
+    soil_scenarios,
+)
 
 _SOIL_COMMANDS = (
     (
@@ -214,6 +222,62 @@ _SOIL_COMMANDS = (
         "field_id:int --due-date --depth-top-cm=0:int" " --depth-bottom-cm=20:int",
     ),
     ("methods", "soil definitions, bands, and thresholds"),
+    ("scenarios", "worked gate judgements for soil training"),
+    ("seasonal-readiness", "next month's judged-field ceiling"),
+    ("sample-briefing", "one sample's standing in words", "sample_id:int"),
+    ("panel-age-horizon", "live fields by age of latest verified panel"),
+    ("analyte-distribution", "where each analyte sits, latest panels"),
+    ("verdict-trend", "verified panels by year, verdict mix and means"),
+    ("texture-profile", "live fields by texture, chemistry judged"),
+    ("irrigation-profile", "live fields by irrigation, salinity read"),
+    ("sampling-discipline", "samples by kind, cores, depth, rejection"),
+    ("sampler-profile", "each sampler's volume, discipline, rejections"),
+    ("lab-profile", "each laboratory's runs, fees, and turnaround"),
+    ("analyst-profile", "each analyst's panels, micros, verification lag"),
+    ("amendment-mix", "what plans prescribe by kind, weighed and costed"),
+    ("plan-outcomes", "plans by crop group, delivery, cost truth, proof"),
+    ("resampling-reliability", "obligations by due year, kept, late, missed"),
+    (
+        "resampling-plan",
+        "fields to walk inside the horizon, overdue first",
+        "--horizon-days=90:int",
+    ),
+    (
+        "batch-capacity-plan",
+        "received samples across planned runs, overflow stated",
+        "--new-batch-capacity=40:int --suite@SOIL_LAB_SUITES",
+    ),
+    ("verification-queue-plan", "recorded panels in checking order"),
+    (
+        "amendment-budget-plan",
+        "amendment money due inside the horizon, by kind",
+        "--horizon-days=90:int",
+    ),
+    (
+        "field-amendment-plan",
+        "what one field's latest panel still argues for",
+        "field_id:int",
+    ),
+    (
+        "sampling-campaign-plan",
+        "one campaign: fields, hectares, bench runs, fee proxy",
+        "--window-days=30:int --batch-capacity=40:int",
+    ),
+    ("analyte-watch-plan", "analytes ranked by fields low or high"),
+    ("export-fields", "every field, latest verdict stated, as CSV"),
+    ("export-samples", "every sample, depth discipline stated, as CSV"),
+    ("export-batches", "every batch, load against capacity, as CSV"),
+    ("export-panels", "every panel, values, flags, and band, as CSV"),
+    ("export-plans", "every plan, evidence and cost truth, as CSV"),
+    ("export-lines", "every amendment line weighed over its field, as CSV"),
+    ("export-schedules", "every resampling schedule as CSV"),
+    ("export-summary", "register sizes, status counts, hectares, cents"),
+    ("field-trace", "one field: samples, panels, plans, dues", "field_id:int"),
+    ("sample-trace", "one sample forward: batches and panels", "sample_id:int"),
+    ("batch-trace", "one bench run: samples, panels, plans on it", "batch_id:int"),
+    ("panel-trace", "one panel both ways: evidence and spending", "panel_id:int"),
+    ("plan-trace", "one plan: evidence, lines, proof, change", "plan_id:int"),
+    ("lab-trace", "everything one laboratory judged", "lab_name"),
 )
 
 _SOIL_HANDLERS: dict[str, cli.Handler] = {
@@ -286,6 +350,42 @@ _SOIL_HANDLERS: dict[str, cli.Handler] = {
     "preview-interpretation": cli.answer(soil_depth.interpretation_preview),
     "preview-resampling": cli.answer(soil_depth.resampling_preview, by="field_id"),
     "methods": cli.answer(soil_depth.method_notes),
+    "scenarios": cli.answer(soil_scenarios.worked_scenarios),
+    "seasonal-readiness": cli.answer(soil_scenarios.seasonal_readiness),
+    "sample-briefing": cli.answer(soil_scenarios.sample_briefing, by="sample_id"),
+    "panel-age-horizon": cli.answer(soil_analysis.panel_age_horizon),
+    "analyte-distribution": cli.answer(soil_analysis.analyte_distribution),
+    "verdict-trend": cli.answer(soil_analysis.verdict_trend),
+    "texture-profile": cli.answer(soil_analysis.texture_profile),
+    "irrigation-profile": cli.answer(soil_analysis.irrigation_profile),
+    "sampling-discipline": cli.answer(soil_analysis.sampling_discipline),
+    "sampler-profile": cli.answer(soil_analysis.sampler_profile),
+    "lab-profile": cli.answer(soil_analysis.lab_profile),
+    "analyst-profile": cli.answer(soil_analysis.analyst_profile),
+    "amendment-mix": cli.answer(soil_analysis.amendment_mix),
+    "plan-outcomes": cli.answer(soil_analysis.plan_outcomes),
+    "resampling-reliability": cli.answer(soil_analysis.resampling_reliability),
+    "resampling-plan": cli.answer(soil_planning.resampling_plan),
+    "batch-capacity-plan": cli.answer(soil_planning.batch_capacity_plan),
+    "verification-queue-plan": cli.answer(soil_planning.verification_queue_plan),
+    "amendment-budget-plan": cli.answer(soil_planning.amendment_budget_plan),
+    "field-amendment-plan": cli.answer(soil_planning.field_amendment_plan, by="field_id"),
+    "sampling-campaign-plan": cli.answer(soil_planning.sampling_campaign_plan),
+    "analyte-watch-plan": cli.answer(soil_planning.analyte_watch_plan),
+    "export-fields": cli.answer(soil_export.fields_csv),
+    "export-samples": cli.answer(soil_export.samples_csv),
+    "export-batches": cli.answer(soil_export.batches_csv),
+    "export-panels": cli.answer(soil_export.panels_csv),
+    "export-plans": cli.answer(soil_export.plans_csv),
+    "export-lines": cli.answer(soil_export.lines_csv),
+    "export-schedules": cli.answer(soil_export.schedules_csv),
+    "export-summary": cli.answer(soil_export.export_summary),
+    "field-trace": cli.answer(soil_history.field_trace, by="field_id"),
+    "sample-trace": cli.answer(soil_history.sample_trace, by="sample_id"),
+    "batch-trace": cli.answer(soil_history.batch_trace, by="batch_id"),
+    "panel-trace": cli.answer(soil_history.panel_trace, by="panel_id"),
+    "plan-trace": cli.answer(soil_history.plan_trace, by="plan_id"),
+    "lab-trace": cli.answer(soil_history.lab_trace, pos="lab_name"),
 }
 
 GROUP = cli.Group(
