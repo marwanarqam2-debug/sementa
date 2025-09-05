@@ -571,3 +571,19 @@ def add_float(entry: dict[str, object], key: str, amount: float, digits: int = 2
 def append_note(existing: str, addition: str) -> str:
     """Notes accumulate as narrative; earlier words are never replaced."""
     return f"{existing}\n{addition}" if existing else addition
+
+
+def band_flag(
+    value: float, low: float, high: float, below: str = "low", above: str = "high"
+) -> str:
+    """Name where a reading sits against its band, endpoints in range.
+
+    Shared by every judged reading -- substrate pH/EC, soil nutrient
+    panels -- so the endpoint rule cannot drift between domains.
+    Callers pass their own words for the two sides.
+    """
+    if value < low:
+        return below
+    if value > high:
+        return above
+    return "in_range"

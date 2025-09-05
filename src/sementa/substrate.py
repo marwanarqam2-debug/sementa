@@ -190,20 +190,12 @@ class QualityTest(TimestampedRecord):
     @property
     def ph_flag(self) -> str:
         """Acid below the band, alkaline above it, in_range inside."""
-        if self.ph < self.ph_min:
-            return "acid"
-        if self.ph > self.ph_max:
-            return "alkaline"
-        return "in_range"
+        return validation.band_flag(self.ph, self.ph_min, self.ph_max, "acid", "alkaline")
 
     @property
     def ec_flag(self) -> str:
         """Lean below the band, salty above it, in_range inside."""
-        if self.ec_ms_cm < self.ec_min:
-            return "lean"
-        if self.ec_ms_cm > self.ec_max:
-            return "salty"
-        return "in_range"
+        return validation.band_flag(self.ec_ms_cm, self.ec_min, self.ec_max, "lean", "salty")
 
     @property
     def passed(self) -> bool:

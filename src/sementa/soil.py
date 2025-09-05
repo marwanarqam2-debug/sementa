@@ -138,11 +138,7 @@ class BatchSample(TimestampedRecord):
 
 def _flag(value: float, low: float, high: float) -> str:
     """Low below the band, high above it, in_range inside."""
-    if value < low:
-        return "low"
-    if value > high:
-        return "high"
-    return "in_range"
+    return validation.band_flag(value, low, high)
 
 
 class NutrientPanel(TimestampedRecord):
@@ -189,20 +185,12 @@ class NutrientPanel(TimestampedRecord):
     @property
     def ph_flag(self) -> str:
         """Acid, alkaline, or in_range -- pH keeps its own words."""
-        if self.ph < self.ph_min:
-            return "acid"
-        if self.ph > self.ph_max:
-            return "alkaline"
-        return "in_range"
+        return validation.band_flag(self.ph, self.ph_min, self.ph_max, "acid", "alkaline")
 
     @property
     def ec_flag(self) -> str:
         """Lean, salty, or in_range -- EC keeps its own words."""
-        if self.ec_ds_m < self.ec_min:
-            return "lean"
-        if self.ec_ds_m > self.ec_max:
-            return "salty"
-        return "in_range"
+        return validation.band_flag(self.ec_ds_m, self.ec_min, self.ec_max, "lean", "salty")
 
     @property
     def organic_matter_flag(self) -> str:
