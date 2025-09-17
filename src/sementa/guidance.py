@@ -285,3 +285,29 @@ def yearly_counts(
             row = by_year.setdefault(year, {name: 0 for name, _ in series})
             row[field] += 1
     return [{"year": year, **by_year[year]} for year in sorted(by_year)]
+
+
+def worked_scenario(
+    title: str,
+    facts: str,
+    gate: str,
+    verdict: str,
+    answer: str,
+    blockers: list[str],
+    preview: str | None,
+) -> dict[str, object]:
+    """One worked judgement, blockers empty when the gate passes.
+
+    Every domain's training scenarios share this shape so a reader
+    who learned one domain's judgements can read another's; the
+    facts, gate, and answer stay domain words.
+    """
+    return {
+        "title": title,
+        "facts": facts,
+        "gate": gate,
+        "verdict": verdict,
+        "answer": answer,
+        "blockers": blockers,
+        "preview": preview,
+    }

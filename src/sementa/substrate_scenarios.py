@@ -31,29 +31,8 @@ Design notes:
 
 import datetime
 
-from sementa import declarations, substrate, substrate_reports, validation
+from sementa import declarations, guidance, substrate, substrate_reports, validation
 from sementa.store import Store
-
-
-def _scenario(
-    title: str,
-    facts: str,
-    gate: str,
-    verdict: str,
-    answer: str,
-    blockers: list[str],
-    preview: str | None,
-) -> dict[str, object]:
-    """One worked judgement, blockers empty when the gate passes."""
-    return {
-        "title": title,
-        "facts": facts,
-        "gate": gate,
-        "verdict": verdict,
-        "answer": answer,
-        "blockers": blockers,
-        "preview": preview,
-    }
 
 
 def _activation_blockers(total_percent: float) -> list[str]:
@@ -106,7 +85,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
     endpoints = _quality_reason("QC-1", "seedlings", 6.2, 1.2)
     wrong_group = _quality_reason("QC-2", "seedlings", 5.0, 1.0)
     scenarios = [
-        _scenario(
+        guidance.worked_scenario(
             "Thirds activate at 99.99 percent",
             "Coir, perlite, and bark at 33.33 percent each.",
             "activation total within the stated tolerance of 100",
@@ -116,7 +95,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
             thirds,
             "preview-activation",
         ),
-        _scenario(
+        guidance.worked_scenario(
             "Sixty percent is not a recipe yet",
             "Draft recipe with one coir component at 60 percent.",
             "activation total within the stated tolerance of 100",
@@ -127,7 +106,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
             sixty,
             "preview-activation",
         ),
-        _scenario(
+        guidance.worked_scenario(
             "Mixing names every short ingredient at once",
             "500 litres at 60/40 needs 300 coir and 200 perlite;"
             " usable stock is 250 coir (a further 1000-litre bale"
@@ -140,7 +119,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
             mixing,
             "preview-mixing",
         ),
-        _scenario(
+        guidance.worked_scenario(
             "Pasteurisation can be too hot",
             "Pasteurisation measured at 90 C for 45 minutes.",
             "method window, ceiling included for pasteurisation",
@@ -152,7 +131,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
             too_hot,
             "preview-treatment",
         ),
-        _scenario(
+        guidance.worked_scenario(
             "Treatment boundary figures pass",
             "Pasteurisation measured at exactly 70 C for 30 minutes.",
             "method window endpoints, inclusive",
@@ -163,7 +142,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
             boundary,
             "preview-treatment",
         ),
-        _scenario(
+        guidance.worked_scenario(
             "Quality endpoints pass for the crop group",
             "Seedlings batch tested at pH 6.2 and EC 1.2 mS/cm.",
             "crop band endpoints, inclusive on both readings",
@@ -173,7 +152,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
             endpoints,
             None,
         ),
-        _scenario(
+        guidance.worked_scenario(
             "Right pH for acid-loving, wrong for seedlings",
             "Seedlings batch tested at pH 5.0 and EC 1.0 mS/cm.",
             "band of the crop group named on the test, snapshotted",
@@ -184,7 +163,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
             wrong_group,
             None,
         ),
-        _scenario(
+        guidance.worked_scenario(
             "Promises never exceed the batch",
             "Ready batch of 500 litres, 200 already allocated;" " a bench asks for 301 more.",
             "allocation against unpromised volume",
@@ -198,7 +177,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
             ],
             "preview-allocation",
         ),
-        _scenario(
+        guidance.worked_scenario(
             "Allocation on the expiry date itself",
             "Ready batch expires 2022-08-18; allocation dated"
             " 2022-08-18, volume inside the unpromised remainder.",
@@ -211,7 +190,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
             [],
             "preview-allocation",
         ),
-        _scenario(
+        guidance.worked_scenario(
             "Stale quality evidence does not block allocation",
             "Ready batch, latest passing test 40 days ago, inside" " expiry, volume unpromised.",
             "allocation gate checks status, expiry, and volume only",

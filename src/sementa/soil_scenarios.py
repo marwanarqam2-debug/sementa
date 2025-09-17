@@ -33,7 +33,7 @@ Design notes:
 
 import datetime
 
-from sementa import declarations, soil, validation
+from sementa import declarations, guidance, soil, validation
 from sementa.store import Store
 
 _BALANCED: dict[str, float | None] = {
@@ -44,27 +44,6 @@ _BALANCED: dict[str, float | None] = {
     "phosphorus_mg_kg": 22.0,
     "potassium_mg_kg": 200.0,
 }
-
-
-def _scenario(
-    title: str,
-    facts: str,
-    gate: str,
-    verdict: str,
-    answer: str,
-    blockers: list[str],
-    preview: str | None,
-) -> dict[str, object]:
-    """One worked judgement, blockers empty when the gate passes."""
-    return {
-        "title": title,
-        "facts": facts,
-        "gate": gate,
-        "verdict": verdict,
-        "answer": answer,
-        "blockers": blockers,
-        "preview": preview,
-    }
 
 
 def _judged(**overrides: float | None) -> dict[str, object]:
@@ -103,7 +82,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
         "panel PNL-1 is superseded; only a verified panel carries" " an approved plan"
     ]
     scenarios = [
-        _scenario(
+        guidance.worked_scenario(
             "Band endpoints are in range",
             "Cereals panel at pH 6.0 and potassium 120 mg/kg, both"
             " exactly on the low bound, everything else mid-band.",
@@ -115,7 +94,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
             [],
             "preview-interpretation",
         ),
-        _scenario(
+        guidance.worked_scenario(
             "Acid, thin, and short of potash",
             "Cereals panel at pH 5.4, organic matter 1.6 percent," " potassium 95 mg/kg.",
             "flags against the snapshotted cereals band",
@@ -128,7 +107,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
             [],
             "preview-interpretation",
         ),
-        _scenario(
+        guidance.worked_scenario(
             "Excess is a finding, not a bonus",
             "Cereals panel at EC 2.4 dS/m and phosphorus 65 mg/kg," " nothing low.",
             "high flags prescribe restraint, not feeding",
@@ -140,7 +119,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
             [],
             "preview-interpretation",
         ),
-        _scenario(
+        guidance.worked_scenario(
             "Mixed ground is never averaged",
             "Cereals panel acid at pH 5.4 and salty at EC 2.4" " dS/m in the same composite.",
             "low and high analytes verdict honestly as mixed",
@@ -152,7 +131,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
             [],
             "preview-interpretation",
         ),
-        _scenario(
+        guidance.worked_scenario(
             "Boron's window is narrow both ways",
             "Comprehensive panel, core six balanced, boron"
             " 2.6 mg/kg against the shared 0.5-2.0 band.",
@@ -166,7 +145,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
             [],
             "preview-interpretation",
         ),
-        _scenario(
+        guidance.worked_scenario(
             "The eleventh sample does not join a ten-place run",
             "Planned batch BAT-1, capacity 10, ten samples already"
             " assigned; an eleventh received sample is offered.",
@@ -179,7 +158,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
             capacity_blockers,
             None,
         ),
-        _scenario(
+        guidance.worked_scenario(
             "The analyst cannot verify their own panel",
             "Panel PNL-1 analysed by lee; lee offers to verify it" " the same afternoon.",
             "verification is a second person, never the analyst",
@@ -191,7 +170,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
             second_person,
             "unverified-panels",
         ),
-        _scenario(
+        guidance.worked_scenario(
             "A shallow grab discharges no subsoil obligation",
             "Schedule SCH-9 owes a 0-20 cm resample; sample SMP-9"
             " from the same field was pulled 0-10 cm.",
@@ -204,7 +183,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
             depth_blockers,
             "preview-resampling",
         ),
-        _scenario(
+        guidance.worked_scenario(
             "Ground cannot answer before it is treated",
             "Plan PLN-1 applied 2022-06-10; proof panel PNL-2 from"
             " the same field, verified, analysed 2022-06-10.",
@@ -217,7 +196,7 @@ def worked_scenarios(store: Store) -> dict[str, object]:
             proof_blockers,
             None,
         ),
-        _scenario(
+        guidance.worked_scenario(
             "A superseded panel carries no spending",
             "Draft plan PLN-1 leans on panel PNL-1; a rerun" " supersedes PNL-1 before approval.",
             "approval requires the carrying panel still verified",
