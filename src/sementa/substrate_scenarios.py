@@ -281,13 +281,7 @@ def seasonal_readiness(store: Store, *, today: datetime.date | None = None) -> d
     the ceiling.  An empty register answers zeros, not errors.
     """
     as_of = validation.resolve_today(today)
-    if as_of.month == 12:
-        window_start = datetime.date(as_of.year + 1, 1, 1)
-    else:
-        window_start = datetime.date(as_of.year, as_of.month + 1, 1)
-    following = window_start + datetime.timedelta(days=32)
-    window_end = following.replace(day=1) - datetime.timedelta(days=1)
-    window_days = (window_end - window_start).days + 1
+    window_start, window_end, window_days = validation.next_month_window(as_of)
 
     ready_codes: list[str] = []
     lapsing_codes: list[str] = []

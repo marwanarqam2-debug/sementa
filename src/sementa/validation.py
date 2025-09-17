@@ -587,3 +587,18 @@ def band_flag(
     if value > high:
         return above
     return "in_range"
+
+
+def next_month_window(as_of: datetime.date) -> tuple[datetime.date, datetime.date, int]:
+    """Next calendar month as (start, end, days), December rolling over.
+
+    Seasonal readiness in every domain judges the same window;
+    one definition keeps the boundary identical across domains.
+    """
+    if as_of.month == 12:
+        window_start = datetime.date(as_of.year + 1, 1, 1)
+    else:
+        window_start = datetime.date(as_of.year, as_of.month + 1, 1)
+    following = window_start + datetime.timedelta(days=32)
+    window_end = following.replace(day=1) - datetime.timedelta(days=1)
+    return window_start, window_end, (window_end - window_start).days + 1
