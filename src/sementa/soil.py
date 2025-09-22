@@ -740,6 +740,33 @@ def amendment_suggestions(flags: dict[str, str]) -> list[dict[str, object]]:
     return rows
 
 
+def field_identity(field: SoilField) -> dict[str, object]:
+    """The field columns every soil row opens with, in register order."""
+    return {
+        "field_id": field.id,
+        "field_code": field.code,
+        "name": field.name,
+        "crop_group": field.crop_group,
+        "area_hectares": field.area_hectares,
+        "texture": field.texture,
+        "irrigation_kind": field.irrigation_kind,
+        "location": field.location,
+        "status": field.status,
+    }
+
+
+def batch_identity(batch: LabBatch) -> dict[str, object]:
+    """The batch columns every soil row opens with, in register order."""
+    return {
+        "batch_id": batch.id,
+        "batch_code": batch.code,
+        "suite": batch.suite,
+        "lab_name": batch.lab_name,
+        "analyst": batch.analyst,
+        "status": batch.status,
+    }
+
+
 def panel_row(panel: NutrientPanel) -> dict[str, object]:
     """One panel flat, values, flags, and verdict stated."""
     row: dict[str, object] = {
@@ -1944,6 +1971,7 @@ __all__ = [
     "archive_sample",
     "batch_assignments",
     "batch_completion_blockers",
+    "batch_identity",
     "batch_panels",
     "batch_sample_ids",
     "cancel_batch",
@@ -1955,6 +1983,7 @@ __all__ = [
     "create_field",
     "create_plan",
     "fail_batch",
+    "field_identity",
     "field_plans",
     "field_samples",
     "field_schedules",

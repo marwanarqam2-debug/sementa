@@ -38,15 +38,7 @@ def _field_row(store: Store, field: soil.SoilField, as_of: datetime.date) -> dic
     """One field with its latest verified panel judged."""
     panel = soil.latest_verified_panel(store, field.id)
     return {
-        "field_id": field.id,
-        "field_code": field.code,
-        "name": field.name,
-        "crop_group": field.crop_group,
-        "area_hectares": field.area_hectares,
-        "texture": field.texture,
-        "irrigation_kind": field.irrigation_kind,
-        "location": field.location,
-        "status": field.status,
+        **soil.field_identity(field),
         "latest_panel_code": panel.code if panel else None,
         "latest_panel_date": panel.analysis_date.isoformat() if panel else None,
         "days_since_panel": (as_of - panel.analysis_date).days if panel else None,
@@ -153,12 +145,7 @@ def _batch_row(store: Store, batch: soil.LabBatch, as_of: datetime.date) -> dict
     assigned = soil.batch_sample_ids(store, batch.id)
     panels = soil.batch_panels(store, batch.id)
     return {
-        "batch_id": batch.id,
-        "batch_code": batch.code,
-        "suite": batch.suite,
-        "lab_name": batch.lab_name,
-        "analyst": batch.analyst,
-        "status": batch.status,
+        **soil.batch_identity(batch),
         "planned_date": batch.planned_date.isoformat(),
         "started_date": (batch.started_date.isoformat() if batch.started_date else None),
         "completed_date": (batch.completed_date.isoformat() if batch.completed_date else None),

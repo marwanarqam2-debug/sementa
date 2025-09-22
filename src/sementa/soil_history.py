@@ -40,15 +40,7 @@ from sementa.store import Store
 def _field_row(field: soil.SoilField) -> dict[str, object]:
     """One field compactly: identity, ground, and standing."""
     return {
-        "field_id": field.id,
-        "field_code": field.code,
-        "name": field.name,
-        "crop_group": field.crop_group,
-        "area_hectares": field.area_hectares,
-        "texture": field.texture,
-        "irrigation_kind": field.irrigation_kind,
-        "location": field.location,
-        "status": field.status,
+        **soil.field_identity(field),
         "status_reason": field.status_reason,
         "live": field.live,
     }
@@ -82,12 +74,7 @@ def _batch_row(store: Store, batch: soil.LabBatch) -> dict[str, object]:
     """One batch compactly: suite, load, and completion standing."""
     assigned = soil.batch_sample_ids(store, batch.id)
     return {
-        "batch_id": batch.id,
-        "batch_code": batch.code,
-        "suite": batch.suite,
-        "lab_name": batch.lab_name,
-        "analyst": batch.analyst,
-        "status": batch.status,
+        **soil.batch_identity(batch),
         "planned_date": batch.planned_date.isoformat(),
         "started_date": batch.started_date.isoformat() if batch.started_date else None,
         "completed_date": batch.completed_date.isoformat() if batch.completed_date else None,

@@ -200,15 +200,7 @@ def field_register(store: Store) -> list[dict[str, object]]:
         panel = soil.latest_verified_panel(store, field.id)
         rows.append(
             {
-                "field_id": field.id,
-                "field_code": field.code,
-                "name": field.name,
-                "crop_group": field.crop_group,
-                "area_hectares": field.area_hectares,
-                "texture": field.texture,
-                "irrigation_kind": field.irrigation_kind,
-                "location": field.location,
-                "status": field.status,
+                **soil.field_identity(field),
                 "status_reason": field.status_reason,
                 "live": field.live,
                 "sample_count": len(soil.field_samples(store, field.id)),
@@ -275,12 +267,7 @@ def batch_register(store: Store) -> list[dict[str, object]]:
         panels = len(soil.batch_panels(store, batch.id))
         rows.append(
             {
-                "batch_id": batch.id,
-                "batch_code": batch.code,
-                "suite": batch.suite,
-                "lab_name": batch.lab_name,
-                "analyst": batch.analyst,
-                "status": batch.status,
+                **soil.batch_identity(batch),
                 "open": batch.open,
                 "planned_date": batch.planned_date.isoformat(),
                 "started_date": batch.started_date.isoformat() if batch.started_date else "",
