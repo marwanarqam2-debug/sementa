@@ -154,13 +154,13 @@ def test_previews_share_blockers(store: Store) -> None:
 
 def test_guidance_and_methods(store: Store) -> None:
     checklist = energy_depth.checklist(store, "generator_testing")
-    assert checklist["step_count"] == 30
+    assert checklist["step_count"] == 40
     with pytest.raises(ValidationError, match="phase"):
         energy_depth.checklist(store, "napping")
     glossary = energy_depth.glossary(store)
-    assert len(glossary["terms"]) == 90  # type: ignore[arg-type]
+    assert len(glossary["terms"]) == 120  # type: ignore[arg-type]
     faq = energy_depth.frequently_asked(store)
-    assert len(faq["questions"]) == 36  # type: ignore[arg-type]
+    assert len(faq["questions"]) == 48  # type: ignore[arg-type]
     methods = energy_depth.method_notes(store)
     assert methods["test_interval_days"] == 30
     assert methods["battery_warning_days"] == 90

@@ -22,11 +22,13 @@ _NOTES: tuple[str, ...] = (
     "Micronutrient flag counts divide by fields where that analyte "
     "was measured; unmeasured is absent, never zero.",
     "Core analyte bands are snapshotted onto the panel; "
-    "micronutrient flags read the shared micro bands at reading time.",
+    "micronutrient flags read the shared micro bands at reading "
+    "time.",
     "Endpoints pass: a figure exactly on a band bound is in range "
     "for every analyte, pH and EC included.",
-    "pH flags read acid/in_range/alkaline and EC lean/in_range/"
-    "salty; low/high buckets in reports fold those words in.",
+    "pH flags read acid/in_range/alkaline and EC "
+    "lean/in_range/salty; low/high buckets in reports fold those "
+    "words in.",
     "Verdict is mixed whenever low and high flags coexist; it is "
     "never averaged into a fair or moderate middle.",
     "A balanced verdict means no amendment is argued by that panel, "
@@ -36,11 +38,13 @@ _NOTES: tuple[str, ...] = (
     "Deficient and excess field lists can both contain one mixed "
     "field; that overlap is the finding, not double counting.",
     "Awaiting receipt counts collected samples only; awaiting "
-    "analysis counts received plus in-analysis, oldest sampled first.",
+    "analysis counts received plus in-analysis, oldest sampled "
+    "first.",
     "Rejected samples stay listed with reasons until archived; the "
     "queue is the field crew's training record.",
     "Overdue batches are open batches more than 14 days past "
-    "planned date, longest past first; completed batches never appear.",
+    "planned date, longest past first; completed batches never "
+    "appear.",
     "Batch completion requires a panel for every assigned sample in "
     "that batch; panels from other batches do not discharge it.",
     "Unverified panels sort oldest analysis first, because "
@@ -56,15 +60,18 @@ _NOTES: tuple[str, ...] = (
     "Estimated cost is frozen at approval as the sum of line costs; "
     "later line edits are impossible, so variance is honest.",
     "Cost variance is actual less estimated cents on applied plans; "
-    "positive is over estimate, and unapplied plans contribute none.",
+    "positive is over estimate, and unapplied plans contribute "
+    "none.",
     "Plan summary total kilograms are rate times field area, a "
     "store-stock check, not a second prescription.",
     "Suggestions follow flags, not verdicts: every out-of-band "
     "analyte earns a material, method, and trap, in analyte order.",
-    "A flag with no suggestion-table entry still earns a drainage-"
-    "investigation line, so no finding drops between panel and plan.",
+    "A flag with no suggestion-table entry still earns a "
+    "drainage-investigation line, so no finding drops between panel "
+    "and plan.",
     "Resampling due means open schedules due within 30 days, "
-    "soonest first; overdue means due date before today, longest first.",
+    "soonest first; overdue means due date before today, longest "
+    "first.",
     "Overdue is judged by date for batches, plans, and schedules "
     "alike; no status needs remembering to set it.",
     "Schedule completion requires same field, scheduled depth, and "
@@ -88,7 +95,8 @@ _NOTES: tuple[str, ...] = (
     "Thin composites in a field's recent samples deduct 5 points; "
     "the panel may be verified and still rest on too few cores.",
     "Missing location and missing notes deduct 5 points each: a "
-    "field nobody can find or explain cannot be sampled on schedule.",
+    "field nobody can find or explain cannot be sampled on "
+    "schedule.",
     "Retired fields are noted as history in quality grading, not "
     "scored; portfolio quality grades live fields worst first.",
     "The briefing reading prioritises overdue resampling over "
@@ -113,8 +121,8 @@ _NOTES: tuple[str, ...] = (
     "warnings because their toxicity windows are narrow; the "
     "suggestion is a starting point, never the dose itself.",
     "Iron and manganese highs suggest drainage investigation, "
-    "because waterlogging mobilises both and feeding remedies "
-    "treat the symptom's shadow.",
+    "because waterlogging mobilises both and feeding remedies treat "
+    "the symptom's shadow.",
     "Interpretation preview shares flag and suggestion logic with "
     "panel recording; a preview saying balanced and a panel "
     "flagging deficient is a bug, never an opinion.",
@@ -148,6 +156,66 @@ _NOTES: tuple[str, ...] = (
     "Export-shaped rows (panel_row, field standing, plan rows) "
     "state codes beside ids so a printed report stays attributable "
     "without the database open.",
+    "EC figures from different soil-to-water ratios are different "
+    "series; no texture-blind multiplier converts 1:5 readings into "
+    "saturated-paste ECe for trending.",
+    "Blind-duplicate agreement is reported as relative percent "
+    "difference per analyte; wide pairs price sampling error, not "
+    "bench error alone.",
+    "Area-weighted means, not field-count means, describe a "
+    "rotation's nutrient reserve; a two-hectare plot and a "
+    "forty-hectare field are not equal evidence about land.",
+    "Median phosphorus beside the mean exposes skew: a few "
+    "manure-history fields can pull a crop group's average into "
+    "excess while most fields run low.",
+    "Values below the quantification limit are censored, not half "
+    "the limit by stealth; any substitution rule is stated where "
+    "the figure is quoted.",
+    "A trend smaller than the minimum detectable change implied by "
+    "duplicate variation is reported as unchanged, however pleasing "
+    "its direction.",
+    "Method changes are bridged by reanalysing archived soil "
+    "library portions beside fresh samples; spliced series without "
+    "a bridge are two series.",
+    "Lime tonnages are compared as effective calcium carbonate "
+    "equivalent, so a cheaper coarse lime cannot win a cost report "
+    "by delivering less correction.",
+    "Manure and compost credits enter nutrient budgets on a "
+    "dry-matter basis from source analysis; fresh-weight book "
+    "values overstate every nutrient in a wet load.",
+    "Nutrient export is seed yield times seed nutrient "
+    "concentration, plus straw where straw leaves the field; "
+    "residue returned is not export.",
+    "Check-strip response is quoted against the strip's own panel "
+    "where one exists, because a strip crossing a soil boundary "
+    "argues about geography, not amendment.",
+    "Spreader performance is a coefficient of variation from tray "
+    "tests per material; a single calibration for 'fertiliser' "
+    "hides how differently lime and urea throw.",
+    "Irrigation-water EC, sodium, chloride, and boron join the "
+    "field record beside soil panels, so returning salinity can be "
+    "apportioned between water and ground.",
+    "Deep-profile nitrate is reported as stock per hectare by layer "
+    "where bulk density is known, not as a concentration competing "
+    "with topsoil figures.",
+    "Physical indicators -- infiltration, aggregate stability, "
+    "penetration resistance -- trend on their own cycle and are "
+    "never averaged into the chemistry verdict.",
+    "Zone panels are weighted by zone area when a field summary is "
+    "quoted, and the zone spread is stated beside the mean where "
+    "uniformity drives seed quality.",
+    "Tissue-test figures at flowering are read against "
+    "stage-specific sufficiency ranges, never against soil bands; "
+    "the two tissues answer different questions.",
+    "Aluminium saturation, not pH alone, gates acid-subsoil "
+    "warnings, because two soils at one pH can carry very different "
+    "root-toxic aluminium loads.",
+    "Fertigation uniformity is checked by emitter discharge "
+    "variation before nutrient rates are blamed; uneven water "
+    "delivers uneven fertiliser at any tank concentration.",
+    "Seed-treatment micronutrient doses are recorded per kilogram "
+    "of seed with a treated-seed germination result, so "
+    "establishment failures can be separated from soil deficiency.",
 )
 
 
