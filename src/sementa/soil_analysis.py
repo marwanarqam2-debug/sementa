@@ -174,10 +174,7 @@ def verdict_trend(store: Store) -> list[dict[str, object]]:
             {
                 "year": panel.analysis_date.year,
                 "panels": 0,
-                "balanced": 0,
-                "deficient": 0,
-                "excess": 0,
-                "mixed": 0,
+                **soil.verdict_counts(),
             },
         )
         validation.bump(entry, "panels")
@@ -490,10 +487,7 @@ def analyst_profile(store: Store) -> list[dict[str, object]]:
                 "recorded": 0,
                 "verified": 0,
                 "superseded": 0,
-                "balanced": 0,
-                "deficient": 0,
-                "excess": 0,
-                "mixed": 0,
+                **soil.verdict_counts(),
             },
         )
         validation.bump(entry, "panels")

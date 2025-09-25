@@ -36,7 +36,7 @@ import datetime
 
 from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
-from sementa.records import TimestampedRecord
+from sementa.records import TimestampedRecord as _Record
 from sementa.store import Store
 from sementa.store import make_transition as _make_transition
 from sementa.store import transactional as _transactional
@@ -44,7 +44,7 @@ from sementa.store_factories import make_child_lister, make_code_getter, make_ge
 from sementa.store_factories import make_lister as _make_lister
 
 
-class SoilField(TimestampedRecord):
+class SoilField(_Record):
     """One seed production field, its crop group and its ground."""
 
     code: str
@@ -66,7 +66,7 @@ class SoilField(TimestampedRecord):
     DERIVED = ("live",)
 
 
-class SoilSample(TimestampedRecord):
+class SoilSample(_Record):
     """One composite sample, cores and depth interval stated."""
 
     code: str
@@ -103,7 +103,7 @@ class SoilSample(TimestampedRecord):
     DERIVED = ("depth_cm", "thin_composite", "turnaround_days")
 
 
-class LabBatch(TimestampedRecord):
+class LabBatch(_Record):
     """One laboratory run, capacity and suite stated up front."""
 
     code: str
@@ -127,7 +127,7 @@ class LabBatch(TimestampedRecord):
     DERIVED = ("open",)
 
 
-class BatchSample(TimestampedRecord):
+class BatchSample(_Record):
     """One sample assigned to one batch, bench position stated."""
 
     batch_id: int
@@ -141,7 +141,15 @@ def _flag(value: float, low: float, high: float) -> str:
     return validation.band_flag(value, low, high)
 
 
-class NutrientPanel(TimestampedRecord):
+def _require_depth_interval(depth_top_cm: int, depth_bottom_cm: int) -> None:
+    """A depth interval must descend; samples and schedules share it."""
+    if depth_bottom_cm <= depth_top_cm:
+        raise ValidationError(
+            f"depth_bottom_cm {depth_bottom_cm} must exceed depth_top_cm {depth_top_cm}"
+        )
+
+
+class NutrientPanel(_Record):
     """One analysis, flagged against its snapshotted crop band."""
 
     code: str
@@ -277,7 +285,7 @@ class NutrientPanel(TimestampedRecord):
     )
 
 
-class AmendmentPlan(TimestampedRecord):
+class AmendmentPlan(_Record):
     """One prescription against one verified panel, costed in cents."""
 
     code: str
@@ -310,7 +318,7 @@ class AmendmentPlan(TimestampedRecord):
     DERIVED = ("open", "cost_variance_cents")
 
 
-class AmendmentLine(TimestampedRecord):
+class AmendmentLine(_Record):
     """One material, one target analyte, one rate, one cost."""
 
     plan_id: int
@@ -323,7 +331,7 @@ class AmendmentLine(TimestampedRecord):
     notes: str
 
 
-class ResamplingSchedule(TimestampedRecord):
+class ResamplingSchedule(_Record):
     """One resampling obligation with a due date and an interval."""
 
     code: str
@@ -767,6 +775,40 @@ def batch_identity(batch: LabBatch) -> dict[str, object]:
     }
 
 
+def _verified_on(
+    panel: NutrientPanel, verified_date: str | datetime.date | None, today: datetime.date | None
+) -> datetime.date:
+    """Verification date, never before the analysis it checks."""
+    verified = validation.optional_past_date(
+        "verified_date", verified_date, validation.resolve_today(today)
+    )
+    if verified < panel.analysis_date:
+        raise ValidationError(
+            f"verified_date {verified} predates panel {panel.code}"
+            f" analysed {panel.analysis_date}"
+        )
+    return verified
+
+
+def verdict_counts() -> dict[str, object]:
+    """Zeroed verdict tallies, every verdict named."""
+    return {"balanced": 0, "deficient": 0, "excess": 0, "mixed": 0}
+
+
+def sample_discipline(sample: SoilSample) -> dict[str, object]:
+    """Sampler, depth, cores, moisture: how the sample was taken."""
+    return {
+        "sampler": sample.sampler,
+        "depth_top_cm": sample.depth_top_cm,
+        "depth_bottom_cm": sample.depth_bottom_cm,
+        "core_count": sample.core_count,
+        "thin_composite": sample.thin_composite,
+        "moisture_condition": sample.moisture_condition,
+        "status": sample.status,
+        "status_reason": sample.status_reason,
+    }
+
+
 def panel_row(panel: NutrientPanel) -> dict[str, object]:
     """One panel flat, values, flags, and verdict stated."""
     row: dict[str, object] = {
@@ -1013,10 +1055,7 @@ def collect_sample(
         " moisture_condition@SOIL_MOISTURE_CONDITIONS notes:opt",
         locals(),
     )
-    if depth_bottom_cm <= depth_top_cm:
-        raise ValidationError(
-            f"depth_bottom_cm {depth_bottom_cm} must exceed" f" depth_top_cm {depth_top_cm}"
-        )
+    _require_depth_interval(depth_top_cm, depth_bottom_cm)
     sample_id = store.create_coded_record(
         "soil_samples",
         code,
@@ -1250,6 +1289,18 @@ def start_batch(
     return moved
 
 
+def _move_batch_samples(
+    store: Store, batch: LabBatch, from_status: str, to_status: str, action: str, detail: str
+) -> None:
+    """Move every assigned sample in one status, batch outcome stated."""
+    for sample_id in batch_sample_ids(store, batch.id):
+        sample = get_sample(store, sample_id)
+        if sample.status == from_status:
+            _move_sample(
+                store, sample, to_status, action=action, detail=detail, extra={"status_reason": ""}
+            )
+
+
 @_transactional
 def complete_batch(
     store: Store,
@@ -1284,17 +1335,9 @@ def complete_batch(
         detail=f"samples={len(batch_sample_ids(store, batch_id))}",
         extra={"completed_date": completed.isoformat(), "closed_reason": ""},
     )
-    for sample_id in batch_sample_ids(store, batch_id):
-        sample = get_sample(store, sample_id)
-        if sample.status == "in_analysis":
-            _move_sample(
-                store,
-                sample,
-                "reported",
-                action="soil.sample_reported",
-                detail=f"batch={batch.code}",
-                extra={"status_reason": ""},
-            )
+    _move_batch_samples(
+        store, batch, "in_analysis", "reported", "soil.sample_reported", f"batch={batch.code}"
+    )
     return moved
 
 
@@ -1330,17 +1373,14 @@ def fail_batch(
             "notes": validation.append_note(batch.notes, f"failed: {recorded}"),
         },
     )
-    for sample_id in batch_sample_ids(store, batch_id):
-        sample = get_sample(store, sample_id)
-        if sample.status == "in_analysis":
-            _move_sample(
-                store,
-                sample,
-                "received",
-                action="soil.sample_returned",
-                detail=f"batch {batch.code} failed: {recorded}",
-                extra={"status_reason": ""},
-            )
+    _move_batch_samples(
+        store,
+        batch,
+        "in_analysis",
+        "received",
+        "soil.sample_returned",
+        f"batch {batch.code} failed: {recorded}",
+    )
     return moved
 
 
@@ -1485,14 +1525,7 @@ def verify_panel(
             f"panel {panel.code} was analysed by {panel.analyst};"
             " verification is a second person, not a signature"
         )
-    verified = validation.optional_past_date(
-        "verified_date", verified_date, validation.resolve_today(today)
-    )
-    if verified < panel.analysis_date:
-        raise ValidationError(
-            f"verified_date {verified} predates panel {panel.code}"
-            f" analysed {panel.analysis_date}"
-        )
+    verified = _verified_on(panel, verified_date, today)
     return _move_panel(
         store,
         panel,
@@ -1744,14 +1777,7 @@ def verify_plan(
             f"panel {panel.code} analysed {panel.analysis_date}, not after"
             f" plan {plan.code} applied {plan.applied_date}"
         )
-    verified = validation.optional_past_date(
-        "verified_date", verified_date, validation.resolve_today(today)
-    )
-    if verified < panel.analysis_date:
-        raise ValidationError(
-            f"verified_date {verified} predates panel {panel.code}"
-            f" analysed {panel.analysis_date}"
-        )
+    verified = _verified_on(panel, verified_date, today)
     return _move_plan(
         store,
         plan,
@@ -1821,10 +1847,7 @@ def schedule_resampling(
         " depth_top_cm:int0..200 depth_bottom_cm:int1..300 notes:opt",
         locals(),
     )
-    if depth_bottom_cm <= depth_top_cm:
-        raise ValidationError(
-            f"depth_bottom_cm {depth_bottom_cm} must exceed" f" depth_top_cm {depth_top_cm}"
-        )
+    _require_depth_interval(depth_top_cm, depth_bottom_cm)
     schedule_id = store.create_coded_record(
         "soil_resampling_schedules",
         code,
@@ -2028,11 +2051,13 @@ __all__ = [
     "rest_field",
     "retire_field",
     "sample_assignments",
+    "sample_discipline",
     "sample_panels",
     "samples_by_status",
     "schedule_resampling",
     "start_batch",
     "supersede_panel",
+    "verdict_counts",
     "verify_panel",
     "verify_plan",
 ]

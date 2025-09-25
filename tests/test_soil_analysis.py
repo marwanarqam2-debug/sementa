@@ -2,20 +2,20 @@
 
 import datetime
 
+import test_soil as _base
 from sementa import soil, soil_analysis
 from sementa.store import Store
-from test_soil import (
-    make_batch,
-    make_field,
-    make_line,
-    make_panel,
-    make_plan,
-    make_received_sample,
-    make_sample,
-    make_schedule,
-    make_verified_panel,
-)
 from test_soil_depth import seed_trouble
+
+make_batch = _base.make_batch
+make_field = _base.make_field
+make_line = _base.make_line
+make_panel = _base.make_panel
+make_plan = _base.make_plan
+make_received_sample = _base.make_received_sample
+make_sample = _base.make_sample
+make_schedule = _base.make_schedule
+make_verified_panel = _base.make_verified_panel
 
 TODAY = datetime.date(2026, 6, 1)
 

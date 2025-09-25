@@ -58,14 +58,7 @@ def _sample_row(store: Store, sample: soil.SoilSample) -> dict[str, object]:
         "sampled_date": sample.sampled_date.isoformat(),
         "received_date": sample.received_date.isoformat() if sample.received_date else None,
         "receipt_lag_days": sample.turnaround_days,
-        "sampler": sample.sampler,
-        "depth_top_cm": sample.depth_top_cm,
-        "depth_bottom_cm": sample.depth_bottom_cm,
-        "core_count": sample.core_count,
-        "thin_composite": sample.thin_composite,
-        "moisture_condition": sample.moisture_condition,
-        "status": sample.status,
-        "status_reason": sample.status_reason,
+        **soil.sample_discipline(sample),
         "panels": len(soil.sample_panels(store, sample.id)),
     }
 
