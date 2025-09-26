@@ -301,14 +301,14 @@ def interpretation_preview(
     nitrogen_mg_kg: float | None = None,
     phosphorus_mg_kg: float | None = None,
     potassium_mg_kg: float | None = None,
-    calcium_mg_kg: float | None = None,
-    magnesium_mg_kg: float | None = None,
-    sulphur_mg_kg: float | None = None,
-    zinc_mg_kg: float | None = None,
-    boron_mg_kg: float | None = None,
-    iron_mg_kg: float | None = None,
-    manganese_mg_kg: float | None = None,
     copper_mg_kg: float | None = None,
+    manganese_mg_kg: float | None = None,
+    iron_mg_kg: float | None = None,
+    boron_mg_kg: float | None = None,
+    zinc_mg_kg: float | None = None,
+    sulphur_mg_kg: float | None = None,
+    magnesium_mg_kg: float | None = None,
+    calcium_mg_kg: float | None = None,
 ) -> dict[str, object]:
     """Flags and suggestions for stated figures, nothing recorded.
 

@@ -340,10 +340,7 @@ def seasonal_readiness(store: Store, *, today: datetime.date | None = None) -> d
     )
     ceiling = round(ready_through + pipeline, 2)
     return {
-        "as_of": as_of.isoformat(),
-        "window_start": window_start.isoformat(),
-        "window_end": window_end.isoformat(),
-        "window_days": window_days,
+        **validation.window_header(as_of, window_start, window_end, window_days),
         "ceilings": {
             "ready_litres_through_window": ready_through,
             "ingredient_mixable_litres": ingredient_litres,

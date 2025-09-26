@@ -602,3 +602,15 @@ def next_month_window(as_of: datetime.date) -> tuple[datetime.date, datetime.dat
     following = window_start + datetime.timedelta(days=32)
     window_end = following.replace(day=1) - datetime.timedelta(days=1)
     return window_start, window_end, (window_end - window_start).days + 1
+
+
+def window_header(
+    as_of: datetime.date, window_start: datetime.date, window_end: datetime.date, window_days: int
+) -> dict[str, object]:
+    """The as-of/window opening every seasonal readiness answer."""
+    return {
+        "as_of": as_of.isoformat(),
+        "window_start": window_start.isoformat(),
+        "window_end": window_end.isoformat(),
+        "window_days": window_days,
+    }

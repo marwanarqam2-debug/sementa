@@ -296,10 +296,7 @@ def seasonal_readiness(store: Store, *, today: datetime.date | None = None) -> d
     ceiling = len(judged_codes) + pipeline
     unverified = soil.list_panels(store, status="recorded", limit=10000)
     return {
-        "as_of": as_of.isoformat(),
-        "window_start": window_start.isoformat(),
-        "window_end": window_end.isoformat(),
-        "window_days": window_days,
+        **validation.window_header(as_of, window_start, window_end, window_days),
         "ceilings": {
             "judged_fields_through_window": len(judged_codes),
             "fields_owing_sample": len(owing),

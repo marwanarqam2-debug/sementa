@@ -809,6 +809,38 @@ def sample_discipline(sample: SoilSample) -> dict[str, object]:
     }
 
 
+def sample_identity(sample: SoilSample, field: SoilField) -> dict[str, object]:
+    """Sample and field columns opening a sample row."""
+    return {
+        "sample_id": sample.id,
+        "sample_code": sample.code,
+        "field_code": field.code,
+        "crop_group": field.crop_group,
+        "sample_kind": sample.sample_kind,
+        "sampled_date": sample.sampled_date.isoformat(),
+    }
+
+
+def schedule_terms(schedule: ResamplingSchedule) -> dict[str, object]:
+    """Kind, due date, interval, and depth a schedule owes."""
+    return {
+        "sample_kind": schedule.sample_kind,
+        "due_date": schedule.due_date.isoformat(),
+        "interval_days": schedule.interval_days,
+        "depth_top_cm": schedule.depth_top_cm,
+        "depth_bottom_cm": schedule.depth_bottom_cm,
+        "status": schedule.status,
+    }
+
+
+def line_row(line: AmendmentLine, field: SoilField) -> dict[str, object]:
+    """One amendment line weighed over its field."""
+    return {
+        **line.as_dict(),
+        "total_kg": round(line.rate_kg_per_hectare * field.area_hectares, 1),
+    }
+
+
 def panel_row(panel: NutrientPanel) -> dict[str, object]:
     """One panel flat, values, flags, and verdict stated."""
     row: dict[str, object] = {
@@ -2026,6 +2058,7 @@ __all__ = [
     "get_schedule_by_code",
     "interpret_values",
     "latest_verified_panel",
+    "line_row",
     "list_batch_samples",
     "list_batches",
     "list_fields",
@@ -2052,9 +2085,11 @@ __all__ = [
     "retire_field",
     "sample_assignments",
     "sample_discipline",
+    "sample_identity",
     "sample_panels",
     "samples_by_status",
     "schedule_resampling",
+    "schedule_terms",
     "start_batch",
     "supersede_panel",
     "verdict_counts",

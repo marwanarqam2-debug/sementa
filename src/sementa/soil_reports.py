@@ -78,12 +78,7 @@ def _sample_row(store: Store, sample: soil.SoilSample, as_of: datetime.date) -> 
     """One sample with its field and age judged."""
     field = soil.get_field(store, sample.field_id)
     return {
-        "sample_id": sample.id,
-        "sample_code": sample.code,
-        "field_code": field.code,
-        "crop_group": field.crop_group,
-        "sample_kind": sample.sample_kind,
-        "sampled_date": sample.sampled_date.isoformat(),
+        **soil.sample_identity(sample, field),
         "age_days": (as_of - sample.sampled_date).days,
         "received_date": (sample.received_date.isoformat() if sample.received_date else None),
         **soil.sample_discipline(sample),
@@ -517,12 +512,7 @@ def plan_summary(
     lines = []
     field = soil.get_field(store, plan.field_id)
     for line in soil.plan_lines(store, plan_id):
-        lines.append(
-            {
-                **line.as_dict(),
-                "total_kg": round(line.rate_kg_per_hectare * field.area_hectares, 1),
-            }
-        )
+        lines.append(soil.line_row(line, field))
     return {
         "plan": plan.as_dict(),
         "standing": _plan_row(store, plan, as_of),

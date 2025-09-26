@@ -104,12 +104,7 @@ def _plan_row(store: Store, plan: soil.AmendmentPlan) -> dict[str, object]:
     field = soil.get_field(store, plan.field_id)
     lines: list[dict[str, object]] = []
     for line in soil.plan_lines(store, plan.id):
-        lines.append(
-            {
-                **line.as_dict(),
-                "total_kg": round(line.rate_kg_per_hectare * field.area_hectares, 1),
-            }
-        )
+        lines.append(soil.line_row(line, field))
     return {
         "plan_id": plan.id,
         "plan_code": plan.code,
@@ -151,12 +146,7 @@ def _schedule_row(store: Store, schedule: soil.ResamplingSchedule) -> dict[str, 
         "schedule_code": schedule.code,
         "field_code": soil.get_field(store, schedule.field_id).code,
         "basis_panel_code": basis.code if basis else None,
-        "sample_kind": schedule.sample_kind,
-        "due_date": schedule.due_date.isoformat(),
-        "interval_days": schedule.interval_days,
-        "depth_top_cm": schedule.depth_top_cm,
-        "depth_bottom_cm": schedule.depth_bottom_cm,
-        "status": schedule.status,
+        **soil.schedule_terms(schedule),
         "completed_sample_code": answering.code if answering else None,
         "completed_date": (
             schedule.completed_date.isoformat() if schedule.completed_date else None
@@ -182,6 +172,21 @@ def _event(
             {"date": when.isoformat(), "event": kind, "code": code, "detail": detail},
         )
     )
+
+
+def _plan_events(
+    events: list[tuple[datetime.date, int, dict[str, object]]], plan: soil.AmendmentPlan
+) -> None:
+    """Drafted, applied, verified: one plan's dated facts."""
+    _event(events, plan.planned_date, "plan_drafted", plan.code, plan.status)
+    _event(
+        events,
+        plan.applied_date,
+        "plan_applied",
+        plan.code,
+        f"actual {plan.actual_cost_cents} cents",
+    )
+    _event(events, plan.verified_date, "plan_verified", plan.code, plan.status)
 
 
 def _timeline(
@@ -246,15 +251,7 @@ def field_trace(
             f"verified by {panel.verified_by}",
         )
     for plan in plans:
-        _event(events, plan.planned_date, "plan_drafted", plan.code, plan.status)
-        _event(
-            events,
-            plan.applied_date,
-            "plan_applied",
-            plan.code,
-            f"actual {plan.actual_cost_cents} cents",
-        )
-        _event(events, plan.verified_date, "plan_verified", plan.code, plan.status)
+        _plan_events(events, plan)
     for schedule in schedules:
         _event(
             events,
@@ -494,17 +491,9 @@ def plan_trace(
         )
     events: list[tuple[datetime.date, int, dict[str, object]]] = []
     _event(events, evidence.analysis_date, "evidence_panel", evidence.code, evidence.verdict)
-    _event(events, plan.planned_date, "plan_drafted", plan.code, plan.status)
-    _event(
-        events,
-        plan.applied_date,
-        "plan_applied",
-        plan.code,
-        f"actual {plan.actual_cost_cents} cents",
-    )
+    _plan_events(events, plan)
     if proof is not None:
         _event(events, proof.analysis_date, "proof_panel", proof.code, proof.verdict)
-    _event(events, plan.verified_date, "plan_verified", plan.code, plan.status)
     return {
         "as_of": as_of.isoformat(),
         "plan": _plan_row(store, plan),

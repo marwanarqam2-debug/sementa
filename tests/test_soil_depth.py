@@ -20,6 +20,21 @@ from test_soil import (
     make_verified_panel,
 )
 
+PANEL_ARGS = (
+    "--ph",
+    "5.4",
+    "--ec-ds-m",
+    "0.9",
+    "--organic-matter-percent",
+    "1.6",
+    "--nitrogen-mg-kg",
+    "14",
+    "--phosphorus-mg-kg",
+    "22",
+    "--potassium-mg-kg",
+    "95",
+)
+
 
 def seed_trouble(store: Store) -> dict[str, int]:
     """One deficient field, one unjudged, overdue dues and batches."""
@@ -301,18 +316,7 @@ def test_cli_soil_end_to_end(tmp_path: object, capsys: pytest.CaptureFixture[str
         capsys,
         "soil",
         "preview-interpretation",
-        "--ph",
-        "5.4",
-        "--ec-ds-m",
-        "0.9",
-        "--organic-matter-percent",
-        "1.6",
-        "--nitrogen-mg-kg",
-        "14",
-        "--phosphorus-mg-kg",
-        "22",
-        "--potassium-mg-kg",
-        "95",
+        *PANEL_ARGS,
     )
     assert code == 0 and isinstance(payload, dict)
     assert payload["verdict"] == "deficient"
@@ -329,18 +333,7 @@ def test_cli_soil_end_to_end(tmp_path: object, capsys: pytest.CaptureFixture[str
             "1",
             "--analyst",
             "lee",
-            "--ph",
-            "5.4",
-            "--ec-ds-m",
-            "0.9",
-            "--organic-matter-percent",
-            "1.6",
-            "--nitrogen-mg-kg",
-            "14",
-            "--phosphorus-mg-kg",
-            "22",
-            "--potassium-mg-kg",
-            "95",
+            *PANEL_ARGS,
             "--analysis-date",
             "2026-05-10",
         )
