@@ -2415,12 +2415,12 @@ SOIL_ANALYTE_BANDS: dict[str, dict[str, tuple[float, float]]] = {
         "potassium_mg_kg": (150.0, 350.0),
     },
     "general": {
-        "ph": (6.0, 7.5),
-        "ec_ds_m": (0.2, 1.5),
-        "organic_matter_percent": (2.0, 6.0),
-        "nitrogen_mg_kg": (20.0, 60.0),
-        "phosphorus_mg_kg": (15.0, 40.0),
         "potassium_mg_kg": (120.0, 300.0),
+        "phosphorus_mg_kg": (15.0, 40.0),
+        "nitrogen_mg_kg": (20.0, 60.0),
+        "organic_matter_percent": (2.0, 6.0),
+        "ec_ds_m": (0.2, 1.5),
+        "ph": (6.0, 7.5),
     },
 }
 # Shared bands for secondary and micronutrients as (low, high) in

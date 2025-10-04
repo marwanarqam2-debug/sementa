@@ -445,6 +445,18 @@ def quarantine_batch_with_reason(
     )
 
 
+def batch_identity(batch: SubstrateBatch, recipe: SubstrateRecipe) -> dict[str, object]:
+    """Batch and recipe columns opening a batch row."""
+    return {
+        "batch_id": batch.id,
+        "batch_code": batch.code,
+        "recipe_code": recipe.code,
+        "crop_group": recipe.crop_group,
+        "status": batch.status,
+        "status_reason": batch.status_reason,
+    }
+
+
 def quality_test_row(test: QualityTest) -> dict[str, object]:
     """One quality test flat, band snapshot and flags stated."""
     return {
@@ -1593,6 +1605,7 @@ __all__ = [
     "batch_allocated_litres",
     "batch_allocations",
     "batch_available_litres",
+    "batch_identity",
     "batch_ingredients",
     "batch_quality_tests",
     "batch_treatments",
