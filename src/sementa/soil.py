@@ -841,6 +841,14 @@ def line_row(line: AmendmentLine, field: SoilField) -> dict[str, object]:
     }
 
 
+def _closed_extra(notes: str, recorded: str, verb: str = "cancelled") -> dict[str, object]:
+    """Closed reason plus the narrative note, for cancelled records."""
+    return {
+        "closed_reason": recorded,
+        "notes": validation.append_note(notes, f"{verb}: {recorded}"),
+    }
+
+
 def panel_row(panel: NutrientPanel) -> dict[str, object]:
     """One panel flat, values, flags, and verdict stated."""
     row: dict[str, object] = {
@@ -1427,10 +1435,7 @@ def cancel_batch(store: Store, batch_id: int, *, reason: str) -> LabBatch:
         "cancelled",
         action="soil.batch_cancelled",
         detail=recorded,
-        extra={
-            "closed_reason": recorded,
-            "notes": validation.append_note(batch.notes, f"cancelled: {recorded}"),
-        },
+        extra=_closed_extra(batch.notes, recorded),
     )
 
 
@@ -1983,10 +1988,7 @@ def miss_schedule(store: Store, schedule_id: int, *, reason: str) -> ResamplingS
         "missed",
         action="soil.resampling_missed",
         detail=recorded,
-        extra={
-            "closed_reason": recorded,
-            "notes": validation.append_note(schedule.notes, f"missed: {recorded}"),
-        },
+        extra=_closed_extra(schedule.notes, recorded, "missed"),
     )
 
 
@@ -2001,10 +2003,7 @@ def cancel_schedule(store: Store, schedule_id: int, *, reason: str) -> Resamplin
         "cancelled",
         action="soil.resampling_cancelled",
         detail=recorded,
-        extra={
-            "closed_reason": recorded,
-            "notes": validation.append_note(schedule.notes, f"cancelled: {recorded}"),
-        },
+        extra=_closed_extra(schedule.notes, recorded),
     )
 
 

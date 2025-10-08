@@ -5,6 +5,28 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.63.0] - 2023-12-25
+
+### Added
+
+- Soil health laboratory (migration 56): fields, composite
+  samples, capacity-limited lab batches, nutrient panels
+  flagged against snapshotted crop-group bands with
+  second-person verification, amendment plans with weighed
+  lines and proof by later verified panel, and resampling
+  schedules completed only at the scheduled depth.
+  Analysis, planning, scenarios, seasonal readiness, CSV
+  register exports, and field-to-plan traces.
+
+### Changed
+
+- Energy guidance filler replaced with distinct operational
+  entries; soil and energy guidance expanded with real
+  entries only. Shared band_flag, next-month window,
+  worked-scenario, and identity-row helpers consolidated
+  across domains.
+
+
 ## [0.62.0] - 2023-12-25
 
 ### Added

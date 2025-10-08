@@ -280,6 +280,11 @@ sementa --db collection.db --actor CUR-1 operator summary
   ingredient lots drawn expiry-first at mixing, heat
   treatment and pH/EC quality gates before a batch is
   ready, and allocations that never over-promise volume.
+- Soil: production fields, composite samples on a stated
+  depth, capacity-limited lab batches, nutrient panels
+  judged against snapshotted crop bands and verified by a
+  second person, amendment plans proved by later chemistry,
+  and resampling obligations judged by date.
 
 - Audit: every mutation attributed to an actor in the same
   transaction.
