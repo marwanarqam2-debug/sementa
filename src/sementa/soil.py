@@ -1292,8 +1292,8 @@ def start_batch(
     store: Store,
     batch_id: int,
     *,
-    started_date: str | datetime.date | None = None,
     today: datetime.date | None = None,
+    started_date: str | datetime.date | None = None,
 ) -> LabBatch:
     """Start the bench run; assigned samples enter analysis."""
     batch = get_batch(store, batch_id)
@@ -1386,9 +1386,9 @@ def fail_batch(
     store: Store,
     batch_id: int,
     *,
-    reason: str,
-    completed_date: str | datetime.date | None = None,
     today: datetime.date | None = None,
+    completed_date: str | datetime.date | None = None,
+    reason: str,
 ) -> LabBatch:
     """Record a broken run; samples return to received for a rerun.
 
@@ -1427,8 +1427,8 @@ def fail_batch(
 @_transactional
 def cancel_batch(store: Store, batch_id: int, *, reason: str) -> LabBatch:
     """Call a planned run off before it starts, reason kept."""
-    batch = get_batch(store, batch_id)
     recorded = validation.require_reason(reason)
+    batch = get_batch(store, batch_id)
     return _move_batch(
         store,
         batch,
@@ -1995,8 +1995,8 @@ def miss_schedule(store: Store, schedule_id: int, *, reason: str) -> ResamplingS
 @_transactional
 def cancel_schedule(store: Store, schedule_id: int, *, reason: str) -> ResamplingSchedule:
     """Call a schedule off, reason kept, field released."""
-    schedule = get_schedule(store, schedule_id)
     recorded = validation.require_reason(reason)
+    schedule = get_schedule(store, schedule_id)
     return _move_schedule(
         store,
         schedule,

@@ -36,6 +36,11 @@ PANEL_ARGS = (
 )
 
 
+def run_ok(db: str, *args: str) -> None:
+    """One soil CLI command that must succeed."""
+    assert run(db, "soil", *args) == 0
+
+
 def seed_trouble(store: Store) -> dict[str, int]:
     """One deficient field, one unjudged, overdue dues and batches."""
     field_id, _sample, _batch, panel_id = make_verified_panel(store)
@@ -253,61 +258,49 @@ def test_guidance_counts_and_accessors(store: Store) -> None:
 def test_cli_soil_end_to_end(tmp_path: object, capsys: pytest.CaptureFixture[str]) -> None:
     db = str(tmp_path) + "/soil.db"  # type: ignore[operator]
     assert run(db, "soil", "glossary") == 0
-    assert (
-        run(
-            db,
-            "soil",
-            "field-add",
-            "--code",
-            "FLD-1",
-            "--name",
-            "North wheat",
-            "--area-hectares",
-            "12.5",
-            "--crop-group",
-            "cereals",
-            "--location",
-            "Block A",
-            "--notes",
-            "rotation",
-        )
-        == 0
+    run_ok(
+        db,
+        "field-add",
+        "--code",
+        "FLD-1",
+        "--name",
+        "North wheat",
+        "--area-hectares",
+        "12.5",
+        "--crop-group",
+        "cereals",
+        "--location",
+        "Block A",
+        "--notes",
+        "rotation",
     )
-    assert (
-        run(
-            db,
-            "soil",
-            "sample-collect",
-            "--code",
-            "SMP-1",
-            "--field-id",
-            "1",
-            "--sampler",
-            "sam",
-            "--sampled-date",
-            "2026-05-01",
-            "--core-count",
-            "20",
-        )
-        == 0
+    run_ok(
+        db,
+        "sample-collect",
+        "--code",
+        "SMP-1",
+        "--field-id",
+        "1",
+        "--sampler",
+        "sam",
+        "--sampled-date",
+        "2026-05-01",
+        "--core-count",
+        "20",
     )
     assert run(db, "soil", "awaiting-receipt") == 1  # flagged queue
     assert run(db, "soil", "sample-receive", "1", "--received-date", "2026-05-03") == 0
-    assert (
-        run(
-            db,
-            "soil",
-            "batch-plan",
-            "--code",
-            "BAT-1",
-            "--planned-date",
-            "2026-05-05",
-            "--analyst",
-            "lee",
-            "--fee-cents",
-            "45000",
-        )
-        == 0
+    run_ok(
+        db,
+        "batch-plan",
+        "--code",
+        "BAT-1",
+        "--planned-date",
+        "2026-05-05",
+        "--analyst",
+        "lee",
+        "--fee-cents",
+        "45000",
     )
     assert run(db, "soil", "batch-add-sample", "1", "--sample-id", "1") == 0
     assert run(db, "soil", "batch-start", "1", "--started-date", "2026-05-06") == 0
@@ -320,89 +313,69 @@ def test_cli_soil_end_to_end(tmp_path: object, capsys: pytest.CaptureFixture[str
     )
     assert code == 0 and isinstance(payload, dict)
     assert payload["verdict"] == "deficient"
-    assert (
-        run(
-            db,
-            "soil",
-            "panel-record",
-            "--code",
-            "PNL-1",
-            "--sample-id",
-            "1",
-            "--batch-id",
-            "1",
-            "--analyst",
-            "lee",
-            *PANEL_ARGS,
-            "--analysis-date",
-            "2026-05-10",
-        )
-        == 0
+    run_ok(
+        db,
+        "panel-record",
+        "--code",
+        "PNL-1",
+        "--sample-id",
+        "1",
+        "--batch-id",
+        "1",
+        "--analyst",
+        "lee",
+        *PANEL_ARGS,
+        "--analysis-date",
+        "2026-05-10",
     )
     assert run(db, "soil", "batch-complete", "1", "--completed-date", "2026-05-11") == 0
     assert run(db, "soil", "unverified-panels") == 1
-    assert (
-        run(
-            db,
-            "soil",
-            "panel-verify",
-            "1",
-            "--verified-by",
-            "pat",
-            "--verified-date",
-            "2026-05-12",
-        )
-        == 0
+    run_ok(
+        db,
+        "panel-verify",
+        "1",
+        "--verified-by",
+        "pat",
+        "--verified-date",
+        "2026-05-12",
     )
-    assert (
-        run(
-            db,
-            "soil",
-            "plan-add",
-            "--code",
-            "PLN-1",
-            "--panel-id",
-            "1",
-            "--planned-date",
-            "2026-05-15",
-            "--target-date",
-            "2026-06-20",
-        )
-        == 0
+    run_ok(
+        db,
+        "plan-add",
+        "--code",
+        "PLN-1",
+        "--panel-id",
+        "1",
+        "--planned-date",
+        "2026-05-15",
+        "--target-date",
+        "2026-06-20",
     )
-    assert (
-        run(
-            db,
-            "soil",
-            "plan-add-line",
-            "1",
-            "--amendment-kind",
-            "lime",
-            "--target-analyte",
-            "ph",
-            "--rate-kg-per-hectare",
-            "1500",
-            "--cost-cents",
-            "120000",
-        )
-        == 0
+    run_ok(
+        db,
+        "plan-add-line",
+        "1",
+        "--amendment-kind",
+        "lime",
+        "--target-analyte",
+        "ph",
+        "--rate-kg-per-hectare",
+        "1500",
+        "--cost-cents",
+        "120000",
     )
     assert run(db, "soil", "plan-approve", "1") == 0
-    assert (
-        run(
-            db,
-            "soil",
-            "schedule-add",
-            "--code",
-            "SCH-1",
-            "--field-id",
-            "1",
-            "--due-date",
-            "2027-05-01",
-            "--basis-panel-id",
-            "1",
-        )
-        == 0
+    run_ok(
+        db,
+        "schedule-add",
+        "--code",
+        "SCH-1",
+        "--field-id",
+        "1",
+        "--due-date",
+        "2027-05-01",
+        "--basis-panel-id",
+        "1",
     )
     assert run(db, "soil", "checklist", "sampling") == 0
     assert run(db, "soil", "methods") == 0
