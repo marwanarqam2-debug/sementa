@@ -121,3 +121,44 @@ def test_sample_briefing_rejected_and_thin(store: Store) -> None:
     assert "under the 15" in str(thin["reading"])
     schedule_id = make_schedule(store, field_id, code="SCH-1", due_date="2027-05-01")
     assert schedule_id > 0
+
+
+def test_shared_helpers_judge_endpoints(store: Store) -> None:
+    """Band endpoints, window headers, and identity rows stay exact."""
+    from sementa import validation
+
+    assert validation.band_flag(6.0, 6.0, 7.5, "acid", "alkaline") == "in_range"
+    assert validation.band_flag(7.5, 6.0, 7.5, "acid", "alkaline") == "in_range"
+    assert validation.band_flag(5.9, 6.0, 7.5, "acid", "alkaline") == "acid"
+    assert validation.band_flag(7.6, 6.0, 7.5, "acid", "alkaline") == "alkaline"
+    header = validation.window_header(
+        datetime.date(2026, 12, 15),
+        datetime.date(2027, 1, 1),
+        datetime.date(2027, 1, 31),
+        31,
+    )
+    assert header == {
+        "as_of": "2026-12-15",
+        "window_start": "2027-01-01",
+        "window_end": "2027-01-31",
+        "window_days": 31,
+    }
+    counts = soil.verdict_counts()
+    counts["balanced"] = 9
+    assert soil.verdict_counts()["balanced"] == 0  # fresh dict each call
+    field_id = make_field(store, code="FLD-ID", name="Identity field")
+    field = soil.get_field(store, field_id)
+    identity = soil.field_identity(field)
+    assert identity["field_code"] == "FLD-ID"
+    assert list(identity)[:3] == ["field_id", "field_code", "name"]
+    sample_id = make_sample(store, field_id, code="SMP-ID")
+    sample = soil.get_sample(store, sample_id)
+    assert soil.sample_identity(sample, field)["sample_code"] == "SMP-ID"
+    discipline = soil.sample_discipline(sample)
+    assert discipline["core_count"] == sample.core_count
+    assert discipline["status"] == "collected"
+    schedule_id = make_schedule(store, field_id, code="SCH-ID", due_date="2027-01-01")
+    schedule = soil.get_schedule(store, schedule_id)
+    terms = soil.schedule_terms(schedule)
+    assert terms["due_date"] == "2027-01-01"
+    assert terms["status"] == schedule.status
