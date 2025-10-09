@@ -233,23 +233,23 @@ def test_guidance_counts_and_accessors(store: Store) -> None:
         "resampling",
     ):
         payload = soil_depth.checklist(store, phase)
-        assert payload["step_count"] == 40, phase
+        assert payload["step_count"] == 45, phase
         steps = payload["steps"]
         assert isinstance(steps, list)
         instructions = [str(step["instruction"]) for step in steps]
-        assert len(set(instructions)) == 40, phase  # no filler repeats
+        assert len(set(instructions)) == 45, phase  # no filler repeats
     glossary = soil_depth.glossary(store)
     terms = glossary["terms"]
-    assert isinstance(terms, list) and len(terms) == 120
-    assert len({str(term["term"]) for term in terms}) == 120
+    assert isinstance(terms, list) and len(terms) == 135
+    assert len({str(term["term"]) for term in terms}) == 135
     faq = soil_depth.frequently_asked(store)
     questions = faq["questions"]
-    assert isinstance(questions, list) and len(questions) == 48
-    assert len({str(row["question"]) for row in questions}) == 48
+    assert isinstance(questions, list) and len(questions) == 54
+    assert len({str(row["question"]) for row in questions}) == 54
     with pytest.raises(ValidationError, match="phase must be one of"):
         soil_depth.checklist(store, "harvest")
     notes = soil_depth.method_notes(store)
-    assert len(notes["notes"]) == 80  # type: ignore[arg-type]
+    assert len(notes["notes"]) == 90  # type: ignore[arg-type]
     bands = notes["analyte_bands"]
     assert isinstance(bands, dict)
     assert bands["cereals"]["ph"] == {"low": 6.0, "high": 7.5}

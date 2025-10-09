@@ -216,6 +216,38 @@ _NOTES: tuple[str, ...] = (
     "Seed-treatment micronutrient doses are recorded per kilogram "
     "of seed with a treated-seed germination result, so "
     "establishment failures can be separated from soil deficiency.",
+    "pH figures carry their measuring medium -- water, calcium "
+    "chloride, or potassium chloride -- and no fixed offset "
+    "converts one series into another for trending.",
+    "Calcium-to-magnesium ratios are reported descriptively only; "
+    "amendment suggestions follow sufficiency of each cation, never "
+    "a target ratio where both are adequate.",
+    "Pre-sidedress nitrate results form their own in-season series "
+    "and are excluded from routine panel trends, stale-panel "
+    "ageing, and nutrient-status counts.",
+    "Variable-rate plans state minimum zone area and spreader "
+    "response distance; zones smaller than either are merged before "
+    "rates or costs are quoted.",
+    "Grass tetany risk is calculated on a charge-equivalent basis, "
+    "not from milligrams per kilogram, so potassium is not "
+    "flattered by its atomic weight.",
+    "Soil organic carbon is the measured figure of record; any "
+    "organic-matter conversion names its multiplier, and peat or "
+    "subsoil samples are never converted silently.",
+    "Total elemental metals and plant-available extracts are "
+    "reported in separate columns with separate bands; a high total "
+    "never flags excess availability, nor a low extract clear "
+    "contamination.",
+    "Pathogen and nematode assays report propagules or eggs per "
+    "stated soil volume with their detection limit, and targeted "
+    "hot-spot samples are excluded from field-mean chemistry.",
+    "Chemistry drying temperature is recorded with the batch, about "
+    "40 degrees Celsius, while 105-degree drying is confined to the "
+    "moisture subsample it defines.",
+    "Herbicide-carryover bioassays are reported with the indicator "
+    "species, soil depth, and days of growth, beside -- never "
+    "merged into -- the chemistry verdict for the following seed "
+    "crop.",
 )
 
 

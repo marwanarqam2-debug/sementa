@@ -151,6 +151,26 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "and sampling interval in the product label before coring; "
         "disturbed biology flushes mineral nitrogen and manganese that "
         "settle within weeks.",
+        "Core eroded shoulders and depositional footslopes as separate "
+        "units; topsoil thickness, phosphorus, and organic matter move "
+        "downhill together, so one composite credits the shoulder with "
+        "soil it has already lost.",
+        "For nematode, clubroot, or sclerotinia assays, take targeted "
+        "cores from symptomatic patches and keep them cool and unmixed "
+        "with routine composites; diluting a hot spot across twenty "
+        "cores can push inoculum below detection.",
+        "In controlled-traffic fields, sample permanent wheel lanes "
+        "separately from untrafficked beds at least once; compaction, "
+        "residue return, and fertiliser placement differ enough that a "
+        "blended panel describes neither rooting environment.",
+        "Record hand-texture, carbonate fizz with dilute acid, and any "
+        "sulphurous or fuel odour at the transect; these cheap field "
+        "observations later explain a laboratory texture, pH, or "
+        "contamination flag that chemistry alone cannot.",
+        "Wait for soil to settle and rewet after deep inversion tillage "
+        "before routine coring, or note the cultivation date; freshly "
+        "turned profiles mix stratified layers unevenly and core depths "
+        "compress differently from firm ground.",
     ),
     "receipt_batches": (
         "Book every bag in on arrival with its received date; the "
@@ -281,6 +301,26 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "proficiency-testing record for each analyte ordered, not just "
         "its letterhead; accreditation for pH says nothing about "
         "hot-water boron competence.",
+        "Log arrival temperature for samples sent for nematode or other "
+        "living-inoculum assays and reject overheated bags for that "
+        "test; chemistry survives a hot truck, viable cysts and larvae "
+        "may not.",
+        "Quarantine samples smelling of fuel, solvent, or pesticide in "
+        "a ventilated area with gloves and a hazard note, and analyse "
+        "them apart from routine grinding; one contaminated composite "
+        "can seed false residues through shared equipment.",
+        "Scan the bag barcode against the register rather than retyping "
+        "codes at receipt, and resolve every unmatched scan before "
+        "batching; transcription swaps are indistinguishable from soil "
+        "variation once panels are issued.",
+        "Set aside an unground archive split before milling the whole "
+        "composite; ground soil cannot later serve for aggregate, "
+        "pathogen, or coarse-fragment checks, and regrinding evidence "
+        "destroys options a dispute may need.",
+        "Dry chemistry samples at about 40 degrees Celsius with moving "
+        "air, reserving 105-degree oven drying for the moisture "
+        "subsample; hotter drying drives off volatile nitrogen and "
+        "oxidises manganese before either is measured.",
     ),
     "analysis": (
         "Record the core six on every panel -- pH, EC, organic matter, "
@@ -415,6 +455,26 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "aluminium saturation to the workup; aluminium, not acidity "
         "itself, prunes roots and blocks phosphorus uptake in acid seed "
         "fields.",
+        "State whether pH was measured in water, calcium chloride, or "
+        "potassium chloride, and never trend the three as one series; "
+        "salt solutions commonly read half a unit or more below water "
+        "on the same soil.",
+        "On variable-charge tropical and highly weathered soils, report "
+        "effective cation exchange capacity at field pH beside any pH-7 "
+        "buffered figure; the buffered value invents exchange sites the "
+        "roots never meet.",
+        "Report soil organic carbon as measured and name any factor "
+        "used to convert it to organic matter; the conventional 1.724 "
+        "multiplier assumes a carbon share that peats and subsoils "
+        "routinely violate.",
+        "Keep total elemental analysis, such as aqua-regia zinc or "
+        "copper, apart from plant-available extracts like DTPA; totals "
+        "describe geological stock and contamination, not what this "
+        "season's mother plants can absorb.",
+        "Where phosphorus fixation is suspected, add a sorption index "
+        "or degree of phosphorus saturation to the workup; two fields "
+        "at one Olsen value need very different build-up doses if their "
+        "iron and aluminium oxides differ.",
     ),
     "interpretation": (
         "Read the verdict first -- balanced, deficient, excess, mixed "
@@ -546,6 +606,26 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "potassium failure: deep nitrate, sulphate, and moisture below "
         "the routine layer carry mother plants through flowering, and a "
         "hostile subsoil explains failure the topsoil panel cannot.",
+        "Do not chase an ideal calcium-to-magnesium ratio when both "
+        "nutrients already test adequate; sufficiency of each element "
+        "predicts response, while ratio-chasing sells dolomite to "
+        "fields whose only fault is arithmetic.",
+        "For forage and grass seed crops, read potassium against "
+        "calcium plus magnesium as a tetany risk, not only against its "
+        "own band; lush high-potassium herbage can starve grazing "
+        "animals of magnesium despite adequate soil magnesium.",
+        "Add matric and osmotic stress together when judging a salty "
+        "field in a dry spell; roots must overcome both potentials, so "
+        "a moderate EC becomes severe exactly when irrigation water "
+        "runs short.",
+        "Weigh disease against pH before liming brassica or potato seed "
+        "ground: raising pH suppresses clubroot but can favour common "
+        "scab, so the target is a negotiated compromise, not the band "
+        "midpoint by reflex.",
+        "Ask about residual herbicide history where a sensitive seed "
+        "crop follows sulfonylurea or imidazolinone use, especially on "
+        "alkaline or dry ground; carryover stunting mimics nutrient "
+        "deficiency and no fertiliser line cures it.",
     ),
     "amendment": (
         "Build every plan on a verified panel, and let field and crop "
@@ -677,6 +757,26 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "tickets against the approved plan before paying; overlaps, "
         "missed headlands, and short loads are visible there and "
         "invisible in the invoice total.",
+        "Smooth variable-rate prescriptions to zones the spreader can "
+        "actually honour, with a minimum zone area stated in the plan; "
+        "chasing ten-metre sampling noise applies laboratory and GPS "
+        "error at full fertiliser price.",
+        "Treat urease and nitrification inhibitors as timing insurance "
+        "for urea or ammonium in warm, moist, residue-covered "
+        "conditions, not as a licence to cut or raise the nitrogen "
+        "rate; record product and placement with the line.",
+        "Offer rock phosphate only on acid soils with time for slow "
+        "dissolution, and never as a rescue dressing on alkaline "
+        "ground; its phosphorus stays locked exactly where a deficient "
+        "seed crop needs it quickly.",
+        "Analyse biochar for pH, salt, ash, and polycyclic aromatic "
+        "hydrocarbons before crediting it in a plan, and trial it on a "
+        "check-stripped area first; feedstock and pyrolysis temperature "
+        "make one char a liming agent and another a contaminant.",
+        "Split large surface lime doses on no-till ground across "
+        "seasons rather than burying the seedbed under one pass; heavy "
+        "surface layers stratify pH, waste neutralising power, and "
+        "still leave the subsoil acid.",
     ),
     "resampling": (
         "Give every live field a resampling due date; chemistry without "
@@ -810,6 +910,26 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "tenant, whatever the schedule says; the incoming grower should "
         "not inherit liability for reserves mined before their tenure, "
         "nor credit for building them.",
+        "Resample after wildfire, flood-deposited sediment, or a manure "
+        "or chemical spill as an event sample, not at the next routine "
+        "date; ash, sediment, and spilled loads rewrite surface "
+        "chemistry and may import metals or pathogens.",
+        "Use a pre-sidedress nitrate test in season to steer the "
+        "remaining nitrogen dose, and file it apart from the routine "
+        "panel series; it answers a weeks-ahead feeding question, not "
+        "the field's long-term standing.",
+        "Set a stop rule when drawing down excess phosphorus: name the "
+        "soil-test level at which withholding ends and maintenance "
+        "resumes, so a deliberate drawdown does not drift into "
+        "deficiency while nobody watches the trend.",
+        "Re-baseline management units when fields are subdivided, "
+        "merged, or re-boundaried, archiving the old unit map with its "
+        "panels; trending a new polygon against a vanished one's "
+        "chemistry manufactures change from cartography.",
+        "Rotate samplers across fields between cycles and compare each "
+        "operator's duplicate agreement; one person's habitual shallow "
+        "core or gate-side transect otherwise becomes a permanent "
+        "feature attributed to the soil.",
     ),
 }
 
@@ -829,7 +949,7 @@ _GLOSSARY: dict[str, str] = {
     "depth interval": "the sampled layer stated as top and bottom centimetres, "
     "routine 0-20 cm; part of the sample's identity",
     "baseline sample": (
-        "the first sample opening a field's record, against which later panels trend"
+        "the first sample opening a field's " "record, against which later panels trend"
     ),
     "routine sample": "a scheduled monitoring sample keeping a field's chemistry current",
     "diagnostic sample": "a sample chasing a visible problem, ideally paired sick-patch "
@@ -859,10 +979,8 @@ _GLOSSARY: dict[str, str] = {
     "required on every panel",
     "micronutrients": "zinc, boron, iron, manganese, and copper, needed in small "
     "amounts and judged in narrow windows",
-    "secondary nutrients": (
-        "calcium, magnesium, and sulphur, needed in quantity but rarely "
-        "the headline prescription"
-    ),
+    "secondary nutrients": "calcium, magnesium, and sulphur, needed in quantity but rarely "
+    "the headline prescription",
     "pH": "soil acidity or alkalinity in a 1:2.5 soil-water suspension; "
     "flagged acid, in range, or alkaline per crop band",
     "EC": "electrical conductivity in dS/m, the salinity signal; flagged "
@@ -870,12 +988,12 @@ _GLOSSARY: dict[str, str] = {
     "organic matter": "the carbon fraction by loss on ignition, the field's engine "
     "for structure, water, and nutrient holding",
     "mineral nitrogen": (
-        "plant-available nitrogen in mg/kg, the most perishable figure on the panel"
+        "plant-available nitrogen in mg/kg, the " "most perishable figure on the panel"
     ),
     "Olsen phosphorus": "extractable phosphorus in mg/kg by the Olsen method, the house "
     "phosphorus figure",
     "exchangeable potassium": (
-        "potassium held on exchange sites in mg/kg, the reserve seed crops draw on"
+        "potassium held on exchange sites in " "mg/kg, the reserve seed crops draw on"
     ),
     "DTPA extraction": "the chelate extraction behind zinc, iron, manganese, and "
     "copper figures in mg/kg",
@@ -998,10 +1116,8 @@ _GLOSSARY: dict[str, str] = {
     "sodium adsorption ratio": "sodium relative to calcium and magnesium in solution, "
     "predicting whether irrigation water or soil will disperse and "
     "seal",
-    "exchangeable sodium percentage": (
-        "the share of exchange sites occupied by sodium; high values "
-        "mean dispersed, crusted, slowly infiltrating soil"
-    ),
+    "exchangeable sodium percentage": "the share of exchange sites occupied by sodium; high values "
+    "mean dispersed, crusted, slowly infiltrating soil",
     "aluminium saturation": "exchangeable aluminium as a share of effective exchange "
     "capacity; the root-toxicity measure on acid ground",
     "buffer pH": "pH after mixing soil with a buffer solution, used to estimate "
@@ -1009,8 +1125,8 @@ _GLOSSARY: dict[str, str] = {
     "lime requirement": "the neutralising dose calculated from buffer pH, target pH, "
     "and depth of incorporation for one field",
     "effective calcium carbonate equivalent": (
-        "a liming material's real neutralising power after purity, "
-        "fineness, and moisture are accounted for"
+        "a liming material's real neutralising power after "
+        "purity, fineness, and moisture are accounted for"
     ),
     "salt index": "a fertiliser's osmotic effect near the seed relative to sodium "
     "nitrate; high values warn of germination burn",
@@ -1057,9 +1173,43 @@ _GLOSSARY: dict[str, str] = {
     "soil library": "archived air-dried portions kept by field and cycle so future "
     "methods can be bridged against past panels",
     "apparent electrical conductivity": (
-        "a field-mapped proxy for salinity, clay, and moisture "
-        "patterns used to draw sampling zones"
+        "a field-mapped proxy for salinity, clay, and "
+        "moisture patterns used to draw sampling zones"
     ),
+    "base saturation": "the share of exchange sites held by calcium, magnesium, "
+    "potassium, and sodium rather than acidity; informative beside "
+    "absolute levels, misleading as a ratio target alone",
+    "variable charge": "exchange capacity that grows as pH rises, typical of iron and "
+    "aluminium oxides and organic matter in highly weathered soils",
+    "phosphorus sorption index": "a measure of how strongly soil oxides bind added phosphate, "
+    "used to scale build-up doses beyond the Olsen figure alone",
+    "degree of phosphorus saturation": "sorbed phosphorus relative to the soil's binding capacity; "
+    "high values warn of leaching and runoff risk",
+    "pre-sidedress nitrate test": "an in-season topsoil nitrate check, usually at 0-30 cm, used "
+    "to set the remaining nitrogen dose for the standing crop",
+    "grass tetany ratio": "potassium relative to calcium plus magnesium in forage or "
+    "soil, flagging magnesium-uptake risk for grazing animals",
+    "matric potential": "the energy roots spend pulling water from soil pores against "
+    "surface tension; the drought half of total water stress",
+    "osmotic potential": "water stress imposed by dissolved salts, which roots must "
+    "overcome in addition to dryness itself",
+    "urease inhibitor": "a coating such as NBPT that slows urea hydrolysis, buying time "
+    "for rain or incorporation before ammonia escapes",
+    "nitrification inhibitor": "a compound that delays ammonium conversion to nitrate, keeping "
+    "nitrogen in the less leachable form for some weeks",
+    "variable-rate prescription": "a zone map instructing the spreader to change rate across a "
+    "field, bounded by zone size and machine response",
+    "traffic lane": "a permanent wheeled strip in controlled-traffic farming, "
+    "compacted and fertilised differently from the beds between "
+    "lanes",
+    "soil-borne inoculum": "resting propagules of pathogens such as clubroot or "
+    "sclerotinia in soil, assayed by targeted sampling rather than "
+    "chemistry",
+    "exchangeable acidity": "hydrogen and aluminium displaced from exchange sites by a salt "
+    "solution, the reserve acidity lime must neutralise",
+    "herbicide carryover": "residual herbicide activity persisting into a following "
+    "sensitive crop, prolonged by alkaline pH, drought, or cold "
+    "soil",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (
@@ -1390,6 +1540,49 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "establishment, but it does not rebuild the field's reserve or "
         "feed the mother crop through seed filling. Record dose and "
         "germination-check treated seed either way.",
+    ),
+    (
+        "Calcium and magnesium are both adequate but their ratio looks " "wrong. Add lime?",
+        "No. Crops respond to sufficiency of each nutrient, not to an "
+        "ideal ratio, provided neither is deficient or excessive enough "
+        "to antagonise uptake. Spend on the analyte a flag actually "
+        "names, and retest on schedule.",
+    ),
+    (
+        "Why is pH in calcium chloride lower than pH in water for the same field?",
+        "The salt solution displaces hydrogen and aluminium from "
+        "exchange sites into the measured liquid, so it reads commonly "
+        "0.5 units or more below water. Neither is wrong; state the "
+        "medium and trend only like with like.",
+    ),
+    (
+        "Will rock phosphate fix low phosphorus on my alkaline seed field?",
+        "No. Rock phosphate dissolves appreciably only in acid soil "
+        "over time, so on alkaline ground it is expensive gravel. Use a "
+        "soluble phosphate placed near the row for this crop and "
+        "revisit build-up strategy after harvest.",
+    ),
+    (
+        "Can biochar repair low organic matter and salinity in one pass?",
+        "Not reliably. Char varies with feedstock and pyrolysis "
+        "temperature, may itself carry salt, ash, or contaminants, and "
+        "does not leach sodium. Analyse the product, trial it beside a "
+        "check strip, and treat salinity with water and drainage.",
+    ),
+    (
+        "Does a pre-sidedress nitrate test replace the routine panel?",
+        "No. It steers this season's remaining nitrogen dose from "
+        "current topsoil nitrate, while the routine panel tracks "
+        "phosphorus, potassium, pH, salinity, and reserves across "
+        "years. File the two series apart so neither trend is "
+        "corrupted.",
+    ),
+    (
+        "Is variable-rate spreading worth it on a ten-metre sampling grid?",
+        "Only if real zones are larger than sampling error and the "
+        "spreader can change rate that fast. Smooth prescriptions to "
+        "honourable zone sizes; otherwise the machine faithfully "
+        "applies noise at full fertiliser price.",
     ),
 )
 
