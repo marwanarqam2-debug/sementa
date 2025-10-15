@@ -381,3 +381,238 @@ def test_cli_soil_end_to_end(tmp_path: object, capsys: pytest.CaptureFixture[str
     assert run(db, "soil", "methods") == 0
     assert run(db, "soil", "dashboard") == 1  # deficient field flagged
     assert datetime.date(2026, 6, 1).isoformat() == "2026-06-01"
+
+
+# Briefing readings in isolation: each priority branch named
+# without a louder queue masking it. Frozen
+# today is 2022-06-01 via conftest; every date below is
+# relative to it.
+
+_BALANCED_PANEL: dict[str, float] = {
+    "ph": 6.5,
+    "organic_matter_percent": 3.0,
+    "nitrogen_mg_kg": 35.0,
+    "potassium_mg_kg": 200.0,
+    "zinc_mg_kg": 1.5,
+}
+
+
+def _verified_field(store: Store, code: str, *, year: int = 2022, **panel: float) -> int:
+    """One field whose latest verified panel carries `panel` values.
+
+    Defaults are the deficient maker panel; pass _BALANCED_PANEL
+    (plus overrides) for the other verdicts. `year` shifts the
+    whole May chain, for a panel stale by 2022-06-01.
+    """
+    field_id = make_field(store, code=f"FLD-{code}", name=f"{code} field")
+    sample_id = make_received_sample(
+        store,
+        field_id,
+        code=f"SMP-{code}",
+        sampled_date=f"{year}-05-01",
+        received_date=f"{year}-05-03",
+    )
+    batch_id = make_batch(store, code=f"BAT-{code}", planned_date=f"{year}-05-05")
+    soil.add_sample_to_batch(store, batch_id, sample_id=sample_id)
+    soil.start_batch(store, batch_id, started_date=f"{year}-05-06")
+    panel_id = make_panel(
+        store, sample_id, batch_id, code=f"PNL-{code}", analysis_date=f"{year}-05-10", **panel
+    )
+    soil.complete_batch(store, batch_id, completed_date=f"{year}-05-11")
+    soil.verify_panel(store, panel_id, verified_by="pat", verified_date=f"{year}-05-12")
+    return field_id
+
+
+def test_briefing_clean_when_record_current(store: Store) -> None:
+    make_verified_panel(store)  # recent panel, batch completed, nothing due
+    briefing = soil_depth.briefing(store)
+    assert briefing["as_of"] == "2026-06-01"
+    assert briefing["reading"] == (
+        "no resampling overdue, no batch or plan late, no panel"
+        " unverified; the soil record is current"
+    )
+    assert briefing["resampling_overdue"] == []
+    assert briefing["overdue_batches"] == []
+    assert briefing["overdue_plans"] == []
+    assert briefing["unverified_panels"] == 0
+    assert briefing["fields_without_recent_panel"] == 0
+
+
+def test_briefing_names_overdue_batch(store: Store) -> None:
+    make_verified_panel(store)
+    make_batch(store, code="BAT-LATE", planned_date="2026-05-01")
+    briefing = soil_depth.briefing(store)
+    assert briefing["reading"] == (
+        "1 lab batch(es) are past the turnaround window; chase the"
+        " bench before sowing decisions wait"
+    )
+    batches = briefing["overdue_batches"]
+    assert isinstance(batches, list)
+    assert [row["batch_code"] for row in batches] == ["BAT-LATE"]
+    assert batches[0]["days_past_planned"] == 31
+    assert briefing["fields_without_recent_panel"] == 0
+
+
+def test_briefing_names_overdue_plan(store: Store) -> None:
+    _field_id, _sample_id, _batch_id, panel_id = make_verified_panel(store)
+    plan_id = make_plan(store, panel_id, target_date="2026-05-20")
+    make_line(store, plan_id)
+    soil.approve_plan(store, plan_id)
+    briefing = soil_depth.briefing(store)
+    assert briefing["reading"] == (
+        "1 approved amendment plan(s) are past target unapplied;"
+        " material belongs on the ground, not in the register"
+    )
+    plans = briefing["overdue_plans"]
+    assert isinstance(plans, list)
+    assert [row["plan_code"] for row in plans] == ["PLN-1"]
+    assert plans[0]["days_to_target"] == -12
+    assert briefing["overdue_batches"] == []
+
+
+def test_briefing_unverified_panel_outranks_stale(store: Store) -> None:
+    field_id = make_field(store)
+    sample_id = make_received_sample(store, field_id)
+    batch_id = make_batch(store)
+    soil.add_sample_to_batch(store, batch_id, sample_id=sample_id)
+    soil.start_batch(store, batch_id, started_date="2026-05-06")
+    make_panel(store, sample_id, batch_id)  # recorded, never verified
+    soil.complete_batch(store, batch_id, completed_date="2026-05-11")
+    briefing = soil_depth.briefing(store)
+    assert briefing["reading"] == (
+        "1 panel(s) await verification; no plan can lean on them"
+        " until a second person checks the figures"
+    )
+    assert briefing["unverified_panels"] == 1
+    # The field is also stale (no verified panel); unverified wins.
+    assert briefing["fields_without_recent_panel"] == 1
+    assert briefing["overdue_batches"] == []
+
+
+def test_briefing_stale_field_only(store: Store) -> None:
+    make_field(store)  # live, never sampled: the only trouble
+    briefing = soil_depth.briefing(store)
+    assert briefing["reading"] == (
+        "1 live field(s) lack a recent verified panel; schedule"
+        " their resampling while it is still a diary entry"
+    )
+    assert briefing["fields_without_recent_panel"] == 1
+    assert briefing["unverified_panels"] == 0
+    assert briefing["resampling_overdue"] == []
+
+
+def test_field_briefing_retired_and_preview_blockers(store: Store) -> None:
+    field_id = make_field(store, code="FLD-RET", name="Retired field")
+    soil.retire_field(store, field_id, reason="rotation ended")
+    briefing = soil_depth.field_briefing(store, field_id)
+    assert briefing["reading"] == "retired (rotation ended); history, not rotation"
+    # Retired plus a depth interval that does not descend: both
+    # blockers accumulate, in gate order, due date still defaulted.
+    preview = soil_depth.resampling_preview(store, field_id, depth_top_cm=20, depth_bottom_cm=20)
+    assert preview["ready"] is False
+    assert preview["blockers"] == [
+        "field FLD-RET is retired; no resampling owed",
+        "depth_bottom_cm 20 must exceed depth_top_cm 20",
+    ]
+    assert preview["due_date"] == "2026-07-01"
+    assert preview["days_to_due"] == 30
+    assert preview["latest_panel_code"] is None
+
+
+def test_field_briefing_stale_panel(store: Store) -> None:
+    field_id = _verified_field(store, "OLD", year=2025)
+    briefing = soil_depth.field_briefing(store, field_id)
+    # Analysed 2025-05-10: 387 days old, past the 365-day window,
+    # and no overdue schedule to mask the stale reading.
+    assert briefing["reading"] == (
+        "latest verified panel PNL-OLD is stale (387 days);" " resample before the next seed crop"
+    )
+    standing = briefing["standing"]
+    assert isinstance(standing, dict)
+    assert standing["days_since_panel"] == 387
+
+
+def test_field_briefing_verdict_readings(store: Store) -> None:
+    balanced = _verified_field(store, "BAL", **_BALANCED_PANEL)
+    deficient = _verified_field(store, "DEF")  # maker defaults, no schedule
+    excess = _verified_field(
+        store, "EXC", **{**_BALANCED_PANEL, "ec_ds_m": 2.4, "phosphorus_mg_kg": 65.0}
+    )
+    mixed = _verified_field(store, "MIX", **{**_BALANCED_PANEL, "ph": 5.4, "ec_ds_m": 2.4})
+    readings = {
+        code: soil_depth.field_briefing(store, field_id)["reading"]
+        for code, field_id in (
+            ("BAL", balanced),
+            ("DEF", deficient),
+            ("EXC", excess),
+            ("MIX", mixed),
+        )
+    }
+    assert readings == {
+        "BAL": ("balanced on panel PNL-BAL; no amendment argued," " keep the resampling rhythm"),
+        "DEF": (
+            "deficient in ph, organic_matter_percent, nitrogen_mg_kg,"
+            " potassium_mg_kg, zinc_mg_kg on panel PNL-DEF;"
+            " an amendment plan is the next step"
+        ),
+        "EXC": (
+            "in excess in ec_ds_m, phosphorus_mg_kg on panel PNL-EXC;"
+            " withhold, leach, or drain before feeding"
+        ),
+        "MIX": (
+            "mixed ground on panel PNL-MIX: low ph, high ec_ds_m;"
+            " prescribe both directions, never average them"
+        ),
+    }
+
+
+def test_rejected_samples_queue(store: Store) -> None:
+    field_id = make_field(store)
+    sample_id = make_sample(store, field_id, code="SMP-REJ", sampled_date="2026-05-15")
+    soil.reject_sample(store, sample_id, reason="bag unlabelled")
+    rows = soil_reports.rejected_samples(store)
+    assert len(rows) == 1
+    assert rows[0]["sample_code"] == "SMP-REJ"
+    assert rows[0]["field_code"] == "FLD-1"
+    assert rows[0]["age_days"] == 17
+    assert rows[0]["status"] == "rejected"
+    assert rows[0]["status_reason"] == "bag unlabelled"
+    assert rows[0]["received_date"] is None
+
+
+def test_batch_summary_whole_batch(store: Store) -> None:
+    _field_id, _sample_id, batch_id, _panel_id = make_verified_panel(store)
+    summary = soil_reports.batch_summary(store, batch_id)
+    standing = summary["standing"]
+    assert isinstance(standing, dict)
+    assert standing["batch_code"] == "BAT-1"
+    assert standing["status"] == "completed"
+    assert standing["samples_assigned"] == 1
+    assert standing["panels_recorded"] == 1
+    assert standing["days_past_planned"] == 27
+    assignments = summary["assignments"]
+    assert isinstance(assignments, list)
+    assert [(row["sample_code"], row["sample_status"]) for row in assignments] == [
+        ("SMP-1", "reported")
+    ]
+    panels = summary["panels"]
+    assert isinstance(panels, list)
+    assert [(row["panel_code"], row["verdict"]) for row in panels] == [("PNL-1", "deficient")]
+    assert summary["completion_blockers"] == [
+        "batch BAT-1 is completed; only a running batch completes"
+    ]
+
+
+def test_retired_field_leaves_live_grids(store: Store) -> None:
+    retired_id = _verified_field(store, "RET")  # deficient panel on record
+    soil.retire_field(store, retired_id, reason="sold for housing")
+    make_verified_panel(store)  # the one live cereals field
+    status = {row["crop_group"]: row for row in soil_reports.nutrient_status_by_crop(store)}
+    # Retired history casts no vote: one field, counted once.
+    assert status["cereals"]["fields"] == 1
+    assert status["cereals"]["deficient"] == 1
+    assert status["cereals"]["unjudged"] == 0
+    flags = {row["analyte"]: row for row in soil_reports.analyte_flag_counts(store)}
+    assert flags["potassium_mg_kg"]["fields_judged"] == 1
+    assert flags["potassium_mg_kg"]["low"] == 1
+    assert flags["zinc_mg_kg"]["fields_judged"] == 1
