@@ -258,3 +258,151 @@ def test_previews_share_blockers(store: Store) -> None:
     assert complete["ready"] is True and complete["level_after_litres"] == 640.0
     missing = irrigation_depth.complete_preview(store, running)
     assert missing["ready"] is False
+
+
+def test_briefing_dry_only(store: Store) -> None:
+    zone_id, _tank_id = make_pair(store)
+    make_reading(store, zone_id, moisture_percent=12.0)  # 8 under the 20 floor
+    briefing = irrigation_depth.briefing(store)
+    assert briefing["as_of"] == "2026-06-01"
+    assert briefing["reading"] == (
+        "1 active zone(s) read dry below their band; water them or "
+        "record why they wait, before wilting decides"
+    )
+    dry = briefing["dry_zones"]
+    assert [row["zone_code"] for row in dry] == ["ZONE-1"]  # type: ignore[union-attr]
+    assert dry[0]["latest_moisture_percent"] == 12.0  # type: ignore[index]
+    assert dry[0]["deviation_percent"] == 8.0  # type: ignore[index]
+    assert dry[0]["days_since_reading"] == 1  # type: ignore[index]
+    assert briefing["low_tanks"] == []
+    assert briefing["serious_leaks"] == []
+    assert briefing["overdue_runs"] == 0
+    assert briefing["stale_readings"] == 0  # read yesterday: dry, not stale
+
+
+def test_briefing_low_tank_only(store: Store) -> None:
+    zone_id = make_zone(store)
+    make_tank(store, level_litres=150.0)  # 15 percent, under the 20 line
+    make_reading(store, zone_id, moisture_percent=25.0)
+    briefing = irrigation_depth.briefing(store)
+    assert briefing["reading"] == (
+        "1 active tank(s) sit at or below the low line; refill or "
+        "ration now, while runs can still be promised honestly"
+    )
+    low = briefing["low_tanks"]
+    assert [row["tank_code"] for row in low] == ["TANK-1"]  # type: ignore[union-attr]
+    assert low[0]["level_litres"] == 150.0  # type: ignore[index]
+    assert low[0]["capacity_litres"] == 1000.0  # type: ignore[index]
+    assert low[0]["level_percent"] == 15.0  # type: ignore[index]
+    assert briefing["dry_zones"] == []
+    assert briefing["serious_leaks"] == []
+    assert briefing["overdue_runs"] == 0
+    assert briefing["stale_readings"] == 0
+
+
+def test_briefing_overdue_run_only(store: Store) -> None:
+    zone_id, tank_id = make_pair(store)
+    make_reading(store, zone_id, moisture_percent=25.0)
+    make_run(store, zone_id, tank_id, code="RUN-OLD", run_date="2026-05-29")
+    briefing = irrigation_depth.briefing(store)
+    assert briefing["reading"] == (
+        "1 watering run(s) are past their date still open; "
+        "deliver them or close them with reasons"
+    )
+    assert briefing["overdue_runs"] == 1
+    assert briefing["dry_zones"] == []
+    assert briefing["low_tanks"] == []
+    assert briefing["serious_leaks"] == []
+    assert briefing["stale_readings"] == 0
+    overdue = irrigation_reports.overdue_runs(store)
+    assert [row["run_code"] for row in overdue] == ["RUN-OLD"]
+    assert overdue[0]["days_overdue"] == 3
+    assert overdue[0]["planned_volume_litres"] == 100.0
+    assert overdue[0]["status"] == "planned"
+
+
+def test_briefing_stale_only(store: Store) -> None:
+    zone_id, _tank_id = make_pair(store)
+    briefing = irrigation_depth.briefing(store)
+    assert briefing["reading"] == (
+        "1 active zone(s) are unmeasured; probe them before assuming moist"
+    )
+    assert briefing["stale_readings"] == 1
+    assert briefing["dry_zones"] == []
+    assert briefing["low_tanks"] == []
+    assert briefing["serious_leaks"] == []
+    assert briefing["overdue_runs"] == 0
+    # An in-band reading 12 days old joins the unread zone as stale,
+    # never-read first; neither counts as dry.
+    aged = make_zone(store, code="ZONE-2", name="Orchard block", site_kind="orchard")
+    make_reading(store, aged, code="MST-2", moisture_percent=25.0, reading_date="2026-05-20")
+    briefing = irrigation_depth.briefing(store)
+    assert briefing["reading"] == (
+        "2 active zone(s) are unmeasured; probe them before assuming moist"
+    )
+    assert briefing["stale_readings"] == 2
+    assert briefing["dry_zones"] == []
+    stale = irrigation_reports.stale_readings(store)
+    assert [row["zone_code"] for row in stale] == ["ZONE-1", "ZONE-2"]
+    assert stale[0]["days_since_reading"] is None
+    assert stale[1]["days_since_reading"] == 12
+    assert stale[1]["flag"] == "in_range"
+    assert zone_id != aged
+
+
+def test_zone_briefing_retired_names_open_leaks(store: Store) -> None:
+    zone_id, _tank_id = make_pair(store)
+    make_leak(store, zone_id=zone_id, severity="low")
+    irrigation.retire_zone(store, zone_id, reason="plot built over")
+    zone = irrigation_depth.zone_briefing(store, zone_id)
+    assert zone["reading"] == "retired (plot built over); 1 open leak(s) still name it"
+    assert zone["open_leaks"] == 1
+    standing = zone["standing"]
+    assert standing["status"] == "retired"  # type: ignore[index]
+    assert standing["zone_code"] == "ZONE-1"  # type: ignore[index]
+    assert zone["readings"] == 0
+
+
+def test_zone_briefing_in_range_but_leak_open(store: Store) -> None:
+    zone_id, _tank_id = make_pair(store)
+    make_reading(store, zone_id, moisture_percent=25.0)
+    make_leak(store, zone_id=zone_id, severity="low")
+    zone = irrigation_depth.zone_briefing(store, zone_id)
+    assert zone["reading"] == (
+        "active regeneration zone, latest reading in_range, " "but 1 leak(s) still open against it"
+    )
+    assert zone["open_leaks"] == 1
+    assert zone["out_of_range_readings"] == 0
+    standing = zone["standing"]
+    assert standing["flag"] == "in_range"  # type: ignore[index]
+    assert standing["latest_moisture_percent"] == 25.0  # type: ignore[index]
+    assert standing["days_since_reading"] == 1  # type: ignore[index]
+    # A low leak alone does not lead the whole-position reading.
+    briefing = irrigation_depth.briefing(store)
+    assert briefing["serious_leaks"] == []
+    assert briefing["reading"] == (
+        "no zone dry, no tank low, no serious leak open; the water is current"
+    )
+
+
+def test_zone_briefing_current_in_range_and_wet(store: Store) -> None:
+    zone_id, _tank_id = make_pair(store)
+    make_reading(store, zone_id, moisture_percent=25.0)
+    zone = irrigation_depth.zone_briefing(store, zone_id)
+    assert zone["reading"] == (
+        "active regeneration zone, latest reading in_range, " "no open leaks; the water is current"
+    )
+    assert zone["open_leaks"] == 0
+    assert zone["readings"] == 1
+    assert zone["out_of_range_readings"] == 0
+    wet_id = make_zone(store, code="ZONE-2", name="Nursery bench", site_kind="nursery")
+    make_reading(store, wet_id, code="MST-2", moisture_percent=44.0)  # 9 over the 35 ceiling
+    wet = irrigation_depth.zone_briefing(store, wet_id)
+    assert wet["reading"] == (
+        "active nursery zone, latest reading wet, no open leaks; the water is current"
+    )
+    assert wet["open_leaks"] == 0
+    assert wet["out_of_range_readings"] == 1
+    standing = wet["standing"]
+    assert standing["flag"] == "wet"  # type: ignore[index]
+    assert standing["deviation_percent"] == 9.0  # type: ignore[index]

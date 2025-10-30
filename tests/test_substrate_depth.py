@@ -182,3 +182,199 @@ def test_quality_and_portfolio(store: Store) -> None:
     substrate.dispose_batch(store, ids["waiting"], reason="surplus")
     codes = [row["batch_code"] for row in substrate_depth.portfolio_quality(store)]
     assert "BAT-WAIT" not in codes  # disposed leaves the roster
+
+
+def _short_lived_ready_batch(store: Store) -> int:
+    """Ready 100-litre batch, 7-day shelf: mixed 05-20, expiry 05-27.
+
+    Treated 05-21 and quality-passed 05-22, so by the frozen
+    2022-06-01 it is ready in status but five days past expiry.
+    """
+    recipe_id = make_recipe(store, shelf_life_days=7)
+    substrate.add_component(store, recipe_id, ingredient_kind="coir", proportion_percent=60.0)
+    substrate.add_component(store, recipe_id, ingredient_kind="perlite", proportion_percent=40.0)
+    substrate.activate_recipe(store, recipe_id)
+    make_lot(store)
+    make_lot(store, code="LOT-PER-1", ingredient_kind="perlite", volume_litres=500.0)
+    batch_id = make_batch(store, recipe_id, code="BAT-OLD", volume_litres=100.0)
+    run_id = make_treatment(store, batch_id)
+    substrate.complete_treatment(
+        store, run_id, temperature_c=75.0, duration_minutes=45, completed_date="2026-05-21"
+    )
+    substrate.record_quality_test(
+        store,
+        code="QC-1",
+        batch_id=batch_id,
+        ph=6.0,
+        ec_ms_cm=1.0,
+        tester="sam",
+        test_date="2026-05-22",
+    )
+    return batch_id
+
+
+def test_briefing_clean_and_ready_batch_with_litres(store: Store) -> None:
+    _recipe, _coir, _perlite, batch_id = make_ready_batch(store)
+    briefing = substrate_depth.briefing(store)
+    assert briefing["as_of"] == "2026-06-01"
+    assert briefing["reading"] == (
+        "no batch quarantined, expired, or owing proof; the media shelf is current"
+    )
+    assert briefing["quarantined_batches"] == []
+    assert briefing["allocations_at_risk"] == []
+    assert briefing["awaiting_treatment"] == 0
+    assert briefing["awaiting_quality"] == 0
+    ready = briefing["ready_batches"]
+    assert [row["batch_code"] for row in ready] == ["BAT-1"]  # type: ignore[union-attr]
+    assert ready[0]["available_litres"] == 500.0  # type: ignore[index]
+    make_allocation(store, batch_id)  # promises 200 of the 500 litres
+    batch = substrate_depth.batch_briefing(store, batch_id)
+    assert batch["reading"] == "ready with 300.0 litres unpromised, 78 day(s) of shelf life left"
+    assert batch["available_litres"] == 300.0
+    standing = batch["standing"]
+    assert standing["status"] == "ready"  # type: ignore[index]
+    assert standing["expiry_date"] == "2026-08-18"  # type: ignore[index]
+    assert standing["days_to_expiry"] == 78  # type: ignore[index]
+    assert standing["expired_by_date"] is False  # type: ignore[index]
+
+
+def test_briefing_quarantined_only(store: Store) -> None:
+    _recipe, _coir, _perlite, batch_id = make_ready_batch(store)
+    substrate.quarantine_batch(store, batch_id, reason="mould found in store")
+    briefing = substrate_depth.briefing(store)
+    # No allocation promises it, so quarantine, not at-risk, leads.
+    assert briefing["reading"] == (
+        "1 batch(es) are quarantined; rework, retreat, or dispose of them "
+        "before the shelf fills with maybes"
+    )
+    quarantined = briefing["quarantined_batches"]
+    assert [row["batch_code"] for row in quarantined] == ["BAT-1"]  # type: ignore[union-attr]
+    assert quarantined[0]["status_reason"] == "mould found in store"  # type: ignore[index]
+    assert briefing["allocations_at_risk"] == []
+    assert briefing["ready_batches"] == []
+    assert briefing["awaiting_treatment"] == 0
+    assert briefing["awaiting_quality"] == 0
+
+
+def test_briefing_expired_only_then_expired_batch(store: Store) -> None:
+    batch_id = _short_lived_ready_batch(store)
+    briefing = substrate_depth.briefing(store)
+    assert briefing["reading"] == (
+        "1 live batch(es) are past expiry; expire or dispose of them "
+        "so ready stock is what the shelf shows"
+    )
+    assert briefing["quarantined_batches"] == []
+    assert briefing["allocations_at_risk"] == []
+    assert briefing["ready_batches"] == []  # past expiry leaves the shelf
+    assert briefing["awaiting_treatment"] == 0
+    assert briefing["awaiting_quality"] == 0
+    batch = substrate_depth.batch_briefing(store, batch_id)
+    assert batch["reading"] == (
+        "ready but past expiry 2022-05-27; allocation already refuses it, "
+        "expire or dispose of it"
+    )
+    assert batch["available_litres"] == 100.0
+    standing = batch["standing"]
+    assert standing["days_to_expiry"] == -5  # type: ignore[index]
+    assert standing["expired_by_date"] is True  # type: ignore[index]
+    substrate.expire_batch(store, batch_id, reason="shelf life passed unused")
+    expired = substrate_depth.batch_briefing(store, batch_id)
+    assert expired["reading"] == "expired (shelf life passed unused); history, not shelf stock"
+    preview = substrate_depth.treatment_preview(
+        store, batch_id, temperature_c=75.0, duration_minutes=45
+    )
+    assert preview["batch_code"] == "BAT-OLD"
+    assert preview["batch_status"] == "expired"
+    assert preview["blockers"] == ["batch BAT-OLD is expired; nothing to treat"]
+    assert preview["would_pass"] is False and preview["ready"] is False
+
+
+def test_briefing_untreated_only_and_preview_needs_figures(store: Store) -> None:
+    recipe_id, _coir, _perlite = make_stocked(store)
+    batch_id = make_batch(store, recipe_id)
+    briefing = substrate_depth.briefing(store)
+    assert briefing["reading"] == (
+        "1 mixed batch(es) await treatment; book the steam rig "
+        "before mixing more than it can clear"
+    )
+    assert briefing["awaiting_treatment"] == 1
+    assert briefing["awaiting_quality"] == 0
+    assert briefing["quarantined_batches"] == []
+    assert briefing["allocations_at_risk"] == []
+    assert briefing["ready_batches"] == []
+    batch = substrate_depth.batch_briefing(store, batch_id)
+    assert batch["reading"] == "mixed and untreated; book a heat run before anything else"
+    preview = substrate_depth.treatment_preview(store, batch_id)
+    assert preview["blockers"] == ["temperature_c and duration_minutes are both required"]
+    assert preview["would_pass"] is False and preview["ready"] is False
+    assert preview["batch_status"] == "mixed"
+    assert preview["temperature_c"] is None and preview["duration_minutes"] is None
+    assert preview["threshold"] == {
+        "min_temperature_c": 70.0,
+        "max_temperature_c": 85.0,
+        "min_duration_minutes": 30,
+    }
+    # One figure alone is still not a rehearsable run.
+    partial = substrate_depth.treatment_preview(store, batch_id, temperature_c=75.0)
+    assert partial["blockers"] == ["temperature_c and duration_minutes are both required"]
+    assert partial["would_pass"] is False
+
+
+def test_briefing_untested_only_and_treated_batch(store: Store) -> None:
+    recipe_id, _coir, _perlite = make_stocked(store)
+    batch_id = make_batch(store, recipe_id)
+    run_id = make_treatment(store, batch_id)
+    substrate.complete_treatment(
+        store, run_id, temperature_c=75.0, duration_minutes=45, completed_date="2026-05-21"
+    )
+    briefing = substrate_depth.briefing(store)
+    assert briefing["reading"] == (
+        "1 treated batch(es) await a quality test; test them before "
+        "promising benches media nobody judged"
+    )
+    assert briefing["awaiting_quality"] == 1
+    assert briefing["awaiting_treatment"] == 0
+    assert briefing["quarantined_batches"] == []
+    assert briefing["allocations_at_risk"] == []
+    assert briefing["ready_batches"] == []
+    batch = substrate_depth.batch_briefing(store, batch_id)
+    assert batch["reading"] == "treated and awaiting a pH/EC quality test for its crop group"
+    assert batch["available_litres"] == 500.0
+    standing = batch["standing"]
+    assert standing["status"] == "treated"  # type: ignore[index]
+    assert standing["latest_test_code"] is None  # type: ignore[index]
+    assert standing["days_to_expiry"] == 78  # type: ignore[index]
+
+
+def test_batch_briefing_ready_but_fully_promised(store: Store) -> None:
+    _recipe, _coir, _perlite, batch_id = make_ready_batch(store)
+    make_allocation(store, batch_id, volume_litres=500.0)
+    batch = substrate_depth.batch_briefing(store, batch_id)
+    assert batch["reading"] == "ready but fully promised; every litre is allocated or used"
+    assert batch["available_litres"] == 0.0
+    assert batch["allocations_by_status"] == {
+        "allocated": 1,
+        "used": 0,
+        "returned": 0,
+        "cancelled": 0,
+    }
+    standing = batch["standing"]
+    assert standing["allocated_litres"] == 500.0  # type: ignore[index]
+    assert standing["available_litres"] == 0.0  # type: ignore[index]
+    # Fully promised is not at risk: the promise is against ready media.
+    assert substrate_depth.briefing(store)["allocations_at_risk"] == []
+
+
+def test_batch_briefing_disposed_is_history(store: Store) -> None:
+    _recipe, _coir, _perlite, batch_id = make_ready_batch(store)
+    substrate.dispose_batch(store, batch_id, reason="surplus after sowing")
+    batch = substrate_depth.batch_briefing(store, batch_id)
+    assert batch["reading"] == "disposed (surplus after sowing); history, not shelf stock"
+    standing = batch["standing"]
+    assert standing["status"] == "disposed"  # type: ignore[index]
+    assert standing["status_reason"] == "surplus after sowing"  # type: ignore[index]
+    preview = substrate_depth.treatment_preview(
+        store, batch_id, temperature_c=75.0, duration_minutes=45
+    )
+    assert preview["blockers"] == ["batch BAT-1 is disposed; nothing to treat"]
+    assert preview["would_pass"] is False and preview["ready"] is False
