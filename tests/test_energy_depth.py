@@ -234,19 +234,25 @@ def test_source_briefing_test_overdue_and_battery_due(store: Store) -> None:
     )
 
 
-def test_quality_light_short_test_deductions(store: Store) -> None:
+def _tested_generator(store: Store, *, load_kw: float, minutes: int) -> int:
+    """Generator with a load reading and one recorded test."""
     generator = make_generator(store)
     energy.record_load_reading(store, code="LOAD-1", source_id=generator, load_kw=50.0)
-    # 20 kW is 20% of the 100 kW rating and ten minutes proves
-    # starting, not carrying: five points off for each shortfall.
     energy.record_generator_test(
         store,
         code="TEST-1",
         source_id=generator,
-        load_kw=20.0,
-        duration_minutes=10,
+        load_kw=load_kw,
+        duration_minutes=minutes,
         result="pass",
     )
+    return generator
+
+
+def test_quality_light_short_test_deductions(store: Store) -> None:
+    # 20 kW is 20% of the 100 kW rating and ten minutes proves
+    # starting, not carrying: five points off for each shortfall.
+    generator = _tested_generator(store, load_kw=20.0, minutes=10)
     quality = energy_depth.source_quality(store, generator)
     assert quality["score"] == 90.0
     assert quality["findings"] == [
@@ -256,16 +262,7 @@ def test_quality_light_short_test_deductions(store: Store) -> None:
 
 
 def test_quality_proven_test_scores_full(store: Store) -> None:
-    generator = make_generator(store)
-    energy.record_load_reading(store, code="LOAD-1", source_id=generator, load_kw=50.0)
-    energy.record_generator_test(
-        store,
-        code="TEST-1",
-        source_id=generator,
-        load_kw=60.0,
-        duration_minutes=30,
-        result="pass",
-    )
+    generator = _tested_generator(store, load_kw=60.0, minutes=30)
     quality = energy_depth.source_quality(store, generator)
     assert quality["score"] == 100.0
     assert quality["findings"] == ["no audit hygiene findings"]
