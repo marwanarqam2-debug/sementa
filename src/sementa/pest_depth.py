@@ -376,6 +376,39 @@ def method_notes(store: Store) -> dict[str, object]:
             "Unmonitored codes list chambers, not trap positions.",
             "Hotspot means divide by checks, not by traps.",
             "Species tally keeps unidentified catches visible.",
+            "Overdue means strictly past due: anchor plus thirty days is "
+            "the due date, and a trap read on that day is on time; the "
+            "queue sorts longest silence first.",
+            "The lure queue keeps already-expired lures listed and flagged "
+            "beside those expiring inside the window, sorted by expiry "
+            "date, because expired traps are still read.",
+            "A chamber level reads the worst latest catch, never an "
+            "average, and reports total latest catch beside it; traps "
+            "installed but unread leave the level unmonitored.",
+            "Hotspots default to a ninety-day window bounded by checked "
+            "date on both ends, and count escalated checks inside the "
+            "window beside total and worst catch.",
+            "Species tally denominators are checks and distinct chambers; "
+            "the unidentified line counts only checks with a catch above "
+            "zero and no species named.",
+            "Seed may return when no treatment is running and either none "
+            "ever completed or today has reached the last clearance date; a "
+            "merely planned treatment blocks nothing.",
+            "Chamber quality deducts forty-five with no active trap, "
+            "thirty-five when none was ever read, thirty at escalation and "
+            "fifteen at watch, plus five per weak trap scoring under "
+            "seventy-five, capped at twenty; decommissioned chambers grade "
+            "clean.",
+            "Trap quality deducts thirty-five for never read, thirty for an "
+            "expired lure, twenty-five for overdue, twenty for a pheromone "
+            "trap with no expiry, and grades closed traps clean because "
+            "they are history, not neglect.",
+            "Trap age bands split at ninety days, one year, and three years "
+            "from the installed date, each reporting never-read share and "
+            "escalated-latest count within the band.",
+            "Check preview derives its level from the hypothetical count "
+            "alone, not the chamber's other traps, and names companion- "
+            "field blockers before anything is recorded.",
         ],
     }
 

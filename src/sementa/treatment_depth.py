@@ -300,6 +300,29 @@ def method_notes(store: Store) -> dict[str, object]:
             "Observation kinds are closed; visual notes carry prose.",
             "Temperature observations are bounded to bench reality.",
             "Moisture observations never substitute for germination.",
+            "Mean post-treatment germination averages batches, not seeds, "
+            "so a small trial weighs as much as a production run.",
+            "Seeds treated sums aliquot quantities across every status, "
+            "including cancelled work, and is a scale figure, not output.",
+            "Protocol contamination flags count distinct batches ever "
+            "breaching, including waived releases, unlike the actionable "
+            "queue.",
+            "The contamination queue puts completed, release-blocking "
+            "batches in view beside running ones, sorted by worst reading.",
+            "Decision-ageing bands break at 7, 14, and 28 days, so a batch "
+            "aged exactly two weeks sits in the third band.",
+            "Quality deductions stack: a flagged, stale, unobserved batch "
+            "loses points for each finding until the grade floor.",
+            "A planned batch past its date loses quality points for the "
+            "slip, separately from running batches past the stale ceiling.",
+            "Uplift averages include only batches with both a baseline and "
+            "a post-treatment figure; excluded batches are counted openly.",
+            "Weakest and strongest uplift lists draw from measured "
+            "completed, released, and rejected batches, never from planned "
+            "work.",
+            "Operator workload includes planned, running, and awaiting- "
+            "decision batches, so judged history stops inflating bench "
+            "load.",
         ],
     }
 

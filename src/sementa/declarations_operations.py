@@ -357,6 +357,39 @@ __all__ = [
     "SEED_TREATMENT_TERMINAL_STATUSES",
     "SEED_TREATMENT_TRANSITIONS",
     "SEED_TREATMENT_TYPES",
+    "SOIL_AMENDMENT_KINDS",
+    "SOIL_AMENDMENT_METHODS",
+    "SOIL_ANALYTES",
+    "SOIL_ANALYTE_BANDS",
+    "SOIL_ANALYTE_UNITS",
+    "SOIL_BATCH_STATUSES",
+    "SOIL_BATCH_TRANSITIONS",
+    "SOIL_CORE_ANALYTES",
+    "SOIL_CROP_GROUPS",
+    "SOIL_DUE_WARNING_DAYS",
+    "SOIL_FIELD_STATUSES",
+    "SOIL_FIELD_TRANSITIONS",
+    "SOIL_IRRIGATION_KINDS",
+    "SOIL_LAB_SUITES",
+    "SOIL_LIVE_FIELD_STATUSES",
+    "SOIL_MICRO_ANALYTES",
+    "SOIL_MICRO_BANDS",
+    "SOIL_MIN_CORES_RECOMMENDED",
+    "SOIL_MOISTURE_CONDITIONS",
+    "SOIL_OPEN_PLAN_STATUSES",
+    "SOIL_PANEL_STALE_DAYS",
+    "SOIL_PANEL_STATUSES",
+    "SOIL_PANEL_TRANSITIONS",
+    "SOIL_PLAN_STATUSES",
+    "SOIL_PLAN_TRANSITIONS",
+    "SOIL_SAMPLE_KINDS",
+    "SOIL_SAMPLE_STATUSES",
+    "SOIL_SAMPLE_TRANSITIONS",
+    "SOIL_SCHEDULE_STATUSES",
+    "SOIL_SCHEDULE_TRANSITIONS",
+    "SOIL_TARGET_ANALYTES",
+    "SOIL_TEXTURES",
+    "SOIL_TURNAROUND_WARNING_DAYS",
     "SOIL_TYPES",
     "STRESS_TYPES",
     "SUBSTRATE_ALLOCATION_STATUSES",
@@ -2271,3 +2304,247 @@ SUBSTRATE_EXPIRY_WARNING_DAYS = 14
 # is stale evidence: pH drifts as media sits, so allocation queues
 # name it for retest rather than trusting last month's numbers.
 SUBSTRATE_QUALITY_STALE_DAYS = 30
+
+
+# Crop groups a seed production field is grown for. The group is
+# chosen on the field, may be overridden on a panel (a field being
+# judged for next season's crop), and selects the interpretation
+# bands the panel is flagged against.
+SOIL_CROP_GROUPS = tuple(
+    "cereals pulses oilseeds vegetables root_tubers forage fibre general".split()
+)
+# Core analytes every panel must report, in report order. pH and EC
+# are soil reaction and salinity; organic matter is the carbon
+# engine; nitrogen, phosphorus, and potassium are the macronutrient
+# triad seed crops are fed on.
+SOIL_CORE_ANALYTES = tuple(
+    "ph ec_ds_m organic_matter_percent nitrogen_mg_kg" " phosphorus_mg_kg potassium_mg_kg".split()
+)
+# Secondary and micronutrients a comprehensive suite adds. They are
+# optional on a panel (None means not measured, never zero) and are
+# flagged against the shared micro bands below rather than a
+# crop-group snapshot, because deficiency thresholds for these move
+# far less between crop groups than pH or nitrogen demand does.
+SOIL_MICRO_ANALYTES = tuple(
+    "calcium_mg_kg magnesium_mg_kg sulphur_mg_kg zinc_mg_kg"
+    " boron_mg_kg iron_mg_kg manganese_mg_kg copper_mg_kg".split()
+)
+SOIL_ANALYTES = SOIL_CORE_ANALYTES + SOIL_MICRO_ANALYTES
+# Units stated once so reports, guidance, and the CLI never argue
+# about whether phosphorus is mg/kg or kg/ha. Extractable nutrients
+# are mg/kg of dry soil; EC is dS/m in a 1:5 soil-water extract.
+SOIL_ANALYTE_UNITS: dict[str, str] = {
+    "ph": "pH units (1:2.5 soil-water)",
+    "ec_ds_m": "dS/m (1:5 extract)",
+    "organic_matter_percent": "% by loss on ignition",
+    "nitrogen_mg_kg": "mg/kg mineral N",
+    "phosphorus_mg_kg": "mg/kg Olsen P",
+    "potassium_mg_kg": "mg/kg exchangeable K",
+    "calcium_mg_kg": "mg/kg exchangeable Ca",
+    "magnesium_mg_kg": "mg/kg exchangeable Mg",
+    "sulphur_mg_kg": "mg/kg sulphate S",
+    "zinc_mg_kg": "mg/kg DTPA Zn",
+    "boron_mg_kg": "mg/kg hot-water B",
+    "iron_mg_kg": "mg/kg DTPA Fe",
+    "manganese_mg_kg": "mg/kg DTPA Mn",
+    "copper_mg_kg": "mg/kg DTPA Cu",
+}
+# Interpretation bands per crop group as (low, high) per core
+# analyte; endpoints are in range. These are house bands for seed
+# production -- deliberately narrower than "the crop survived":
+# a seed crop short of potassium lodges and fills poorly, and a
+# vegetable seed crop on salty soil germinates unevenly, so the
+# band is where seed quality is made, not where plants die. The
+# band is snapshotted onto each panel, so revising a band never
+# rewrites a historical verdict.
+SOIL_ANALYTE_BANDS: dict[str, dict[str, tuple[float, float]]] = {
+    "cereals": {
+        "ph": (6.0, 7.5),
+        "ec_ds_m": (0.2, 1.5),
+        "organic_matter_percent": (2.0, 6.0),
+        "nitrogen_mg_kg": (20.0, 60.0),
+        "phosphorus_mg_kg": (15.0, 40.0),
+        "potassium_mg_kg": (120.0, 300.0),
+    },
+    "pulses": {
+        "ph": (6.0, 7.8),
+        "ec_ds_m": (0.2, 1.2),
+        "organic_matter_percent": (2.0, 6.0),
+        "nitrogen_mg_kg": (10.0, 40.0),
+        "phosphorus_mg_kg": (15.0, 40.0),
+        "potassium_mg_kg": (120.0, 300.0),
+    },
+    "oilseeds": {
+        "ph": (6.0, 7.5),
+        "ec_ds_m": (0.2, 1.8),
+        "organic_matter_percent": (1.8, 5.5),
+        "nitrogen_mg_kg": (20.0, 55.0),
+        "phosphorus_mg_kg": (15.0, 40.0),
+        "potassium_mg_kg": (120.0, 320.0),
+    },
+    "vegetables": {
+        "ph": (6.0, 7.0),
+        "ec_ds_m": (0.3, 1.2),
+        "organic_matter_percent": (2.5, 7.0),
+        "nitrogen_mg_kg": (30.0, 80.0),
+        "phosphorus_mg_kg": (25.0, 60.0),
+        "potassium_mg_kg": (180.0, 400.0),
+    },
+    "root_tubers": {
+        "ph": (5.5, 7.0),
+        "ec_ds_m": (0.2, 1.0),
+        "organic_matter_percent": (2.0, 6.0),
+        "nitrogen_mg_kg": (20.0, 60.0),
+        "phosphorus_mg_kg": (20.0, 50.0),
+        "potassium_mg_kg": (180.0, 400.0),
+    },
+    "forage": {
+        "ph": (5.8, 7.5),
+        "ec_ds_m": (0.2, 2.0),
+        "organic_matter_percent": (2.0, 7.0),
+        "nitrogen_mg_kg": (15.0, 50.0),
+        "phosphorus_mg_kg": (12.0, 35.0),
+        "potassium_mg_kg": (100.0, 300.0),
+    },
+    "fibre": {
+        "ph": (6.0, 8.0),
+        "ec_ds_m": (0.3, 2.5),
+        "organic_matter_percent": (1.5, 5.0),
+        "nitrogen_mg_kg": (20.0, 60.0),
+        "phosphorus_mg_kg": (15.0, 40.0),
+        "potassium_mg_kg": (150.0, 350.0),
+    },
+    "general": {
+        "potassium_mg_kg": (120.0, 300.0),
+        "phosphorus_mg_kg": (15.0, 40.0),
+        "nitrogen_mg_kg": (20.0, 60.0),
+        "organic_matter_percent": (2.0, 6.0),
+        "ec_ds_m": (0.2, 1.5),
+        "ph": (6.0, 7.5),
+    },
+}
+# Shared bands for secondary and micronutrients as (low, high) in
+# mg/kg. Boron's window is famously narrow -- deficiency and
+# toxicity sit close together -- so its high bound matters as much
+# as its low one; iron and manganese highs flag waterlogged,
+# reducing conditions more than a feeding problem.
+SOIL_MICRO_BANDS: dict[str, tuple[float, float]] = {
+    "calcium_mg_kg": (800.0, 4000.0),
+    "magnesium_mg_kg": (80.0, 400.0),
+    "sulphur_mg_kg": (8.0, 40.0),
+    "zinc_mg_kg": (0.8, 5.0),
+    "boron_mg_kg": (0.5, 2.0),
+    "iron_mg_kg": (4.0, 50.0),
+    "manganese_mg_kg": (2.0, 30.0),
+    "copper_mg_kg": (0.5, 5.0),
+}
+# Soil texture classes as the field crew names them. Texture
+# travels with the field because the same potassium figure means
+# different reserves in a sand and in a clay.
+SOIL_TEXTURES = tuple("sand loamy_sand sandy_loam loam silt_loam clay_loam clay peat".split())
+# How the field is watered; salinity interpretation is meaningless
+# without knowing whether salts arrive by irrigation and leave by
+# drainage or simply accumulate under rainfed cropping.
+SOIL_IRRIGATION_KINDS = tuple("rainfed flood drip sprinkler furrow none".split())
+# A production field: active (in the seed rotation), resting
+# (fallow or cover-cropped, still sampled), retired (out of seed
+# production for good, reason kept). Retired fields refuse new
+# samples, plans, and schedules; their history stays readable.
+SOIL_FIELD_STATUSES = tuple("active resting retired".split())
+SOIL_FIELD_TRANSITIONS = transitions("active>resting,retired resting>active,retired retired>")
+SOIL_LIVE_FIELD_STATUSES = tuple("active resting".split())
+# Why a sample was taken. Baseline opens a field's record, routine
+# keeps it current, diagnostic chases a visible problem, resample
+# answers a schedule, and verification proves an amendment worked.
+SOIL_SAMPLE_KINDS = tuple("baseline routine diagnostic resample verification".split())
+# Moisture at sampling, because a sample pulled from saturated soil
+# after irrigation reads nitrogen and EC differently from one
+# pulled at field capacity, and the panel deserves that context.
+SOIL_MOISTURE_CONDITIONS = tuple("dry moist field_capacity saturated frozen".split())
+# One composite sample: collected in the field, received at the
+# lab, in_analysis while its batch runs, reported once the batch
+# completes with its panel recorded, rejected when the lab refuses
+# it (unlabelled, contaminated, too little soil -- reason kept),
+# archived when the retained portion is finally discarded.
+# status_reason is present exactly for rejected.
+SOIL_SAMPLE_STATUSES = tuple("collected received in_analysis reported rejected archived".split())
+SOIL_SAMPLE_TRANSITIONS = transitions(
+    "collected>received,rejected "
+    "received>in_analysis,rejected,archived "
+    "in_analysis>received,reported,rejected "
+    "reported>archived rejected>archived archived>"
+)
+# Laboratory suites a batch may run. Basic is pH/EC/organic matter
+# only in spirit, but every panel still records the core six --
+# the suite names the bench protocol and price, not a licence to
+# leave nitrogen blank. Comprehensive adds the micronutrients;
+# salinity adds the EC-focused workup for suspect fields.
+SOIL_LAB_SUITES = tuple("basic standard comprehensive salinity".split())
+# One laboratory run: planned with its samples assigned, running
+# once the bench starts, completed only when every assigned sample
+# has a panel, failed when the run breaks down (samples return to
+# received for a fresh batch), cancelled before it starts.
+# closed_reason is present exactly for failed and cancelled.
+SOIL_BATCH_STATUSES = tuple("planned running completed failed cancelled".split())
+SOIL_BATCH_TRANSITIONS = transitions(
+    "planned>running,failed,cancelled running>completed,failed " "completed> failed> cancelled>"
+)
+# One nutrient panel: recorded by the analyst, verified by a
+# second person who is not the analyst, superseded when a rerun
+# replaces it (reason kept). Only a verified panel may carry an
+# amendment plan or verify one; an unverified panel is evidence
+# still being checked, not a basis for spending money.
+SOIL_PANEL_STATUSES = tuple("recorded verified superseded".split())
+SOIL_PANEL_TRANSITIONS = transitions("recorded>verified,superseded verified>superseded superseded>")
+# Amendment materials a plan line may prescribe. Leaching and
+# drainage are lines too: excess salt is cured by water and
+# drainage, not by a bag, and the plan should say so in the same
+# list as the lime.
+SOIL_AMENDMENT_KINDS = tuple(
+    "lime dolomitic_lime gypsum elemental_sulphur compost manure"
+    " cover_crop nitrogen_fertiliser phosphate_fertiliser"
+    " potash_fertiliser zinc_sulphate borax epsom_salt"
+    " leaching_irrigation drainage_work".split()
+)
+# How a line is applied; banded phosphate and broadcast phosphate
+# at the same rate are different recommendations.
+SOIL_AMENDMENT_METHODS = tuple("broadcast incorporated banded foliar fertigation surface".split())
+# What a line is trying to move: one analyte, or soil structure
+# where the prescription is organic matter and tilth rather than
+# a single number.
+SOIL_TARGET_ANALYTES = (*SOIL_ANALYTES, "structure")
+# One amendment plan against one verified panel: drafted while
+# lines are argued over, approved when the lines and cost are
+# settled, applied once the material is on the field, verified
+# when a later verified panel from the same field proves the
+# ground answered, cancelled with the reason. Lines change only
+# in draft; an approved plan is a spending commitment.
+SOIL_PLAN_STATUSES = tuple("draft approved applied verified cancelled".split())
+SOIL_PLAN_TRANSITIONS = transitions(
+    "draft>approved,cancelled approved>applied,cancelled " "applied>verified verified> cancelled>"
+)
+SOIL_OPEN_PLAN_STATUSES = tuple("draft approved applied".split())
+# One resampling obligation: scheduled with a due date, completed
+# by naming the sample that answered it, missed when the season
+# passed without sampling (reason kept), cancelled when the field
+# left the rotation. Overdue is judged by date against today,
+# never stored as a status somebody must remember to set.
+SOIL_SCHEDULE_STATUSES = tuple("scheduled completed missed cancelled".split())
+SOIL_SCHEDULE_TRANSITIONS = transitions(
+    "scheduled>completed,missed,cancelled completed> missed> cancelled>"
+)
+# A composite sample built from fewer cores than this is named in
+# quality grading: one core beside the gate describes the gate,
+# not the field. Fifteen to twenty cores is the usual discipline.
+SOIL_MIN_CORES_RECOMMENDED = 15
+# A verified panel older than this is stale evidence for a seed
+# crop decision; fields join the no-recent-panel queue while
+# resampling is still a diary entry, not a missed season.
+SOIL_PANEL_STALE_DAYS = 365
+# A batch still planned or running this many days past its planned
+# date is overdue at the bench; seed sowing dates do not wait for
+# a laboratory queue nobody is watching.
+SOIL_TURNAROUND_WARNING_DAYS = 14
+# Resampling due inside this window joins the due queue while the
+# field crew can still plan the walk.
+SOIL_DUE_WARNING_DAYS = 30

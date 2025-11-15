@@ -309,6 +309,36 @@ def method_notes(store: Store) -> dict[str, object]:
             "Container buckets count discarded packets in totals.",
             "Coverage report sorts least covered lots first.",
             "Census unassigned row appears only when packets lack chambers.",
+            "Inspection-due reads only sealed and resealed packets; opened "
+            "and quarantined packets never join the due queue, however old "
+            "their last inspection.",
+            "A bad-seal deduction applies only when the latest inspection "
+            "falls on or after the current sealed date, so a pre-reseal "
+            "failure stops docking once resealed.",
+            "The overdue clock restarts from the later of sealed date and "
+            "latest inspection, so any recorded inspection -- even one "
+            "flagging the label -- resets the interval.",
+            "Pack previews check lot status, quantity, unpackaged "
+            "remainder, and ceiling, but not chamber state, container, or "
+            "waiver text; sealing can still refuse on those.",
+            "Open previews warn about over-ceiling moisture, bad latest "
+            "seals, and never-inspected packets without blocking; only a "
+            "non-sealed status blocks opening.",
+            "A waiver supplied at or below the ceiling leaves no audit "
+            "entry; the waiver trail exists only where moisture actually "
+            "exceeded the ceiling.",
+            "Quarantined packets escape the overdue deduction but still "
+            "dock for wet moisture, missing position, and missing chamber, "
+            "so deductions stack by fact, not status.",
+            "Shelf briefings rank quarantine first, then overdue "
+            "inspections, then loose seed; a sound shelf with loose seed "
+            "reads differently from a fully packeted one.",
+            "Lot briefings name the worst live packet when its score falls "
+            "below 75, and report over-packaging ahead of packet detail "
+            "because reconciliation comes first.",
+            "Moisture state is derived, never stored: absent reads "
+            "unmeasured, above 8.0% over-ceiling, and anything at or below "
+            "the ceiling within it.",
         ],
     }
 

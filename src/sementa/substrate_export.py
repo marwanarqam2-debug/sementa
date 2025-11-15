@@ -225,12 +225,7 @@ def batch_register(store: Store) -> list[dict[str, object]]:
         latest = max(tests, key=lambda row: (row.test_date, row.id), default=None)
         rows.append(
             {
-                "batch_id": batch.id,
-                "batch_code": batch.code,
-                "recipe_code": recipe.code,
-                "crop_group": recipe.crop_group,
-                "status": batch.status,
-                "status_reason": batch.status_reason,
+                **substrate.batch_identity(batch, recipe),
                 "live": batch.live,
                 "volume_litres": batch.volume_litres,
                 "allocated_litres": allocated,

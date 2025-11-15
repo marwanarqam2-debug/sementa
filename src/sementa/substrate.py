@@ -190,20 +190,12 @@ class QualityTest(TimestampedRecord):
     @property
     def ph_flag(self) -> str:
         """Acid below the band, alkaline above it, in_range inside."""
-        if self.ph < self.ph_min:
-            return "acid"
-        if self.ph > self.ph_max:
-            return "alkaline"
-        return "in_range"
+        return validation.band_flag(self.ph, self.ph_min, self.ph_max, "acid", "alkaline")
 
     @property
     def ec_flag(self) -> str:
         """Lean below the band, salty above it, in_range inside."""
-        if self.ec_ms_cm < self.ec_min:
-            return "lean"
-        if self.ec_ms_cm > self.ec_max:
-            return "salty"
-        return "in_range"
+        return validation.band_flag(self.ec_ms_cm, self.ec_min, self.ec_max, "lean", "salty")
 
     @property
     def passed(self) -> bool:
@@ -451,6 +443,18 @@ def quarantine_batch_with_reason(
             "notes": validation.append_note(batch.notes, note),
         },
     )
+
+
+def batch_identity(batch: SubstrateBatch, recipe: SubstrateRecipe) -> dict[str, object]:
+    """Batch and recipe columns opening a batch row."""
+    return {
+        "batch_id": batch.id,
+        "batch_code": batch.code,
+        "recipe_code": recipe.code,
+        "crop_group": recipe.crop_group,
+        "status": batch.status,
+        "status_reason": batch.status_reason,
+    }
 
 
 def quality_test_row(test: QualityTest) -> dict[str, object]:
@@ -1601,6 +1605,7 @@ __all__ = [
     "batch_allocated_litres",
     "batch_allocations",
     "batch_available_litres",
+    "batch_identity",
     "batch_ingredients",
     "batch_quality_tests",
     "batch_treatments",

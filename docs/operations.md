@@ -2231,3 +2231,133 @@ the registers as CSV, and traces (`batch-trace`, `lot-trace`,
 `recipe-trace`, `allocation-trace`, `supplier-trace`,
 `destination-trace`) walk bale to bench and back when a bench
 scorches or a supplier recalls a lot.
+
+# Soil health laboratory
+
+Seed crops are only as honest as the ground they grew in. The
+`soil` group records that ground: fields with crop group,
+texture, and irrigation; composite samples taken on a stated
+depth interval with a stated number of cores; laboratory batches
+with a suite, a capacity, and an analyst; nutrient panels judged
+against crop-group bands snapshotted at analysis time; amendment
+plans whose lines state material, target analyte, rate, and cost;
+and resampling schedules so last season's chemistry is never
+quietly reused for this season's seed crop.
+
+## Concepts
+
+- **Field** — one seed production field. Its crop group selects
+  the interpretation bands; texture and irrigation explain the
+  chemistry before anyone argues with it. A field rests under
+  fallow or retires, but retirement refuses while amendment
+  plans or resampling schedules stand open.
+- **Sample** — one composite: depth interval, core count,
+  moisture condition, sampler, and date. A sample built from
+  fewer than fifteen cores is flagged thin, because one core
+  beside the gate describes the gate, not the field.
+- **Lab batch** — one bench run. Samples are assigned to a
+  planned batch up to its capacity, the batch starts, panels
+  record inside it, and it completes only when every assigned
+  sample has a panel. A failed batch releases its samples back
+  to received; equipment failure says nothing about the soil.
+- **Nutrient panel** — one sample's analysis. The core six (pH,
+  EC, organic matter, nitrogen, phosphorus, potassium) are
+  required; calcium, magnesium, sulphur, and the micronutrients
+  are optional, and blank means unmeasured, never zero. Flags
+  read the band snapshotted onto the panel, so a later band
+  revision never rewrites a historical verdict. Verification is
+  a second person: the verifier is never the analyst.
+- **Amendment plan** — one prescription against one verified
+  panel. Lines name material, target analyte, rate per hectare,
+  method, and cost in integer cents. Approval freezes the
+  estimated cost and rechecks that the panel is still verified
+  and the field still live; lines change only in draft.
+  Application records actual cost, and verification needs a
+  later verified panel from the same field, so proof is new
+  chemistry, not a signature.
+- **Resampling schedule** — the next walk, owed on a date at a
+  stated depth. Completion needs a non-rejected sample from the
+  same field at the scheduled depth; a shallow sample cannot
+  answer a deep obligation.
+
+## Gates worth knowing
+
+- A panel records only inside its running batch, for a sample
+  assigned to that batch, and one panel per sample per batch.
+- Only verified panels carry or verify amendment plans. A
+  recorded panel is evidence still being checked; a superseded
+  panel is replaced evidence and argues for nothing.
+- Verdicts are balanced, deficient, excess, or mixed. Excess is
+  a finding, not a bonus: salty ground prescribes leaching and
+  drainage, high phosphorus prescribes restraint, and mixed
+  ground is stated honestly instead of averaged into fair.
+- Amendment suggestions map every flag to a material, a method,
+  and the trap beside it — lime against dolomitic lime against
+  gypsum, and borax weighed like the poison it nearly is.
+- Overdue resampling is a date, not a status somebody remembers
+  to set: queues judge due dates against today, and a verified
+  panel older than a year is stale evidence for a seed crop.
+
+## Example
+
+```sh
+sementa soil field-add --code FLD-1 --name "North wheat" \
+  --area-hectares 12.5 --crop-group cereals
+sementa soil sample-collect --code SMP-1 --field-id 1 \
+  --sampler ana --depth-top-cm 0 --depth-bottom-cm 20 \
+  --core-count 20 --sampled-date 2022-05-01
+sementa soil sample-receive 1 --received-date 2022-05-03
+sementa soil batch-plan --code BAT-1 --planned-date 2022-05-05 \
+  --analyst lee --fee-cents 45000
+sementa soil batch-add-sample 1 --sample-id 1
+sementa soil batch-start 1 --started-date 2022-05-06
+sementa soil preview-interpretation --ph 5.4 --ec-ds-m 0.9 \
+  --organic-matter-percent 1.6 --nitrogen-mg-kg 14 \
+  --phosphorus-mg-kg 22 --potassium-mg-kg 95
+sementa soil panel-record --code PNL-1 --sample-id 1 \
+  --batch-id 1 --analyst lee --ph 5.4 --ec-ds-m 0.9 \
+  --organic-matter-percent 1.6 --nitrogen-mg-kg 14 \
+  --phosphorus-mg-kg 22 --potassium-mg-kg 95 \
+  --analysis-date 2022-05-10
+sementa soil batch-complete 1 --completed-date 2022-05-11
+sementa soil panel-verify 1 --verified-by pat \
+  --verified-date 2022-05-12
+sementa soil plan-add --code PLN-1 --panel-id 1 \
+  --planned-date 2022-05-15 --target-date 2022-06-20
+sementa soil deficient-fields  # exits 1 while fields are short
+sementa soil dashboard         # exits 1 while attention stands
+```
+
+## Reports and exit codes
+
+Flagged queues — awaiting receipt or analysis, rejected samples,
+overdue batches, unverified panels, deficient and excess fields,
+fields without a recent panel, open and overdue plans, and
+resampling due or overdue — exit 1 when they flag anything, and
+`dashboard` exits 1 while its attention list is non-empty, so
+cron can shout while amendment is still cheap. `briefing` gives
+the one-sentence position, `quality` and `portfolio-quality`
+grade live fields worst first, and the `preview-*` commands
+rehearse the gated moves with the operations' own blocker logic.
+`checklist`, `glossary`, `faq`, and `methods` answer without any
+field on record.
+
+Analysis commands (`panel-age-horizon`, `analyte-distribution`,
+`verdict-trend`, `texture-profile`, `irrigation-profile`,
+`sampling-discipline`, `sampler-profile`, `lab-profile`,
+`analyst-profile`, `amendment-mix`, `plan-outcomes`,
+`resampling-reliability`) read the soil position over time, each
+stating its denominator. Planning commands (`resampling-plan`,
+`batch-capacity-plan`, `verification-queue-plan`,
+`amendment-budget-plan`, `field-amendment-plan`,
+`sampling-campaign-plan`, `analyte-watch-plan`) propose the next
+walk, bench load, checking order, and budget with shortfalls
+stated, never silently assumed. `scenarios` teaches the gates
+with worked judgements, `seasonal-readiness` gives next month's
+judged-field ceiling, and `sample-briefing` states one sample's
+standing in words. Exports (`export-fields`, `export-samples`,
+`export-batches`, `export-panels`, `export-plans`,
+`export-lines`, `export-schedules`, `export-summary`) write the
+registers as CSV, and traces (`field-trace`, `sample-trace`,
+`batch-trace`, `panel-trace`, `plan-trace`, `lab-trace`) walk
+field to panel to plan and back when a verdict is argued with.

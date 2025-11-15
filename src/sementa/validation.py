@@ -571,3 +571,46 @@ def add_float(entry: dict[str, object], key: str, amount: float, digits: int = 2
 def append_note(existing: str, addition: str) -> str:
     """Notes accumulate as narrative; earlier words are never replaced."""
     return f"{existing}\n{addition}" if existing else addition
+
+
+def band_flag(
+    value: float, low: float, high: float, below: str = "low", above: str = "high"
+) -> str:
+    """Name where a reading sits against its band, endpoints in range.
+
+    Shared by every judged reading -- substrate pH/EC, soil nutrient
+    panels -- so the endpoint rule cannot drift between domains.
+    Callers pass their own words for the two sides.
+    """
+    if value < low:
+        return below
+    if value > high:
+        return above
+    return "in_range"
+
+
+def next_month_window(as_of: datetime.date) -> tuple[datetime.date, datetime.date, int]:
+    """Next calendar month as (start, end, days), December rolling over.
+
+    Seasonal readiness in every domain judges the same window;
+    one definition keeps the boundary identical across domains.
+    """
+    if as_of.month == 12:
+        window_start = datetime.date(as_of.year + 1, 1, 1)
+    else:
+        window_start = datetime.date(as_of.year, as_of.month + 1, 1)
+    following = window_start + datetime.timedelta(days=32)
+    window_end = following.replace(day=1) - datetime.timedelta(days=1)
+    return window_start, window_end, (window_end - window_start).days + 1
+
+
+def window_header(
+    as_of: datetime.date, window_start: datetime.date, window_end: datetime.date, window_days: int
+) -> dict[str, object]:
+    """The as-of/window opening every seasonal readiness answer."""
+    return {
+        "as_of": as_of.isoformat(),
+        "window_start": window_start.isoformat(),
+        "window_end": window_end.isoformat(),
+        "window_days": window_days,
+    }

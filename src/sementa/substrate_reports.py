@@ -48,12 +48,7 @@ def _batch_row(
     latest = latest_test(store, batch.id)
     allocated = substrate.batch_allocated_litres(store, batch.id)
     return {
-        "batch_id": batch.id,
-        "batch_code": batch.code,
-        "recipe_code": recipe.code,
-        "crop_group": recipe.crop_group,
-        "status": batch.status,
-        "status_reason": batch.status_reason,
+        **substrate.batch_identity(batch, recipe),
         "volume_litres": batch.volume_litres,
         "allocated_litres": allocated,
         "available_litres": round(batch.volume_litres - allocated, 2),
