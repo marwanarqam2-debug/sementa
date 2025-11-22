@@ -21,6 +21,7 @@ from sementa import (
     cli_budget,
     cli_capa,
     cli_catalogue,
+    cli_certification,
     cli_characterization,
     cli_chemicals,
     cli_climate,
@@ -160,6 +161,7 @@ GROUPS = (
     cli_irrigation.GROUP,
     cli_fleet.GROUP,
     cli_soil.GROUP,
+    cli_certification.GROUP,
     cli_substrate.GROUP,
 )
 
