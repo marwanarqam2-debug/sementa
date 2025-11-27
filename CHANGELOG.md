@@ -5,6 +5,27 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.64.0] - 2023-12-25
+
+### Added
+
+- Seed certification (migration 57): schemes with seeded
+  pre-basic/basic/certified class standards, applications
+  parent-class gated with a 30-day decision clock, field
+  inspections and lab tests snapshotting the requested
+  standard with second-person verification, certify /
+  honest downgrade / reject decisions checked by another
+  person, serial label batches capped by declared quantity,
+  and appeals that freeze label issue. Analysis, planning,
+  scenarios, seasonal readiness, CSV register exports, and
+  scheme-to-appeal traces.
+
+### Changed
+
+- Guidance for compact domains expanded with distinct
+  operational entries; shared evidence and identity helpers
+  consolidated across domains.
+
 ## [0.63.0] - 2023-12-25
 
 ### Added
