@@ -25,6 +25,7 @@ Domains keep their words; this module keeps the shapes:
 - Declaration order is teaching order; do not sort glossaries.
 """
 
+import datetime
 from collections.abc import Callable, Iterable
 from typing import Protocol
 
@@ -311,3 +312,30 @@ def worked_scenario(
         "blockers": blockers,
         "preview": preview,
     }
+
+
+TimelineEvent = tuple[datetime.date, int, dict[str, object]]
+
+
+def dated_event(
+    events: list[TimelineEvent],
+    when: datetime.date | None,
+    kind: str,
+    code: str,
+    detail: str,
+) -> None:
+    """Append one dated fact; undated facts stay out of timelines."""
+    if when is None:
+        return
+    events.append(
+        (
+            when,
+            len(events),
+            {"date": when.isoformat(), "event": kind, "code": code, "detail": detail},
+        )
+    )
+
+
+def dated_timeline(events: list[TimelineEvent]) -> list[dict[str, object]]:
+    """Dated facts oldest first, recording order breaking ties."""
+    return [event for _when, _seq, event in sorted(events, key=lambda item: (item[0], item[1]))]

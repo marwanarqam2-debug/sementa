@@ -34,7 +34,7 @@ Reading the traces honestly:
 
 import datetime
 
-from sementa import certification, declarations, validation
+from sementa import certification, declarations, guidance, validation
 from sementa.store import Store
 
 
@@ -217,33 +217,16 @@ def _appeal_row(appeal: certification.CertAppeal) -> dict[str, object]:
     }
 
 
-def _event(
-    events: list[tuple[datetime.date, int, dict[str, object]]],
-    when: datetime.date | None,
-    kind: str,
-    code: str,
-    detail: str,
-) -> None:
-    """Append one dated fact; undated facts stay out of timelines."""
-    if when is None:
-        return
-    events.append(
-        (
-            when,
-            len(events),
-            {"date": when.isoformat(), "event": kind, "code": code, "detail": detail},
-        )
-    )
-
-
 def _application_events(
     store: Store,
     events: list[tuple[datetime.date, int, dict[str, object]]],
     application: certification.CertApplication,
 ) -> None:
     """Sown, submitted, evidenced, decided, labelled, appealed."""
-    _event(events, application.sowing_date, "crop_sown", application.code, application.crop_name)
-    _event(
+    guidance.dated_event(
+        events, application.sowing_date, "crop_sown", application.code, application.crop_name
+    )
+    guidance.dated_event(
         events,
         application.submitted_date,
         "application_submitted",
@@ -251,14 +234,14 @@ def _application_events(
         f"requested {application.requested_class}",
     )
     for inspection in certification.application_inspections(store, application.id):
-        _event(
+        guidance.dated_event(
             events,
             inspection.inspection_date,
             "field_inspected",
             inspection.code,
             f"{inspection.verdict} by {inspection.inspector}",
         )
-        _event(
+        guidance.dated_event(
             events,
             inspection.verified_date,
             "inspection_verified",
@@ -266,14 +249,14 @@ def _application_events(
             f"verified by {inspection.verified_by}",
         )
     for lab_test in certification.application_lab_tests(store, application.id):
-        _event(
+        guidance.dated_event(
             events,
             lab_test.test_date,
             "lab_tested",
             lab_test.code,
             f"{lab_test.verdict} germination {lab_test.germination_percent:g}%",
         )
-        _event(
+        guidance.dated_event(
             events,
             lab_test.verified_date,
             "lab_test_verified",
@@ -281,7 +264,7 @@ def _application_events(
             f"verified by {lab_test.verified_by}",
         )
     for decision in certification.application_decisions(store, application.id):
-        _event(
+        guidance.dated_event(
             events,
             decision.decision_date,
             "decision_taken",
@@ -289,7 +272,7 @@ def _application_events(
             decision.decision + (f" {decision.awarded_class}" if decision.awarded_class else ""),
         )
     for batch in certification.application_labels(store, application.id):
-        _event(
+        guidance.dated_event(
             events,
             batch.issued_date,
             "labels_issued",
@@ -298,27 +281,20 @@ def _application_events(
             f" serials {batch.serial_start}-{batch.serial_end}",
         )
     for appeal in certification.application_appeals(store, application.id):
-        _event(
+        guidance.dated_event(
             events,
             appeal.lodged_date,
             "appeal_lodged",
             appeal.code,
             f"by {appeal.appellant}",
         )
-        _event(
+        guidance.dated_event(
             events,
             appeal.resolved_date,
             "appeal_resolved",
             appeal.code,
             appeal.status,
         )
-
-
-def _timeline(
-    events: list[tuple[datetime.date, int, dict[str, object]]],
-) -> list[dict[str, object]]:
-    """Dated facts oldest first, recording order breaking ties."""
-    return [event for _when, _seq, event in sorted(events, key=lambda item: (item[0], item[1]))]
 
 
 def scheme_trace(
@@ -371,7 +347,7 @@ def scheme_trace(
         "application_fees_cents": sum(row.fee_cents for row in applications),
         "label_fees_cents": sum(row.fee_cents for row in labels),
         "labels_remaining": sum(row.remaining_count for row in labels),
-        "timeline": _timeline(events),
+        "timeline": guidance.dated_timeline(events),
     }
 
 
@@ -446,7 +422,7 @@ def application_trace(
         "appeals": [_appeal_row(row) for row in appeals],
         "label_counts": certification.label_counts(store, application_id),
         "labelled_kg": certification.labelled_kg(store, application_id),
-        "timeline": _timeline(events),
+        "timeline": guidance.dated_timeline(events),
         "reading": reading,
     }
 
@@ -486,7 +462,7 @@ def inspection_trace(
         "label_batches_on_file": [_label_row(row) for row in labels],
         "labels_remaining_on_file": sum(row.remaining_count for row in labels),
         "labels_used_on_file": sum(row.used_count for row in labels),
-        "timeline": _timeline(events),
+        "timeline": guidance.dated_timeline(events),
         "reading": (
             f"inspection {inspection.code} {inspection.verdict} for"
             f" {application.code} ({inspection.status})"
@@ -533,7 +509,7 @@ def lab_test_trace(
         "label_batches_on_file": [_label_row(row) for row in labels],
         "labels_remaining_on_file": sum(row.remaining_count for row in labels),
         "labels_used_on_file": sum(row.used_count for row in labels),
-        "timeline": _timeline(events),
+        "timeline": guidance.dated_timeline(events),
         "reading": (
             f"lab test {lab_test.code} {lab_test.verdict} for"
             f" {application.code} ({lab_test.status}), germination"
@@ -590,7 +566,7 @@ def decision_trace(
         "appeal_deadline": (
             decision.decision_date + datetime.timedelta(days=declarations.CERT_APPEAL_WINDOW_DAYS)
         ).isoformat(),
-        "timeline": _timeline(events),
+        "timeline": guidance.dated_timeline(events),
         "reading": (
             f"decision {decision.code}: {decision.decision}"
             + (f" {decision.awarded_class}" if decision.awarded_class else "")
@@ -633,7 +609,7 @@ def label_batch_trace(
         "appeals_on_decision": [_appeal_row(row) for row in appeals],
         "declared_quantity_kg": application.declared_quantity_kg,
         "labelled_kg_all_batches": certification.labelled_kg(store, application.id),
-        "timeline": _timeline(events),
+        "timeline": guidance.dated_timeline(events),
         "reading": (
             f"{batch.label_colour} serials {batch.serial_start}-{batch.serial_end}"
             f" ({batch.seed_class}) against certificate"
@@ -681,7 +657,7 @@ def appeal_trace(
         "labels_frozen_or_voided": sum(row.remaining_count + row.voided_count for row in labels),
         "frozen_days": frozen_days,
         "review_window_days": declarations.CERT_APPEAL_REVIEW_DAYS,
-        "timeline": _timeline(events),
+        "timeline": guidance.dated_timeline(events),
         "reading": (
             f"appeal {appeal.code} by {appeal.appellant} against decision"
             f" {decision.code}: {appeal.status}, lodged {lodged_after} day(s)"
