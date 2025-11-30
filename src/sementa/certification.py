@@ -1084,6 +1084,58 @@ def _mark_in_progress(store: Store, application: CertApplication) -> None:
 
 
 @_transactional
+def _evidence_tail(failures: list[str]) -> dict[str, object]:
+    """Computed verdict and fresh-evidence defaults for one row."""
+    return {
+        "verdict": "fail" if failures else "pass",
+        "failure_reasons": "; ".join(failures),
+        "verified_by": "",
+        "verified_date": None,
+        "status": "recorded",
+        "status_reason": "",
+    }
+
+
+def _verified_extra(verifier: str, verified: datetime.date) -> dict[str, object]:
+    """Second-person verification fields, reason cleared."""
+    return {
+        "verified_by": verifier,
+        "verified_date": verified.isoformat(),
+        "status_reason": "",
+    }
+
+
+def _superseded_extra(notes: str, recorded: str) -> dict[str, object]:
+    """Supersession reason kept on the row and in its notes."""
+    return {
+        "status_reason": recorded,
+        "notes": validation.append_note(notes, f"superseded: {recorded}"),
+    }
+
+
+def _check_verifier(
+    kind: str,
+    code: str,
+    recorder: str,
+    verified_by: str,
+    verified_date: str | datetime.date | None,
+    today: datetime.date | None,
+    evidence_date: datetime.date,
+) -> tuple[str, datetime.date]:
+    """A verifier who is not the recorder, dated no earlier."""
+    verifier = validation.require_text("verified_by", verified_by, max_length=80)
+    if verifier == recorder:
+        raise RuleRefusedError(
+            f"{kind} {code} was recorded by {recorder}; verification is a second person"
+        )
+    verified = validation.optional_past_date(
+        "verified_date", verified_date, validation.resolve_today(today)
+    )
+    if verified < evidence_date:
+        raise ValidationError(f"verified_date {verified} predates {kind} {code} on {evidence_date}")
+    return verifier, verified
+
+
 def record_inspection(
     store: Store,
     *,
@@ -1145,12 +1197,7 @@ def record_inspection(
             "max_off_types_per_10000": standard.max_off_types_per_10000,
             "max_weeds_per_m2": standard.max_weeds_per_m2,
             "max_disease_percent": standard.max_disease_percent,
-            "verdict": "fail" if failures else "pass",
-            "failure_reasons": "; ".join(failures),
-            "verified_by": "",
-            "verified_date": None,
-            "status": "recorded",
-            "status_reason": "",
+            **_evidence_tail(failures),
         },
         "field inspection",
         "certification.inspection_recorded",
@@ -1171,31 +1218,22 @@ def verify_inspection(
 ) -> FieldInspection:
     """Verify an inspection by a second person, never its inspector."""
     inspection = get_inspection(store, inspection_id)
-    verifier = validation.require_text("verified_by", verified_by, max_length=80)
-    if verifier == inspection.inspector:
-        raise RuleRefusedError(
-            f"inspection {inspection.code} was recorded by {inspection.inspector};"
-            " verification is a second person"
-        )
-    verified = validation.optional_past_date(
-        "verified_date", verified_date, validation.resolve_today(today)
+    verifier, verified = _check_verifier(
+        "inspection",
+        inspection.code,
+        inspection.inspector,
+        verified_by,
+        verified_date,
+        today,
+        inspection.inspection_date,
     )
-    if verified < inspection.inspection_date:
-        raise ValidationError(
-            f"verified_date {verified} predates inspection {inspection.code}"
-            f" on {inspection.inspection_date}"
-        )
     return _move_inspection(
         store,
         inspection,
         "verified",
         action="certification.inspection_verified",
         detail=f"verified_by={verifier} verdict={inspection.verdict}",
-        extra={
-            "verified_by": verifier,
-            "verified_date": verified.isoformat(),
-            "status_reason": "",
-        },
+        extra=_verified_extra(verifier, verified),
     )
 
 
@@ -1210,10 +1248,7 @@ def supersede_inspection(store: Store, inspection_id: int, *, reason: str) -> Fi
         "superseded",
         action="certification.inspection_superseded",
         detail=recorded,
-        extra={
-            "status_reason": recorded,
-            "notes": validation.append_note(inspection.notes, f"superseded: {recorded}"),
-        },
+        extra=_superseded_extra(inspection.notes, recorded),
     )
 
 
@@ -1281,12 +1316,7 @@ def record_lab_test(
             "max_moisture_percent": standard.max_moisture_percent,
             "max_other_seed_percent": standard.max_other_seed_percent,
             "max_weed_seeds_per_kg": standard.max_weed_seeds_per_kg,
-            "verdict": "fail" if failures else "pass",
-            "failure_reasons": "; ".join(failures),
-            "verified_by": "",
-            "verified_date": None,
-            "status": "recorded",
-            "status_reason": "",
+            **_evidence_tail(failures),
         },
         "certification lab test",
         "certification.lab_test_recorded",
@@ -1307,31 +1337,22 @@ def verify_lab_test(
 ) -> LabTest:
     """Verify a lab test by a second person, never its analyst."""
     lab_test = get_lab_test(store, lab_test_id)
-    verifier = validation.require_text("verified_by", verified_by, max_length=80)
-    if verifier == lab_test.analyst:
-        raise RuleRefusedError(
-            f"lab test {lab_test.code} was recorded by {lab_test.analyst};"
-            " verification is a second person"
-        )
-    verified = validation.optional_past_date(
-        "verified_date", verified_date, validation.resolve_today(today)
+    verifier, verified = _check_verifier(
+        "lab test",
+        lab_test.code,
+        lab_test.analyst,
+        verified_by,
+        verified_date,
+        today,
+        lab_test.test_date,
     )
-    if verified < lab_test.test_date:
-        raise ValidationError(
-            f"verified_date {verified} predates lab test {lab_test.code}"
-            f" on {lab_test.test_date}"
-        )
     return _move_lab_test(
         store,
         lab_test,
         "verified",
         action="certification.lab_test_verified",
         detail=f"verified_by={verifier} verdict={lab_test.verdict}",
-        extra={
-            "verified_by": verifier,
-            "verified_date": verified.isoformat(),
-            "status_reason": "",
-        },
+        extra=_verified_extra(verifier, verified),
     )
 
 
@@ -1346,10 +1367,7 @@ def supersede_lab_test(store: Store, lab_test_id: int, *, reason: str) -> LabTes
         "superseded",
         action="certification.lab_test_superseded",
         detail=recorded,
-        extra={
-            "status_reason": recorded,
-            "notes": validation.append_note(lab_test.notes, f"superseded: {recorded}"),
-        },
+        extra=_superseded_extra(lab_test.notes, recorded),
     )
 
 
