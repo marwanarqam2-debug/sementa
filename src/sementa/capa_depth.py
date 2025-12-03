@@ -43,7 +43,7 @@ frequently_asked = capa_guidance.frequently_asked
 def _backlog_reading(unverified: int, overdue: int, critical: int, slipped: int) -> str:
     """The one-sentence version of the corrective-action position."""
     if unverified == 0 and slipped == 0:
-        return "no corrective actions outstanding and no audit slipped; the programme is current"
+        return "no corrective actions outstanding and no audit slipped; the " "programme is current"
     if critical:
         return (
             f"{critical} critical finding(s) stand unverified; escalate those owners"
@@ -287,6 +287,35 @@ def method_notes(store: Store) -> dict[str, object]:
             "Previews name blockers with the operations' own logic.",
             "Planned audits past their date are slipped, not invisible.",
             "Corrective actions are written for the verifier's check.",
+            "Finding rates are read with denominators -- defects per cases "
+            "sampled by stratum -- because raw counts reward whichever area "
+            "was audited least.",
+            "Recurrence is counted when a verified defect reappears in the "
+            "same process, whatever area code the new finding carries; "
+            "relabelling must not reset the history.",
+            "The containment clock runs from discovery, not from the audit "
+            "report date; exposure between fieldwork and paperwork is still "
+            "exposure.",
+            "Lookbacks anchor to the last known-good evidence, such as a "
+            "passed calibration or clean census, never to a convenient "
+            "round date.",
+            "Severity calibration is audited by comparing internal gradings "
+            "with external and partner findings on similar defects each "
+            "year.",
+            "Effectiveness thresholds are fixed before implementation and "
+            "changed only through a recorded decision, never after results "
+            "disappoint.",
+            "Ageing percentiles accompany every average in management "
+            "reporting, so a few ancient findings cannot hide inside a "
+            "healthy mean.",
+            "Cause-category coding is mandatory at closure; findings closed "
+            "without a cause cannot feed preventive action or training "
+            "plans.",
+            "Audit coverage is judged against where failures actually "
+            "originate -- complaints, incidents, excursions -- not only "
+            "against the calendar plan.",
+            "Verification samples are drawn independently of the owner and "
+            "exclude cases the owner offers as examples of the fix working.",
         ],
     }
 
