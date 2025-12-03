@@ -56,6 +56,48 @@ def _standing(store: Store) -> list[certification.CertDecision]:
     ]
 
 
+def _evidence_bucket(
+    buckets: dict[str, dict[str, object]],
+    key_field: str,
+    key: str,
+    total_field: str,
+    status: str,
+    passed: bool,
+) -> dict[str, object]:
+    """One profile bucket tallied: total, status, verified verdict."""
+    entry = buckets.setdefault(
+        key,
+        {
+            key_field: key,
+            total_field: 0,
+            "recorded": 0,
+            "verified": 0,
+            "superseded": 0,
+            "verified_passed": 0,
+            "verified_failed": 0,
+        },
+    )
+    validation.bump(entry, total_field)
+    validation.bump(entry, status)
+    if status == "verified":
+        validation.bump(entry, "verified_passed" if passed else "verified_failed")
+    return entry
+
+
+def _finish_evidence_profile(
+    entry: dict[str, object], total_field: str, lag_field: str, lags: list[float]
+) -> None:
+    """Pass and superseded shares plus verification lag, in place."""
+    total = int(str(entry[total_field]))
+    verified = int(str(entry["verified"]))
+    entry["pass_percent_of_verified"] = validation.percent(
+        int(str(entry["verified_passed"])), verified
+    )
+    entry["superseded_percent"] = validation.percent(int(str(entry["superseded"])), total)
+    entry[lag_field] = len(lags)
+    entry["mean_verification_lag_days"] = _mean(lags, 1)
+
+
 def evidence_age_horizon(
     store: Store, *, today: datetime.date | None = None
 ) -> list[dict[str, object]]:
@@ -325,22 +367,14 @@ def inspector_profile(store: Store) -> list[dict[str, object]]:
     applications: dict[str, set[int]] = {}
     kinds: dict[str, dict[str, int]] = {}
     for inspection in certification.list_inspections(store, limit=10000):
-        entry = buckets.setdefault(
+        entry = _evidence_bucket(
+            buckets,
+            "inspector",
             inspection.inspector,
-            {
-                "inspector": inspection.inspector,
-                "inspections": 0,
-                "recorded": 0,
-                "verified": 0,
-                "superseded": 0,
-                "verified_passed": 0,
-                "verified_failed": 0,
-            },
+            "inspections",
+            inspection.status,
+            inspection.passed,
         )
-        validation.bump(entry, "inspections")
-        validation.bump(entry, inspection.status)
-        if inspection.status == "verified":
-            validation.bump(entry, "verified_passed" if inspection.passed else "verified_failed")
         plants.setdefault(inspection.inspector, []).append(float(inspection.plants_examined))
         off_types.setdefault(inspection.inspector, []).append(inspection.off_types_per_10000)
         if inspection.verified_date is not None:
@@ -352,18 +386,16 @@ def inspector_profile(store: Store) -> list[dict[str, object]]:
         kind_counts[inspection.inspection_kind] = kind_counts.get(inspection.inspection_kind, 0) + 1
     rows: list[dict[str, object]] = []
     for inspector, entry in buckets.items():
-        total = int(str(entry["inspections"]))
-        verified = int(str(entry["verified"]))
         entry["applications"] = len(applications[inspector])
         entry["inspection_kinds"] = kinds[inspector]
-        entry["pass_percent_of_verified"] = validation.percent(
-            int(str(entry["verified_passed"])), verified
-        )
-        entry["superseded_percent"] = validation.percent(int(str(entry["superseded"])), total)
         entry["mean_plants_examined"] = _mean(plants[inspector], 0)
         entry["mean_off_types_per_10000"] = _mean(off_types[inspector])
-        entry["inspections_with_verification_lag"] = len(lags.get(inspector, []))
-        entry["mean_verification_lag_days"] = _mean(lags.get(inspector, []), 1)
+        _finish_evidence_profile(
+            entry,
+            "inspections",
+            "inspections_with_verification_lag",
+            lags.get(inspector, []),
+        )
         rows.append(entry)
     return sorted(rows, key=lambda row: (-int(str(row["inspections"])), str(row["inspector"])))
 
@@ -385,22 +417,15 @@ def lab_profile(store: Store) -> list[dict[str, object]]:
     analysts: dict[str, set[str]] = {}
     applications: dict[str, set[int]] = {}
     for lab_test in certification.list_lab_tests(store, limit=10000):
-        entry = buckets.setdefault(
+        entry = _evidence_bucket(
+            buckets,
+            "lab_name",
             lab_test.lab_name,
-            {
-                "lab_name": lab_test.lab_name,
-                "lab_tests": 0,
-                "recorded": 0,
-                "verified": 0,
-                "superseded": 0,
-                "verified_passed": 0,
-                "verified_failed": 0,
-            },
+            "lab_tests",
+            lab_test.status,
+            lab_test.passed,
         )
-        validation.bump(entry, "lab_tests")
-        validation.bump(entry, lab_test.status)
         if lab_test.status == "verified":
-            validation.bump(entry, "verified_passed" if lab_test.passed else "verified_failed")
             bench = figures.setdefault(
                 lab_test.lab_name,
                 {"purity": [], "germination": [], "moisture": [], "weed_seeds": []},
@@ -417,23 +442,18 @@ def lab_profile(store: Store) -> list[dict[str, object]]:
         applications.setdefault(lab_test.lab_name, set()).add(lab_test.application_id)
     rows: list[dict[str, object]] = []
     for lab_name, entry in buckets.items():
-        total = int(str(entry["lab_tests"]))
-        verified = int(str(entry["verified"]))
         bench = figures.get(
             lab_name, {"purity": [], "germination": [], "moisture": [], "weed_seeds": []}
         )
         entry["analysts"] = sorted(analysts[lab_name])
         entry["applications"] = len(applications[lab_name])
-        entry["pass_percent_of_verified"] = validation.percent(
-            int(str(entry["verified_passed"])), verified
-        )
-        entry["superseded_percent"] = validation.percent(int(str(entry["superseded"])), total)
         entry["mean_purity_percent_verified"] = _mean(bench["purity"])
         entry["mean_germination_percent_verified"] = _mean(bench["germination"], 1)
         entry["mean_moisture_percent_verified"] = _mean(bench["moisture"], 1)
         entry["mean_weed_seeds_per_kg_verified"] = _mean(bench["weed_seeds"], 1)
-        entry["tests_with_verification_lag"] = len(lags.get(lab_name, []))
-        entry["mean_verification_lag_days"] = _mean(lags.get(lab_name, []), 1)
+        _finish_evidence_profile(
+            entry, "lab_tests", "tests_with_verification_lag", lags.get(lab_name, [])
+        )
         rows.append(entry)
     return sorted(rows, key=lambda row: (-int(str(row["lab_tests"])), str(row["lab_name"])))
 
@@ -456,22 +476,15 @@ def analyst_profile(store: Store) -> list[dict[str, object]]:
     lags: dict[str, list[float]] = {}
     labs: dict[str, set[str]] = {}
     for lab_test in certification.list_lab_tests(store, limit=10000):
-        entry = buckets.setdefault(
+        entry = _evidence_bucket(
+            buckets,
+            "analyst",
             lab_test.analyst,
-            {
-                "analyst": lab_test.analyst,
-                "lab_tests": 0,
-                "recorded": 0,
-                "verified": 0,
-                "superseded": 0,
-                "verified_passed": 0,
-                "verified_failed": 0,
-            },
+            "lab_tests",
+            lab_test.status,
+            lab_test.passed,
         )
-        validation.bump(entry, "lab_tests")
-        validation.bump(entry, lab_test.status)
         if lab_test.status == "verified":
-            validation.bump(entry, "verified_passed" if lab_test.passed else "verified_failed")
             germination.setdefault(lab_test.analyst, []).append(lab_test.germination_percent)
         inert.setdefault(lab_test.analyst, []).append(lab_test.inert_percent)
         closure.setdefault(lab_test.analyst, []).append(
@@ -484,18 +497,13 @@ def analyst_profile(store: Store) -> list[dict[str, object]]:
         labs.setdefault(lab_test.analyst, set()).add(lab_test.lab_name)
     rows: list[dict[str, object]] = []
     for analyst, entry in buckets.items():
-        total = int(str(entry["lab_tests"]))
-        verified = int(str(entry["verified"]))
         entry["lab_names"] = sorted(labs[analyst])
-        entry["pass_percent_of_verified"] = validation.percent(
-            int(str(entry["verified_passed"])), verified
-        )
-        entry["superseded_percent"] = validation.percent(int(str(entry["superseded"])), total)
         entry["mean_germination_percent_verified"] = _mean(germination.get(analyst, []), 1)
         entry["mean_inert_percent"] = _mean(inert[analyst])
         entry["mean_closure_percent"] = _mean(closure[analyst])
-        entry["tests_with_verification_lag"] = len(lags.get(analyst, []))
-        entry["mean_verification_lag_days"] = _mean(lags.get(analyst, []), 1)
+        _finish_evidence_profile(
+            entry, "lab_tests", "tests_with_verification_lag", lags.get(analyst, [])
+        )
         rows.append(entry)
     return sorted(rows, key=lambda row: (-int(str(row["lab_tests"])), str(row["analyst"])))
 
