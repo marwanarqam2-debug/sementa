@@ -318,6 +318,32 @@ def method_notes(store: Store) -> dict[str, object]:
             "Traceable payment protects grower and bank alike.",
             "Reference samples settle identity disputes with evidence.",
             "Open plantings are reviewed until every one ends.",
+            "Multiplication ratio uses returned cleaned weight over seed "
+            "sent; harvested bulk weight flatters the figure with chaff and "
+            "water.",
+            "Effective population size is set by contributing mothers and "
+            "their equality, not by hectares sown or kilograms returned.",
+            "Isolation distance is species- and vector-specific: "
+            "wind-pollinated crops need far more separation than largely "
+            "selfing ones.",
+            "Roguing after pollen shed improves appearance, not genetics; "
+            "the passes that matter are before and at first flowering.",
+            "Border rows are harvested separately or discarded because edge "
+            "plants receive the most foreign pollen and the least even "
+            "growing conditions.",
+            "Germination of a fresh return is read with dormancy in mind, "
+            "with retest after after-ripening before a lot is condemned or "
+            "waived.",
+            "Harvest moisture and drying rate predict storage life of the "
+            "returned lot as strongly as germination on arrival does.",
+            "Cleaning loss is reported beside returned weight so a dirty "
+            "harvest and a poor crop are not confused with each other.",
+            "Reliability scoring weights identity failures and isolation "
+            "breaches above late delivery, because late seed can recover "
+            "and contaminated seed cannot.",
+            "A failed planting with a recorded cause is usable evidence for "
+            "next season; a silently cancelled one teaches the programme "
+            "nothing.",
         ],
     }
 

@@ -105,13 +105,13 @@ def test_guidance_and_methods(store: Store) -> None:
         "harvest_return",
         "settlement",
     ):
-        assert growout_depth.checklist(store, phase)["step_count"] == 15
+        assert growout_depth.checklist(store, phase)["step_count"] == 20
     for phase in ("quality_control", "records"):
-        assert growout_depth.checklist(store, phase)["step_count"] == 15
+        assert growout_depth.checklist(store, phase)["step_count"] == 20
     with pytest.raises(ValidationError, match="phase"):
         growout_depth.checklist(store, "lunch")
-    assert len(growout_depth.glossary(store)["terms"]) == 40  # type: ignore[arg-type]
-    assert len(growout_depth.frequently_asked(store)["questions"]) == 16  # type: ignore[arg-type]
+    assert len(growout_depth.glossary(store)["terms"]) == 58  # type: ignore[arg-type]
+    assert len(growout_depth.frequently_asked(store)["questions"]) == 22  # type: ignore[arg-type]
     methods = growout_depth.method_notes(store)
     assert methods["germination_floor_percent"] == 70.0
     assert methods["return_grace_days"] == 30
