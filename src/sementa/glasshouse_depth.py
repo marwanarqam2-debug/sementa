@@ -567,6 +567,34 @@ def method_notes(store: Store) -> dict[str, object]:
             "Nursery work raises plants whose seed will enter the chambers.",
             "Each purpose is legitimate; contention decides their order fairly.",
             "Fair order, kept on record, is what the glasshouse reports protect.",
+            "Report humidity excursions with the temperature at which they "
+            "occurred; the same relative humidity is harmless cool and "
+            "damaging warm.",
+            "Climate sensors belong at canopy height, shaded and aspirated; "
+            "a sensor beside a heater or in direct sun reports a room no "
+            "plant inhabits.",
+            "Trap counts mean little alone: record them per trap per week "
+            "at fixed positions so hotspots and entry points show as "
+            "trends.",
+            "Daily light integral, not instantaneous brightness, is the "
+            "light dose to compare with what a crop was promised.",
+            "Drain conductivity and pH, read beside feed values, show salt "
+            "accumulation weeks before leaf scorch announces it.",
+            "Pest action thresholds differ by crop stage: a few aphids on "
+            "mature plants may be tolerable, the same count on seedlings or "
+            "quarantine material is not.",
+            "Quarantine observation must cover at least one pest generation "
+            "at room temperature, or eggs and pupae simply wait out the "
+            "inspection.",
+            "Mesh aperture is chosen against the smallest vector to "
+            "exclude, and the airflow and humidity penalty of fine mesh is "
+            "part of the booking.",
+            "Climate excursions are logged by duration and depth, because "
+            "ten minutes at a lethal temperature and a day slightly cool "
+            "are different events.",
+            "Degree-days accumulated in the room explain flowering and "
+            "maturity dates better than calendar days when seasons or rooms "
+            "are compared.",
         ],
     }
 
