@@ -98,7 +98,7 @@ _NOTES: tuple[str, ...] = (
     "An open appeal freezes label issue but not label use; "
     "seed already packed under issued labels is not recalled "
     "by an argument.",
-    "Appeal review is a fresh person: neither decider nor " "checker reviews their own decision.",
+    "Appeal review is a fresh person: neither decider nor checker " "reviews their own decision.",
     "Upheld restores the decision to issued and unfreezes "
     "labels; overturned supersedes it and voids every "
     "remaining label by count.",
@@ -171,6 +171,64 @@ _NOTES: tuple[str, ...] = (
     "or expired application, superseded evidence or decision, "
     "voided labels, withdrawn appeal -- and empty elsewhere "
     "by schema check.",
+    "Variety registration and seed certification answer different "
+    "questions: DUS fixes the variety, certification attests the "
+    "lot, and reports should never merge the two counts.",
+    "Generation limits cap how far certified seed may stand from "
+    "basic seed; a lot beyond the limit fails on pedigree however "
+    "clean its laboratory figures.",
+    "Hybrid lots carry two parental pedigrees, and a failure in "
+    "either component -- shedding females or impure males -- is a "
+    "failure of the hybrid lot.",
+    "Time isolation is judged on documented flowering dates with "
+    "margin for weather, never on the sowing dates the applicant "
+    "intended.",
+    "Post-control grow-out results arrive after sale by design; "
+    "they audit the system and the parent multiplication, not the "
+    "individual buyer's crop.",
+    "Mass balance is a fraud control, not bookkeeping: declared "
+    "quantity that the field area, sowing rate, and cleaning loss "
+    "cannot explain deserves questions before labels.",
+    "Replicate germination counts are judged against a tolerance "
+    "table before averaging; an out-of-tolerance spread is a "
+    "retest, not a wider average.",
+    "Hard, fresh, and dead seed are separate endings to a "
+    "germination test, and only the standard's stated combination "
+    "of them forms the label figure.",
+    "Dormancy-breaking treatment is part of the prescribed method, "
+    "so a result without it on a dormant crop is an incomplete "
+    "test, not a failing lot.",
+    "Specific contaminant searches state the weight searched; a nil "
+    "return from 100 grams and from a kilogram are different "
+    "assurances.",
+    "Varietal identity methods have different detection limits -- "
+    "grow-out, electrophoresis, DNA markers -- and the method used "
+    "belongs beside the result.",
+    "Thousand seed weight is reported with purity because it "
+    "converts a percentage into a sowing rate and exposes lots "
+    "whose seed size contradicts the variety.",
+    "Vigour tests support germination for stressful sowing "
+    "conditions; they never replace the germination floor the "
+    "standard names.",
+    "Coated seed figures state their basis -- coated unit or seed "
+    "within -- because coating weight inside pure seed inflates the "
+    "percentage.",
+    "Sealing protects the label after issue; label counts reconcile "
+    "the register, seals reconcile the bags.",
+    "Re-bagging, lot splitting, and revalidation are labelling "
+    "events with counts both ways, never quiet repackaging under "
+    "old serials.",
+    "Revalidation after expiry rests on a fresh sample and a fresh "
+    "germination test; it extends paper, not seed life.",
+    "Derogations are time-limited and labelled as such, so "
+    "emergency seed does not silently become the standard the "
+    "market expects next season.",
+    "Appeal statistics by ground are a training signal: recurring "
+    "counting errors and misdrawn samples point at process, not at "
+    "individual applicants.",
+    "Published registers show lot, variety, and class; applicant "
+    "personal data stays in the file, because the market needs the "
+    "seed's identity, not the grower's address.",
 )
 
 
