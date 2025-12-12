@@ -1848,6 +1848,112 @@ def withdraw_appeal(store: Store, appeal_id: int, *, reason: str) -> CertAppeal:
     return withdrawn
 
 
+def scheme_identity(scheme: CertScheme) -> dict[str, object]:
+    """Scheme identity, fees, and standing shared by registers."""
+    return {
+        "scheme_id": scheme.id,
+        "scheme_code": scheme.code,
+        "name": scheme.name,
+        "authority": scheme.authority,
+        "crop_group": scheme.crop_group,
+        "status": scheme.status,
+        "status_reason": scheme.status_reason,
+        "accepting": scheme.accepting,
+        "application_fee_cents": scheme.application_fee_cents,
+        "inspection_fee_cents": scheme.inspection_fee_cents,
+        "lab_fee_cents": scheme.lab_fee_cents,
+        "label_fee_cents": scheme.label_fee_cents,
+    }
+
+
+def standard_identity(standard: ClassStandard, scheme_code: str | None = None) -> dict[str, object]:
+    """Class standard whole, both bars stated, scheme when known."""
+    row: dict[str, object] = {"standard_id": standard.id}
+    if scheme_code is not None:
+        row["scheme_code"] = scheme_code
+    row.update(
+        {
+            "seed_class": standard.seed_class,
+            "label_colour": standard.label_colour,
+            "min_isolation_m": standard.min_isolation_m,
+            "max_off_types_per_10000": standard.max_off_types_per_10000,
+            "max_weeds_per_m2": standard.max_weeds_per_m2,
+            "max_disease_percent": standard.max_disease_percent,
+            "min_purity_percent": standard.min_purity_percent,
+            "min_germination_percent": standard.min_germination_percent,
+            "max_moisture_percent": standard.max_moisture_percent,
+            "max_other_seed_percent": standard.max_other_seed_percent,
+            "max_weed_seeds_per_kg": standard.max_weed_seeds_per_kg,
+        }
+    )
+    return row
+
+
+def inspection_figures(inspection: FieldInspection) -> dict[str, object]:
+    """Inspection figures beside their snapshotted field bar."""
+    return {
+        "inspection_kind": inspection.inspection_kind,
+        "inspector": inspection.inspector,
+        "inspection_date": inspection.inspection_date.isoformat(),
+        "isolation_distance_m": inspection.isolation_distance_m,
+        "min_isolation_m": inspection.min_isolation_m,
+        "plants_examined": inspection.plants_examined,
+        "off_type_count": inspection.off_type_count,
+        "off_types_per_10000": inspection.off_types_per_10000,
+        "max_off_types_per_10000": inspection.max_off_types_per_10000,
+        "weeds_per_m2": inspection.weeds_per_m2,
+        "max_weeds_per_m2": inspection.max_weeds_per_m2,
+        "disease_percent": inspection.disease_percent,
+        "max_disease_percent": inspection.max_disease_percent,
+    }
+
+
+def lab_figures(lab_test: LabTest) -> dict[str, object]:
+    """Lab figures beside their snapshotted bench bar."""
+    return {
+        "sample_code": lab_test.sample_code,
+        "lab_name": lab_test.lab_name,
+        "analyst": lab_test.analyst,
+        "test_date": lab_test.test_date.isoformat(),
+        "purity_percent": lab_test.purity_percent,
+        "min_purity_percent": lab_test.min_purity_percent,
+        "germination_percent": lab_test.germination_percent,
+        "min_germination_percent": lab_test.min_germination_percent,
+        "moisture_percent": lab_test.moisture_percent,
+        "max_moisture_percent": lab_test.max_moisture_percent,
+        "other_seed_percent": lab_test.other_seed_percent,
+        "max_other_seed_percent": lab_test.max_other_seed_percent,
+        "inert_percent": lab_test.inert_percent,
+    }
+
+
+def evidence_tail_row(
+    verdict: str,
+    passed: bool | None,
+    failure_reasons: str,
+    verified_by: str,
+    verified_date: datetime.date | None,
+    evidence_date: datetime.date,
+    status: str,
+    status_reason: str,
+    *,
+    blank: bool,
+) -> dict[str, object]:
+    """Verdict and verification tail; blank cells for CSV, None else."""
+    empty: object = "" if blank else None
+    row: dict[str, object] = {"verdict": verdict}
+    if passed is not None:
+        row["passed"] = passed
+    row["failure_reasons"] = failure_reasons
+    row["verified_by"] = verified_by or empty
+    row["verified_date"] = verified_date.isoformat() if verified_date else empty
+    if blank:
+        row["verification_lag_days"] = (verified_date - evidence_date).days if verified_date else ""
+    row["status"] = status
+    row["status_reason"] = status_reason
+    return row
+
+
 def application_row(store: Store, application: CertApplication) -> dict[str, object]:
     """One application flat, evidence and decision standing stated."""
     inspection = latest_verified_inspection(store, application.id)

@@ -250,18 +250,7 @@ def scheme_register(store: Store) -> list[dict[str, object]]:
         applications = certification.scheme_applications(store, scheme.id)
         rows.append(
             {
-                "scheme_id": scheme.id,
-                "scheme_code": scheme.code,
-                "name": scheme.name,
-                "authority": scheme.authority,
-                "crop_group": scheme.crop_group,
-                "status": scheme.status,
-                "status_reason": scheme.status_reason,
-                "accepting": scheme.accepting,
-                "application_fee_cents": scheme.application_fee_cents,
-                "inspection_fee_cents": scheme.inspection_fee_cents,
-                "lab_fee_cents": scheme.lab_fee_cents,
-                "label_fee_cents": scheme.label_fee_cents,
+                **certification.scheme_identity(scheme),
                 "standard_count": len(certification.scheme_standards(store, scheme.id)),
                 "application_count": len(applications),
                 "open_application_count": sum(1 for row in applications if row.open),
@@ -278,19 +267,7 @@ def standard_register(store: Store) -> list[dict[str, object]]:
     for standard in certification.list_standards(store, limit=10000):
         rows.append(
             {
-                "standard_id": standard.id,
-                "scheme_code": schemes[standard.scheme_id].code,
-                "seed_class": standard.seed_class,
-                "label_colour": standard.label_colour,
-                "min_isolation_m": standard.min_isolation_m,
-                "max_off_types_per_10000": standard.max_off_types_per_10000,
-                "max_weeds_per_m2": standard.max_weeds_per_m2,
-                "max_disease_percent": standard.max_disease_percent,
-                "min_purity_percent": standard.min_purity_percent,
-                "min_germination_percent": standard.min_germination_percent,
-                "max_moisture_percent": standard.max_moisture_percent,
-                "max_other_seed_percent": standard.max_other_seed_percent,
-                "max_weed_seeds_per_kg": standard.max_weed_seeds_per_kg,
+                **certification.standard_identity(standard, schemes[standard.scheme_id].code),
                 "notes": standard.notes,
             }
         )
@@ -387,33 +364,18 @@ def inspection_register(store: Store) -> list[dict[str, object]]:
                 "inspection_code": inspection.code,
                 "application_code": application.code,
                 "requested_class": application.requested_class,
-                "inspection_kind": inspection.inspection_kind,
-                "inspector": inspection.inspector,
-                "inspection_date": inspection.inspection_date.isoformat(),
-                "isolation_distance_m": inspection.isolation_distance_m,
-                "min_isolation_m": inspection.min_isolation_m,
-                "plants_examined": inspection.plants_examined,
-                "off_type_count": inspection.off_type_count,
-                "off_types_per_10000": inspection.off_types_per_10000,
-                "max_off_types_per_10000": inspection.max_off_types_per_10000,
-                "weeds_per_m2": inspection.weeds_per_m2,
-                "max_weeds_per_m2": inspection.max_weeds_per_m2,
-                "disease_percent": inspection.disease_percent,
-                "max_disease_percent": inspection.max_disease_percent,
-                "verdict": inspection.verdict,
-                "passed": inspection.passed,
-                "failure_reasons": inspection.failure_reasons,
-                "verified_by": inspection.verified_by,
-                "verified_date": (
-                    inspection.verified_date.isoformat() if inspection.verified_date else ""
+                **certification.inspection_figures(inspection),
+                **certification.evidence_tail_row(
+                    inspection.verdict,
+                    inspection.passed,
+                    inspection.failure_reasons,
+                    inspection.verified_by,
+                    inspection.verified_date,
+                    inspection.inspection_date,
+                    inspection.status,
+                    inspection.status_reason,
+                    blank=True,
                 ),
-                "verification_lag_days": (
-                    (inspection.verified_date - inspection.inspection_date).days
-                    if inspection.verified_date
-                    else ""
-                ),
-                "status": inspection.status,
-                "status_reason": inspection.status_reason,
                 "notes": inspection.notes,
             }
         )
@@ -438,39 +400,24 @@ def lab_test_register(store: Store) -> list[dict[str, object]]:
                 "lab_test_code": lab_test.code,
                 "application_code": application.code,
                 "requested_class": application.requested_class,
-                "sample_code": lab_test.sample_code,
-                "lab_name": lab_test.lab_name,
-                "analyst": lab_test.analyst,
-                "test_date": lab_test.test_date.isoformat(),
-                "purity_percent": lab_test.purity_percent,
-                "min_purity_percent": lab_test.min_purity_percent,
-                "germination_percent": lab_test.germination_percent,
-                "min_germination_percent": lab_test.min_germination_percent,
-                "moisture_percent": lab_test.moisture_percent,
-                "max_moisture_percent": lab_test.max_moisture_percent,
-                "other_seed_percent": lab_test.other_seed_percent,
-                "max_other_seed_percent": lab_test.max_other_seed_percent,
-                "inert_percent": lab_test.inert_percent,
+                **certification.lab_figures(lab_test),
                 "closure_percent": round(
                     lab_test.purity_percent + lab_test.other_seed_percent + lab_test.inert_percent,
                     2,
                 ),
                 "weed_seeds_per_kg": lab_test.weed_seeds_per_kg,
                 "max_weed_seeds_per_kg": lab_test.max_weed_seeds_per_kg,
-                "verdict": lab_test.verdict,
-                "passed": lab_test.passed,
-                "failure_reasons": lab_test.failure_reasons,
-                "verified_by": lab_test.verified_by,
-                "verified_date": (
-                    lab_test.verified_date.isoformat() if lab_test.verified_date else ""
+                **certification.evidence_tail_row(
+                    lab_test.verdict,
+                    lab_test.passed,
+                    lab_test.failure_reasons,
+                    lab_test.verified_by,
+                    lab_test.verified_date,
+                    lab_test.test_date,
+                    lab_test.status,
+                    lab_test.status_reason,
+                    blank=True,
                 ),
-                "verification_lag_days": (
-                    (lab_test.verified_date - lab_test.test_date).days
-                    if lab_test.verified_date
-                    else ""
-                ),
-                "status": lab_test.status,
-                "status_reason": lab_test.status_reason,
                 "notes": lab_test.notes,
             }
         )
