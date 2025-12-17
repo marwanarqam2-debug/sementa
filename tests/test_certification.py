@@ -71,6 +71,29 @@ make_lab_test = maker(
     test_date="2026-05-10",
 )
 
+make_decision = maker(
+    certification.record_decision,
+    "application_id",
+    code="DEC-1",
+    decision="certify",
+    decided_by="ada",
+    checked_by="ben",
+    rationale="field and laboratory evidence pass the basic standard",
+    certificate_number="CERT-2026-001",
+    decision_date="2026-05-20",
+)
+
+make_labels = maker(
+    certification.issue_labels,
+    "decision_id",
+    code="LBL-1",
+    issued_by="ada",
+    serial_start=1,
+    issued_count=10,
+    package_size_kg=25.0,
+    issued_date="2026-05-21",
+)
+
 
 def make_active_scheme(store: Store, **overrides: object) -> int:
     scheme_id = make_scheme(store, **overrides)
@@ -105,17 +128,7 @@ def make_verified_evidence(
 def make_certified(store: Store, **overrides: object) -> tuple[int, int, int]:
     _scheme_id, application_id = make_submitted_application(store)
     make_verified_evidence(store, application_id, **overrides)
-    decision = certification.record_decision(
-        store,
-        code="DEC-1",
-        application_id=application_id,
-        decision="certify",
-        decided_by="ada",
-        checked_by="ben",
-        rationale="field and laboratory evidence pass the basic standard",
-        certificate_number="CERT-2026-001",
-        decision_date="2026-05-20",
-    )
+    decision = make_decision(store, application_id)
     return application_id, decision.id, decision.id
 
 

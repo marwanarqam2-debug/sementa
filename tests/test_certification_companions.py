@@ -20,6 +20,7 @@ from test_certification import (
     make_certified,
     make_inspection,
     make_lab_test,
+    make_labels,
     make_submitted_application,
 )
 
@@ -504,16 +505,7 @@ def test_seasonal_readiness_and_certificate_briefing(store: Store) -> None:
 
 def test_overturned_appeal_traces_as_history(store: Store) -> None:
     application_id, decision_id, _again = make_certified(store)
-    batch = certification.issue_labels(
-        store,
-        code="LBL-1",
-        decision_id=decision_id,
-        issued_by="ada",
-        serial_start=1,
-        issued_count=10,
-        package_size_kg=25.0,
-        issued_date="2026-05-21",
-    )
+    batch = make_labels(store, decision_id)
     appeal = certification.lodge_appeal(
         store,
         code="APL-1",

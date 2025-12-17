@@ -12,6 +12,7 @@ from test_certification import (
     make_certified,
     make_inspection,
     make_lab_test,
+    make_labels,
     make_submitted_application,
     make_verified_evidence,
 )
@@ -29,14 +30,7 @@ def test_appeal_upheld_unfreezes_labels(store: Store) -> None:
     )
     assert certification.get_decision(store, decision_id).status == "appealed"
     with pytest.raises(RuleRefusedError, match="labels issue only"):
-        certification.issue_labels(
-            store,
-            code="LBL-1",
-            decision_id=decision_id,
-            issued_by="ada",
-            serial_start=1,
-            issued_count=10,
-        )
+        make_labels(store, decision_id)
     with pytest.raises(RuleRefusedError, match="fresh person"):
         certification.review_appeal(store, appeal.id, reviewer="ada")
     certification.review_appeal(store, appeal.id, reviewer="cyd")
@@ -49,30 +43,13 @@ def test_appeal_upheld_unfreezes_labels(store: Store) -> None:
     )
     assert resolved.status == "upheld"
     assert certification.get_decision(store, decision_id).status == "issued"
-    batch = certification.issue_labels(
-        store,
-        code="LBL-1",
-        decision_id=decision_id,
-        issued_by="ada",
-        serial_start=1,
-        issued_count=10,
-        package_size_kg=25.0,
-    )
+    batch = make_labels(store, decision_id)
     assert batch.remaining_count == 10
 
 
 def test_appeal_overturned_voids_labels_and_reopens(store: Store) -> None:
     application_id, decision_id, _again = make_certified(store)
-    batch = certification.issue_labels(
-        store,
-        code="LBL-1",
-        decision_id=decision_id,
-        issued_by="ada",
-        serial_start=1,
-        issued_count=40,
-        package_size_kg=25.0,
-        issued_date="2026-05-21",
-    )
+    batch = make_labels(store, decision_id, issued_count=40)
     certification.use_labels(store, batch.id, count=10)
     appeal = certification.lodge_appeal(
         store,
