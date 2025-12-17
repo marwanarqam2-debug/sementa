@@ -2676,17 +2676,18 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             max_weeds_per_m2 REAL NOT NULL CHECK (max_weeds_per_m2 >= 0),
             max_disease_percent REAL NOT NULL
                 CHECK (max_disease_percent BETWEEN 0 AND 100),
-            min_purity_percent REAL NOT NULL
-                CHECK (min_purity_percent BETWEEN 0 AND 100),
-            min_germination_percent REAL NOT NULL
-                CHECK (min_germination_percent BETWEEN 0 AND 100),
-            max_moisture_percent REAL NOT NULL
-                CHECK (max_moisture_percent BETWEEN 0 AND 100),
-            max_other_seed_percent REAL NOT NULL
-                CHECK (max_other_seed_percent BETWEEN 0 AND 100),
             max_weed_seeds_per_kg INTEGER NOT NULL
                 CHECK (max_weed_seeds_per_kg >= 0),
-            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            max_other_seed_percent REAL NOT NULL
+                CHECK (max_other_seed_percent BETWEEN 0 AND 100),
+            max_moisture_percent REAL NOT NULL
+                CHECK (max_moisture_percent BETWEEN 0 AND 100),
+            min_germination_percent REAL NOT NULL
+                CHECK (min_germination_percent BETWEEN 0 AND 100),
+            min_purity_percent REAL NOT NULL
+                CHECK (min_purity_percent BETWEEN 0 AND 100),
+            created_at TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
             UNIQUE (scheme_id, seed_class)
         )
         """,
@@ -2803,19 +2804,20 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
                 CHECK (max_other_seed_percent BETWEEN 0 AND 100),
             max_weed_seeds_per_kg INTEGER NOT NULL
                 CHECK (max_weed_seeds_per_kg >= 0),
-            verdict TEXT NOT NULL CHECK (verdict IN ('pass','fail')),
-            failure_reasons TEXT NOT NULL DEFAULT '',
-            verified_by TEXT NOT NULL DEFAULT '',
-            verified_date TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            status_reason TEXT NOT NULL DEFAULT '',
             status TEXT NOT NULL DEFAULT 'recorded'
                 CHECK (status IN ('recorded','verified','superseded')),
-            status_reason TEXT NOT NULL DEFAULT '',
-            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
-            CHECK ((verdict = 'fail') = (failure_reasons != '')),
-            CHECK ((status = 'superseded') = (status_reason != '')),
+            verified_date TEXT,
+            verified_by TEXT NOT NULL DEFAULT '',
+            failure_reasons TEXT NOT NULL DEFAULT '',
+            verdict TEXT NOT NULL CHECK (verdict IN ('pass','fail')),
+            created_at TEXT NOT NULL,
             CHECK ((status = 'verified')
                 = (verified_by != '' AND verified_date IS NOT NULL)
-                OR status = 'superseded')
+                OR status = 'superseded'),
+            CHECK ((status = 'superseded') = (status_reason != '')),
+            CHECK ((verdict = 'fail') = (failure_reasons != ''))
         )
         """,
             """
