@@ -39,8 +39,7 @@ import datetime
 from sementa import declarations, validation
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
-from sementa.store import Store
-from sementa.store import make_transition as _make_transition
+from sementa.store import Store, make_transition
 from sementa.store import transactional as _transactional
 from sementa.store_factories import make_child_lister, make_code_getter, make_getter
 from sementa.store_factories import make_lister as _make_lister
@@ -175,13 +174,13 @@ class LabTest(TimestampedRecord):
     max_moisture_percent: float
     max_other_seed_percent: float
     max_weed_seeds_per_kg: int
-    verdict: str
-    failure_reasons: str
-    verified_by: str
-    verified_date: datetime.date | None
-    status: str
-    status_reason: str
     notes: str
+    status_reason: str
+    status: str
+    verified_date: datetime.date | None
+    verified_by: str
+    failure_reasons: str
+    verdict: str
 
     @property
     def passed(self) -> bool:
@@ -417,49 +416,49 @@ application_appeals = make_child_lister(
     "lodged_date, id",
 )
 
-_move_scheme = _make_transition(
+_move_scheme = make_transition(
     "cert_schemes",
     declarations.CERT_SCHEME_TRANSITIONS,
     "certification scheme",
     "cert_scheme",
     get_scheme,
 )
-_move_application = _make_transition(
+_move_application = make_transition(
     "cert_applications",
     declarations.CERT_APPLICATION_TRANSITIONS,
     "certification application",
     "cert_application",
     get_application,
 )
-_move_inspection = _make_transition(
+_move_inspection = make_transition(
     "cert_field_inspections",
     declarations.CERT_EVIDENCE_TRANSITIONS,
     "field inspection",
     "cert_field_inspection",
     get_inspection,
 )
-_move_lab_test = _make_transition(
+_move_lab_test = make_transition(
     "cert_lab_tests",
     declarations.CERT_EVIDENCE_TRANSITIONS,
     "certification lab test",
     "cert_lab_test",
     get_lab_test,
 )
-_move_decision = _make_transition(
+_move_decision = make_transition(
     "cert_decisions",
     declarations.CERT_DECISION_TRANSITIONS,
     "certification decision",
     "cert_decision",
     get_decision,
 )
-_move_label_batch = _make_transition(
+_move_label_batch = make_transition(
     "cert_labels",
     declarations.CERT_LABEL_TRANSITIONS,
     "label batch",
     "cert_label_batch",
     get_label_batch,
 )
-_move_appeal = _make_transition(
+_move_appeal = make_transition(
     "cert_appeals",
     declarations.CERT_APPEAL_TRANSITIONS,
     "certification appeal",
