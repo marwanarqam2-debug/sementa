@@ -1954,6 +1954,18 @@ def evidence_tail_row(
     return row
 
 
+def application_identity(application: CertApplication) -> dict[str, object]:
+    """Application identity shared by planning and register rows."""
+    return {
+        "application_id": application.id,
+        "application_code": application.code,
+        "crop_name": application.crop_name,
+        "variety_name": application.variety_name,
+        "requested_class": application.requested_class,
+        "applicant": application.applicant,
+    }
+
+
 def application_row(store: Store, application: CertApplication) -> dict[str, object]:
     """One application flat, evidence and decision standing stated."""
     inspection = latest_verified_inspection(store, application.id)

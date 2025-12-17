@@ -41,6 +41,12 @@ from sementa import certification, declarations, validation
 from sementa.store import Store
 
 
+def _due_order(row: dict[str, object]) -> tuple[int, str]:
+    """Decision-due order, undated applications last, code tie-break."""
+    due = row["days_to_decision_due"]
+    return (int(str(due)) if due is not None else 99999, str(row["application_code"]))
+
+
 def _open_applications(store: Store) -> list[certification.CertApplication]:
     """Submitted or in progress: files still owed an ending."""
     return [
@@ -112,12 +118,7 @@ def inspection_walk_plan(
             proposed = due if due is not None else as_of
         rows.append(
             {
-                "application_id": application.id,
-                "application_code": application.code,
-                "crop_name": application.crop_name,
-                "variety_name": application.variety_name,
-                "requested_class": application.requested_class,
-                "applicant": application.applicant,
+                **certification.application_identity(application),
                 "field_location": application.field_location,
                 "area_hectares": application.area_hectares,
                 "reason": reason,
@@ -139,14 +140,7 @@ def inspection_walk_plan(
                 ),
             }
         )
-    rows.sort(
-        key=lambda row: (
-            int(str(row["days_to_decision_due"]))
-            if row["days_to_decision_due"] is not None
-            else 99999,
-            str(row["application_code"]),
-        )
-    )
+    rows.sort(key=_due_order)
     return {
         "as_of": as_of.isoformat(),
         "horizon_days": horizon,
@@ -409,12 +403,7 @@ def decision_docket_plan(
                     break
         rows.append(
             {
-                "application_id": application.id,
-                "application_code": application.code,
-                "crop_name": application.crop_name,
-                "variety_name": application.variety_name,
-                "requested_class": application.requested_class,
-                "applicant": application.applicant,
+                **certification.application_identity(application),
                 "declared_quantity_kg": application.declared_quantity_kg,
                 "decision_due_date": due.isoformat() if due else None,
                 "days_to_decision_due": (due - as_of).days if due else None,
@@ -427,14 +416,7 @@ def decision_docket_plan(
                 "analyst": lab_test.analyst,
             }
         )
-    rows.sort(
-        key=lambda row: (
-            int(str(row["days_to_decision_due"]))
-            if row["days_to_decision_due"] is not None
-            else 99999,
-            str(row["application_code"]),
-        )
-    )
+    rows.sort(key=_due_order)
     outcomes: dict[str, int] = {}
     for row in rows:
         outcomes[str(row["honest_outcome"])] = outcomes.get(str(row["honest_outcome"]), 0) + 1
