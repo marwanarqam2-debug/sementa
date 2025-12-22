@@ -1953,6 +1953,29 @@ def evidence_tail_row(
     return row
 
 
+def label_figures(batch: LabelBatch) -> dict[str, object]:
+    """Label range, counts, and covered kilograms shared by rows."""
+    return {
+        "label_kind": batch.label_kind,
+        "seed_class": batch.seed_class,
+        "label_colour": batch.label_colour,
+        "serial_start": batch.serial_start,
+        "serial_end": batch.serial_end,
+        "issued_count": batch.issued_count,
+        "voided_count": batch.voided_count,
+        "used_count": batch.used_count,
+        "remaining_count": batch.remaining_count,
+        "package_size_kg": batch.package_size_kg,
+        "labelled_kg": batch.labelled_kg,
+        "remaining_kg": round(batch.remaining_count * batch.package_size_kg, 2),
+        "fee_cents": batch.fee_cents,
+        "issued_by": batch.issued_by,
+        "issued_date": batch.issued_date.isoformat(),
+        "status": batch.status,
+        "status_reason": batch.status_reason,
+    }
+
+
 def application_identity(application: CertApplication) -> dict[str, object]:
     """Application identity shared by planning and register rows."""
     return {
