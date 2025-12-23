@@ -35,6 +35,17 @@ Export discipline:
 from sementa import certification, declarations, guidance, validation
 from sementa.store import Store
 
+_EVIDENCE_TAIL_COLUMNS = (
+    "verdict",
+    "passed",
+    "failure_reasons",
+    "verified_by",
+    "verified_date",
+    "verification_lag_days",
+    "status",
+    "status_reason",
+    "notes",
+)
 _SCHEME_COLUMNS = (
     "scheme_id",
     "scheme_code",
@@ -125,15 +136,7 @@ _INSPECTION_COLUMNS = (
     "max_weeds_per_m2",
     "disease_percent",
     "max_disease_percent",
-    "verdict",
-    "passed",
-    "failure_reasons",
-    "verified_by",
-    "verified_date",
-    "verification_lag_days",
-    "status",
-    "status_reason",
-    "notes",
+    *_EVIDENCE_TAIL_COLUMNS,
 )
 _LAB_TEST_COLUMNS = (
     "lab_test_id",
@@ -156,15 +159,7 @@ _LAB_TEST_COLUMNS = (
     "closure_percent",
     "weed_seeds_per_kg",
     "max_weed_seeds_per_kg",
-    "verdict",
-    "passed",
-    "failure_reasons",
-    "verified_by",
-    "verified_date",
-    "verification_lag_days",
-    "status",
-    "status_reason",
-    "notes",
+    *_EVIDENCE_TAIL_COLUMNS,
 )
 _DECISION_COLUMNS = (
     "decision_id",
