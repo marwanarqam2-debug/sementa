@@ -36,7 +36,8 @@ labels, and returns the application for a fresh decision.
 
 import datetime
 
-from sementa import declarations, validation
+from sementa import declarations
+from sementa import validation as validation
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
 from sementa.store import Store, make_transition
@@ -78,11 +79,11 @@ class ClassStandard(TimestampedRecord):
     max_off_types_per_10000: float
     max_weeds_per_m2: float
     max_disease_percent: float
-    min_purity_percent: float
-    min_germination_percent: float
-    max_moisture_percent: float
-    max_other_seed_percent: float
     max_weed_seeds_per_kg: int
+    max_other_seed_percent: float
+    max_moisture_percent: float
+    min_germination_percent: float
+    min_purity_percent: float
     notes: str
 
 
@@ -134,13 +135,13 @@ class FieldInspection(TimestampedRecord):
     max_off_types_per_10000: float
     max_weeds_per_m2: float
     max_disease_percent: float
-    verdict: str
-    failure_reasons: str
-    verified_by: str
-    verified_date: datetime.date | None
-    status: str
-    status_reason: str
     notes: str
+    status_reason: str
+    status: str
+    verified_date: datetime.date | None
+    verified_by: str
+    failure_reasons: str
+    verdict: str
 
     @property
     def off_types_per_10000(self) -> float:
@@ -509,6 +510,17 @@ def inspection_failures(
     return failures
 
 
+def standard_lab_bar(standard: ClassStandard) -> dict[str, float]:
+    """The laboratory bar of one standard, as lab_failures kwargs."""
+    return {
+        "min_purity_percent": standard.min_purity_percent,
+        "min_germination_percent": standard.min_germination_percent,
+        "max_moisture_percent": standard.max_moisture_percent,
+        "max_other_seed_percent": standard.max_other_seed_percent,
+        "max_weed_seeds_per_kg": float(standard.max_weed_seeds_per_kg),
+    }
+
+
 def lab_failures(
     *,
     purity_percent: float,
@@ -520,7 +532,7 @@ def lab_failures(
     min_germination_percent: float,
     max_moisture_percent: float,
     max_other_seed_percent: float,
-    max_weed_seeds_per_kg: int,
+    max_weed_seeds_per_kg: float,
 ) -> list[str]:
     """Every laboratory standard the stated figures miss, named."""
     failures: list[str] = []
@@ -573,11 +585,7 @@ def evaluate_against_class(
         moisture_percent=lab_test.moisture_percent,
         other_seed_percent=lab_test.other_seed_percent,
         weed_seeds_per_kg=lab_test.weed_seeds_per_kg,
-        min_purity_percent=standard.min_purity_percent,
-        min_germination_percent=standard.min_germination_percent,
-        max_moisture_percent=standard.max_moisture_percent,
-        max_other_seed_percent=standard.max_other_seed_percent,
-        max_weed_seeds_per_kg=standard.max_weed_seeds_per_kg,
+        **standard_lab_bar(standard),
     )
 
 
@@ -1297,11 +1305,7 @@ def record_lab_test(
         moisture_percent=moisture_percent,
         other_seed_percent=other_seed_percent,
         weed_seeds_per_kg=weed_seeds_per_kg,
-        min_purity_percent=standard.min_purity_percent,
-        min_germination_percent=standard.min_germination_percent,
-        max_moisture_percent=standard.max_moisture_percent,
-        max_other_seed_percent=standard.max_other_seed_percent,
-        max_weed_seeds_per_kg=standard.max_weed_seeds_per_kg,
+        **standard_lab_bar(standard),
     )
     lab_test_id = store.create_coded_record(
         "cert_lab_tests",
@@ -1951,6 +1955,36 @@ def evidence_tail_row(
     row["status"] = status
     row["status_reason"] = status_reason
     return row
+
+
+def inspection_tail(inspection: FieldInspection, *, blank: bool) -> dict[str, object]:
+    """Inspection verdict tail in register or trace spelling."""
+    return evidence_tail_row(
+        inspection.verdict,
+        inspection.passed if blank else None,
+        inspection.failure_reasons,
+        inspection.verified_by,
+        inspection.verified_date,
+        inspection.inspection_date,
+        inspection.status,
+        inspection.status_reason,
+        blank=blank,
+    )
+
+
+def lab_tail(lab_test: LabTest, *, blank: bool) -> dict[str, object]:
+    """Lab verdict tail in register or trace spelling."""
+    return evidence_tail_row(
+        lab_test.verdict,
+        lab_test.passed if blank else None,
+        lab_test.failure_reasons,
+        lab_test.verified_by,
+        lab_test.verified_date,
+        lab_test.test_date,
+        lab_test.status,
+        lab_test.status_reason,
+        blank=blank,
+    )
 
 
 def label_figures(batch: LabelBatch) -> dict[str, object]:

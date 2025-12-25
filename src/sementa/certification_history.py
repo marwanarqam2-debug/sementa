@@ -65,17 +65,7 @@ def _inspection_row(inspection: certification.FieldInspection) -> dict[str, obje
         "inspection_code": inspection.code,
         "application_id": inspection.application_id,
         **certification.inspection_figures(inspection),
-        **certification.evidence_tail_row(
-            inspection.verdict,
-            None,
-            inspection.failure_reasons,
-            inspection.verified_by,
-            inspection.verified_date,
-            inspection.inspection_date,
-            inspection.status,
-            inspection.status_reason,
-            blank=False,
-        ),
+        **certification.inspection_tail(inspection, blank=False),
     }
 
 
@@ -88,17 +78,7 @@ def _lab_test_row(lab_test: certification.LabTest) -> dict[str, object]:
         **certification.lab_figures(lab_test),
         "weed_seeds_per_kg": lab_test.weed_seeds_per_kg,
         "max_weed_seeds_per_kg": lab_test.max_weed_seeds_per_kg,
-        **certification.evidence_tail_row(
-            lab_test.verdict,
-            None,
-            lab_test.failure_reasons,
-            lab_test.verified_by,
-            lab_test.verified_date,
-            lab_test.test_date,
-            lab_test.status,
-            lab_test.status_reason,
-            blank=False,
-        ),
+        **certification.lab_tail(lab_test, blank=False),
     }
 
 

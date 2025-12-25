@@ -22,9 +22,8 @@ Quality grading in practice:
 - Failed field and laboratory evidence cost separately: one
   wants roguing or isolation, the other cleaning or drying, and
   merging them hides which remedy the lot is waiting for.
-- Previews share blocker logic with the operations they
-  rehearse, so a preview that says ready and an operation that
-  refuses is a bug in one of them, never an opinion.
+- A preview rehearses with the operation's own blockers: ready
+  in preview and refused in earnest is a bug, not an opinion.
 """
 
 import datetime
@@ -433,11 +432,7 @@ def standards_preview(
             moisture_percent=float(moisture_percent or 0.0),
             other_seed_percent=float(other_seed_percent or 0.0),
             weed_seeds_per_kg=int(weed_seeds_per_kg or 0),
-            min_purity_percent=standard.min_purity_percent,
-            min_germination_percent=standard.min_germination_percent,
-            max_moisture_percent=standard.max_moisture_percent,
-            max_other_seed_percent=standard.max_other_seed_percent,
-            max_weed_seeds_per_kg=standard.max_weed_seeds_per_kg,
+            **certification.standard_lab_bar(standard),
         )
     return {
         "scheme_code": certification.get_scheme(store, scheme_id).code,

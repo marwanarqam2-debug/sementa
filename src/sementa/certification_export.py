@@ -360,17 +360,7 @@ def inspection_register(store: Store) -> list[dict[str, object]]:
                 "application_code": application.code,
                 "requested_class": application.requested_class,
                 **certification.inspection_figures(inspection),
-                **certification.evidence_tail_row(
-                    inspection.verdict,
-                    inspection.passed,
-                    inspection.failure_reasons,
-                    inspection.verified_by,
-                    inspection.verified_date,
-                    inspection.inspection_date,
-                    inspection.status,
-                    inspection.status_reason,
-                    blank=True,
-                ),
+                **certification.inspection_tail(inspection, blank=True),
                 "notes": inspection.notes,
             }
         )
@@ -402,17 +392,7 @@ def lab_test_register(store: Store) -> list[dict[str, object]]:
                 ),
                 "weed_seeds_per_kg": lab_test.weed_seeds_per_kg,
                 "max_weed_seeds_per_kg": lab_test.max_weed_seeds_per_kg,
-                **certification.evidence_tail_row(
-                    lab_test.verdict,
-                    lab_test.passed,
-                    lab_test.failure_reasons,
-                    lab_test.verified_by,
-                    lab_test.verified_date,
-                    lab_test.test_date,
-                    lab_test.status,
-                    lab_test.status_reason,
-                    blank=True,
-                ),
+                **certification.lab_tail(lab_test, blank=True),
                 "notes": lab_test.notes,
             }
         )

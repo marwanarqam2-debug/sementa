@@ -21,9 +21,8 @@ Reading the numbers honestly:
   unless a function says otherwise; a superseded decision overturned
   on appeal is history, not a second vote. Turnaround is the
   exception: every decision ever taken took the time it took.
-- Money is integer cents; shares divide by the base named beside
-  them and read None when that base is zero, never an invented
-  zero or hundred.
+- Cents carry every fee; a share names its base beside it and
+  reads None on a zero base rather than inventing a figure.
 """
 
 import datetime
