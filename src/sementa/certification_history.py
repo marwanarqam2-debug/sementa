@@ -239,6 +239,25 @@ def _application_events(
         )
 
 
+def _on_file(
+    store: Store, application: certification.CertApplication
+) -> tuple[dict[str, object], list[dict[str, object]]]:
+    """Decisions and labels on one file, counts, and its timeline."""
+    decisions = certification.application_decisions(store, application.id)
+    labels = certification.application_labels(store, application.id)
+    events: list[tuple[datetime.date, int, dict[str, object]]] = []
+    _application_events(store, events, application)
+    return (
+        {
+            "decisions_on_file": [_decision_row(store, row) for row in decisions],
+            "label_batches_on_file": [_label_row(row) for row in labels],
+            "labels_remaining_on_file": sum(row.remaining_count for row in labels),
+            "labels_used_on_file": sum(row.used_count for row in labels),
+        },
+        guidance.dated_timeline(events),
+    )
+
+
 def scheme_trace(
     store: Store, scheme_id: int, *, today: datetime.date | None = None
 ) -> dict[str, object]:
@@ -386,10 +405,7 @@ def inspection_trace(
     inspection = certification.get_inspection(store, inspection_id)
     application = certification.get_application(store, inspection.application_id)
     latest = certification.latest_verified_inspection(store, application.id)
-    decisions = certification.application_decisions(store, application.id)
-    labels = certification.application_labels(store, application.id)
-    events: list[tuple[datetime.date, int, dict[str, object]]] = []
-    _application_events(store, events, application)
+    on_file, timeline = _on_file(store, application)
     return {
         "as_of": as_of.isoformat(),
         "inspection": _inspection_row(inspection),
@@ -400,11 +416,8 @@ def inspection_trace(
             for row in certification.application_inspections(store, application.id)
             if row.id != inspection.id
         ],
-        "decisions_on_file": [_decision_row(store, row) for row in decisions],
-        "label_batches_on_file": [_label_row(row) for row in labels],
-        "labels_remaining_on_file": sum(row.remaining_count for row in labels),
-        "labels_used_on_file": sum(row.used_count for row in labels),
-        "timeline": guidance.dated_timeline(events),
+        **on_file,
+        "timeline": timeline,
         "reading": (
             f"inspection {inspection.code} {inspection.verdict} for"
             f" {application.code} ({inspection.status})"
@@ -433,10 +446,7 @@ def lab_test_trace(
     lab_test = certification.get_lab_test(store, lab_test_id)
     application = certification.get_application(store, lab_test.application_id)
     latest = certification.latest_verified_lab_test(store, application.id)
-    decisions = certification.application_decisions(store, application.id)
-    labels = certification.application_labels(store, application.id)
-    events: list[tuple[datetime.date, int, dict[str, object]]] = []
-    _application_events(store, events, application)
+    on_file, timeline = _on_file(store, application)
     return {
         "as_of": as_of.isoformat(),
         "lab_test": _lab_test_row(lab_test),
@@ -447,11 +457,8 @@ def lab_test_trace(
             for row in certification.application_lab_tests(store, application.id)
             if row.id != lab_test.id
         ],
-        "decisions_on_file": [_decision_row(store, row) for row in decisions],
-        "label_batches_on_file": [_label_row(row) for row in labels],
-        "labels_remaining_on_file": sum(row.remaining_count for row in labels),
-        "labels_used_on_file": sum(row.used_count for row in labels),
-        "timeline": guidance.dated_timeline(events),
+        **on_file,
+        "timeline": timeline,
         "reading": (
             f"lab test {lab_test.code} {lab_test.verdict} for"
             f" {application.code} ({lab_test.status}), germination"
