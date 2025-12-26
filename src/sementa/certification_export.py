@@ -492,12 +492,9 @@ def appeal_register(store: Store) -> list[dict[str, object]]:
         decision = decisions[appeal.decision_id]
         rows.append(
             {
-                "appeal_id": appeal.id,
-                "appeal_code": appeal.code,
-                "decision_code": decision.code,
-                "challenged_decision": decision.decision,
-                "application_code": applications[appeal.application_id].code,
-                "appellant": appeal.appellant,
+                **certification.appeal_identity(
+                    appeal, decision, applications[appeal.application_id].code
+                ),
                 "grounds": appeal.grounds,
                 "lodged_date": appeal.lodged_date.isoformat(),
                 "lodged_after_decision_days": (appeal.lodged_date - decision.decision_date).days,

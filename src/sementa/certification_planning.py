@@ -41,6 +41,13 @@ from sementa import certification, declarations, validation
 from sementa.store import Store
 
 
+def _days_to_due(application: certification.CertApplication, as_of: datetime.date) -> int | None:
+    """Days until the decision clock runs out, None when unsubmitted."""
+    if application.decision_due_date is None:
+        return None
+    return (application.decision_due_date - as_of).days
+
+
 def _due_order(row: dict[str, object]) -> tuple[int, str]:
     """Decision-due order, undated applications last, code tie-break."""
     due = row["days_to_decision_due"]
@@ -123,11 +130,7 @@ def inspection_walk_plan(
                 "area_hectares": application.area_hectares,
                 "reason": reason,
                 "proposed_walk_date": proposed.isoformat(),
-                "days_to_decision_due": (
-                    (application.decision_due_date - as_of).days
-                    if application.decision_due_date is not None
-                    else None
-                ),
+                "days_to_decision_due": _days_to_due(application, as_of),
                 "latest_verified_inspection_code": inspection.code if inspection else None,
                 "latest_verified_inspection_age_days": (
                     (as_of - inspection.inspection_date).days if inspection else None
@@ -142,10 +145,10 @@ def inspection_walk_plan(
         )
     rows.sort(key=_due_order)
     return {
-        "as_of": as_of.isoformat(),
-        "horizon_days": horizon,
-        "horizon_end": horizon_end.isoformat(),
         "walk_list": rows,
+        "as_of": as_of.isoformat(),
+        "horizon_end": horizon_end.isoformat(),
+        "horizon_days": horizon,
         "fields_to_walk": len(rows),
         "area_hectares_to_walk": round(sum(float(str(row["area_hectares"])) for row in rows), 2),
         "denominators": {
@@ -218,11 +221,7 @@ def lab_capacity_plan(
                     if application.submitted_date
                     else None
                 ),
-                "days_to_decision_due": (
-                    (application.decision_due_date - as_of).days
-                    if application.decision_due_date is not None
-                    else None
-                ),
+                "days_to_decision_due": _days_to_due(application, as_of),
                 "lab_fee_cents": schemes[application.scheme_id].lab_fee_cents,
             }
         )
@@ -290,11 +289,7 @@ def verification_queue_plan(
                 "verdict": inspection.verdict,
                 "failure_reasons": inspection.failure_reasons,
                 "completes_evidence_pair": lab_test is not None,
-                "days_to_decision_due": (
-                    (application.decision_due_date - as_of).days
-                    if application.decision_due_date is not None
-                    else None
-                ),
+                "days_to_decision_due": _days_to_due(application, as_of),
             }
         )
     for lab_test in certification.list_lab_tests(store, status="recorded", limit=10000):
@@ -313,11 +308,7 @@ def verification_queue_plan(
                 "verdict": lab_test.verdict,
                 "failure_reasons": lab_test.failure_reasons,
                 "completes_evidence_pair": verified_inspection is not None,
-                "days_to_decision_due": (
-                    (application.decision_due_date - as_of).days
-                    if application.decision_due_date is not None
-                    else None
-                ),
+                "days_to_decision_due": _days_to_due(application, as_of),
             }
         )
     rows.sort(key=lambda row: (str(row["recorded_date"]), str(row["code"])))
@@ -633,12 +624,7 @@ def appeal_review_plan(store: Store, *, today: datetime.date | None = None) -> d
         age = (as_of - appeal.lodged_date).days
         rows.append(
             {
-                "appeal_id": appeal.id,
-                "appeal_code": appeal.code,
-                "decision_code": decision.code,
-                "challenged_decision": decision.decision,
-                "application_code": application.code,
-                "appellant": appeal.appellant,
+                **certification.appeal_identity(appeal, decision, application.code),
                 "status": appeal.status,
                 "reviewer": appeal.reviewer or None,
                 "unassigned": appeal.status == "lodged",

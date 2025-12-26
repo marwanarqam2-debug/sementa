@@ -170,6 +170,20 @@ def _plan_events(
     guidance.dated_event(events, plan.verified_date, "plan_verified", plan.code, plan.status)
 
 
+def _panel_events(
+    events: list[tuple[datetime.date, int, dict[str, object]]],
+    panels: list[soil.NutrientPanel],
+) -> None:
+    """Recorded and verified facts for a run of panels."""
+    for panel in panels:
+        guidance.dated_event(
+            events, panel.analysis_date, "panel_recorded", panel.code, panel.verdict
+        )
+        guidance.dated_event(
+            events, panel.verified_date, "panel_verified", panel.code, panel.verified_by
+        )
+
+
 def _field_panels(store: Store, field_id: int) -> list[soil.NutrientPanel]:
     """Every panel describing one field, analysis order."""
     panels = [
@@ -297,13 +311,7 @@ def sample_trace(
     guidance.dated_event(
         events, sample.received_date, "sample_received", sample.code, sample.status
     )
-    for panel in panels:
-        guidance.dated_event(
-            events, panel.analysis_date, "panel_recorded", panel.code, panel.verdict
-        )
-        guidance.dated_event(
-            events, panel.verified_date, "panel_verified", panel.code, panel.verified_by
-        )
+    _panel_events(events, panels)
     return {
         "as_of": as_of.isoformat(),
         "sample": _sample_row(store, sample),
@@ -343,13 +351,7 @@ def batch_trace(
     guidance.dated_event(events, batch.planned_date, "batch_planned", batch.code, batch.suite)
     guidance.dated_event(events, batch.started_date, "batch_started", batch.code, batch.analyst)
     guidance.dated_event(events, batch.completed_date, "batch_closed", batch.code, batch.status)
-    for panel in panels:
-        guidance.dated_event(
-            events, panel.analysis_date, "panel_recorded", panel.code, panel.verdict
-        )
-        guidance.dated_event(
-            events, panel.verified_date, "panel_verified", panel.code, panel.verified_by
-        )
+    _panel_events(events, panels)
     return {
         "as_of": as_of.isoformat(),
         "batch": _batch_row(store, batch),

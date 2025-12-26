@@ -2010,6 +2010,20 @@ def label_figures(batch: LabelBatch) -> dict[str, object]:
     }
 
 
+def appeal_identity(
+    appeal: CertAppeal, decision: CertDecision, application_code: str
+) -> dict[str, object]:
+    """Appeal identity with challenged decision, shared by rows."""
+    return {
+        "appeal_id": appeal.id,
+        "appeal_code": appeal.code,
+        "decision_code": decision.code,
+        "challenged_decision": decision.decision,
+        "application_code": application_code,
+        "appellant": appeal.appellant,
+    }
+
+
 def application_identity(application: CertApplication) -> dict[str, object]:
     """Application identity shared by planning and register rows."""
     return {

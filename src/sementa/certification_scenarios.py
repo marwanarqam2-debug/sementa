@@ -312,8 +312,8 @@ def worked_scenarios(store: Store) -> dict[str, object]:
         ),
     ]
     return {
-        "scenarios": scenarios,
         "scenario_count": len(scenarios),
+        "scenarios": scenarios,
         "denominators": {
             "standards_judged": "declared default class standards",
             "appeal_window_days": declarations.CERT_APPEAL_WINDOW_DAYS,
