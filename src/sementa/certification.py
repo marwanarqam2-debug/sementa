@@ -1089,7 +1089,6 @@ def _mark_in_progress(store: Store, application: CertApplication) -> None:
         )
 
 
-@transactional
 def _evidence_tail(failures: list[str]) -> dict[str, object]:
     """Computed verdict and fresh-evidence defaults for one row."""
     return {
