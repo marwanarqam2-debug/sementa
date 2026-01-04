@@ -2753,12 +2753,12 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             weeds_per_m2 REAL NOT NULL CHECK (weeds_per_m2 >= 0),
             disease_percent REAL NOT NULL
                 CHECK (disease_percent BETWEEN 0 AND 100),
-            min_isolation_m REAL NOT NULL CHECK (min_isolation_m >= 0),
-            max_off_types_per_10000 REAL NOT NULL
-                CHECK (max_off_types_per_10000 >= 0),
-            max_weeds_per_m2 REAL NOT NULL CHECK (max_weeds_per_m2 >= 0),
             max_disease_percent REAL NOT NULL
                 CHECK (max_disease_percent BETWEEN 0 AND 100),
+            max_weeds_per_m2 REAL NOT NULL CHECK (max_weeds_per_m2 >= 0),
+            max_off_types_per_10000 REAL NOT NULL
+                CHECK (max_off_types_per_10000 >= 0),
+            min_isolation_m REAL NOT NULL CHECK (min_isolation_m >= 0),
             verdict TEXT NOT NULL CHECK (verdict IN ('pass','fail')),
             failure_reasons TEXT NOT NULL DEFAULT '',
             verified_by TEXT NOT NULL DEFAULT '',

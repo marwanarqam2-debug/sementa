@@ -89,16 +89,7 @@ def _portfolio(store: Store) -> dict[str, int]:
     app1 = _application(store, scheme_id, "APP-1")
     _evidence(store, app1, "1")
     dec1 = _decision(store, app1, "DEC-1", "certify")
-    batch1 = certification.issue_labels(
-        store,
-        code="LBL-1",
-        decision_id=dec1,
-        issued_by="ada",
-        serial_start=1001,
-        issued_count=100,
-        package_size_kg=25.0,
-        issued_date="2026-05-21",
-    )
+    batch1 = make_labels(store, dec1, serial_start=1001, issued_count=100)
     certification.void_labels(store, batch1.id, count=10, reason="print spoiled")
     certification.use_labels(store, batch1.id, count=30)
     app2 = _application(store, scheme_id, "APP-2")

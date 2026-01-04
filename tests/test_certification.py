@@ -350,16 +350,7 @@ def test_reject_decision(store: Store) -> None:
 
 def test_labels_issue_void_use_counts(store: Store) -> None:
     application_id, decision_id, _again = make_certified(store)
-    batch = certification.issue_labels(
-        store,
-        code="LBL-1",
-        decision_id=decision_id,
-        issued_by="ada",
-        serial_start=1001,
-        issued_count=100,
-        package_size_kg=25.0,
-        issued_date="2026-05-21",
-    )
+    batch = make_labels(store, decision_id, serial_start=1001, issued_count=100)
     assert batch.serial_end == 1100 and batch.label_colour == "white"
     assert batch.fee_cents == 3500 and batch.remaining_count == 100
     assert batch.labelled_kg == 2500.0

@@ -40,8 +40,7 @@ from sementa import declarations
 from sementa import validation as validation
 from sementa.errors import RuleRefusedError, ValidationError
 from sementa.records import TimestampedRecord
-from sementa.store import Store, make_transition
-from sementa.store import transactional as _transactional
+from sementa.store import Store, make_transition, transactional
 from sementa.store_factories import make_child_lister, make_code_getter, make_getter
 from sementa.store_factories import make_lister as _make_lister
 
@@ -175,13 +174,13 @@ class LabTest(TimestampedRecord):
     max_moisture_percent: float
     max_other_seed_percent: float
     max_weed_seeds_per_kg: int
-    notes: str
-    status_reason: str
-    status: str
-    verified_date: datetime.date | None
-    verified_by: str
-    failure_reasons: str
     verdict: str
+    failure_reasons: str
+    verified_by: str
+    verified_date: datetime.date | None
+    status: str
+    status_reason: str
+    notes: str
 
     @property
     def passed(self) -> bool:
@@ -704,7 +703,7 @@ def decision_blockers(
     return blockers
 
 
-@_transactional
+@transactional
 def create_scheme(
     store: Store,
     *,
@@ -758,7 +757,7 @@ def create_scheme(
     return get_scheme(store, scheme_id)
 
 
-@_transactional
+@transactional
 def update_standard(
     store: Store,
     standard_id: int,
@@ -828,7 +827,7 @@ def update_standard(
     return get_standard(store, standard_id)
 
 
-@_transactional
+@transactional
 def activate_scheme(store: Store, scheme_id: int) -> CertScheme:
     """Publish a draft scheme once every class standard stands."""
     scheme = get_scheme(store, scheme_id)
@@ -849,7 +848,7 @@ def activate_scheme(store: Store, scheme_id: int) -> CertScheme:
     )
 
 
-@_transactional
+@transactional
 def suspend_scheme(store: Store, scheme_id: int, *, reason: str) -> CertScheme:
     """Stop new applications while the authority sorts itself out."""
     scheme = get_scheme(store, scheme_id)
@@ -867,7 +866,7 @@ def suspend_scheme(store: Store, scheme_id: int, *, reason: str) -> CertScheme:
     )
 
 
-@_transactional
+@transactional
 def reinstate_scheme(store: Store, scheme_id: int) -> CertScheme:
     """Return a suspended scheme to accepting applications."""
     scheme = get_scheme(store, scheme_id)
@@ -881,7 +880,7 @@ def reinstate_scheme(store: Store, scheme_id: int) -> CertScheme:
     )
 
 
-@_transactional
+@transactional
 def retire_scheme(store: Store, scheme_id: int, *, reason: str) -> CertScheme:
     """Retire a scheme once no open application depends on it."""
     scheme = get_scheme(store, scheme_id)
@@ -905,7 +904,7 @@ def retire_scheme(store: Store, scheme_id: int, *, reason: str) -> CertScheme:
     )
 
 
-@_transactional
+@transactional
 def create_application(
     store: Store,
     *,
@@ -985,7 +984,7 @@ def create_application(
     return get_application(store, application_id)
 
 
-@_transactional
+@transactional
 def submit_application(
     store: Store,
     application_id: int,
@@ -1013,7 +1012,7 @@ def submit_application(
     )
 
 
-@_transactional
+@transactional
 def withdraw_application(store: Store, application_id: int, *, reason: str) -> CertApplication:
     """Withdraw an open application, reason kept for the file."""
     application = get_application(store, application_id)
@@ -1031,7 +1030,7 @@ def withdraw_application(store: Store, application_id: int, *, reason: str) -> C
     )
 
 
-@_transactional
+@transactional
 def expire_application(
     store: Store,
     application_id: int,
@@ -1090,7 +1089,7 @@ def _mark_in_progress(store: Store, application: CertApplication) -> None:
         )
 
 
-@_transactional
+@transactional
 def _evidence_tail(failures: list[str]) -> dict[str, object]:
     """Computed verdict and fresh-evidence defaults for one row."""
     return {
@@ -1214,7 +1213,7 @@ def record_inspection(
     return get_inspection(store, inspection_id)
 
 
-@_transactional
+@transactional
 def verify_inspection(
     store: Store,
     inspection_id: int,
@@ -1244,7 +1243,7 @@ def verify_inspection(
     )
 
 
-@_transactional
+@transactional
 def supersede_inspection(store: Store, inspection_id: int, *, reason: str) -> FieldInspection:
     """Retire an inspection in favour of a rerun, reason kept."""
     inspection = get_inspection(store, inspection_id)
@@ -1259,7 +1258,7 @@ def supersede_inspection(store: Store, inspection_id: int, *, reason: str) -> Fi
     )
 
 
-@_transactional
+@transactional
 def record_lab_test(
     store: Store,
     *,
@@ -1329,7 +1328,7 @@ def record_lab_test(
     return get_lab_test(store, lab_test_id)
 
 
-@_transactional
+@transactional
 def verify_lab_test(
     store: Store,
     lab_test_id: int,
@@ -1359,7 +1358,7 @@ def verify_lab_test(
     )
 
 
-@_transactional
+@transactional
 def supersede_lab_test(store: Store, lab_test_id: int, *, reason: str) -> LabTest:
     """Retire a lab test in favour of a rerun, reason kept."""
     lab_test = get_lab_test(store, lab_test_id)
@@ -1374,7 +1373,7 @@ def supersede_lab_test(store: Store, lab_test_id: int, *, reason: str) -> LabTes
     )
 
 
-@_transactional
+@transactional
 def record_decision(
     store: Store,
     *,
@@ -1476,7 +1475,7 @@ def record_decision(
     return get_decision(store, decision_id)
 
 
-@_transactional
+@transactional
 def issue_labels(
     store: Store,
     *,
@@ -1560,7 +1559,7 @@ def issue_labels(
     return get_label_batch(store, label_id)
 
 
-@_transactional
+@transactional
 def void_labels(store: Store, label_batch_id: int, *, count: int, reason: str) -> LabelBatch:
     """Void a stated number of labels, reason kept, count kept.
 
@@ -1615,7 +1614,7 @@ def void_labels(store: Store, label_batch_id: int, *, count: int, reason: str) -
     )
 
 
-@_transactional
+@transactional
 def use_labels(store: Store, label_batch_id: int, *, count: int) -> LabelBatch:
     """Record labels used on packed seed, exhausting the batch."""
     batch = get_label_batch(store, label_batch_id)
@@ -1648,7 +1647,7 @@ def use_labels(store: Store, label_batch_id: int, *, count: int) -> LabelBatch:
     )
 
 
-@_transactional
+@transactional
 def lodge_appeal(
     store: Store,
     *,
@@ -1718,7 +1717,7 @@ def lodge_appeal(
     return get_appeal(store, appeal_id)
 
 
-@_transactional
+@transactional
 def review_appeal(store: Store, appeal_id: int, *, reviewer: str) -> CertAppeal:
     """Take an appeal under review by someone who did not decide."""
     appeal = get_appeal(store, appeal_id)
@@ -1739,7 +1738,7 @@ def review_appeal(store: Store, appeal_id: int, *, reviewer: str) -> CertAppeal:
     )
 
 
-@_transactional
+@transactional
 def resolve_appeal(
     store: Store,
     appeal_id: int,
@@ -1822,7 +1821,7 @@ def resolve_appeal(
     return resolved_appeal
 
 
-@_transactional
+@transactional
 def withdraw_appeal(store: Store, appeal_id: int, *, reason: str) -> CertAppeal:
     """Withdraw an appeal; the decision stands and labels unfreeze."""
     appeal = get_appeal(store, appeal_id)
@@ -2036,6 +2035,18 @@ def application_identity(application: CertApplication) -> dict[str, object]:
     }
 
 
+def crop_identity(application: CertApplication) -> dict[str, object]:
+    """Crop, class, and applicant block shared by application rows."""
+    return {
+        "crop_name": application.crop_name,
+        "variety_name": application.variety_name,
+        "crop_group": application.crop_group,
+        "requested_class": application.requested_class,
+        "parent_class": application.parent_class,
+        "applicant": application.applicant,
+    }
+
+
 def application_row(store: Store, application: CertApplication) -> dict[str, object]:
     """One application flat, evidence and decision standing stated."""
     inspection = latest_verified_inspection(store, application.id)
@@ -2047,12 +2058,7 @@ def application_row(store: Store, application: CertApplication) -> dict[str, obj
         "application_code": application.code,
         "scheme_code": get_scheme(store, application.scheme_id).code,
         "seed_lot_id": application.seed_lot_id,
-        "crop_name": application.crop_name,
-        "variety_name": application.variety_name,
-        "crop_group": application.crop_group,
-        "requested_class": application.requested_class,
-        "parent_class": application.parent_class,
-        "applicant": application.applicant,
+        **crop_identity(application),
         "status": application.status,
         "submitted_date": (
             application.submitted_date.isoformat() if application.submitted_date else None

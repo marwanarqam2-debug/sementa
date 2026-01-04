@@ -292,12 +292,7 @@ def application_register(store: Store) -> list[dict[str, object]]:
                 "seed_lot_id": (
                     application.seed_lot_id if application.seed_lot_id is not None else ""
                 ),
-                "crop_name": application.crop_name,
-                "variety_name": application.variety_name,
-                "crop_group": application.crop_group,
-                "requested_class": application.requested_class,
-                "parent_class": application.parent_class,
-                "applicant": application.applicant,
+                **certification.crop_identity(application),
                 "field_location": application.field_location,
                 "area_hectares": application.area_hectares,
                 "declared_quantity_kg": application.declared_quantity_kg,
@@ -514,7 +509,7 @@ def appeal_register(store: Store) -> list[dict[str, object]]:
 
 
 def export_summary(store: Store) -> dict[str, object]:
-    """Register sizes and status counts, every status named.
+    """Cover sheet: register sizes, statuses, and totals.
 
     The cover sheet for an export bundle: how many rows each
     register holds, where they stand, and the hectares, kilograms,
