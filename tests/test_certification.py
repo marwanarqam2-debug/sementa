@@ -86,6 +86,7 @@ make_decision = maker(
 make_labels = maker(
     certification.issue_labels,
     "decision_id",
+    as_record=True,
     code="LBL-1",
     issued_by="ada",
     serial_start=1,
