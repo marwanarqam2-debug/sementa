@@ -259,27 +259,15 @@ def test_certify_decision_and_second_person(store: Store) -> None:
     _scheme_id, application_id = make_submitted_application(store)
     make_verified_evidence(store, application_id)
     with pytest.raises(RuleRefusedError, match="second person"):
-        certification.record_decision(
+        make_decision(
             store,
+            application_id,
             code="DEC-X",
-            application_id=application_id,
-            decision="certify",
-            decided_by="ada",
             checked_by="ada",
             rationale="passes",
             certificate_number="CERT-X",
         )
-    decision = certification.record_decision(
-        store,
-        code="DEC-1",
-        application_id=application_id,
-        decision="certify",
-        decided_by="ada",
-        checked_by="ben",
-        rationale="evidence passes basic",
-        certificate_number="CERT-2026-001",
-        decision_date="2026-05-20",
-    )
+    decision = make_decision(store, application_id, rationale="evidence passes basic")
     assert decision.awarded_class == "basic" and decision.favourable
     assert decision.expiry_date == datetime.date(2027, 5, 20)
     assert certification.get_application(store, application_id).status == "decided"
@@ -292,16 +280,7 @@ def test_decision_blockers_without_evidence(store: Store) -> None:
     assert any("inspection" in item for item in blockers)
     assert any("laboratory" in item for item in blockers)
     with pytest.raises(RuleRefusedError, match="no verified"):
-        certification.record_decision(
-            store,
-            code="DEC-1",
-            application_id=application_id,
-            decision="certify",
-            decided_by="ada",
-            checked_by="ben",
-            rationale="looks fine",
-            certificate_number="CERT-1",
-        )
+        make_decision(store, application_id, rationale="looks fine", certificate_number="CERT-1")
     reject_blockers = certification.decision_blockers(store, application_id, decision="reject")
     assert any("unevidenced" in item for item in reject_blockers)
 
@@ -312,27 +291,20 @@ def test_downgrade_honest_both_ways(store: Store) -> None:
         store, application_id, isolation_distance_m=80.0, germination_percent=82.0
     )
     with pytest.raises(RuleRefusedError, match="standard missed"):
-        certification.record_decision(
+        make_decision(
             store,
+            application_id,
             code="DEC-X",
-            application_id=application_id,
-            decision="certify",
-            decided_by="ada",
-            checked_by="ben",
             rationale="close enough",
             certificate_number="CERT-X",
         )
-    decision = certification.record_decision(
+    decision = make_decision(
         store,
-        code="DEC-1",
-        application_id=application_id,
+        application_id,
         decision="downgrade",
         awarded_class="certified",
-        decided_by="ada",
-        checked_by="ben",
         rationale="fails basic isolation and germination, passes certified",
         certificate_number="CERT-2026-002",
-        decision_date="2026-05-20",
     )
     assert decision.awarded_class == "certified"
 

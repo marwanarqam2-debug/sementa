@@ -10,6 +10,7 @@ from sementa.errors import RuleRefusedError, ValidationError
 from sementa.store import Store
 from test_certification import (
     make_certified,
+    make_decision,
     make_inspection,
     make_lab_test,
     make_labels,
@@ -202,17 +203,13 @@ def test_previews_share_gates(store: Store) -> None:
         store, application_id, decision="downgrade", awarded_class="certified"
     )
     assert preview["ready"] is True
-    decision = certification.record_decision(
+    decision = make_decision(
         store,
-        code="DEC-1",
-        application_id=application_id,
+        application_id,
         decision="downgrade",
         awarded_class="certified",
-        decided_by="ada",
-        checked_by="ben",
         rationale="passes certified",
         certificate_number="CERT-9",
-        decision_date="2026-05-20",
     )
     label_preview = certification_depth.label_preview(
         store, decision.id, issued_count=300, package_size_kg=25.0

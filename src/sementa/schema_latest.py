@@ -2654,11 +2654,12 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
                 CHECK (lab_fee_cents >= 0),
             label_fee_cents INTEGER NOT NULL DEFAULT 0
                 CHECK (label_fee_cents >= 0),
+            created_at TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            status_reason TEXT NOT NULL DEFAULT '',
             status TEXT NOT NULL DEFAULT 'draft'
                 CHECK (status IN ('draft','active','suspended',
                     'retired')),
-            status_reason TEXT NOT NULL DEFAULT '',
-            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
             CHECK ((status IN ('suspended','retired'))
                 = (status_reason != ''))
         )
