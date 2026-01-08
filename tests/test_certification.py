@@ -74,6 +74,7 @@ make_lab_test = maker(
 make_decision = maker(
     certification.record_decision,
     "application_id",
+    as_record=True,
     code="DEC-1",
     decision="certify",
     decided_by="ada",
