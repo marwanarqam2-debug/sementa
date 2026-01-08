@@ -97,11 +97,11 @@ def test_guidance_and_methods(store: Store) -> None:
         "certification",
         "review",
     ):
-        assert disposal_depth.checklist(store, phase)["step_count"] == 13
+        assert disposal_depth.checklist(store, phase)["step_count"] == 18
     with pytest.raises(ValidationError, match="phase"):
         disposal_depth.checklist(store, "lunch")
-    assert len(disposal_depth.glossary(store)["terms"]) == 46  # type: ignore[arg-type]
-    assert len(disposal_depth.frequently_asked(store)["questions"]) == 10  # type: ignore[arg-type]
+    assert len(disposal_depth.glossary(store)["terms"]) == 64  # type: ignore[arg-type]
+    assert len(disposal_depth.frequently_asked(store)["questions"]) == 16  # type: ignore[arg-type]
     methods = disposal_depth.method_notes(store)
     assert methods["approval_stale_days"] == 14
     assert methods["certificate_stale_days"] == 30

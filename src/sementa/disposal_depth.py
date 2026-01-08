@@ -332,6 +332,16 @@ def method_notes(store: Store) -> dict[str, object]:
             "Funder audits read closed orders by year.",
             "Safety duplicates are verified before excess is condemned.",
             "Live stock and condemned packets never share shelves.",
+            "Treated seed restricts method choice; record the dressing first.",
+            "Autoclave proof is the cycle printout, not the dial setting.",
+            "Witnesses call manifest lines aloud as packets go in.",
+            "Quarantine and surplus seed never share one order.",
+            "Burial records carry depth, coordinates, and water distance.",
+            "Chain of custody is signed at every handover of sealed seed.",
+            "A mismatched packet at destruction stops the run for a recount.",
+            "Certificates are verified against manifest quantities by name.",
+            "Fallback dates keep one absence from stranding condemned seed.",
+            "Decontamination after infected material is recorded, not assumed.",
         ],
     }
 

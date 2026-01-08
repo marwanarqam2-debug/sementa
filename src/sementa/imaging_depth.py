@@ -355,6 +355,16 @@ def method_notes(store: Store) -> dict[str, object]:
             "Colour drift may be ageing seed or a fading reference card.",
             "The sample returns to its packet; imaging borrows, never consumes.",
             "Session dates never sit in the future; plans record today's sitting.",
+            "Lock white balance and exposure; automatic settings break colour runs.",
+            "Pixels per millimetre come from a stage micrometer, not the lens label.",
+            "Glare on glossy coats is a setup fault, never a trait reading.",
+            "Cold seed equilibrates sealed before it meets the tray.",
+            "Two humps in a size histogram mean mixture until proved otherwise.",
+            "Image area beside thousand-seed weight exposes hollow seed.",
+            "Edge seed follows one stated rule across every trait.",
+            "Awns count in length only where the species rule says so.",
+            "Reference lots re-imaged per device expose calibration drift.",
+            "Blind second-operator checks measure repeatability, not loyalty.",
         ],
     }
 
