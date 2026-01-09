@@ -174,13 +174,13 @@ class LabTest(TimestampedRecord):
     max_moisture_percent: float
     max_other_seed_percent: float
     max_weed_seeds_per_kg: int
+    notes: str
     verdict: str
     failure_reasons: str
     verified_by: str
     verified_date: datetime.date | None
-    status: str
     status_reason: str
-    notes: str
+    status: str
 
     @property
     def passed(self) -> bool:
