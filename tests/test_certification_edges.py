@@ -10,7 +10,7 @@ from sementa import certification_export as export
 from sementa import certification_history as history
 from sementa import certification_planning as planning
 from sementa import certification_scenarios as scenarios
-from sementa.errors import NotFoundError
+from sementa.errors import MissingError as MissingError
 from sementa.store import Store
 from test_certification import (
     make_active_scheme,
@@ -50,7 +50,7 @@ def test_briefing_fully_labelled(store: Store) -> None:
 
 
 def test_briefing_unknown_decision(store: Store) -> None:
-    with pytest.raises(NotFoundError):
+    with pytest.raises(MissingError):
         scenarios.certificate_briefing(store, 999)
 
 
@@ -90,9 +90,9 @@ def test_export_empty_store(store: Store) -> None:
 
 
 def test_history_unknown_ids(store: Store) -> None:
-    with pytest.raises(NotFoundError):
+    with pytest.raises(MissingError):
         history.scheme_trace(store, 999)
-    with pytest.raises(NotFoundError):
+    with pytest.raises(MissingError):
         history.application_trace(store, 999)
 
 
