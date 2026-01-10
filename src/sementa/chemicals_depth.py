@@ -337,6 +337,16 @@ def method_notes(store: Store) -> dict[str, object]:
             "Stocktakes count by cabinet, reconcile by product.",
             "Cover multiples below one reach management.",
             "Missing bottles are chased before records adjust.",
+            "Peroxide formers carry test dates beside expiry dates.",
+            "Cold bottles equilibrate sealed to prevent condensation.",
+            "Flash point, not smell, judges flammability risk.",
+            "Glove choice follows breakthrough time, not habit.",
+            "Bonding prevents static ignition during solvent dispensing.",
+            "Certificates of analysis must name the delivered lot.",
+            "Retain samples never count as usable bench cover.",
+            "Bulged containers are isolated, never opened to inspect.",
+            "Waste labels carry contents, hazards, accumulation date.",
+            "Controlled precursors reconcile against signed usage logs.",
         ],
     }
 
