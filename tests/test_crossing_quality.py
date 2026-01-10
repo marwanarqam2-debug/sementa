@@ -51,7 +51,7 @@ def test_guidance_payloads(store: Store) -> None:
         "parent line",
     ]
     questions = frequently_asked(store)["questions"]
-    assert len(questions) == 20  # type: ignore[arg-type]
+    assert len(questions) == 26  # type: ignore[arg-type]
     assert all(row["answer"] for row in questions)  # type: ignore[union-attr]
 
 
