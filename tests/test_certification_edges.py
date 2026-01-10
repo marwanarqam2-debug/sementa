@@ -10,7 +10,7 @@ from sementa import certification_export as export
 from sementa import certification_history as history
 from sementa import certification_planning as planning
 from sementa import certification_scenarios as scenarios
-from sementa.errors import MissingError as MissingError
+from sementa.errors import NotFoundError as MissingError
 from sementa.store import Store
 from test_certification import (
     make_active_scheme,
