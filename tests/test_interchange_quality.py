@@ -103,4 +103,4 @@ def test_reports_cli_round_trip(db: str, capsys: pytest.CaptureFixture[str]) -> 
     code, payload = run_json_line(db, capsys, "interchange methods")
     assert code == 0 and isinstance(payload, dict) and len(payload["mcpd_fields"]) == 7
     code, payload = run_json_line(db, capsys, "interchange checklist validating")
-    assert code == 0 and isinstance(payload, dict) and payload["step_count"] == 8
+    assert code == 0 and isinstance(payload, dict) and payload["step_count"] == 10
