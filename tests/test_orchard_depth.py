@@ -86,7 +86,7 @@ def test_guidance_payloads(store: Store) -> None:
     terms = [row["term"] for row in glossary["terms"]]  # type: ignore[union-attr]
     assert terms[0] == "block" and "isolation" in terms and len(terms) == 88
     faq = orchard_depth.frequently_asked(store)
-    assert len(faq["questions"]) == 20  # type: ignore[arg-type]
+    assert len(faq["questions"]) == 24  # type: ignore[arg-type]
 
 
 def test_block_quality_clean_and_poor(store: Store, seeded_ids: dict[str, int]) -> None:
