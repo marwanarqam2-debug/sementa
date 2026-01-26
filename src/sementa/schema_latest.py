@@ -2633,4 +2633,303 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_soil_schedules_due" " ON soil_resampling_schedules(status, due_date)",
         ),
     ),
+    (
+        57,
+        "seed certification schemes applications inspections lab tests decisions labels appeals",
+        (
+            """
+        CREATE TABLE cert_schemes (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL,
+            authority TEXT NOT NULL,
+            crop_group TEXT NOT NULL DEFAULT 'general'
+                CHECK (crop_group IN ('cereals','pulses','oilseeds',
+                    'vegetables','root_tubers','forage','fibre',
+                    'general')),
+            application_fee_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (application_fee_cents >= 0),
+            inspection_fee_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (inspection_fee_cents >= 0),
+            lab_fee_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (lab_fee_cents >= 0),
+            label_fee_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (label_fee_cents >= 0),
+            created_at TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            status_reason TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft','active','suspended',
+                    'retired')),
+            CHECK ((status IN ('suspended','retired'))
+                = (status_reason != ''))
+        )
+        """,
+            """
+        CREATE TABLE cert_class_standards (
+            id INTEGER PRIMARY KEY,
+            scheme_id INTEGER NOT NULL REFERENCES cert_schemes(id),
+            seed_class TEXT NOT NULL
+                CHECK (seed_class IN ('pre_basic','basic','certified')),
+            label_colour TEXT NOT NULL,
+            min_isolation_m REAL NOT NULL CHECK (min_isolation_m >= 0),
+            max_off_types_per_10000 REAL NOT NULL
+                CHECK (max_off_types_per_10000 >= 0),
+            max_weeds_per_m2 REAL NOT NULL CHECK (max_weeds_per_m2 >= 0),
+            max_disease_percent REAL NOT NULL
+                CHECK (max_disease_percent BETWEEN 0 AND 100),
+            max_weed_seeds_per_kg INTEGER NOT NULL
+                CHECK (max_weed_seeds_per_kg >= 0),
+            max_other_seed_percent REAL NOT NULL
+                CHECK (max_other_seed_percent BETWEEN 0 AND 100),
+            max_moisture_percent REAL NOT NULL
+                CHECK (max_moisture_percent BETWEEN 0 AND 100),
+            min_germination_percent REAL NOT NULL
+                CHECK (min_germination_percent BETWEEN 0 AND 100),
+            min_purity_percent REAL NOT NULL
+                CHECK (min_purity_percent BETWEEN 0 AND 100),
+            created_at TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            UNIQUE (scheme_id, seed_class)
+        )
+        """,
+            """
+        CREATE TABLE cert_applications (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            scheme_id INTEGER NOT NULL REFERENCES cert_schemes(id),
+            seed_lot_id INTEGER REFERENCES seed_lots(id),
+            crop_name TEXT NOT NULL,
+            variety_name TEXT NOT NULL,
+            crop_group TEXT NOT NULL DEFAULT 'general'
+                CHECK (crop_group IN ('cereals','pulses','oilseeds',
+                    'vegetables','root_tubers','forage','fibre',
+                    'general')),
+            requested_class TEXT NOT NULL DEFAULT 'certified'
+                CHECK (requested_class IN ('pre_basic','basic',
+                    'certified')),
+            parent_class TEXT NOT NULL DEFAULT 'basic'
+                CHECK (parent_class IN ('pre_basic','basic',
+                    'certified')),
+            applicant TEXT NOT NULL,
+            field_location TEXT NOT NULL DEFAULT '',
+            area_hectares REAL NOT NULL DEFAULT 0
+                CHECK (area_hectares >= 0 AND area_hectares <= 100000),
+            declared_quantity_kg REAL NOT NULL DEFAULT 0
+                CHECK (declared_quantity_kg >= 0),
+            sowing_date TEXT,
+            submitted_date TEXT,
+            decision_due_date TEXT,
+            fee_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (fee_cents >= 0),
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft','submitted','in_progress',
+                    'decided','withdrawn','expired')),
+            status_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((status IN ('withdrawn','expired'))
+                = (status_reason != '')),
+            CHECK ((status = 'draft') = (submitted_date IS NULL)
+                OR status = 'withdrawn'),
+            CHECK (decision_due_date IS NULL
+                OR submitted_date IS NULL
+                OR decision_due_date >= submitted_date)
+        )
+        """,
+            """
+        CREATE TABLE cert_field_inspections (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            application_id INTEGER NOT NULL
+                REFERENCES cert_applications(id),
+            inspection_kind TEXT NOT NULL DEFAULT 'flowering'
+                CHECK (inspection_kind IN ('pre_flowering',
+                    'flowering','pre_harvest')),
+            inspector TEXT NOT NULL,
+            inspection_date TEXT NOT NULL,
+            isolation_distance_m REAL NOT NULL
+                CHECK (isolation_distance_m >= 0),
+            plants_examined INTEGER NOT NULL
+                CHECK (plants_examined BETWEEN 1 AND 10000000),
+            off_type_count INTEGER NOT NULL
+                CHECK (off_type_count >= 0),
+            weeds_per_m2 REAL NOT NULL CHECK (weeds_per_m2 >= 0),
+            disease_percent REAL NOT NULL
+                CHECK (disease_percent BETWEEN 0 AND 100),
+            max_disease_percent REAL NOT NULL
+                CHECK (max_disease_percent BETWEEN 0 AND 100),
+            max_weeds_per_m2 REAL NOT NULL CHECK (max_weeds_per_m2 >= 0),
+            max_off_types_per_10000 REAL NOT NULL
+                CHECK (max_off_types_per_10000 >= 0),
+            min_isolation_m REAL NOT NULL CHECK (min_isolation_m >= 0),
+            verdict TEXT NOT NULL CHECK (verdict IN ('pass','fail')),
+            failure_reasons TEXT NOT NULL DEFAULT '',
+            verified_by TEXT NOT NULL DEFAULT '',
+            verified_date TEXT,
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded','verified','superseded')),
+            status_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((verdict = 'fail') = (failure_reasons != '')),
+            CHECK ((status = 'superseded') = (status_reason != '')),
+            CHECK ((status = 'verified')
+                = (verified_by != '' AND verified_date IS NOT NULL)
+                OR status = 'superseded')
+        )
+        """,
+            """
+        CREATE TABLE cert_lab_tests (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            application_id INTEGER NOT NULL
+                REFERENCES cert_applications(id),
+            sample_code TEXT NOT NULL,
+            lab_name TEXT NOT NULL DEFAULT '',
+            analyst TEXT NOT NULL,
+            test_date TEXT NOT NULL,
+            purity_percent REAL NOT NULL
+                CHECK (purity_percent BETWEEN 0 AND 100),
+            germination_percent REAL NOT NULL
+                CHECK (germination_percent BETWEEN 0 AND 100),
+            moisture_percent REAL NOT NULL
+                CHECK (moisture_percent BETWEEN 0 AND 100),
+            other_seed_percent REAL NOT NULL DEFAULT 0
+                CHECK (other_seed_percent BETWEEN 0 AND 100),
+            inert_percent REAL NOT NULL DEFAULT 0
+                CHECK (inert_percent BETWEEN 0 AND 100),
+            weed_seeds_per_kg INTEGER NOT NULL DEFAULT 0
+                CHECK (weed_seeds_per_kg >= 0),
+            min_purity_percent REAL NOT NULL
+                CHECK (min_purity_percent BETWEEN 0 AND 100),
+            min_germination_percent REAL NOT NULL
+                CHECK (min_germination_percent BETWEEN 0 AND 100),
+            max_moisture_percent REAL NOT NULL
+                CHECK (max_moisture_percent BETWEEN 0 AND 100),
+            max_other_seed_percent REAL NOT NULL
+                CHECK (max_other_seed_percent BETWEEN 0 AND 100),
+            max_weed_seeds_per_kg INTEGER NOT NULL
+                CHECK (max_weed_seeds_per_kg >= 0),
+            notes TEXT NOT NULL DEFAULT '',
+            status_reason TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded','verified','superseded')),
+            verified_date TEXT,
+            verified_by TEXT NOT NULL DEFAULT '',
+            failure_reasons TEXT NOT NULL DEFAULT '',
+            verdict TEXT NOT NULL CHECK (verdict IN ('pass','fail')),
+            created_at TEXT NOT NULL,
+            CHECK ((status = 'verified')
+                = (verified_by != '' AND verified_date IS NOT NULL)
+                OR status = 'superseded'),
+            CHECK ((status = 'superseded') = (status_reason != '')),
+            CHECK ((verdict = 'fail') = (failure_reasons != ''))
+        )
+        """,
+            """
+        CREATE TABLE cert_decisions (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            application_id INTEGER NOT NULL
+                REFERENCES cert_applications(id),
+            decision TEXT NOT NULL
+                CHECK (decision IN ('certify','downgrade','reject')),
+            awarded_class TEXT
+                CHECK (awarded_class IS NULL OR awarded_class IN
+                    ('pre_basic','basic','certified')),
+            decided_by TEXT NOT NULL,
+            checked_by TEXT NOT NULL,
+            decision_date TEXT NOT NULL,
+            expiry_date TEXT,
+            certificate_number TEXT NOT NULL DEFAULT '',
+            rationale TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'issued'
+                CHECK (status IN ('issued','appealed','superseded')),
+            status_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((decision = 'reject')
+                = (awarded_class IS NULL
+                    AND certificate_number = ''
+                    AND expiry_date IS NULL)),
+            CHECK (decided_by != checked_by),
+            CHECK ((status = 'superseded') = (status_reason != '')),
+            CHECK (expiry_date IS NULL OR expiry_date >= decision_date)
+        )
+        """,
+            """
+        CREATE TABLE cert_labels (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            decision_id INTEGER NOT NULL REFERENCES cert_decisions(id),
+            application_id INTEGER NOT NULL
+                REFERENCES cert_applications(id),
+            label_kind TEXT NOT NULL DEFAULT 'official'
+                CHECK (label_kind IN ('official','supplier')),
+            seed_class TEXT NOT NULL
+                CHECK (seed_class IN ('pre_basic','basic','certified')),
+            label_colour TEXT NOT NULL,
+            serial_start INTEGER NOT NULL CHECK (serial_start >= 0),
+            serial_end INTEGER NOT NULL CHECK (serial_end >= 0),
+            issued_count INTEGER NOT NULL CHECK (issued_count >= 1),
+            voided_count INTEGER NOT NULL DEFAULT 0
+                CHECK (voided_count >= 0),
+            used_count INTEGER NOT NULL DEFAULT 0
+                CHECK (used_count >= 0),
+            package_size_kg REAL NOT NULL DEFAULT 0
+                CHECK (package_size_kg >= 0),
+            fee_cents INTEGER NOT NULL DEFAULT 0
+                CHECK (fee_cents >= 0),
+            issued_by TEXT NOT NULL,
+            issued_date TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'issued'
+                CHECK (status IN ('issued','partially_voided',
+                    'voided','exhausted')),
+            status_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (serial_end - serial_start + 1 = issued_count),
+            CHECK (voided_count + used_count <= issued_count),
+            CHECK ((status IN ('partially_voided','voided'))
+                = (status_reason != ''))
+        )
+        """,
+            """
+        CREATE TABLE cert_appeals (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            decision_id INTEGER NOT NULL REFERENCES cert_decisions(id),
+            application_id INTEGER NOT NULL
+                REFERENCES cert_applications(id),
+            appellant TEXT NOT NULL,
+            grounds TEXT NOT NULL,
+            lodged_date TEXT NOT NULL,
+            reviewer TEXT NOT NULL DEFAULT '',
+            resolution TEXT NOT NULL DEFAULT '',
+            resolved_date TEXT,
+            status TEXT NOT NULL DEFAULT 'lodged'
+                CHECK (status IN ('lodged','under_review','upheld',
+                    'overturned','withdrawn')),
+            status_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((status IN ('upheld','overturned'))
+                = (resolution != '' AND resolved_date IS NOT NULL)),
+            CHECK ((status = 'withdrawn') = (status_reason != '')),
+            CHECK (resolved_date IS NULL OR resolved_date >= lodged_date)
+        )
+        """,
+            "CREATE INDEX idx_cert_schemes_status" " ON cert_schemes(status, crop_group)",
+            "CREATE INDEX idx_cert_standards" " ON cert_class_standards(scheme_id, seed_class)",
+            "CREATE INDEX idx_cert_applications_status"
+            " ON cert_applications(status, decision_due_date)",
+            "CREATE INDEX idx_cert_applications_scheme"
+            " ON cert_applications(scheme_id, status, requested_class)",
+            "CREATE INDEX idx_cert_applications_lot" " ON cert_applications(seed_lot_id, status)",
+            "CREATE INDEX idx_cert_inspections_application"
+            " ON cert_field_inspections(application_id, inspection_date, id)",
+            "CREATE INDEX idx_cert_inspections_status"
+            " ON cert_field_inspections(status, verdict, inspection_date)",
+            "CREATE INDEX idx_cert_lab_tests_application"
+            " ON cert_lab_tests(application_id, test_date, id)",
+            "CREATE INDEX idx_cert_lab_status" " ON cert_lab_tests(status, verdict, test_date)",
+            "CREATE INDEX idx_cert_decisions_application"
+            " ON cert_decisions(application_id, decision_date, id)",
+            "CREATE INDEX idx_cert_decisions_status"
+            " ON cert_decisions(status, decision, expiry_date)",
+            "CREATE INDEX idx_cert_labels_decision" " ON cert_labels(decision_id, status)",
+            "CREATE INDEX idx_cert_labels_application" " ON cert_labels(application_id, status)",
+            "CREATE INDEX idx_cert_appeals_decision" " ON cert_appeals(decision_id, status)",
+            "CREATE INDEX idx_cert_appeals_status" " ON cert_appeals(status, lodged_date)",
+        ),
+    ),
 )

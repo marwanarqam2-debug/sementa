@@ -39,6 +39,11 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Update the SDS file when formulation changes.",
         "Brief bench users when a substitute grade arrives.",
         "Clear receiving bench before the next delivery lands.",
+        "Check transport pictograms match the SDS hazard class.",
+        "Quarantine lots arriving warm, frozen, or with bulged caps.",
+        "Verify the certificate of analysis names the delivered lot.",
+        "Record the storage temperature range from the outer carton.",
+        "Refuse peroxide formers lacking inhibitor or test evidence.",
     ),
     "storage": (
         "Flammables only in the flammables cabinet, acids only with acids.",
@@ -61,6 +66,11 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Label decanted working bottles with expiry copied over.",
         "Never store chemicals above eye level in glass.",
         "Audit zones against the inventory grid quarterly.",
+        "Date peroxide formers on opening and mark the test date.",
+        "Keep photosensitive reagents in amber bottles, out of light.",
+        "Bond and earth drums before dispensing flammable solvents.",
+        "Store pyrophorics under inert gas, away from water lines.",
+        "Keep cabinet vents clear; boxes must not block airflow.",
     ),
     "opening_and_use": (
         "Open the oldest usable lot first; check expiry before the seal.",
@@ -83,6 +93,11 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Clean spills by the SDS route, then record them.",
         "Check remaining quantity after every large draw.",
         "Hand over opened-lot state at shift changes.",
+        "Test peroxide formers before distillation or evaporation.",
+        "Let cold bottles equilibrate sealed before opening them.",
+        "Check glove breakthrough time against the solvent in use.",
+        "Set the fume-hood sash at its marked working height.",
+        "Label aliquots with parent lot, date, and concentration.",
     ),
     "expiry_watch": (
         "Read the expiring-soon queue at every monthly stocktake.",
@@ -105,6 +120,11 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Flag products whose only lot expires this quarter.",
         "Keep expired stock physically separate and labelled.",
         "Review expiry losses with whoever orders monthly.",
+        "Flag peroxide formers by test date, not expiry alone.",
+        "Review inhibitor depletion in stabilised solvents monthly.",
+        "Schedule assays before reference standards lose certification.",
+        "Escalate single-source reagents expiring with no successor.",
+        "Inspect light-sensitive stock for fading before it lapses.",
     ),
     "quarantine_and_disposal": (
         "Quarantine damaged, recalled, or doubtful lots with a reason.",
@@ -127,6 +147,11 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Review quarantine age at every stocktake.",
         "Clear withdrawn-product stock through disposal route.",
         "Close holds before annual audit, decided either way.",
+        "Isolate bulged or hissing containers; do not open them.",
+        "Get specialist advice before moving crystallised peroxides.",
+        "Assign the waste code and hazard properties pre-collection.",
+        "Label waste with contents, hazards, and accumulation date.",
+        "File disposal certificates against batch traceability records.",
     ),
     "stocktaking": (
         "Count usable stock per product against its reorder level.",
@@ -149,38 +174,43 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Flag hazard classes carrying expired weight.",
         "Plan next quarter orders from the horizon view.",
         "Sign off the stocktake with actions assigned.",
+        "Reconcile controlled precursors against signed usage logs.",
+        "Check peroxide test dates while counting each cabinet.",
+        "Verify cabinet temperature alarms are tested and logged.",
+        "Sample-check SDS revision dates against the supplier portal.",
+        "Count retain samples separately from usable bench stock.",
     ),
 }
 
 _GLOSSARY: dict[str, str] = {
-    "chemical product": "the reagent substance itself: hazard, cabinet,"
-    " unit, and reorder level, independent of any one bottle",
-    "chemical batch": "one delivered lot of a product, with its own"
-    " quantity, received date, and expiry clock",
-    "CAS number": "the registry identifier for a substance, written as"
-    " digits and hyphens; mixtures and media may have none",
-    "hazard class": "the primary danger the safety data sheet leads"
-    " with: flammable, corrosive, toxic, oxidising, and the rest",
-    "storage zone": "the cabinet or room a product may live in;"
-    " flammables and corrosives each have a mandated zone",
-    "safety data sheet": "the supplier document for handling, storage,"
-    " and spills; its reference is recorded per product",
-    "lot reference": "the supplier's batch identifier on the label,"
-    " kept so recalls can find every affected bottle",
-    "reorder level": "usable quantity at or below which the product"
-    " joins the low-stock list and somebody orders more",
-    "usable stock": "in-stock plus opened batches; quarantined lots"
-    " are present but never counted as cover",
-    "opened date": "the day a batch's seal first broke; consumption"
-    " is refused before it and expiry judged alongside it",
-    "quarantine": "a reasoned hold on a suspect lot, out of use until"
-    " released back to stock or sent for disposal",
-    "expired": "past the expiry date and unusable for bench work,"
-    " however much remains in the bottle",
-    "depleted": "consumed to zero through recorded draws; the empty"
-    " bottle's record closes itself",
-    "withdrawn product": "a substance retired from bench use with a"
-    " reason; its remaining stock awaits clearance, not use",
+    "chemical product": "the reagent substance itself: hazard, cabinet, unit, and "
+    "reorder level, independent of any one bottle",
+    "chemical batch": "one delivered lot of a product, with its own quantity, "
+    "received date, and expiry clock",
+    "CAS number": "the registry identifier for a substance, written as digits and "
+    "hyphens; mixtures and media may have none",
+    "hazard class": "the primary danger the safety data sheet leads with: "
+    "flammable, corrosive, toxic, oxidising, and the rest",
+    "storage zone": "the cabinet or room a product may live in; flammables and "
+    "corrosives each have a mandated zone",
+    "safety data sheet": "the supplier document for handling, storage, and spills; its "
+    "reference is recorded per product",
+    "lot reference": "the supplier's batch identifier on the label, kept so recalls "
+    "can find every affected bottle",
+    "reorder level": "usable quantity at or below which the product joins the "
+    "low-stock list and somebody orders more",
+    "usable stock": "in-stock plus opened batches; quarantined lots are present but "
+    "never counted as cover",
+    "opened date": "the day a batch's seal first broke; consumption is refused "
+    "before it and expiry judged alongside it",
+    "quarantine": "a reasoned hold on a suspect lot, out of use until released "
+    "back to stock or sent for disposal",
+    "expired": "past the expiry date and unusable for bench work, however much "
+    "remains in the bottle",
+    "depleted": "consumed to zero through recorded draws; the empty bottle's "
+    "record closes itself",
+    "withdrawn product": "a substance retired from bench use with a reason; its "
+    "remaining stock awaits clearance, not use",
     "flammables cabinet": "Mandated home for flammable reagents.",
     "acids cabinet": "Mandated home for corrosive reagents.",
     "desiccator": "Dry cabinet for moisture-sensitive stock.",
@@ -365,82 +395,119 @@ _GLOSSARY: dict[str, str] = {
     "inspection log": "Dated record of cabinet walks.",
     "action list": "Findings assigned after stocktake.",
     "sign-off": "Named acceptance of stocktake results.",
+    "flash point": "lowest temperature at which a liquid gives off vapour that can "
+    "ignite near a flame",
+    "vapour pressure": "pressure a liquid's vapour exerts in a closed container; high "
+    "values mean fast evaporation",
+    "peroxide former": "substance, such as an ether, that builds explosive peroxides "
+    "on contact with air and light",
+    "pyrophoric": "igniting spontaneously on contact with air, sometimes "
+    "violently, without any ignition source",
+    "deliquescent": "absorbing so much moisture from air that the solid dissolves "
+    "in the water it has taken up",
+    "photosensitive": "degrading under light, so storage needs amber glass or a dark "
+    "cabinet to keep strength",
+    "aliquot": "measured portion taken from a parent lot for bench use, "
+    "labelled back to that lot and date",
+    "headspace": "air gap above liquid in a container, where vapour collects and "
+    "peroxide formation can start",
+    "inert atmosphere": "nitrogen or argon blanket replacing air over a reactive "
+    "reagent to stop oxidation",
+    "glove breakthrough": "time a chemical takes to permeate glove material; work must "
+    "finish well inside it",
+    "face velocity": "air speed into a fume hood at the sash opening, proving "
+    "vapours are captured, not escaping",
+    "bonding": "connecting drums and receivers with a conductive lead so "
+    "static charge cannot spark during dispensing",
+    "GHS pictogram": "red-diamond hazard symbol on a label, such as flame, skull, or "
+    "corrosion, read at a glance",
+    "hazard statement": "standard label phrase naming the danger, for example that a "
+    "liquid is highly flammable",
+    "certificate of analysis": "supplier document reporting measured purity and test results "
+    "for one named lot",
+    "chain of custody": "signed record of who held a controlled or retained sample, and "
+    "when, without gaps",
+    "retain sample": "kept portion of a lot held for later testing, never counted as "
+    "usable bench stock",
+    "exposure limit": "maximum airborne concentration workers may breathe over a "
+    "shift, set per substance",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (
     (
         "Why can I not draw from an unopened bottle?",
-        "Because the seal is evidence. Opening is recorded with its"
-        " date, and every draw after that is measured against a"
-        " known start. Open the batch first, then consume from it.",
+        "Because the seal is evidence. Opening is recorded with its "
+        "date, and every draw after that is measured against a known "
+        "start. Open the batch first, then consume from it.",
     ),
     (
         "The batch expired yesterday but looks fine. Can I use it?",
-        "No. Expired batches cannot be opened or consumed, however"
-        " full or clear they look. Quarantine it if you must hold"
-        " it, then dispose of it through the hazardous-waste route.",
+        "No. Expired batches cannot be opened or consumed, however full "
+        "or clear they look. Quarantine it if you must hold it, then "
+        "dispose of it through the hazardous-waste route.",
     ),
     (
         "Where may a flammable reagent be stored?",
-        "Only in the flammables cabinet, and corrosives only in the"
-        " acids cabinet. Registration refuses any other pairing, so"
-        " the mistake is caught before the bottle reaches a shelf.",
+        "Only in the flammables cabinet, and corrosives only in the "
+        "acids cabinet. Registration refuses any other pairing, so the "
+        "mistake is caught before the bottle reaches a shelf.",
     ),
     (
         "A quarantined lot was cleared. What happens on release?",
-        "It returns to in-stock with the clearance reason recorded."
-        " If it had been opened before the hold, the original"
-        " opened date stands and re-opening is a recorded step.",
+        "It returns to in-stock with the clearance reason recorded. If "
+        "it had been opened before the hold, the original opened date "
+        "stands and re-opening is a recorded step.",
     ),
     (
         "Why does quarantined stock not count toward reorder cover?",
-        "Because it cannot feed the bench. Counting a recalled lot"
-        " as cover would silence the low-stock warning for exactly"
-        " the reagent nobody is allowed to use.",
+        "Because it cannot feed the bench. Counting a recalled lot as "
+        "cover would silence the low-stock warning for exactly the "
+        "reagent nobody is allowed to use.",
     ),
     (
         "Can I dispose of a batch that is still in date?",
-        "Only if it is quarantined -- damaged, recalled, or doubtful."
-        " Live, in-date stock has no disposal route, so usable"
-        " reagent cannot be written off by a shortcut or a slip.",
+        "Only if it is quarantined -- damaged, recalled, or doubtful. "
+        "Live, in-date stock has no disposal route, so usable reagent "
+        "cannot be written off by a shortcut or a slip.",
     ),
     (
         "The product has no CAS number. Is that allowed?",
-        "Yes, for mixtures and media that genuinely have none. A CAS"
-        " number that is recorded must match the registry pattern,"
-        " so a mistyped identifier cannot point at another substance.",
+        "Yes, for mixtures and media that genuinely have none. A CAS "
+        "number that is recorded must match the registry pattern, so a "
+        "mistyped identifier cannot point at another substance.",
     ),
     (
         "What happens when a product is withdrawn with stock left?",
-        "The substance retires with its reason, takes no new batches,"
-        " and its bottles cannot be opened or drawn from. Reports"
-        " keep flagging it until the shelf is quarantined or cleared.",
+        "The substance retires with its reason, takes no new batches, "
+        "and its bottles cannot be opened or drawn from. Reports keep "
+        "flagging it until the shelf is quarantined or cleared.",
     ),
     (
         "Can two products share one CAS number?",
-        "Grades and concentrations differ, so products stay separate even when"
-        "the registry number matches.",
+        "Grades and concentrations differ, so products stay separate "
+        "even whenthe registry number matches.",
     ),
     (
         "Why record lot reference separately?",
-        "Our batch code is ours; the supplier lot is what recalls name, so both must be findable.",
+        "Our batch code is ours; the supplier lot is what recalls name, "
+        "so both must be findable.",
     ),
     (
         "What if quantity remaining looks wrong?",
-        "Weigh the bottle at stocktake and investigate draws; never silently adjust the record.",
+        "Weigh the bottle at stocktake and investigate draws; never " "silently adjust the record.",
     ),
     (
         "Can expired stock be used for training?",
-        "No. Expired batches cannot open or draw; training uses in-date stock like real work.",
+        "No. Expired batches cannot open or draw; training uses in-date " "stock like real work.",
     ),
     (
         "Who may release a quarantine hold?",
-        "Whoever holds clearance evidence, recording the reason; optimism alone"
-        "never releases a lot.",
+        "Whoever holds clearance evidence, recording the reason; "
+        "optimism alonenever releases a lot.",
     ),
     (
         "How often should cabinets be walked?",
-        "Monthly against the hazard-by-zone inventory, weekly for desiccators and cold rooms.",
+        "Monthly against the hazard-by-zone inventory, weekly for " "desiccators and cold rooms.",
     ),
     (
         "What does cover multiple below one mean?",
@@ -448,7 +515,43 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
     ),
     (
         "Can a withdrawn product return?",
-        "Register a successor product openly; withdrawn records keep their retirement reason.",
+        "Register a successor product openly; withdrawn records keep " "their retirement reason.",
+    ),
+    (
+        "Why let a cold bottle warm up before opening it?",
+        "A cold surface pulls moisture from room air. Opened at once, "
+        "condensation wets the reagent, dilutes it, and can cake a "
+        "powder. Equilibrate it sealed, then break the seal.",
+    ),
+    (
+        "What makes a peroxide former dangerous with age?",
+        "Ethers and similar solvents react with air and light to form "
+        "explosive peroxides, worst when evaporated or distilled. Date "
+        "it, test it, and retire it by the test date.",
+    ),
+    (
+        "Can an expired reference standard do for rough checks?",
+        "No. Its certified value is what makes a check mean anything, "
+        "and certification ends at expiry. Rough work on a lapsed "
+        "standard produces numbers nobody can defend.",
+    ),
+    (
+        "Why bond drums when dispensing flammable solvent?",
+        "Flowing liquid builds static charge, and a spark in solvent "
+        "vapour ignites it. A bonding lead equalises drum and receiver "
+        "so no spark can jump between them.",
+    ),
+    (
+        "A container is bulged and hissing. What do I do?",
+        "Do not open, move, or sniff it. Clear the area, isolate the "
+        "cabinet if safe, and call the specialist route; pressure means "
+        "gas is forming and the bottle may rupture.",
+    ),
+    (
+        "How do I choose gloves for a solvent?",
+        "From the SDS and the glove maker's breakthrough data for that "
+        "solvent, not from habit. Thin nitrile fails fast in some "
+        "solvents; change gloves well inside breakthrough.",
     ),
 )
 

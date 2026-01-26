@@ -223,15 +223,15 @@ def test_guidance_payloads(store: Store) -> None:
     )
     for phase in phases:
         payload = interchange_depth.checklist(store, phase)
-        assert payload["phase"] == phase and payload["step_count"] == 8
+        assert payload["phase"] == phase and payload["step_count"] == 10
         steps = payload["steps"]
         assert isinstance(steps, list) and steps[0]["step"] == 1
     with pytest.raises(ValidationError, match="phase"):
         interchange_depth.checklist(store, "celebrating")
     glossary = interchange_depth.glossary(store)
     terms = glossary["terms"]
-    assert isinstance(terms, list) and len(terms) == 70
+    assert isinstance(terms, list) and len(terms) == 80
     assert terms[0]["term"] == "package"
     faq = interchange_depth.frequently_asked(store)
     questions = faq["questions"]
-    assert isinstance(questions, list) and len(questions) == 20
+    assert isinstance(questions, list) and len(questions) == 24

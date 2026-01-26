@@ -2361,3 +2361,39 @@ standing in words. Exports (`export-fields`, `export-samples`,
 registers as CSV, and traces (`field-trace`, `sample-trace`,
 `batch-trace`, `panel-trace`, `plan-trace`, `lab-trace`) walk
 field to panel to plan and back when a verdict is argued with.
+
+# Seed certification
+
+Certification attests that seed is what its label claims. A
+scheme seeds three class standards (pre-basic, basic,
+certified) covering isolation, off-types, weeds, disease,
+purity, germination, moisture, other seed, and weed seeds;
+standards edit only while the scheme is draft. An application
+puts a lot or declared crop forward for one class, gated by
+parent class, with fees snapshotted in cents and a 30-day
+decision clock from submission.
+
+Field inspections and lab tests snapshot the requested class
+standard, name every failed criterion, and verify by a second
+person. Decisions certify, downgrade only when the seed
+ honestly fails the requested class and passes the awarded
+one re-judged from raw figures, or reject on verified
+evidence with rationale; a checker other than the decider
+confirms, certificate numbers stay unique among standing
+decisions, and certificates expire after 365 days. Labels
+issue in serial ranges against a standing favourable
+decision, capped by declared quantity. Appeals lodge within
+30 days, freeze label issue, and review by a fresh person.
+
+```bash
+sementa certification scheme-add --code SCH-1 --name Wheat \
+  --authority National
+sementa certification dashboard  # exits 1 while attention stands
+```
+
+Flagged queues (awaiting inspection or lab test, overdue
+decisions and appeals, unverified or failed evidence,
+expiring certificates) and `dashboard` exit 1 while they
+flag anything. Analysis, planning, scenarios, seasonal
+readiness, CSV register exports, and scheme-to-appeal traces
+read the certification position with denominators stated.

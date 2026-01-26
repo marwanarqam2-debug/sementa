@@ -286,6 +286,12 @@ sementa --db collection.db --actor CUR-1 operator summary
   second person, amendment plans proved by later chemistry,
   and resampling obligations judged by date.
 
+- Certification: schemes seeding pre-basic, basic, and
+  certified class standards, applications on a decision
+  clock, field and lab evidence verified by a second
+  person, honest downgrades re-judged from raw figures,
+  serial labels capped by declared quantity, and appeals
+  freezing label issue.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

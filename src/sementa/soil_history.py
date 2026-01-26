@@ -33,7 +33,7 @@ Reading the traces honestly:
 
 import datetime
 
-from sementa import declarations, soil, validation
+from sementa import declarations, guidance, soil, validation
 from sementa.store import Store
 
 
@@ -155,45 +155,33 @@ def _schedule_row(store: Store, schedule: soil.ResamplingSchedule) -> dict[str, 
     }
 
 
-def _event(
-    events: list[tuple[datetime.date, int, dict[str, object]]],
-    when: datetime.date | None,
-    kind: str,
-    code: str,
-    detail: str,
-) -> None:
-    """Append one dated fact; undated facts stay out of timelines."""
-    if when is None:
-        return
-    events.append(
-        (
-            when,
-            len(events),
-            {"date": when.isoformat(), "event": kind, "code": code, "detail": detail},
-        )
-    )
-
-
 def _plan_events(
     events: list[tuple[datetime.date, int, dict[str, object]]], plan: soil.AmendmentPlan
 ) -> None:
     """Drafted, applied, verified: one plan's dated facts."""
-    _event(events, plan.planned_date, "plan_drafted", plan.code, plan.status)
-    _event(
+    guidance.dated_event(events, plan.planned_date, "plan_drafted", plan.code, plan.status)
+    guidance.dated_event(
         events,
         plan.applied_date,
         "plan_applied",
         plan.code,
         f"actual {plan.actual_cost_cents} cents",
     )
-    _event(events, plan.verified_date, "plan_verified", plan.code, plan.status)
+    guidance.dated_event(events, plan.verified_date, "plan_verified", plan.code, plan.status)
 
 
-def _timeline(
+def _panel_events(
     events: list[tuple[datetime.date, int, dict[str, object]]],
-) -> list[dict[str, object]]:
-    """Dated facts oldest first, recording order breaking ties."""
-    return [event for _when, _seq, event in sorted(events, key=lambda item: (item[0], item[1]))]
+    panels: list[soil.NutrientPanel],
+) -> None:
+    """Recorded and verified facts for a run of panels."""
+    for panel in panels:
+        guidance.dated_event(
+            events, panel.analysis_date, "panel_recorded", panel.code, panel.verdict
+        )
+        guidance.dated_event(
+            events, panel.verified_date, "panel_verified", panel.code, panel.verified_by
+        )
 
 
 def _field_panels(store: Store, field_id: int) -> list[soil.NutrientPanel]:
@@ -227,23 +215,25 @@ def field_trace(
     verified = [panel for panel in panels if panel.status == "verified"]
     events: list[tuple[datetime.date, int, dict[str, object]]] = []
     for sample in samples:
-        _event(
+        guidance.dated_event(
             events,
             sample.sampled_date,
             "sample_collected",
             sample.code,
             f"{sample.sample_kind} by {sample.sampler}",
         )
-        _event(events, sample.received_date, "sample_received", sample.code, sample.status)
+        guidance.dated_event(
+            events, sample.received_date, "sample_received", sample.code, sample.status
+        )
     for panel in panels:
-        _event(
+        guidance.dated_event(
             events,
             panel.analysis_date,
             "panel_recorded",
             panel.code,
             f"verdict {panel.verdict} by {panel.analyst}",
         )
-        _event(
+        guidance.dated_event(
             events,
             panel.verified_date,
             "panel_verified",
@@ -253,7 +243,7 @@ def field_trace(
     for plan in plans:
         _plan_events(events, plan)
     for schedule in schedules:
-        _event(
+        guidance.dated_event(
             events,
             schedule.completed_date,
             "resampling_completed",
@@ -282,7 +272,7 @@ def field_trace(
         ),
         "analysts": sorted({panel.analyst for panel in panels}),
         "labs": sorted({soil.get_batch(store, panel.batch_id).lab_name for panel in panels}),
-        "timeline": _timeline(events),
+        "timeline": guidance.dated_timeline(events),
     }
 
 
@@ -315,11 +305,13 @@ def sample_trace(
         plan for panel in panels for plan in soil.list_plans(store, panel_id=panel.id, limit=10000)
     ]
     events: list[tuple[datetime.date, int, dict[str, object]]] = []
-    _event(events, sample.sampled_date, "sample_collected", sample.code, f"from field {field.code}")
-    _event(events, sample.received_date, "sample_received", sample.code, sample.status)
-    for panel in panels:
-        _event(events, panel.analysis_date, "panel_recorded", panel.code, panel.verdict)
-        _event(events, panel.verified_date, "panel_verified", panel.code, panel.verified_by)
+    guidance.dated_event(
+        events, sample.sampled_date, "sample_collected", sample.code, f"from field {field.code}"
+    )
+    guidance.dated_event(
+        events, sample.received_date, "sample_received", sample.code, sample.status
+    )
+    _panel_events(events, panels)
     return {
         "as_of": as_of.isoformat(),
         "sample": _sample_row(store, sample),
@@ -328,7 +320,7 @@ def sample_trace(
         "panels": [_panel_row(store, row) for row in panels],
         "plans_on_its_panels": [_plan_row(store, row) for row in plans],
         "schedules_discharged": [_schedule_row(store, row) for row in discharged],
-        "timeline": _timeline(events),
+        "timeline": guidance.dated_timeline(events),
     }
 
 
@@ -356,12 +348,10 @@ def batch_trace(
         plan for panel in panels for plan in soil.list_plans(store, panel_id=panel.id, limit=10000)
     ]
     events: list[tuple[datetime.date, int, dict[str, object]]] = []
-    _event(events, batch.planned_date, "batch_planned", batch.code, batch.suite)
-    _event(events, batch.started_date, "batch_started", batch.code, batch.analyst)
-    _event(events, batch.completed_date, "batch_closed", batch.code, batch.status)
-    for panel in panels:
-        _event(events, panel.analysis_date, "panel_recorded", panel.code, panel.verdict)
-        _event(events, panel.verified_date, "panel_verified", panel.code, panel.verified_by)
+    guidance.dated_event(events, batch.planned_date, "batch_planned", batch.code, batch.suite)
+    guidance.dated_event(events, batch.started_date, "batch_started", batch.code, batch.analyst)
+    guidance.dated_event(events, batch.completed_date, "batch_closed", batch.code, batch.status)
+    _panel_events(events, panels)
     return {
         "as_of": as_of.isoformat(),
         "batch": _batch_row(store, batch),
@@ -372,7 +362,7 @@ def batch_trace(
         "plans_on_its_panels": [_plan_row(store, row) for row in plans],
         "plans_already_applied": sum(1 for plan in plans if plan.status in ("applied", "verified")),
         "fee_cents_per_panel": (round(batch.fee_cents / len(panels)) if panels else None),
-        "timeline": _timeline(events),
+        "timeline": guidance.dated_timeline(events),
     }
 
 
@@ -490,10 +480,12 @@ def plan_trace(
             }
         )
     events: list[tuple[datetime.date, int, dict[str, object]]] = []
-    _event(events, evidence.analysis_date, "evidence_panel", evidence.code, evidence.verdict)
+    guidance.dated_event(
+        events, evidence.analysis_date, "evidence_panel", evidence.code, evidence.verdict
+    )
     _plan_events(events, plan)
     if proof is not None:
-        _event(events, proof.analysis_date, "proof_panel", proof.code, proof.verdict)
+        guidance.dated_event(events, proof.analysis_date, "proof_panel", proof.code, proof.verdict)
     return {
         "as_of": as_of.isoformat(),
         "plan": _plan_row(store, plan),
@@ -509,7 +501,7 @@ def plan_trace(
             if proof is not None and plan.applied_date is not None
             else None
         ),
-        "timeline": _timeline(events),
+        "timeline": guidance.dated_timeline(events),
     }
 
 

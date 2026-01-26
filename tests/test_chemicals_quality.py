@@ -59,13 +59,13 @@ def test_previews(store: Store) -> None:
 
 def test_guidance_and_methods(store: Store) -> None:
     checklist = chemicals_depth.checklist(store, "expiry_watch")
-    assert checklist["step_count"] == 20
+    assert checklist["step_count"] == 25
     with pytest.raises(ValidationError, match="phase"):
         chemicals_depth.checklist(store, "lunch")
     terms = chemicals_depth.glossary(store)["terms"]
-    assert len(terms) == 198  # type: ignore[arg-type]
+    assert len(terms) == 216  # type: ignore[arg-type]
     questions = chemicals_depth.frequently_asked(store)["questions"]
-    assert len(questions) == 16  # type: ignore[arg-type]
+    assert len(questions) == 22  # type: ignore[arg-type]
     methods = chemicals_depth.method_notes(store)
     assert methods["expiry_warning_days"] == 30
     assert methods["opened_stale_days"] == 180

@@ -220,6 +220,35 @@ def method_notes(store: Store) -> dict[str, object]:
             "Quarantined seed never shares air with clean intake.",
             "Ambient humidity at intake frames the whole session.",
             "Envelope excursions are noted beside affected readings.",
+            "Harrington's thumb rules -- halving moisture or storage "
+            "temperature roughly doubles life within orthodox limits -- "
+            "frame why small drying shortfalls cost years.",
+            "Moisture basis converts arithmetically: dry-weight percentage "
+            "divided by one hundred plus itself gives the fresh-weight "
+            "figure; unconverted comparisons mislead.",
+            "Desiccant capacity is finite and budgeted against water mass "
+            "to be removed, not against seed count or container size.",
+            "Equilibrium is predicted from room humidity and the species "
+            "isotherm before proof readings, so impossible results trigger "
+            "instrument checks.",
+            "Wet seed at warm temperature ages during drying itself; time "
+            "spent above target is longevity spent, however good the final "
+            "figure.",
+            "Over-drying has a floor: below the equilibrium target, extra "
+            "dryness buys little life and risks coat and embryo damage in "
+            "sensitive species.",
+            "Room moisture load is calculated from incoming wet mass at "
+            "harvest peak, sizing dehumidification for the surge rather "
+            "than the average week.",
+            "Destructive oven samples are excluded from lot counts "
+            "permanently; measurement must never return dead seed to a "
+            "viability denominator.",
+            "Drying rate is compared between methods only at equal initial "
+            "moisture and layer depth, or the comparison measures loading, "
+            "not method.",
+            "A batch's humidity exposure integrates time and wetness "
+            "together; brief excursions and long damp plateaus are not "
+            "equivalent insults.",
         ],
     }
 

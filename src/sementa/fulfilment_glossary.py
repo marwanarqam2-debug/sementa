@@ -210,4 +210,42 @@ _GLOSSARY: dict[str, str] = {
     "regeneration timeline": "Seasons until grow-out seed can fill a wait.",
     "harvest forecast": "Expected new seed matched against open remainders.",
     "stock arrival": "New lot entering store and triggering allocation re-runs.",
+    "minimum viable sample": "Smallest quantity the requester can still sow usefully; fills "
+    "below it waste seed and a trial season alike.",
+    "germination-adjusted quantity": "Raw seed count raised so expected viable seed, "
+    "not seed in the "
+    "packet, meets the quantity promised.",
+    "thousand-seed weight": "Weight of a thousand seeds of a lot, used to convert gram "
+    "requests and weighed fills into seed counts.",
+    "split delivery": "One promise shipped as two or more parcels, by consent, with "
+    "the remainder still aged from the original wait.",
+    "consolidated shipment": "Several filled waits for one recipient travelling in a single "
+    "parcel under one set of shipment papers.",
+    "additional declaration": "Destination-required statement on a phytosanitary certificate, "
+    "such as freedom from a named pest.",
+    "access and benefit-sharing": "Rules governing permitted use and benefit sharing for genetic "
+    "resources, limiting onward transfer of seed.",
+    "standard material transfer agreement": "The standard treaty agreement for plant genetic "
+    "resources, "
+    "naming permitted use and transfer terms.",
+    "customs hold": "Parcel stopped at a border for inspection, papers, or duties; "
+    "seed ageing in carrier storage meanwhile.",
+    "returned parcel": "Shipment sent back by carrier or customs; its seed is "
+    "quarantined and retested before any return to stock.",
+    "substitution consent": "Requester's recorded agreement to a substitute accession, "
+    "split, or reduced quantity before it ships.",
+    "hold extension": "Deliberate lengthening of a reservation with a new expiry and "
+    "a named paperwork milestone behind it.",
+    "allocation exception": "Argued, recorded fill out of queue order, such as a later wait "
+    "whose papers are complete and window closing.",
+    "dispatch window": "Honest date range covering picking, inspection, transit, and "
+    "customs, given instead of a false exact date.",
+    "moisture-safe packaging": "Sealed packet with desiccant or humidity indicator protecting "
+    "seed viability through humid transit.",
+    "seed-count method": "How a quantity was derived -- counted, weighed by "
+    "thousand-seed weight, or estimated -- kept on record.",
+    "safety minimum": "Lot quantity kept untouched for collection security; queue "
+    "pressure never spends it as distribution cover.",
+    "response deadline": "Date by which a requester must answer a substitute or split "
+    "offer before the wait returns to queue review.",
 }
