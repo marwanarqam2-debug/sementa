@@ -2932,4 +2932,222 @@ LATEST_MIGRATIONS: tuple[Migration, ...] = (
             "CREATE INDEX idx_cert_appeals_status" " ON cert_appeals(status, lodged_date)",
         ),
     ),
+    (
+        58,
+        "seed lot blending recipes components runs draws homogeneity samples releases",
+        (
+            """
+            CREATE TABLE blend_recipes (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                crop_name TEXT NOT NULL,
+                blend_kind TEXT NOT NULL DEFAULT 'variety_mixture'
+                    CHECK (blend_kind IN ('variety_mixture',
+                        'species_mixture','lot_consolidation',
+                        'formulated_coating','restoration_mix')),
+                purpose TEXT NOT NULL DEFAULT 'commercial_sowing'
+                    CHECK (purpose IN ('commercial_sowing',
+                        'conservation_distribution','research_trial',
+                        'restoration','certified_production',
+                        'internal_stock')),
+                target_batch_kg REAL NOT NULL DEFAULT 0
+                    CHECK (target_batch_kg >= 0),
+                tolerance_percent REAL NOT NULL DEFAULT 2
+                    CHECK (tolerance_percent BETWEEN 0 AND 100),
+                target_marker_percent REAL NOT NULL DEFAULT 0
+                    CHECK (target_marker_percent BETWEEN 0 AND 100),
+                max_marker_deviation_percent REAL NOT NULL DEFAULT 5
+                    CHECK (max_marker_deviation_percent BETWEEN 0 AND 100),
+                max_cv_percent REAL NOT NULL DEFAULT 5
+                    CHECK (max_cv_percent BETWEEN 0 AND 100),
+                min_samples INTEGER NOT NULL DEFAULT 5
+                    CHECK (min_samples BETWEEN 1 AND 1000),
+                min_germination_percent REAL NOT NULL DEFAULT 0
+                    CHECK (min_germination_percent BETWEEN 0 AND 100),
+                min_purity_percent REAL NOT NULL DEFAULT 0
+                    CHECK (min_purity_percent BETWEEN 0 AND 100),
+                max_moisture_percent REAL NOT NULL DEFAULT 100
+                    CHECK (max_moisture_percent BETWEEN 0 AND 100),
+                run_fee_cents INTEGER NOT NULL DEFAULT 0
+                    CHECK (run_fee_cents >= 0),
+                sample_fee_cents INTEGER NOT NULL DEFAULT 0
+                    CHECK (sample_fee_cents >= 0),
+                status TEXT NOT NULL DEFAULT 'draft'
+                    CHECK (status IN ('draft','active','suspended',
+                        'retired')),
+                status_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK ((status IN ('suspended','retired'))
+                    = (status_reason != ''))
+            )
+            """,
+            """
+            CREATE TABLE blend_components (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                recipe_id INTEGER NOT NULL REFERENCES blend_recipes(id),
+                seed_lot_id INTEGER NOT NULL REFERENCES seed_lots(id),
+                component_role TEXT NOT NULL DEFAULT 'primary'
+                    CHECK (component_role IN ('primary','secondary',
+                        'companion','filler','carrier')),
+                proportion_percent REAL NOT NULL
+                    CHECK (proportion_percent > 0
+                        AND proportion_percent <= 100),
+                unit_cost_cents_per_kg INTEGER NOT NULL DEFAULT 0
+                    CHECK (unit_cost_cents_per_kg >= 0),
+                sequence INTEGER NOT NULL DEFAULT 0
+                    CHECK (sequence >= 0),
+                status TEXT NOT NULL DEFAULT 'included'
+                    CHECK (status IN ('included','removed')),
+                status_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK ((status = 'removed') = (status_reason != '')),
+                UNIQUE (recipe_id, seed_lot_id)
+            )
+            """,
+            """
+            CREATE TABLE blend_runs (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                recipe_id INTEGER NOT NULL REFERENCES blend_recipes(id),
+                output_lot_code TEXT NOT NULL DEFAULT '',
+                operator TEXT NOT NULL,
+                equipment TEXT NOT NULL DEFAULT '',
+                planned_batch_kg REAL NOT NULL
+                    CHECK (planned_batch_kg > 0),
+                additive_kg REAL NOT NULL DEFAULT 0
+                    CHECK (additive_kg >= 0),
+                output_kg REAL NOT NULL DEFAULT 0
+                    CHECK (output_kg >= 0),
+                blend_round INTEGER NOT NULL DEFAULT 1
+                    CHECK (blend_round >= 1),
+                planned_date TEXT NOT NULL,
+                due_date TEXT NOT NULL,
+                started_date TEXT,
+                completed_date TEXT,
+                cost_cents INTEGER NOT NULL DEFAULT 0
+                    CHECK (cost_cents >= 0),
+                status TEXT NOT NULL DEFAULT 'planned'
+                    CHECK (status IN ('planned','in_progress','blended',
+                        'quarantined','released','rejected','cancelled')),
+                status_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK ((status IN ('quarantined','rejected','cancelled'))
+                    = (status_reason != '')),
+                CHECK (due_date >= planned_date),
+                CHECK (started_date IS NULL OR started_date >= planned_date),
+                CHECK (completed_date IS NULL OR started_date IS NULL
+                    OR completed_date >= started_date),
+                CHECK ((status IN ('blended','released'))
+                    <= (completed_date IS NOT NULL AND output_kg > 0))
+            )
+            """,
+            """
+            CREATE TABLE blend_draws (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                run_id INTEGER NOT NULL REFERENCES blend_runs(id),
+                component_id INTEGER NOT NULL
+                    REFERENCES blend_components(id),
+                seed_lot_id INTEGER NOT NULL REFERENCES seed_lots(id),
+                blend_round INTEGER NOT NULL DEFAULT 1
+                    CHECK (blend_round >= 1),
+                target_proportion_percent REAL NOT NULL
+                    CHECK (target_proportion_percent > 0
+                        AND target_proportion_percent <= 100),
+                planned_kg REAL NOT NULL CHECK (planned_kg >= 0),
+                drawn_kg REAL NOT NULL DEFAULT 0 CHECK (drawn_kg >= 0),
+                unit_cost_cents_per_kg INTEGER NOT NULL DEFAULT 0
+                    CHECK (unit_cost_cents_per_kg >= 0),
+                cost_cents INTEGER NOT NULL DEFAULT 0
+                    CHECK (cost_cents >= 0),
+                drawn_by TEXT NOT NULL DEFAULT '',
+                drawn_date TEXT,
+                status TEXT NOT NULL DEFAULT 'planned'
+                    CHECK (status IN ('planned','recorded','superseded')),
+                status_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK ((status = 'superseded') = (status_reason != '')),
+                CHECK ((status = 'recorded')
+                    = (drawn_kg > 0 AND drawn_by != ''
+                        AND drawn_date IS NOT NULL)
+                    OR status = 'superseded')
+            )
+            """,
+            """
+            CREATE TABLE blend_samples (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                run_id INTEGER NOT NULL REFERENCES blend_runs(id),
+                blend_round INTEGER NOT NULL DEFAULT 1
+                    CHECK (blend_round >= 1),
+                sample_point TEXT NOT NULL DEFAULT 'middle'
+                    CHECK (sample_point IN ('start','quarter','middle',
+                        'three_quarter','end','discharge','retained')),
+                sampler TEXT NOT NULL,
+                sample_date TEXT NOT NULL,
+                sample_kg REAL NOT NULL DEFAULT 0 CHECK (sample_kg >= 0),
+                marker_percent REAL NOT NULL
+                    CHECK (marker_percent BETWEEN 0 AND 100),
+                germination_percent REAL NOT NULL DEFAULT 0
+                    CHECK (germination_percent BETWEEN 0 AND 100),
+                purity_percent REAL NOT NULL DEFAULT 0
+                    CHECK (purity_percent BETWEEN 0 AND 100),
+                moisture_percent REAL NOT NULL DEFAULT 0
+                    CHECK (moisture_percent BETWEEN 0 AND 100),
+                target_marker_percent REAL NOT NULL
+                    CHECK (target_marker_percent BETWEEN 0 AND 100),
+                max_marker_deviation_percent REAL NOT NULL
+                    CHECK (max_marker_deviation_percent BETWEEN 0 AND 100),
+                verdict TEXT NOT NULL CHECK (verdict IN ('pass','fail')),
+                failure_reasons TEXT NOT NULL DEFAULT '',
+                verified_by TEXT NOT NULL DEFAULT '',
+                verified_date TEXT,
+                status TEXT NOT NULL DEFAULT 'recorded'
+                    CHECK (status IN ('recorded','verified','superseded')),
+                status_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK ((verdict = 'fail') = (failure_reasons != '')),
+                CHECK ((status = 'superseded') = (status_reason != '')),
+                CHECK ((status = 'verified')
+                    = (verified_by != '' AND verified_date IS NOT NULL)
+                    OR status = 'superseded')
+            )
+            """,
+            """
+            CREATE TABLE blend_releases (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                run_id INTEGER NOT NULL REFERENCES blend_runs(id),
+                decision TEXT NOT NULL
+                    CHECK (decision IN ('release','quarantine','reject')),
+                decided_by TEXT NOT NULL,
+                checked_by TEXT NOT NULL,
+                decision_date TEXT NOT NULL,
+                expiry_date TEXT,
+                rationale TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'issued'
+                    CHECK (status IN ('issued','superseded')),
+                status_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK (decided_by != checked_by),
+                CHECK ((decision = 'release') = (expiry_date IS NOT NULL)),
+                CHECK ((status = 'superseded') = (status_reason != '')),
+                CHECK (expiry_date IS NULL OR expiry_date >= decision_date)
+            )
+            """,
+            "CREATE INDEX idx_blend_recipes_status"
+            " ON blend_recipes(status, blend_kind, purpose)",
+            "CREATE INDEX idx_blend_components_recipe"
+            " ON blend_components(recipe_id, status, sequence)",
+            "CREATE INDEX idx_blend_components_lot" " ON blend_components(seed_lot_id, status)",
+            "CREATE INDEX idx_blend_runs_recipe" " ON blend_runs(recipe_id, status, planned_date)",
+            "CREATE INDEX idx_blend_runs_status" " ON blend_runs(status, due_date)",
+            "CREATE INDEX idx_blend_draws_run" " ON blend_draws(run_id, blend_round, status)",
+            "CREATE INDEX idx_blend_draws_lot" " ON blend_draws(seed_lot_id, status)",
+            "CREATE INDEX idx_blend_samples_run"
+            " ON blend_samples(run_id, blend_round, status, verdict)",
+            "CREATE INDEX idx_blend_samples_status"
+            " ON blend_samples(status, verdict, sample_date)",
+            "CREATE INDEX idx_blend_releases_run"
+            " ON blend_releases(run_id, status, decision_date)",
+            "CREATE INDEX idx_blend_releases_status"
+            " ON blend_releases(status, decision, expiry_date)",
+        ),
+    ),
 )
