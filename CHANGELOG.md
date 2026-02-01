@@ -5,6 +5,25 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.65.0] - 2023-12-26
+
+### Added
+
+- Seed lot blending and formulation (migration 58):
+  recipes gated on at least two components, proportions
+  summing to 100, and usable lots; runs seeding planned
+  draws and completing only with every draw recorded
+  inside tolerance; homogeneity samples verified by a
+  second person; checked release, quarantine, and reject
+  decisions judged on mean marker, variation, and quality
+  floors. Analysis, planning, scenarios, seasonal
+  readiness, CSV register exports, and traces.
+
+### Changed
+
+- Guidance for compact domains expanded with distinct
+  operational entries.
+
 ## [0.64.0] - 2023-12-25
 
 ### Added
