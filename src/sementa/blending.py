@@ -1611,6 +1611,49 @@ def supersede_release(store: Store, release_id: int, *, reason: str) -> BlendRel
     return superseded
 
 
+def recipe_identity(recipe: BlendRecipe) -> dict[str, object]:
+    """The formulation named the same way in every register."""
+    return {
+        "recipe_code": recipe.code,
+        "blend_kind": recipe.blend_kind,
+        "purpose": recipe.purpose,
+        "crop_name": recipe.crop_name,
+    }
+
+
+def run_identity(run: BlendRun) -> dict[str, object]:
+    """One run named the same way in every queue and trace."""
+    return {
+        "run_code": run.code,
+        "output_lot_code": run.output_lot_code,
+        "operator": run.operator,
+        "blend_round": run.blend_round,
+    }
+
+
+def sample_identity(sample: HomogeneitySample, run_code: str) -> dict[str, object]:
+    """One sample named with its run, point, and sampler."""
+    return {
+        "sample_code": sample.code,
+        "run_code": run_code,
+        "blend_round": sample.blend_round,
+        "sample_point": sample.sample_point,
+        "sampler": sample.sampler,
+        "sample_date": sample.sample_date.isoformat(),
+    }
+
+
+def release_identity(release: BlendRelease) -> dict[str, object]:
+    """One decision named with its decider and checker."""
+    return {
+        "release_code": release.code,
+        "decision": release.decision,
+        "decided_by": release.decided_by,
+        "checked_by": release.checked_by,
+        "decision_date": release.decision_date.isoformat(),
+    }
+
+
 def run_row(store: Store, run: BlendRun) -> dict[str, object]:
     """One run flat, draws, homogeneity, and release standing stated."""
     recipe = get_recipe(store, run.recipe_id)
@@ -1619,15 +1662,9 @@ def run_row(store: Store, run: BlendRun) -> dict[str, object]:
     release = standing_release(store, run.id)
     return {
         "run_id": run.id,
-        "run_code": run.code,
-        "recipe_code": recipe.code,
-        "blend_kind": recipe.blend_kind,
-        "purpose": recipe.purpose,
-        "crop_name": recipe.crop_name,
-        "output_lot_code": run.output_lot_code,
-        "operator": run.operator,
+        **run_identity(run),
+        **recipe_identity(recipe),
         "status": run.status,
-        "blend_round": run.blend_round,
         "planned_batch_kg": run.planned_batch_kg,
         "planned_draw_kg": totals["planned_kg"],
         "drawn_kg": totals["drawn_kg"],
@@ -1696,6 +1733,7 @@ __all__ = [
     "quarantine_run",
     "recipe_blockers",
     "recipe_components",
+    "recipe_identity",
     "recipe_runs",
     "record_draw",
     "record_release",
@@ -1703,14 +1741,17 @@ __all__ = [
     "recorded_draws",
     "reinstate_recipe",
     "release_blockers",
+    "release_identity",
     "remove_component",
     "resume_run",
     "retire_recipe",
     "run_draws",
+    "run_identity",
     "run_releases",
     "run_row",
     "run_samples",
     "sample_failures",
+    "sample_identity",
     "standing_release",
     "start_run",
     "supersede_draw",

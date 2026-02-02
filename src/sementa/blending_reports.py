@@ -144,12 +144,7 @@ def unverified_samples(
         run = blending.get_run(store, sample.run_id)
         rows.append(
             {
-                "sample_code": sample.code,
-                "run_code": run.code,
-                "blend_round": sample.blend_round,
-                "sample_point": sample.sample_point,
-                "sampler": sample.sampler,
-                "sample_date": sample.sample_date.isoformat(),
+                **blending.sample_identity(sample, run.code),
                 "age_days": (as_of - sample.sample_date).days,
                 "marker_percent": sample.marker_percent,
                 "verdict": sample.verdict,
@@ -167,12 +162,7 @@ def failed_samples(store: Store) -> list[dict[str, object]]:
         run = blending.get_run(store, sample.run_id)
         rows.append(
             {
-                "sample_code": sample.code,
-                "run_code": run.code,
-                "blend_round": sample.blend_round,
-                "sample_point": sample.sample_point,
-                "sampler": sample.sampler,
-                "sample_date": sample.sample_date.isoformat(),
+                **blending.sample_identity(sample, run.code),
                 "marker_percent": sample.marker_percent,
                 "target_marker_percent": sample.target_marker_percent,
                 "deviation_percent": sample.deviation_percent,
