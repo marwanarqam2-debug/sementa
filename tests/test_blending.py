@@ -44,6 +44,18 @@ make_run = maker(
     notes="bags numbered in fill sequence",
 )
 
+make_release = maker(
+    blending.record_release,
+    "run_id",
+    code="REL-1",
+    decision="release",
+    decided_by="ada",
+    checked_by="ben",
+    rationale="evidence homogeneous",
+    decision_date="2026-05-25",
+    as_record=True,
+)
+
 
 def make_lots(store: Store, count: int = 2, suffix: str = "") -> list[int]:
     taxon_id = make_taxon(store)
@@ -136,16 +148,7 @@ def add_verified_samples(
 def make_released_run(store: Store) -> tuple[int, int]:
     run_id = make_blended_run(store)
     add_verified_samples(store, run_id)
-    release = blending.record_release(
-        store,
-        code="REL-1",
-        run_id=run_id,
-        decision="release",
-        decided_by="ada",
-        checked_by="ben",
-        rationale="draws in tolerance, samples homogeneous",
-        decision_date="2026-05-25",
-    )
+    release = make_release(store, run_id)
     return run_id, release.id
 
 
@@ -343,24 +346,9 @@ def test_release_variance_gate_refuses_rich_lean_alternation(store: Store) -> No
     blockers = blending.release_blockers(store, run_id)
     assert any("coefficient of variation" in item for item in blockers)
     with pytest.raises(RuleRefusedError, match="not homogeneous"):
-        blending.record_release(
-            store,
-            code="REL-1",
-            run_id=run_id,
-            decision="release",
-            decided_by="ada",
-            checked_by="ben",
-            rationale="mean on target",
-        )
-    quarantine = blending.record_release(
-        store,
-        code="REL-1",
-        run_id=run_id,
-        decision="quarantine",
-        decided_by="ada",
-        checked_by="ben",
-        rationale="variance over ceiling; reblend",
-        decision_date="2026-05-25",
+        make_release(store, run_id, rationale="mean on target")
+    quarantine = make_release(
+        store, run_id, decision="quarantine", rationale="variance over ceiling; reblend"
     )
     assert quarantine.decision == "quarantine"
     assert blending.get_run(store, run_id).status == "quarantined"
@@ -369,46 +357,13 @@ def test_release_variance_gate_refuses_rich_lean_alternation(store: Store) -> No
 def test_release_requires_samples_and_second_person(store: Store) -> None:
     run_id = make_blended_run(store)
     with pytest.raises(RuleRefusedError, match="requires 3"):
-        blending.record_release(
-            store,
-            code="REL-1",
-            run_id=run_id,
-            decision="release",
-            decided_by="ada",
-            checked_by="ben",
-            rationale="looks fine",
-        )
+        make_release(store, run_id, rationale="looks fine")
     add_verified_samples(store, run_id)
     with pytest.raises(RuleRefusedError, match="second person"):
-        blending.record_release(
-            store,
-            code="REL-1",
-            run_id=run_id,
-            decision="release",
-            decided_by="ada",
-            checked_by="ada",
-            rationale="evidence homogeneous",
-        )
+        make_release(store, run_id, checked_by="ada")
     with pytest.raises(RuleRefusedError, match="operator does not check"):
-        blending.record_release(
-            store,
-            code="REL-1",
-            run_id=run_id,
-            decision="release",
-            decided_by="ada",
-            checked_by="sam",
-            rationale="evidence homogeneous",
-        )
-    release = blending.record_release(
-        store,
-        code="REL-1",
-        run_id=run_id,
-        decision="release",
-        decided_by="ada",
-        checked_by="ben",
-        rationale="evidence homogeneous",
-        decision_date="2026-05-25",
-    )
+        make_release(store, run_id, checked_by="sam")
+    release = make_release(store, run_id)
     assert release.standing
     assert release.expiry_date == datetime.date(2026, 11, 21)
     assert blending.get_run(store, run_id).status == "released"
@@ -420,13 +375,11 @@ def test_release_supersede_returns_run_to_blended(store: Store) -> None:
     assert superseded.status == "superseded"
     assert blending.get_run(store, run_id).status == "blended"
     assert blending.standing_release(store, run_id) is None
-    again = blending.record_release(
+    again = make_release(
         store,
+        run_id,
         code="REL-2",
-        run_id=run_id,
         decision="reject",
-        decided_by="ada",
-        checked_by="ben",
         rationale="chain cannot be re-established",
         decision_date="2026-05-26",
     )
