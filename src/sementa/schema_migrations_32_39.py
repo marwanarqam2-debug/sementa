@@ -1,0 +1,720 @@
+"""Schema era: migrations 32 to 39.
+
+Append-only; assembled in order by schema_latest.py.
+"""
+
+from sementa.schema_types import Migration
+
+MIGRATIONS_32_39: tuple[Migration, ...] = (
+    (
+        32,
+        "public catalogue editions, entries, and releases",
+        (
+            """
+            CREATE TABLE catalogue_editions (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                title TEXT NOT NULL, version_label TEXT NOT NULL,
+                audience TEXT NOT NULL DEFAULT 'public'
+                    CHECK (audience IN ('public','researchers','internal')),
+                status TEXT NOT NULL DEFAULT 'draft'
+                    CHECK (status IN ('draft','in_review','published',
+                        'withdrawn','superseded')),
+                embargo_until TEXT,
+                licence TEXT NOT NULL DEFAULT 'CC_BY_4.0'
+                    CHECK (licence IN ('CC0_1.0','CC_BY_4.0','CC_BY_NC_4.0',
+                        'all_rights_reserved','internal_only')),
+                editor TEXT NOT NULL DEFAULT '',
+                introduction TEXT NOT NULL DEFAULT '',
+                supersedes_id INTEGER REFERENCES catalogue_editions(id),
+                published_date TEXT,
+                withdrawn_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK ((audience = 'internal') = (licence = 'internal_only')),
+                CHECK (supersedes_id IS NULL OR supersedes_id != id),
+                CHECK ((status IN ('published','superseded'))
+                    = (published_date IS NOT NULL)
+                    OR status = 'withdrawn'),
+                CHECK ((status = 'withdrawn') = (withdrawn_reason != ''))
+            )
+            """,
+            """
+            CREATE TABLE catalogue_entries (
+                id INTEGER PRIMARY KEY,
+                edition_id INTEGER NOT NULL
+                    REFERENCES catalogue_editions(id),
+                accession_id INTEGER NOT NULL REFERENCES accessions(id),
+                decision TEXT NOT NULL DEFAULT 'included'
+                    CHECK (decision IN ('included','excluded')),
+                exclusion_reason TEXT NOT NULL DEFAULT '',
+                featured INTEGER NOT NULL DEFAULT 0
+                    CHECK (featured IN (0, 1)),
+                display_name TEXT NOT NULL DEFAULT '',
+                public_note TEXT NOT NULL DEFAULT '',
+                display_order INTEGER NOT NULL DEFAULT 0
+                    CHECK (display_order >= 0),
+                snapshot_seeds INTEGER CHECK (snapshot_seeds >= 0),
+                snapshot_band TEXT NOT NULL DEFAULT ''
+                    CHECK (snapshot_band IN ('','none','very_low','low',
+                        'moderate','plentiful')),
+                snapshot_date TEXT,
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                UNIQUE (edition_id, accession_id),
+                CHECK ((decision = 'excluded') = (exclusion_reason != '')),
+                CHECK (decision = 'included' OR
+                    (featured = 0 AND display_order = 0
+                     AND snapshot_seeds IS NULL AND snapshot_band = ''
+                     AND snapshot_date IS NULL)),
+                CHECK (decision = 'excluded' OR
+                    (display_order >= 1 AND snapshot_seeds IS NOT NULL
+                     AND snapshot_band != '' AND snapshot_date IS NOT NULL)),
+                CHECK (featured = 0 OR snapshot_band != 'none')
+            )
+            """,
+            """
+            CREATE TABLE catalogue_releases (
+                id INTEGER PRIMARY KEY,
+                edition_id INTEGER NOT NULL
+                    REFERENCES catalogue_editions(id),
+                format TEXT NOT NULL
+                    CHECK (format IN ('csv','html','text')),
+                channel TEXT NOT NULL DEFAULT 'web'
+                    CHECK (channel IN ('web','email','print','partner',
+                        'archive')),
+                released_date TEXT NOT NULL,
+                released_by TEXT NOT NULL DEFAULT '',
+                checksum TEXT NOT NULL DEFAULT ''
+                    CHECK (checksum = '' OR (length(checksum) = 64
+                        AND checksum NOT GLOB '*[^0-9a-f]*')),
+                entry_count INTEGER NOT NULL CHECK (entry_count >= 1),
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
+            )
+            """,
+            "CREATE UNIQUE INDEX idx_catalogue_entry_order"
+            " ON catalogue_entries(edition_id, display_order)"
+            " WHERE decision = 'included'",
+            "CREATE INDEX idx_catalogue_entries_accession"
+            " ON catalogue_entries(accession_id, edition_id)",
+            "CREATE INDEX idx_catalogue_editions_status"
+            " ON catalogue_editions(status, audience, published_date)",
+            "CREATE INDEX idx_catalogue_releases_edition"
+            " ON catalogue_releases(edition_id, released_date)",
+        ),
+    ),
+    (
+        33,
+        "molecular marker panels, genotype samples, and allele calls",
+        (
+            """
+            CREATE TABLE marker_panels (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                marker_type TEXT NOT NULL DEFAULT 'ssr'
+                    CHECK (marker_type IN ('ssr','snp','dart','isozyme',
+                        'rflp','sequencing')),
+                family TEXT NOT NULL DEFAULT '',
+                locus_count INTEGER NOT NULL CHECK (locus_count >= 1),
+                status TEXT NOT NULL DEFAULT 'draft'
+                    CHECK (status IN ('draft','active','retired')),
+                provider TEXT NOT NULL DEFAULT '',
+                retired_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK ((status = 'retired') = (retired_reason != ''))
+            )
+            """,
+            """
+            CREATE TABLE genotype_samples (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                accession_id INTEGER NOT NULL REFERENCES accessions(id),
+                panel_id INTEGER NOT NULL REFERENCES marker_panels(id),
+                tissue TEXT NOT NULL DEFAULT 'leaf'
+                    CHECK (tissue IN ('leaf','seed','seedling','root',
+                        'embryo','pollen')),
+                collected_date TEXT NOT NULL,
+                dna_concentration REAL
+                    CHECK (dna_concentration IS NULL
+                        OR dna_concentration >= 0),
+                purity_ratio REAL
+                    CHECK (purity_ratio IS NULL
+                        OR (purity_ratio >= 0 AND purity_ratio <= 3)),
+                status TEXT NOT NULL DEFAULT 'collected'
+                    CHECK (status IN ('collected','extracted','genotyped',
+                        'failed','discarded')),
+                failure_reason TEXT NOT NULL DEFAULT '',
+                genotyped_date TEXT,
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK ((status IN ('failed','discarded'))
+                    = (failure_reason != '')),
+                CHECK ((status = 'genotyped') = (genotyped_date IS NOT NULL)),
+                CHECK (status != 'extracted' OR dna_concentration IS NOT NULL)
+            )
+            """,
+            """
+            CREATE TABLE allele_calls (
+                id INTEGER PRIMARY KEY,
+                sample_id INTEGER NOT NULL REFERENCES genotype_samples(id),
+                locus TEXT NOT NULL,
+                allele_a TEXT NOT NULL DEFAULT '',
+                allele_b TEXT NOT NULL DEFAULT '',
+                call_quality REAL NOT NULL DEFAULT 1.0
+                    CHECK (call_quality >= 0 AND call_quality <= 1),
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                UNIQUE (sample_id, locus),
+                CHECK (allele_a != '' OR allele_b != '')
+            )
+            """,
+            "CREATE INDEX idx_samples_accession" " ON genotype_samples(accession_id, status)",
+            "CREATE INDEX idx_samples_panel" " ON genotype_samples(panel_id, status)",
+            "CREATE INDEX idx_calls_sample_locus" " ON allele_calls(sample_id, locus)",
+            "CREATE INDEX idx_panels_status" " ON marker_panels(status, marker_type)",
+        ),
+    ),
+    (
+        34,
+        "in-vitro culture lines, subculture events, acclimatisation",
+        (
+            """
+            CREATE TABLE culture_lines (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                accession_id INTEGER NOT NULL REFERENCES accessions(id),
+                explant TEXT NOT NULL DEFAULT 'shoot_tip'
+                    CHECK (explant IN ('shoot_tip','nodal_segment',
+                        'leaf_disc','embryo','meristem','callus','seed')),
+                medium TEXT NOT NULL DEFAULT 'ms'
+                    CHECK (medium IN ('ms','half_ms','woody_plant',
+                        'b5','n6','custom')),
+                status TEXT NOT NULL DEFAULT 'initiated'
+                    CHECK (status IN ('initiated','multiplying','rooting',
+                        'acclimatising','established','contaminated',
+                        'discarded')),
+                initiated_date TEXT NOT NULL,
+                vessel_count INTEGER NOT NULL DEFAULT 1
+                    CHECK (vessel_count >= 0),
+                subculture_interval_days INTEGER NOT NULL DEFAULT 28
+                    CHECK (subculture_interval_days BETWEEN 1 AND 365),
+                last_subculture_date TEXT,
+                established_date TEXT,
+                loss_reason TEXT NOT NULL DEFAULT '',
+                operator TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK ((status IN ('contaminated','discarded'))
+                    = (loss_reason != '')),
+                CHECK ((status = 'established')
+                    = (established_date IS NOT NULL)),
+                CHECK (status NOT IN ('multiplying','rooting')
+                    OR vessel_count >= 1)
+            )
+            """,
+            """
+            CREATE TABLE subculture_events (
+                id INTEGER PRIMARY KEY,
+                line_id INTEGER NOT NULL REFERENCES culture_lines(id),
+                event_date TEXT NOT NULL,
+                vessels_before INTEGER NOT NULL CHECK (vessels_before >= 1),
+                vessels_after INTEGER NOT NULL CHECK (vessels_after >= 0),
+                contaminated_vessels INTEGER NOT NULL DEFAULT 0
+                    CHECK (contaminated_vessels >= 0),
+                operator TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK (contaminated_vessels <= vessels_before)
+            )
+            """,
+            """
+            CREATE TABLE acclimatisation_batches (
+                id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+                line_id INTEGER NOT NULL REFERENCES culture_lines(id),
+                started_date TEXT NOT NULL,
+                plantlets_moved INTEGER NOT NULL
+                    CHECK (plantlets_moved >= 1),
+                plantlets_survived INTEGER
+                    CHECK (plantlets_survived IS NULL
+                        OR plantlets_survived >= 0),
+                status TEXT NOT NULL DEFAULT 'in_progress'
+                    CHECK (status IN ('in_progress','completed','failed')),
+                location TEXT NOT NULL DEFAULT '',
+                completed_date TEXT,
+                failure_reason TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                CHECK (plantlets_survived IS NULL
+                    OR plantlets_survived <= plantlets_moved),
+                CHECK ((status != 'in_progress')
+                    = (completed_date IS NOT NULL)),
+                CHECK ((status = 'failed') = (failure_reason != '')),
+                CHECK (status != 'completed'
+                    OR plantlets_survived IS NOT NULL)
+            )
+            """,
+            "CREATE INDEX idx_culture_lines_accession" " ON culture_lines(accession_id, status)",
+            "CREATE INDEX idx_culture_lines_status"
+            " ON culture_lines(status, last_subculture_date)",
+            "CREATE INDEX idx_subculture_line" " ON subculture_events(line_id, event_date)",
+            "CREATE INDEX idx_acclimatisation_line" " ON acclimatisation_batches(line_id, status)",
+        ),
+    ),
+    (
+        35,
+        "seed orchard blocks, trees, and harvests",
+        (
+            """
+        CREATE TABLE orchard_blocks (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL, site TEXT NOT NULL,
+            purpose TEXT NOT NULL DEFAULT 'seed_production'
+                CHECK (purpose IN ('seed_production','field_genebank',
+                    'breeding','conservation','research')),
+            focus_accession_id INTEGER REFERENCES accessions(id),
+            planting_year INTEGER NOT NULL
+                CHECK (planting_year BETWEEN 1900 AND 2100),
+            row_count INTEGER NOT NULL CHECK (row_count BETWEEN 1 AND 200),
+            trees_per_row INTEGER NOT NULL
+                CHECK (trees_per_row BETWEEN 1 AND 500),
+            spacing_m REAL NOT NULL CHECK (spacing_m BETWEEN 0.5 AND 50),
+            row_spacing_m REAL NOT NULL
+                CHECK (row_spacing_m BETWEEN 0.5 AND 50),
+            isolation_distance_m REAL
+                CHECK (isolation_distance_m BETWEEN 0 AND 100000),
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned','planted','bearing',
+                    'retired','removed')),
+            first_bearing_year INTEGER
+                CHECK (first_bearing_year BETWEEN 1900 AND 2100),
+            status_reason TEXT NOT NULL DEFAULT '',
+            manager TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (status != 'bearing' OR first_bearing_year IS NOT NULL),
+            CHECK (status NOT IN ('planned','planted')
+                OR first_bearing_year IS NULL),
+            CHECK (first_bearing_year IS NULL
+                OR first_bearing_year >= planting_year),
+            CHECK ((status IN ('retired','removed'))
+                = (status_reason != ''))
+        )
+        """,
+            """
+        CREATE TABLE orchard_trees (
+            id INTEGER PRIMARY KEY,
+            block_id INTEGER NOT NULL REFERENCES orchard_blocks(id),
+            accession_id INTEGER NOT NULL REFERENCES accessions(id),
+            row_number INTEGER NOT NULL CHECK (row_number >= 1),
+            position INTEGER NOT NULL CHECK (position >= 1),
+            clone_code TEXT NOT NULL DEFAULT '',
+            rootstock TEXT NOT NULL DEFAULT '',
+            planted_date TEXT NOT NULL,
+            health_status TEXT NOT NULL DEFAULT 'healthy'
+                CHECK (health_status IN ('healthy','stressed',
+                    'diseased','dead','missing')),
+            removed_date TEXT,
+            removal_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((removed_date IS NULL) = (removal_reason = '')),
+            CHECK (removed_date IS NULL OR removed_date >= planted_date)
+        )
+        """,
+            """
+        CREATE TABLE orchard_harvests (
+            id INTEGER PRIMARY KEY,
+            block_id INTEGER NOT NULL REFERENCES orchard_blocks(id),
+            season_year INTEGER NOT NULL
+                CHECK (season_year BETWEEN 1900 AND 2100),
+            harvest_date TEXT NOT NULL,
+            quantity_kg REAL NOT NULL
+                CHECK (quantity_kg > 0 AND quantity_kg <= 100000),
+            seeds_collected INTEGER NOT NULL DEFAULT 0
+                CHECK (seeds_collected >= 0),
+            germination_percent REAL
+                CHECK (germination_percent BETWEEN 0 AND 100),
+            destination_lot_code TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'recorded'
+                CHECK (status IN ('recorded','tested','banked','rejected')),
+            rejection_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (status NOT IN ('tested','banked')
+                OR germination_percent IS NOT NULL),
+            CHECK (status != 'banked'
+                OR (germination_percent >= 85
+                    AND destination_lot_code != '')),
+            CHECK ((status = 'rejected') = (rejection_reason != ''))
+        )
+        """,
+            # One standing tree per position; a removed tree keeps its
+            # history row and frees the spot for a replacement planting.
+            "CREATE UNIQUE INDEX idx_orchard_tree_position"
+            " ON orchard_trees(block_id, row_number, position)"
+            " WHERE removed_date IS NULL",
+            "CREATE INDEX idx_orchard_trees_accession" " ON orchard_trees(accession_id, block_id)",
+            "CREATE INDEX idx_orchard_trees_block_health"
+            " ON orchard_trees(block_id, health_status, removed_date)",
+            "CREATE INDEX idx_orchard_blocks_status"
+            " ON orchard_blocks(status, site, planting_year)",
+            "CREATE INDEX idx_orchard_harvests_block"
+            " ON orchard_harvests(block_id, season_year, status)",
+            "CREATE INDEX idx_orchard_harvests_status" " ON orchard_harvests(status, harvest_date)",
+        ),
+    ),
+    (
+        36,
+        "passport-data interchange packages, records, and issues",
+        (
+            """
+        CREATE TABLE exchange_packages (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            partner_name TEXT NOT NULL,
+            direction TEXT NOT NULL DEFAULT 'outbound'
+                CHECK (direction IN ('inbound','outbound')),
+            standard TEXT NOT NULL DEFAULT 'MCPD_v2_1'
+                CHECK (standard IN ('MCPD_v2_1','Genesys','EURISCO',
+                    'DarwinCore')),
+            status TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft','validated','sent','received',
+                    'accepted','rejected','archived')),
+            record_count INTEGER NOT NULL DEFAULT 0
+                CHECK (record_count >= 0),
+            checksum TEXT NOT NULL DEFAULT ''
+                CHECK (checksum = '' OR (length(checksum) = 64
+                    AND checksum NOT GLOB '*[^0-9a-f]*')),
+            contact TEXT NOT NULL DEFAULT '',
+            validated_date TEXT, sent_date TEXT, received_date TEXT,
+            decided_date TEXT,
+            decision_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (status != 'sent' OR direction = 'outbound'),
+            CHECK (status != 'received' OR direction = 'inbound'),
+            CHECK (sent_date IS NULL OR direction = 'outbound'),
+            CHECK (received_date IS NULL OR direction = 'inbound'),
+            CHECK (status != 'draft' OR validated_date IS NULL),
+            CHECK (status NOT IN ('validated','sent','received',
+                    'accepted','rejected')
+                OR validated_date IS NOT NULL),
+            CHECK (status != 'rejected' OR decision_reason != ''),
+            CHECK (status NOT IN ('accepted','rejected')
+                OR decided_date IS NOT NULL)
+        )
+        """,
+            """
+        CREATE TABLE interchange_records (
+            id INTEGER PRIMARY KEY,
+            package_id INTEGER NOT NULL
+                REFERENCES exchange_packages(id),
+            accession_number TEXT NOT NULL,
+            institute_code TEXT NOT NULL DEFAULT '',
+            taxon_name TEXT NOT NULL DEFAULT '',
+            country_of_origin TEXT NOT NULL DEFAULT '',
+            biological_status TEXT NOT NULL DEFAULT '',
+            acquisition_date TEXT NOT NULL DEFAULT '',
+            collecting_number TEXT NOT NULL DEFAULT '',
+            completeness_score REAL NOT NULL DEFAULT 0
+                CHECK (completeness_score BETWEEN 0 AND 100),
+            validation_status TEXT NOT NULL DEFAULT 'unchecked'
+                CHECK (validation_status IN
+                    ('unchecked','valid','warning','error')),
+            issue_text TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE (package_id, accession_number)
+        )
+        """,
+            """
+        CREATE TABLE interchange_issues (
+            id INTEGER PRIMARY KEY,
+            package_id INTEGER NOT NULL
+                REFERENCES exchange_packages(id),
+            record_id INTEGER REFERENCES interchange_records(id),
+            severity TEXT NOT NULL DEFAULT 'warning'
+                CHECK (severity IN ('error','warning','info')),
+            field_name TEXT NOT NULL,
+            message TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open','resolved','waived')),
+            origin TEXT NOT NULL DEFAULT 'manual'
+                CHECK (origin IN ('auto','manual')),
+            resolution_reason TEXT NOT NULL DEFAULT '',
+            detected_date TEXT NOT NULL,
+            resolved_date TEXT,
+            created_at TEXT NOT NULL,
+            CHECK (status != 'waived' OR resolution_reason != ''),
+            CHECK ((status = 'open') = (resolved_date IS NULL))
+        )
+        """,
+            "CREATE INDEX idx_exchange_packages_status"
+            " ON exchange_packages(status, direction, standard)",
+            "CREATE INDEX idx_exchange_packages_partner"
+            " ON exchange_packages(partner_name, status)",
+            "CREATE INDEX idx_interchange_records_package"
+            " ON interchange_records(package_id, validation_status)",
+            "CREATE INDEX idx_interchange_issues_package"
+            " ON interchange_issues(package_id, status, severity)",
+            "CREATE INDEX idx_interchange_issues_record"
+            " ON interchange_issues(record_id, status)",
+        ),
+    ),
+    (
+        37,
+        "controlled crossing blocks, parents, and pollination events",
+        (
+            """
+        CREATE TABLE crossing_blocks (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            accession_id INTEGER NOT NULL REFERENCES accessions(id),
+            regeneration_cycle_id INTEGER
+                REFERENCES regeneration_cycles(id),
+            season TEXT NOT NULL,
+            isolation_method TEXT NOT NULL DEFAULT 'cage'
+                CHECK (isolation_method IN
+                    ('cage','bagging','distance','hand')),
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned','isolated','pollinating',
+                    'harvested','closed','cancelled')),
+            planned_parents INTEGER NOT NULL
+                CHECK (planned_parents >= 2),
+            pollinator TEXT NOT NULL DEFAULT '',
+            isolated_date TEXT,
+            harvested_date TEXT,
+            waiver_reason TEXT NOT NULL DEFAULT '',
+            closure_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (status NOT IN ('isolated','pollinating','harvested',
+                    'closed')
+                OR isolated_date IS NOT NULL),
+            CHECK ((status IN ('harvested','closed'))
+                = (harvested_date IS NOT NULL)),
+            CHECK (harvested_date IS NULL OR isolated_date IS NULL
+                OR harvested_date >= isolated_date),
+            CHECK (status != 'cancelled' OR closure_reason != ''),
+            CHECK (closure_reason = ''
+                OR status IN ('closed','cancelled'))
+        )
+        """,
+            """
+        CREATE TABLE crossing_parents (
+            id INTEGER PRIMARY KEY,
+            block_id INTEGER NOT NULL REFERENCES crossing_blocks(id),
+            label TEXT NOT NULL,
+            accession_id INTEGER REFERENCES accessions(id),
+            role TEXT NOT NULL DEFAULT 'both'
+                CHECK (role IN ('mother','father','both')),
+            plant_count INTEGER NOT NULL DEFAULT 1
+                CHECK (plant_count >= 1),
+            flowering_start TEXT,
+            flowering_end TEXT,
+            removed_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            UNIQUE (block_id, label),
+            CHECK ((flowering_start IS NULL)
+                = (flowering_end IS NULL)),
+            CHECK (flowering_end IS NULL
+                OR flowering_end >= flowering_start)
+        )
+        """,
+            """
+        CREATE TABLE crossing_events (
+            id INTEGER PRIMARY KEY,
+            block_id INTEGER NOT NULL REFERENCES crossing_blocks(id),
+            event_date TEXT NOT NULL,
+            kind TEXT NOT NULL
+                CHECK (kind IN ('emasculation','bagging','pollination',
+                    'unbagging','seed_set','inspection')),
+            mother_label TEXT,
+            father_label TEXT,
+            flowers_treated INTEGER NOT NULL DEFAULT 0
+                CHECK (flowers_treated >= 0),
+            seed_set_count INTEGER CHECK (seed_set_count >= 0),
+            operator TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            FOREIGN KEY (block_id, mother_label)
+                REFERENCES crossing_parents(block_id, label),
+            FOREIGN KEY (block_id, father_label)
+                REFERENCES crossing_parents(block_id, label),
+            CHECK ((kind = 'seed_set') = (seed_set_count IS NOT NULL)),
+            CHECK (seed_set_count IS NULL
+                OR seed_set_count <= flowers_treated),
+            CHECK (kind = 'inspection' OR flowers_treated >= 1),
+            CHECK (kind != 'inspection' OR flowers_treated = 0),
+            CHECK (kind NOT IN ('pollination','seed_set')
+                OR (mother_label IS NOT NULL
+                    AND father_label IS NOT NULL)),
+            CHECK (kind NOT IN ('emasculation','bagging','unbagging')
+                OR (mother_label IS NOT NULL AND father_label IS NULL)),
+            CHECK (kind != 'inspection' OR father_label IS NULL)
+        )
+        """,
+            "CREATE INDEX idx_crossing_blocks_accession"
+            " ON crossing_blocks(accession_id, status)",
+            "CREATE INDEX idx_crossing_blocks_season" " ON crossing_blocks(season, status)",
+            "CREATE INDEX idx_crossing_blocks_cycle" " ON crossing_blocks(regeneration_cycle_id)",
+            "CREATE INDEX idx_crossing_parents_accession" " ON crossing_parents(accession_id)",
+            "CREATE INDEX idx_crossing_events_block"
+            " ON crossing_events(block_id, event_date, kind)",
+            "CREATE INDEX idx_crossing_events_combination"
+            " ON crossing_events(block_id, mother_label, father_label, kind)",
+        ),
+    ),
+    (
+        38,
+        "safety verification rounds, items, and discrepancy cases",
+        (
+            """
+        CREATE TABLE verification_rounds (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            partner_site_id INTEGER NOT NULL
+                REFERENCES partner_sites(id),
+            scheduled_date TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'planned'
+                CHECK (status IN ('planned','dispatched','in_progress',
+                    'completed','cancelled')),
+            sample_size INTEGER NOT NULL CHECK (sample_size >= 1),
+            method TEXT NOT NULL DEFAULT 'visual'
+                CHECK (method IN ('visual','germination','count',
+                    'mixed')),
+            verifier TEXT NOT NULL DEFAULT '',
+            dispatched_date TEXT,
+            started_date TEXT,
+            completed_date TEXT,
+            cancelled_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((status = 'completed')
+                = (completed_date IS NOT NULL)),
+            CHECK ((status = 'cancelled')
+                = (cancelled_reason != '')),
+            CHECK (status NOT IN ('dispatched','in_progress',
+                    'completed')
+                OR dispatched_date IS NOT NULL),
+            CHECK (status NOT IN ('in_progress','completed')
+                OR started_date IS NOT NULL),
+            CHECK (dispatched_date IS NULL OR started_date IS NULL
+                OR started_date >= dispatched_date),
+            CHECK (started_date IS NULL OR completed_date IS NULL
+                OR completed_date >= started_date)
+        )
+        """,
+            """
+        CREATE TABLE verification_items (
+            id INTEGER PRIMARY KEY,
+            round_id INTEGER NOT NULL
+                REFERENCES verification_rounds(id),
+            safety_deposit_id INTEGER NOT NULL
+                REFERENCES safety_deposits(id),
+            expected_seeds INTEGER NOT NULL
+                CHECK (expected_seeds >= 1),
+            observed_seeds INTEGER
+                CHECK (observed_seeds IS NULL
+                    OR observed_seeds >= 0),
+            condition TEXT
+                CHECK (condition IS NULL OR condition IN
+                    ('intact','damaged','missing','mouldy')),
+            verdict TEXT NOT NULL DEFAULT 'pending'
+                CHECK (verdict IN ('pending','confirmed',
+                    'discrepancy')),
+            observed_date TEXT,
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            UNIQUE (round_id, safety_deposit_id),
+            CHECK ((verdict = 'pending') = (condition IS NULL)),
+            CHECK ((verdict = 'pending') = (observed_date IS NULL)),
+            CHECK (verdict != 'pending' OR observed_seeds IS NULL),
+            CHECK (condition != 'missing'
+                OR observed_seeds IS NULL OR observed_seeds = 0)
+        )
+        """,
+            """
+        CREATE TABLE discrepancy_cases (
+            id INTEGER PRIMARY KEY,
+            item_id INTEGER NOT NULL UNIQUE
+                REFERENCES verification_items(id),
+            severity TEXT NOT NULL
+                CHECK (severity IN ('minor','major','critical')),
+            status TEXT NOT NULL DEFAULT 'open'
+                CHECK (status IN ('open','investigating','resolved',
+                    'written_off')),
+            resolution_reason TEXT NOT NULL DEFAULT '',
+            opened_date TEXT NOT NULL,
+            resolved_date TEXT,
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK ((status IN ('resolved','written_off'))
+                = (resolved_date IS NOT NULL)),
+            CHECK ((status IN ('resolved','written_off'))
+                = (resolution_reason != '')),
+            CHECK (resolved_date IS NULL
+                OR resolved_date >= opened_date)
+        )
+        """,
+            "CREATE INDEX idx_verification_rounds_site"
+            " ON verification_rounds(partner_site_id, status, scheduled_date)",
+            "CREATE INDEX idx_verification_rounds_status"
+            " ON verification_rounds(status, scheduled_date)",
+            "CREATE INDEX idx_verification_items_round" " ON verification_items(round_id, verdict)",
+            "CREATE INDEX idx_verification_items_deposit"
+            " ON verification_items(safety_deposit_id, verdict, observed_date)",
+            "CREATE INDEX idx_discrepancy_cases_status"
+            " ON discrepancy_cases(status, severity, opened_date)",
+        ),
+    ),
+    (
+        39,
+        "distribution backorders and stock reservations",
+        (
+            """
+        CREATE TABLE backorders (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            request_id INTEGER NOT NULL
+                REFERENCES distribution_requests(id),
+            accession_id INTEGER NOT NULL REFERENCES accessions(id),
+            distribution_item_id INTEGER
+                REFERENCES distribution_items(id),
+            quantity_wanted INTEGER NOT NULL
+                CHECK (quantity_wanted >= 1),
+            quantity_filled INTEGER NOT NULL DEFAULT 0
+                CHECK (quantity_filled >= 0
+                    AND quantity_filled <= quantity_wanted),
+            status TEXT NOT NULL DEFAULT 'waiting'
+                CHECK (status IN ('waiting','partially_filled',
+                    'filled','cancelled','expired')),
+            priority TEXT NOT NULL DEFAULT 'normal'
+                CHECK (priority IN ('low','normal','high','critical')),
+            requested_date TEXT NOT NULL,
+            needed_by TEXT,
+            closed_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (needed_by IS NULL OR needed_by >= requested_date),
+            CHECK ((status = 'waiting') = (quantity_filled = 0)
+                OR status IN ('cancelled','expired')),
+            CHECK (status != 'partially_filled'
+                OR (quantity_filled > 0
+                    AND quantity_filled < quantity_wanted)),
+            CHECK ((status = 'filled')
+                = (quantity_filled = quantity_wanted)),
+            CHECK ((status IN ('cancelled','expired'))
+                = (closed_reason != ''))
+        )
+        """,
+            """
+        CREATE TABLE stock_reservations (
+            id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE,
+            lot_id INTEGER NOT NULL REFERENCES seed_lots(id),
+            request_id INTEGER NOT NULL
+                REFERENCES distribution_requests(id),
+            quantity_reserved INTEGER NOT NULL
+                CHECK (quantity_reserved >= 1),
+            status TEXT NOT NULL DEFAULT 'held'
+                CHECK (status IN ('held','released','consumed',
+                    'expired')),
+            held_date TEXT NOT NULL,
+            expires_date TEXT NOT NULL,
+            reason TEXT NOT NULL,
+            closed_reason TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+            CHECK (expires_date > held_date),
+            CHECK (status != 'held' OR closed_reason = '')
+        )
+        """,
+            "CREATE UNIQUE INDEX idx_backorders_open_line"
+            " ON backorders(request_id, accession_id)"
+            " WHERE status IN ('waiting','partially_filled')",
+            "CREATE INDEX idx_backorders_queue" " ON backorders(status, needed_by, requested_date)",
+            "CREATE INDEX idx_backorders_request" " ON backorders(request_id, status)",
+            "CREATE INDEX idx_backorders_accession" " ON backorders(accession_id, status)",
+            "CREATE UNIQUE INDEX idx_reservations_live_hold"
+            " ON stock_reservations(lot_id, request_id)"
+            " WHERE status = 'held'",
+            "CREATE INDEX idx_reservations_lot" " ON stock_reservations(lot_id, status)",
+            "CREATE INDEX idx_reservations_request" " ON stock_reservations(request_id, status)",
+            "CREATE INDEX idx_reservations_expiry" " ON stock_reservations(status, expires_date)",
+        ),
+    ),
+)
