@@ -242,6 +242,24 @@ MIGRATIONS_40_46: tuple[Migration, ...] = (
             " ON treatment_observations(kind, value)",
         ),
     ),
+    # - Date/status coupling mirrors the domain transitions, so a row
+    #   cannot claim completion without both bench dates, nor carry a
+    #   completion date while merely planned or cancelled.
+    # - Germination-required types are enforced in the schema as well
+    #   as the domain: a direct SQL write cannot complete a priming
+    #   batch unjudged. Released/rejected inherit the requirement
+    #   because they pass through completed.
+    # - decision_reason is mandatory for rejected/cancelled, forbidden
+    #   before judgement, and optional for released -- empty means a
+    #   clean release over the floor, non-empty is the waiver. That
+    #   asymmetry is why the CHECK is not an equality.
+    # - Observation value ranges are per kind; visual carries prose
+    #   only. Measured kinds may still omit value (a reading attempted
+    #   but not obtained, explained in detail) -- the domain ranges
+    #   whatever value is present and reports treat NULL as unmeasured.
+    # - No CHECK ties quantity_seeds to the lot quantity or
+    #   observed_date to the batch window: both cross rows, so the
+    #   domain enforces them inside the write transaction.,
     (
         43,
         "glasshouse compartments and bench bookings",
