@@ -17,7 +17,7 @@ def test_guidance_payloads(store: Store) -> None:
         invitro_depth.checklist(store, "sequencing")
     terms = {row["term"] for row in invitro_depth.glossary(store)["terms"]}
     assert {"explant", "subculture", "acclimatisation"} <= terms
-    assert len(invitro_depth.frequently_asked(store)["questions"]) == 22
+    assert len(invitro_depth.frequently_asked(store)["questions"]) == 28
 
 
 def test_line_briefing_readings(store: Store) -> None:

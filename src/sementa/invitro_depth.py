@@ -194,6 +194,33 @@ def method_notes(store: Store) -> dict[str, object]:
             "Exports cite batches and counts, not only accession names.",
             "History preserves why lines were started and lost.",
             "Analysis separates recipe effects from accession effects.",
+            "Due dates anchor to the last subculture, or to initiation "
+            "before the first transfer, plus the interval recorded on the "
+            "line.",
+            "Quality deductions stack: critical overdue, contamination at "
+            "four points per vessel to a cap, and lost lines each reduce "
+            "the grade independently.",
+            "A line with no operator named loses quality points, because "
+            "unattributed bench work cannot be trained or audited.",
+            "Multiplication forecasts compound recent mean rates over "
+            "future rounds, so a rate below one forecasts a shrinking line, "
+            "not growth.",
+            "Survival by location compares hardening conditions between "
+            "benches and glasshouses, and is read alongside batch sizes, "
+            "not alone.",
+            "Coverage denominators include intermediate as well as "
+            "recalcitrant accessions, because both are poorly served by dry "
+            "vault storage.",
+            "Established lines count toward coverage only while their "
+            "plants live; a historical batch is not present insurance.",
+            "Discard previews name sibling living lines first, so "
+            "uninsuring an accession is a decision taken with its cost "
+            "stated.",
+            "Initiation previews check existing living lines before bench "
+            "space is spent duplicating insurance another line already "
+            "provides.",
+            "Contamination totals accumulate across a line's whole history, "
+            "so early losses remain visible after later clean transfers.",
         ],
     }
 
