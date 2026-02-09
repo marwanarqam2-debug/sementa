@@ -29,23 +29,20 @@ not to visits completed.
 """
 
 _GLOSSARY: dict[str, str] = {
-    "verification round": (
-        "A sampled shelf-check of safety deposits at one partner site, " "planned and dated."
-    ),
-    "black-box round": (
-        "A round where the partner produces packets without seeing expected " "counts."
-    ),
-    "sample": ("The deposits one round draws, oldest-unverified first, frozen at " "dispatch."),
+    "verification round": "A sampled shelf-check of safety deposits at one partner site, "
+    "planned and dated.",
+    "black-box round": "A round where the partner produces packets without seeing expected counts.",
+    "sample": "The deposits one round draws, oldest-unverified first, frozen at dispatch.",
     "eligible deposit": "Stored or verified seed the partner could physically produce today.",
     "expected seeds": "The register count for a deposit, frozen when the round is planned.",
-    "observed seeds": ("The count the verifier actually found inside the packet on the " "shelf."),
+    "observed seeds": "The count the verifier actually found inside the packet on the shelf.",
     "condition": "Shelf state of a packet: intact, damaged, missing, or mouldy.",
-    "verdict": ("Derived outcome of an observation: pending, confirmed, or " "discrepancy."),
-    "tolerance": ("Count deviation share that still confirms, absorbing hand-count " "error."),
+    "verdict": "Derived outcome of an observation: pending, confirmed, or discrepancy.",
+    "tolerance": "Count deviation share that still confirms, absorbing hand-count error.",
     "deviation": "Observed count distance from expected, as a share of expected seeds.",
     "discrepancy case": "Follow-up obligation opened automatically by a discrepant item.",
     "severity": "Case grading of minor, major, or critical by condition and collapse.",
-    "minor case": ("Small deviation or damage with sound count, follow-up after " "completion."),
+    "minor case": "Small deviation or damage with sound count, follow-up after completion.",
     "major case": "Serious deviation or mould, investigated while the round is live.",
     "critical case": "Missing packet or collapsed count; blocks round completion.",
     "investigation": "The evidenced search for what happened to a discrepant deposit.",
@@ -56,7 +53,7 @@ _GLOSSARY: dict[str, str] = {
     "stale confirmation": "A confirmation older than the verification interval allows.",
     "overdue round": "An open round whose scheduled date has passed without completion.",
     "dispatch": "Sending the sample request to the partner, freezing the sample.",
-    "verifier": ("The named person accountable for a round's observations and " "findings."),
+    "verifier": "The named person accountable for a round's observations and findings.",
     "visual method": "Seal and label inspection without opening the sampled packets.",
     "count method": "Opening packets and tallying seed against the frozen expectation.",
     "germination method": "Drawing a test sample to check the deposit still lives.",
@@ -65,7 +62,7 @@ _GLOSSARY: dict[str, str] = {
     "partner site": "An institution holding safety deposits for the home genebank.",
     "last verified date": "Most recent confirmation date carried on the deposit row.",
     "seal integrity": "Evidence a packet has not been opened since it was stored.",
-    "seal number": ("The numbered closure recorded at storage and checked at " "verification."),
+    "seal number": "The numbered closure recorded at storage and checked at verification.",
     "substituted packet": "A packet whose contents do not match its label accession.",
     "replacement deposit": "Fresh seed shipped to restore cover after a written-off loss.",
     "shelf evidence": "What was physically found, as opposed to register claims.",
@@ -87,9 +84,7 @@ _GLOSSARY: dict[str, str] = {
     "missing packet": "A sampled deposit the partner cannot produce on the day.",
     "intact packet": "Seal, label, condition, and count all agreeing with the register.",
     "recount": "A second-person count before a short observation is disputed.",
-    "neighbouring shelf": (
-        "Positions beside the expected one, searched before missing is " "declared."
-    ),
+    "neighbouring shelf": "Positions beside the expected one, searched before missing is declared.",
     "movement record": "Site paperwork showing where a deposit was moved and when.",
     "original shipment": "The dispatch that first sent the deposit to the partner site.",
     "agreement": "Signed terms under which a partner holds safety deposits.",
@@ -137,4 +132,40 @@ _GLOSSARY: dict[str, str] = {
     "search": "The documented hunt for a missing packet before write-off.",
     "replacement shipment": "Fresh seed sent to restore cover after a confirmed loss.",
     "partner review": "Yearly reading of coverage, cases, and write-offs with a site.",
+    "open round": "Round in planned, dispatched, or in-progress status, still "
+    "holding its sampled deposits against other rounds.",
+    "sample exclusion": "Rule keeping deposits promised to an open round invisible to "
+    "the next sample drawn at that site.",
+    "dispatched sample": "Frozen sample already sent to the partner, shrinkable only "
+    "when a deposit leaves the shelf.",
+    "terminal case": "Resolved or written-off case; no further transitions, its "
+    "reason and date stand as the record.",
+    "investigating status": "Case state showing somebody is actively chasing the shelf, "
+    "distinct from merely open.",
+    "derived verdict": "Confirmed or discrepancy outcome computed from condition and "
+    "deviation, never stated by hand.",
+    "boundary confirmation": "Deviation of exactly 5 percent, which still confirms; cases "
+    "open only beyond tolerance.",
+    "severity floor": "Minimum grading condition imposes: missing critical, mouldy at "
+    "least major, whatever the count.",
+    "observation shape": "Rules linking method and condition to whether an observed "
+    "count must, may, or cannot be present.",
+    "observation window": "Dates an observation may carry: no earlier than round start, "
+    "never in the future.",
+    "deposit refresh": "Confirmation updating the deposit's last verified date through "
+    "the safety lifecycle on the day observed.",
+    "coverage interval": "Years a confirmation stays current, five by default, before "
+    "coverage counts it stale.",
+    "coverage denominator": "Eligible stored or verified deposits at a site, the base every "
+    "coverage percentage divides by.",
+    "method outcome": "Confirmation and discrepancy pattern broken down by visual, "
+    "count, germination, and mixed rounds.",
+    "condition census": "Count of observed packets by intact, damaged, missing, and "
+    "mouldy across rounds.",
+    "discrepancy rate": "Share of observed items opening cases, with written-off cases "
+    "kept in the count.",
+    "sample fill": "Whether free eligible deposits can actually supply the sample "
+    "size a round requests.",
+    "replacement prompt": "Planning of fresh seed triggered at case closure, before cover "
+    "silently lapses.",
 }
