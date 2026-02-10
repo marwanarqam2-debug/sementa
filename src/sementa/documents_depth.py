@@ -387,6 +387,28 @@ def method_notes(store: Store) -> dict[str, object]:
             "Rare tasks are assessed with simulations.",
             "Trainees pair with experienced readers.",
             "Training questions feed the next revision.",
+            "Previews and operations share blocker logic, so ready in "
+            "preview and refused in practice is a bug to report, not a "
+            "disagreement.",
+            "Quality grading weights an overdue review above unsigned "
+            "readers above owed training; clear the portfolio in that "
+            "order.",
+            "Superseded and withdrawn texts are terminal; reviving either "
+            "would rewrite which instruction governed on a past date.",
+            "A document cannot supersede itself, and the preview names that "
+            "blocker before approval is attempted.",
+            "Coverage counts signatures per live document without inventing "
+            "a percentage where no staff roster denominator exists.",
+            "Training stale means owed beyond thirty days from signing; the "
+            "debt, not the reader, is what ages.",
+            "The review queue opens sixty days before the due date, while "
+            "re-reading is still a diary entry.",
+            "Owner workload ranks stale reviews, unsigned texts, and "
+            "training debts together, not raw document counts.",
+            "Horizon grouping shows reviews by future quarter so successor "
+            "drafting can be staffed before queues form.",
+            "Signing pace separates acknowledgement volume from training "
+            "proof; the two curves should converge, not diverge.",
         ],
     }
 

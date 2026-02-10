@@ -69,15 +69,15 @@ def test_guidance_and_methods(store: Store) -> None:
         "training",
         "periodic_review",
     ):
-        assert documents_depth.checklist(store, phase)["step_count"] == 30
+        assert documents_depth.checklist(store, phase)["step_count"] == 35
     for phase in ("quality_control", "records"):
-        assert documents_depth.checklist(store, phase)["step_count"] == 20
+        assert documents_depth.checklist(store, phase)["step_count"] == 25
     with pytest.raises(ValidationError, match="phase"):
         documents_depth.checklist(store, "lunch")
     terms = documents_depth.glossary(store)["terms"]
-    assert len(terms) == 156  # type: ignore[arg-type]
+    assert len(terms) == 174  # type: ignore[arg-type]
     questions = documents_depth.frequently_asked(store)["questions"]
-    assert len(questions) == 20  # type: ignore[arg-type]
+    assert len(questions) == 26  # type: ignore[arg-type]
     methods = documents_depth.method_notes(store)
     assert methods["review_warning_days"] == 60
     assert methods["training_stale_days"] == 30
