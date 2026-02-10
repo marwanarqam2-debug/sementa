@@ -93,7 +93,7 @@ def test_guidance_payload_shapes(store: Store) -> None:
         depth.checklist(store, "tidying")
     glossary = depth.glossary(store)
     terms = glossary["terms"]
-    assert isinstance(terms, list) and len(terms) == 102
+    assert isinstance(terms, list) and len(terms) == 120
     assert terms[0]["term"] == "verification round"
     faq = depth.frequently_asked(store)
     questions = faq["questions"]
