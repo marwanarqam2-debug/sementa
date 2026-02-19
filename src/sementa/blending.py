@@ -1710,6 +1710,11 @@ def status_tail(status: str, status_reason: str) -> dict[str, object]:
     return {"status": status, "status_reason": status_reason}
 
 
+def stats_figures(stats: dict[str, object], *keys: str) -> dict[str, object]:
+    """Named homogeneity figures lifted from the stats dict."""
+    return {key: stats[key] for key in keys}
+
+
 def run_row(store: Store, run: BlendRun) -> dict[str, object]:
     """One run flat, draws, homogeneity, and release standing stated."""
     recipe = get_recipe(store, run.recipe_id)
@@ -1734,12 +1739,15 @@ def run_row(store: Store, run: BlendRun) -> dict[str, object]:
         "planned_date": run.planned_date.isoformat(),
         "due_date": run.due_date.isoformat(),
         "completed_date": run.completed_date.isoformat() if run.completed_date else None,
-        "verified_samples": stats["verified_samples"],
-        "min_samples": stats["min_samples"],
-        "mean_marker_percent": stats["mean_marker_percent"],
-        "cv_percent": stats["cv_percent"],
-        "max_cv_percent": stats["max_cv_percent"],
-        "failed_samples": stats["failed_samples"],
+        **stats_figures(
+            stats,
+            "verified_samples",
+            "min_samples",
+            "mean_marker_percent",
+            "cv_percent",
+            "max_cv_percent",
+            "failed_samples",
+        ),
         "release_code": release.code if release else None,
         "release_decision": release.decision if release else None,
         "release_expiry_date": (
@@ -1814,6 +1822,7 @@ __all__ = [
     "sample_identity",
     "standing_release",
     "start_run",
+    "stats_figures",
     "status_tail",
     "supersede_draw",
     "supersede_release",

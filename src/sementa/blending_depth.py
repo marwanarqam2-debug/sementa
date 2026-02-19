@@ -325,10 +325,9 @@ def release_preview(store: Store, run_id: int, *, decision: str = "release") -> 
         "run_status": run.status,
         "decision": decision,
         "operator": run.operator,
-        "verified_samples": stats["verified_samples"],
-        "mean_marker_percent": stats["mean_marker_percent"],
-        "cv_percent": stats["cv_percent"],
-        "max_cv_percent": stats["max_cv_percent"],
+        **blending.stats_figures(
+            stats, "verified_samples", "mean_marker_percent", "cv_percent", "max_cv_percent"
+        ),
         "ready": not blockers,
         "blockers": blockers,
     }
