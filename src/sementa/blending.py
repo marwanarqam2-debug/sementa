@@ -1654,6 +1654,62 @@ def release_identity(release: BlendRelease) -> dict[str, object]:
     }
 
 
+def recipe_targets(recipe: BlendRecipe) -> dict[str, object]:
+    """Formulation targets and fees, as registers state them."""
+    return {
+        "target_batch_kg": recipe.target_batch_kg,
+        "tolerance_percent": recipe.tolerance_percent,
+        "target_marker_percent": recipe.target_marker_percent,
+        "max_marker_deviation_percent": recipe.max_marker_deviation_percent,
+        "max_cv_percent": recipe.max_cv_percent,
+        "min_samples": recipe.min_samples,
+        "min_germination_percent": recipe.min_germination_percent,
+        "min_purity_percent": recipe.min_purity_percent,
+        "max_moisture_percent": recipe.max_moisture_percent,
+        "run_fee_cents": recipe.run_fee_cents,
+        "sample_fee_cents": recipe.sample_fee_cents,
+    }
+
+
+def component_figures(component: BlendComponent) -> dict[str, object]:
+    """One component's share, cost, and sequence."""
+    return {
+        "component_role": component.component_role,
+        "proportion_percent": component.proportion_percent,
+        "unit_cost_cents_per_kg": component.unit_cost_cents_per_kg,
+        "sequence": component.sequence,
+    }
+
+
+def draw_figures(draw: BlendDraw) -> dict[str, object]:
+    """Planned beside recorded kilograms for one draw."""
+    return {
+        "blend_round": draw.blend_round,
+        "target_proportion_percent": draw.target_proportion_percent,
+        "planned_kg": draw.planned_kg,
+        "drawn_kg": draw.drawn_kg,
+    }
+
+
+def sample_figures(sample: HomogeneitySample) -> dict[str, object]:
+    """Measured figures beside the snapshotted marker bar."""
+    return {
+        "sample_kg": sample.sample_kg,
+        "marker_percent": sample.marker_percent,
+        "target_marker_percent": sample.target_marker_percent,
+        "max_marker_deviation_percent": sample.max_marker_deviation_percent,
+        "deviation_percent": sample.deviation_percent,
+        "germination_percent": sample.germination_percent,
+        "purity_percent": sample.purity_percent,
+        "moisture_percent": sample.moisture_percent,
+    }
+
+
+def status_tail(status: str, status_reason: str) -> dict[str, object]:
+    """Standing and its reason, closing every register row."""
+    return {"status": status, "status_reason": status_reason}
+
+
 def run_row(store: Store, run: BlendRun) -> dict[str, object]:
     """One run flat, draws, homogeneity, and release standing stated."""
     recipe = get_recipe(store, run.recipe_id)
@@ -1706,9 +1762,11 @@ __all__ = [
     "cancel_run",
     "complete_run",
     "completion_blockers",
+    "component_figures",
     "create_recipe",
     "create_run",
     "current_draws",
+    "draw_figures",
     "draw_totals",
     "get_component",
     "get_draw",
@@ -1735,6 +1793,7 @@ __all__ = [
     "recipe_components",
     "recipe_identity",
     "recipe_runs",
+    "recipe_targets",
     "record_draw",
     "record_release",
     "record_sample",
@@ -1751,9 +1810,11 @@ __all__ = [
     "run_row",
     "run_samples",
     "sample_failures",
+    "sample_figures",
     "sample_identity",
     "standing_release",
     "start_run",
+    "status_tail",
     "supersede_draw",
     "supersede_release",
     "supersede_sample",

@@ -49,15 +49,19 @@ def _recipe_row(store: Store, recipe: blending.BlendRecipe) -> dict[str, object]
         "crop_name": recipe.crop_name,
         "blend_kind": recipe.blend_kind,
         "purpose": recipe.purpose,
-        "target_batch_kg": recipe.target_batch_kg,
-        "tolerance_percent": recipe.tolerance_percent,
-        "target_marker_percent": recipe.target_marker_percent,
-        "max_cv_percent": recipe.max_cv_percent,
-        "min_samples": recipe.min_samples,
-        "run_fee_cents": recipe.run_fee_cents,
-        "sample_fee_cents": recipe.sample_fee_cents,
-        "status": recipe.status,
-        "status_reason": recipe.status_reason,
+        **{
+            key: blending.recipe_targets(recipe)[key]
+            for key in (
+                "target_batch_kg",
+                "tolerance_percent",
+                "target_marker_percent",
+                "max_cv_percent",
+                "min_samples",
+                "run_fee_cents",
+                "sample_fee_cents",
+            )
+        },
+        **blending.status_tail(recipe.status, recipe.status_reason),
         "proportion_sum_percent": blending.proportion_sum(store, recipe.id),
     }
 
@@ -72,12 +76,8 @@ def _component_row(store: Store, component: blending.BlendComponent) -> dict[str
         "seed_lot_id": component.seed_lot_id,
         "seed_lot_code": lot.code,
         "seed_lot_status": lot.status,
-        "component_role": component.component_role,
-        "proportion_percent": component.proportion_percent,
-        "unit_cost_cents_per_kg": component.unit_cost_cents_per_kg,
-        "sequence": component.sequence,
-        "status": component.status,
-        "status_reason": component.status_reason,
+        **blending.component_figures(component),
+        **blending.status_tail(component.status, component.status_reason),
     }
 
 
@@ -95,16 +95,12 @@ def _draw_row(store: Store, draw: blending.BlendDraw) -> dict[str, object]:
         "component_id": draw.component_id,
         "seed_lot_id": draw.seed_lot_id,
         "seed_lot_code": get_lot(store, draw.seed_lot_id).code,
-        "blend_round": draw.blend_round,
-        "target_proportion_percent": draw.target_proportion_percent,
-        "planned_kg": draw.planned_kg,
-        "drawn_kg": draw.drawn_kg,
+        **blending.draw_figures(draw),
         "unit_cost_cents_per_kg": draw.unit_cost_cents_per_kg,
         "cost_cents": draw.cost_cents,
         "drawn_by": draw.drawn_by or None,
         "drawn_date": draw.drawn_date.isoformat() if draw.drawn_date else None,
-        "status": draw.status,
-        "status_reason": draw.status_reason,
+        **blending.status_tail(draw.status, draw.status_reason),
     }
 
 
@@ -118,19 +114,16 @@ def _sample_row(sample: blending.HomogeneitySample) -> dict[str, object]:
         "sample_point": sample.sample_point,
         "sampler": sample.sampler,
         "sample_date": sample.sample_date.isoformat(),
-        "sample_kg": sample.sample_kg,
-        "marker_percent": sample.marker_percent,
-        "target_marker_percent": sample.target_marker_percent,
-        "deviation_percent": sample.deviation_percent,
-        "germination_percent": sample.germination_percent,
-        "purity_percent": sample.purity_percent,
-        "moisture_percent": sample.moisture_percent,
+        **{
+            key: value
+            for key, value in blending.sample_figures(sample).items()
+            if key != "max_marker_deviation_percent"
+        },
         "verdict": sample.verdict,
         "failure_reasons": sample.failure_reasons,
         "verified_by": sample.verified_by or None,
         "verified_date": sample.verified_date.isoformat() if sample.verified_date else None,
-        "status": sample.status,
-        "status_reason": sample.status_reason,
+        **blending.status_tail(sample.status, sample.status_reason),
     }
 
 
@@ -146,8 +139,7 @@ def _release_row(release: blending.BlendRelease) -> dict[str, object]:
         "decision_date": release.decision_date.isoformat(),
         "expiry_date": release.expiry_date.isoformat() if release.expiry_date else None,
         "rationale": release.rationale,
-        "status": release.status,
-        "status_reason": release.status_reason,
+        **blending.status_tail(release.status, release.status_reason),
         "standing": release.standing,
     }
 
