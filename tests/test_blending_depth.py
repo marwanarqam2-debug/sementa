@@ -181,18 +181,18 @@ def test_guidance_counts_and_notes(store: Store) -> None:
         "records_improvement",
     ):
         payload = blending_depth.checklist(store, phase)
-        assert payload["step_count"] == 30
+        assert payload["step_count"] == 40
     with pytest.raises(ValidationError, match="phase must be one of"):
         blending_depth.checklist(store, "soup")
     glossary = blending_depth.glossary(store)
     terms = glossary["terms"]
-    assert isinstance(terms, list) and len(terms) == 90
+    assert isinstance(terms, list) and len(terms) == 120
     faq = blending_depth.frequently_asked(store)
     questions = faq["questions"]
-    assert isinstance(questions, list) and len(questions) == 36
+    assert isinstance(questions, list) and len(questions) == 48
     notes = blending_depth.method_notes(store)
     note_rows = notes["notes"]
-    assert isinstance(note_rows, list) and len(note_rows) == 60
+    assert isinstance(note_rows, list) and len(note_rows) == 80
     assert notes["min_components"] == 2
 
 
@@ -376,4 +376,4 @@ def test_cli_blending_end_to_end(tmp_path: object, capsys: pytest.CaptureFixture
     code, payload = run_json(db, capsys, "blending", "glossary")
     assert code == 0 and isinstance(payload, dict)
     terms = payload["terms"]
-    assert isinstance(terms, list) and len(terms) == 90
+    assert isinstance(terms, list) and len(terms) == 120
