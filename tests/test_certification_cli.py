@@ -20,13 +20,13 @@ def _seed(db: str) -> None:
 def test_cli_guidance_answers_empty(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     code, payload = run_json_line(db, capsys, "certification checklist scheme_standards")
     assert code == 0
-    assert payload["step_count"] == 40  # type: ignore[index]
+    assert payload["step_count"] == 45  # type: ignore[index]
     code, payload = run_json_line(db, capsys, "certification glossary")
     assert code == 0
-    assert len(payload["terms"]) == 120  # type: ignore[index,arg-type]
+    assert len(payload["terms"]) == 138  # type: ignore[index,arg-type]
     code, payload = run_json_line(db, capsys, "certification faq")
     assert code == 0
-    assert len(payload["questions"]) == 48  # type: ignore[index,arg-type]
+    assert len(payload["questions"]) == 54  # type: ignore[index,arg-type]
     code, payload = run_json_line(db, capsys, "certification methods")
     assert code == 0
     assert payload  # type: ignore[truthy-bool]

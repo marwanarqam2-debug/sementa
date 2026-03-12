@@ -132,6 +132,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Write the derogation route into the scheme before a shortage: "
         "who may authorise seed of a lower standard in an emergency, "
         "how it is labelled, and when the derogation expires.",
+        "Set seed-health standards for the specific pathogens the crop "
+        "carries, with the test method named, beside the field disease "
+        "maximum.",
+        "Accredit inspectors and analysts against stated competency "
+        "criteria, with periodic reassessment, before their evidence "
+        "can carry a decision.",
+        "Publish sampling intensity by lot size -- primary samples per "
+        "bag or per tonne -- so representativeness scales with the "
+        "quantity certified.",
+        "Maintain a public register of certified lots that buyers can "
+        "check, stating variety, class, and certificate status without "
+        "applicant personal data.",
+        "Write the sanction ladder for label misuse, false declaration, "
+        "and unauthorised multiplication into the scheme before the "
+        "first offence tests it.",
     ),
     "applications": (
         "Put one lot or one declared crop forward per application; two "
@@ -241,6 +256,20 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Record the previous certified crop on the farm, not only on "
         "the field: shared drills, trailers, and augers carry the last "
         "variety into this one unless cleaned between lots.",
+        "Reconcile parent seed purchased or held against the area sown "
+        "at the stated rate; a shortfall in parent seed cannot produce "
+        "the declared crop.",
+        "Declare residual herbicides from previous cropping that could "
+        "damage the seed crop or mimic off-type symptoms at inspection.",
+        "Declare neighbouring genetically modified crops of the same "
+        "species and the coexistence buffer the scheme requires between "
+        "them.",
+        "State the interval since the same species last grew on the "
+        "field; too short a rotation invites volunteers no isolation "
+        "distance can cure.",
+        "Have the applicant sign the declaration acknowledging "
+        "sanctions for false statements, so the legal weight of the "
+        "form is explicit at entry.",
     ),
     "field_inspection": (
         "Walk the field before flowering to judge isolation and "
@@ -346,6 +375,20 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Revisit after a storm or lodging event if it fell between "
         "flowering and harvest; lodged crops mix with border plants and "
         "shed seed into the wrong rows before combining.",
+        "Record the transect route by GPS track or marked map, so the "
+        "examined area can be shown to represent the whole field, not "
+        "its edges.",
+        "Take geotagged photographs of isolation boundaries, off-type "
+        "examples, and discard strips as inspection evidence beside the "
+        "counts.",
+        "In hybrid fields, judge flowering synchrony -- the nick -- "
+        "between male pollen shed and female receptivity, and record "
+        "any mismatch.",
+        "Check pollinator placement where the crop depends on insects: "
+        "hive numbers, distance, and timing against flowering.",
+        "Distinguish herbicide drift damage from genetic off-types and "
+        "disease before scoring, and note suspected drift source and "
+        "direction.",
     ),
     "laboratory_testing": (
         "Sample the cleaned lot representatively from many bags or the "
@@ -452,6 +495,20 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "germination were measured on the coated unit or the seed "
         "inside it, and keep the coating weight out of the pure seed "
         "percentage.",
+        "Enter the laboratory in proficiency ring tests and act on "
+        "outlying results; a lab that never compares itself drifts "
+        "unnoticed.",
+        "Run seed-health tests by the prescribed blotter, agar, or "
+        "molecular method where the scheme sets a pathogen standard.",
+        "Calibrate and clean the riffle divider or centrifugal divider "
+        "used to reduce samples, since a biased divider biases every "
+        "result downstream.",
+        "Log germinator temperature and substrate moisture through the "
+        "test, so a failed germination can be checked against "
+        "conditions, not memory.",
+        "Apply stated rounding rules to reported percentages and "
+        "counts, so borderline results are rounded by rule and never "
+        "toward the desired verdict.",
     ),
     "decisions_labels": (
         "Decide only on verified evidence: latest verified inspection "
@@ -549,6 +606,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Audit the label printer's waste and make-ready sheets against "
         "issued serials; spoiled labels destroyed at the printer still "
         "entered the serial range and must be voided by count.",
+        "Use security-printed label stock with numbered holograms or "
+        "equivalent features where counterfeit labels are a realistic "
+        "market risk.",
+        "Print a machine-readable code on each label linking to the "
+        "public register entry, so a buyer can verify the lot at the "
+        "point of sale.",
+        "Prohibit transfer of unused labels between lots, growers, or "
+        "seasons in the issue terms; labels belong to one decision "
+        "only.",
+        "Record partial sales against the certificate so remaining "
+        "certified quantity, not only remaining labels, is known at any "
+        "date.",
+        "Reconcile label stock held by licensed printers and suppliers, "
+        "not only the authority's drawer, against serial ranges issued "
+        "to them.",
     ),
     "appeals_records": (
         "Lodge appeals within 30 days of the decision date; after the "
@@ -645,6 +717,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "recurring causes -- misdrawn samples, late inspections, "
         "ambiguous standards -- back into training and the successor "
         "scheme's drafting.",
+        "State the external escalation route beyond the authority -- "
+        "tribunal, ombudsman, or court -- and its time limits in every "
+        "appeal resolution.",
+        "Decide who bears retest and referee costs under each outcome "
+        "before ordering them, so cost does not quietly deter valid "
+        "appeals.",
+        "Keep a precedent register of appeal resolutions by ground, "
+        "citable in later cases, so like cases are decided alike across "
+        "seasons.",
+        "Protect whistleblowers who report label fraud or false "
+        "declarations, with a reporting route outside the line they are "
+        "reporting on.",
+        "Back up the certification register and scanned files off site, "
+        "and test restoration; a lost register orphans every standing "
+        "certificate.",
     ),
 }
 
@@ -751,9 +838,8 @@ _GLOSSARY: dict[str, str] = {
     "decider": "the person taking the decision and signing its rationale",
     "checker": "the second person checking the decision; never the decider, "
     "enforced in the schema",
-    "certificate number": (
-        "the unique number of a standing favourable decision, " "printed on its labels"
-    ),
+    "certificate number": "the unique number of a standing favourable "
+    "decision, printed on its labels",
     "certificate expiry": "the date after which labels may no longer issue under a "
     "decision, 365 days by default",
     "official label": "authority-issued, class-coloured label attesting the lot's "
@@ -768,9 +854,8 @@ _GLOSSARY: dict[str, str] = {
     "or overturned -- never deleted",
     "used labels": "labels recorded on packed seed; they cannot later be voided",
     "remaining labels": "issued minus voided minus used, computed on every read",
-    "labelled kilograms": (
-        "seed surviving labels can cover: issued minus voided, " "times package size"
-    ),
+    "labelled kilograms": "seed surviving labels can cover: issued minus "
+    "voided, times package size",
     "package size": "kilograms per labelled bag, the multiplier in the label cap arithmetic",
     "label colour": "the class colour -- pre-basic white-violet, basic white, "
     "certified blue -- copied onto each batch",
@@ -805,9 +890,8 @@ _GLOSSARY: dict[str, str] = {
     "attempt is committed",
     "census": "applications by class and status with every cell named at "
     "zero, so the grid never changes shape",
-    "healthy dashboard": (
-        "no attention lines at all: nothing overdue, unverified, " "failed, or expired"
-    ),
+    "healthy dashboard": "no attention lines at all: nothing overdue, "
+    "unverified, failed, or expired",
     "transect": "the systematic walk across a field on which plants are "
     "examined, chosen to represent the whole crop",
     "quadrat": "the measured square in which weeds are counted to give the "
@@ -874,6 +958,42 @@ _GLOSSARY: dict[str, str] = {
     "test on a newly drawn sample",
     "plant breeders' rights": "the breeder's legal right to authorise multiplication and sale "
     "of a protected variety",
+    "seed health test": "laboratory examination for named seed-borne pathogens by "
+    "blotter, agar, grow-out, or molecular method",
+    "inspector accreditation": "formal recognition that an inspector meets competency criteria "
+    "to gather evidence that carries decisions",
+    "sampling intensity": "primary samples required per bag or per tonne, scaling "
+    "representativeness with lot size",
+    "public register": "the buyer-checkable list of certified lots, varieties, "
+    "classes, and certificate status",
+    "sanction ladder": "the scheme's graduated penalties for label misuse, false "
+    "declaration, and unauthorised multiplication",
+    "parent seed reconciliation": "checking parent seed held or bought against area sown and "
+    "rate, so the crop's origin adds up",
+    "residual herbicide": "herbicide persisting from previous cropping that can damage "
+    "the seed crop or mimic off-types",
+    "coexistence buffer": "separation required between a seed crop and a neighbouring "
+    "genetically modified crop of the same species",
+    "rotation interval": "years since the same species last occupied the field, "
+    "governing volunteer risk",
+    "nick": "the synchrony between male pollen shed and female receptivity "
+    "in hybrid seed production",
+    "pollinator placement": "hive numbers, siting, and timing where insect "
+    "pollination sets the seed crop",
+    "herbicide drift": "off-target spray movement damaging a seed crop in patterns "
+    "that mimic disease or off-types",
+    "proficiency ring test": "blind comparison of one sample across laboratories, exposing a "
+    "drifting bench",
+    "riffle divider": "the slotted divider that halves a sample representatively; "
+    "biased or dirty, it biases every result",
+    "germinator log": "the temperature and moisture record through a germination "
+    "test, proving prescribed conditions held",
+    "security printing": "label features such as holograms and controlled stock that "
+    "make counterfeiting detectable",
+    "label transfer": "moving unused labels to another lot, grower, or season, "
+    "prohibited because labels belong to one decision",
+    "precedent register": "appeal resolutions kept by ground and citable later, so like "
+    "cases are decided alike",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (
@@ -1173,6 +1293,43 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "Only if interim relief was granted and recorded. Label issue "
         "normally freezes during an appeal, because an overturned "
         "decision cannot unplant a buyer's field.",
+    ),
+    (
+        "Parent seed invoices cover only half the area sown. Does it matter?",
+        "Yes. Parent seed reconciliation is a pedigree check: seed that "
+        "was never bought or held cannot have sown the crop, and the "
+        "unexplained half has unknown identity.",
+    ),
+    (
+        "A genetically modified crop of the same species neighbours the " "field. Now what?",
+        "The coexistence buffer in the scheme governs, beyond ordinary "
+        "isolation. Declare it at application, measure to that crop, "
+        "and expect adventitious-presence testing where required.",
+    ),
+    (
+        "Our laboratory scored poorly in a ring test. Are past results void?",
+        "Not automatically, but they are questioned. Investigate the "
+        "bias, retest retained samples from the affected period, and "
+        "suspend decision-carrying work until proficiency is restored.",
+    ),
+    (
+        "The code on a bag does not match the public register. Which is right?",
+        "Treat the bag as unverified until reconciled. The register is "
+        "the authority's record; a mismatched label may be a printing "
+        "error, a transfer, or a counterfeit, and each has a different "
+        "remedy.",
+    ),
+    (
+        "Who pays for the referee test if my appeal fails?",
+        "Whoever the scheme's cost rule states, declared before the "
+        "test is ordered. Costs follow the published rule for each "
+        "outcome, so neither side is surprised into silence.",
+    ),
+    (
+        "Germination and purity pass, but seed health finds the named " "pathogen. Certify?",
+        "No, where the scheme sets a health standard. Health is a "
+        "separate gate: a lively, pure lot carrying the pathogen is "
+        "exactly the lot certification must stop.",
     ),
 )
 
