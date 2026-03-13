@@ -338,11 +338,11 @@ def _sample_bucket(
         {
             key_field: key,
             "samples": 0,
-            "recorded": 0,
-            "verified": 0,
-            "superseded": 0,
-            "verified_passed": 0,
             "verified_failed": 0,
+            "verified_passed": 0,
+            "superseded": 0,
+            "verified": 0,
+            "recorded": 0,
         },
     )
     return entry

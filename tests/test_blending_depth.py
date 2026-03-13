@@ -17,6 +17,11 @@ from test_blending import (
 )
 
 
+def cli_ok(db: str, *args: str) -> None:
+    """One blending CLI command that must succeed."""
+    assert run(db, "blending", *args) == 0
+
+
 def test_census_and_queues(store: Store) -> None:
     run_id = make_blended_run(store)
     census = blending_reports.blending_census(store)
@@ -149,11 +154,11 @@ def test_previews_share_blocker_logic(store: Store) -> None:
     assert formulation["sums_to_100"] is False
     blending.add_component(
         store,
-        recipe_id=recipe_id,
         seed_lot_id=lot_ids[1],
+        recipe_id=recipe_id,
+        unit_cost_cents_per_kg=300,
         proportion_percent=40.0,
         component_role="secondary",
-        unit_cost_cents_per_kg=300,
     )
     formulation = blending_depth.formulation_preview(store, recipe_id=recipe_id, batch_kg=200.0)
     assert formulation["sums_to_100"] is True
@@ -221,36 +226,17 @@ def test_cli_blending_end_to_end(tmp_path: object, capsys: pytest.CaptureFixture
         "15000",
     )
     assert code == 0 and isinstance(payload, dict) and payload["status"] == "draft"
-    assert (
-        run(
-            db,
-            "blending",
+    for lot_id, percent, role in ((lot_ids[0], "60", None), (lot_ids[1], "40", "secondary")):
+        args = [
             "component-add",
             "--recipe-id",
             "1",
             "--seed-lot-id",
-            str(lot_ids[0]),
+            str(lot_id),
             "--proportion-percent",
-            "60",
-        )
-        == 0
-    )
-    assert (
-        run(
-            db,
-            "blending",
-            "component-add",
-            "--recipe-id",
-            "1",
-            "--seed-lot-id",
-            str(lot_ids[1]),
-            "--proportion-percent",
-            "40",
-            "--component-role",
-            "secondary",
-        )
-        == 0
-    )
+            percent,
+        ]
+        cli_ok(db, *([*args, "--component-role", role] if role else args))
     code, payload = run_json(db, capsys, "blending", "preview-recipe", "1")
     assert code == 0 and isinstance(payload, dict) and payload["ready"] is True
     assert run(db, "blending", "recipe-activate", "1") == 0
@@ -277,49 +263,29 @@ def test_cli_blending_end_to_end(tmp_path: object, capsys: pytest.CaptureFixture
     # Flagged queue: unverified samples exit 1 once one exists;
     # before that, awaiting-draws answers cleanly.
     assert run(db, "blending", "awaiting-draws") == 0
-    assert (
-        run(
-            db,
-            "blending",
-            "draw-record",
-            "1",
-            "--drawn-kg",
-            "60",
-            "--drawn-by",
-            "sam",
-            "--drawn-date",
-            "2026-05-21",
-        )
-        == 0
+    cli_ok(
+        db,
+        "draw-record",
+        "1",
+        "--drawn-kg",
+        "60",
+        "--drawn-by",
+        "sam",
+        "--drawn-date",
+        "2026-05-21",
     )
-    assert (
-        run(
-            db,
-            "blending",
-            "draw-record",
-            "2",
-            "--drawn-kg",
-            "40",
-            "--drawn-by",
-            "sam",
-            "--drawn-date",
-            "2026-05-21",
-        )
-        == 0
+    cli_ok(
+        db,
+        "draw-record",
+        "2",
+        "--drawn-kg",
+        "40",
+        "--drawn-by",
+        "sam",
+        "--drawn-date",
+        "2026-05-21",
     )
-    assert (
-        run(
-            db,
-            "blending",
-            "run-complete",
-            "1",
-            "--output-kg",
-            "98",
-            "--completed-date",
-            "2026-05-22",
-        )
-        == 0
-    )
+    cli_ok(db, "run-complete", "1", "--output-kg", "98", "--completed-date", "2026-05-22")
     for index, marker in enumerate((59, 60, 61), start=1):
         assert (
             run(

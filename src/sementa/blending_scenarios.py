@@ -284,25 +284,23 @@ def worked_scenarios(store: Store) -> dict[str, object]:
             "preview-release",
         ),
     ]
-    return {
-        "scenario_count": len(scenarios),
-        "scenarios": scenarios,
-        "denominators": {
-            "target_marker_percent": _TARGET_MARKER,
-            "max_marker_deviation_percent": _MAX_DEVIATION,
-            "max_cv_percent": _MAX_CV,
-            "tolerance_percent": _TOLERANCE,
-            "sum_tolerance_percent": declarations.BLEND_SUM_TOLERANCE_PERCENT,
-            "min_components": declarations.BLEND_MIN_COMPONENTS,
-            "release_validity_days": declarations.BLEND_RELEASE_VALIDITY_DAYS,
-        },
-        "reading": (
-            f"{len(scenarios)} worked judgement(s): endpoints pass, a short"
-            " batch blended true completes, and the proportion, variance,"
-            " failed-sample, quality-floor, second-person, output, and"
-            " round-evidence gates refuse without writing"
-        ),
+    payload: dict[str, object] = {"scenarios": scenarios, "scenario_count": len(scenarios)}
+    payload["denominators"] = {
+        "target_marker_percent": _TARGET_MARKER,
+        "max_marker_deviation_percent": _MAX_DEVIATION,
+        "max_cv_percent": _MAX_CV,
+        "tolerance_percent": _TOLERANCE,
+        "sum_tolerance_percent": declarations.BLEND_SUM_TOLERANCE_PERCENT,
+        "min_components": declarations.BLEND_MIN_COMPONENTS,
+        "release_validity_days": declarations.BLEND_RELEASE_VALIDITY_DAYS,
     }
+    payload["reading"] = (
+        f"{len(scenarios)} worked judgement(s): endpoints pass, a short"
+        " batch blended true completes, and the proportion, variance,"
+        " failed-sample, quality-floor, second-person, output, and"
+        " round-evidence gates refuse without writing"
+    )
+    return payload
 
 
 def seasonal_readiness(store: Store, *, today: datetime.date | None = None) -> dict[str, object]:
@@ -410,7 +408,7 @@ def seasonal_readiness(store: Store, *, today: datetime.date | None = None) -> d
 def recipe_briefing(
     store: Store, recipe_id: int, *, today: datetime.date | None = None
 ) -> dict[str, object]:
-    """One recipe's standing, with a plain-language reading of it.
+    """One formulation's standing, read in plain language.
 
     The reading follows the order a formulation meets the
     facts: retired and suspended first, then draft blockers,

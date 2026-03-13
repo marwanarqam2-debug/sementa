@@ -291,9 +291,9 @@ def test_completion_output_cannot_exceed_drawn_plus_additive(store: Store) -> No
         blending.record_draw(
             store,
             draw.id,
-            drawn_kg=draw.planned_kg,
-            drawn_by="sam",
             drawn_date="2026-05-21",
+            drawn_by="sam",
+            drawn_kg=draw.planned_kg,
         )
     with pytest.raises(RuleRefusedError, match="no blend gains seed"):
         blending.complete_run(store, run_id, output_kg=106.0)

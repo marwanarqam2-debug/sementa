@@ -156,13 +156,11 @@ def run_schedule_plan(
         rows.append(
             {
                 "run_id": run.id,
-                "run_code": run.code,
+                **blending.run_identity(run),
                 "recipe_code": recipe.code,
                 "blend_kind": recipe.blend_kind,
-                "operator": run.operator,
                 "equipment": run.equipment,
                 "status": run.status,
-                "blend_round": run.blend_round,
                 "planned_batch_kg": run.planned_batch_kg,
                 "planned_date": run.planned_date.isoformat(),
                 "due_date": run.due_date.isoformat(),
@@ -377,19 +375,15 @@ def verification_queue_plan(
     """
     as_of = validation.resolve_today(today)
     rows: list[dict[str, object]] = []
-    for sample in blending.list_samples(store, status="recorded", limit=10000):
+    recorded = blending.list_samples(store, status="recorded", limit=10000)
+    for sample in sorted(recorded, key=lambda row: (row.sample_date, row.code)):
         run = blending.get_run(store, sample.run_id)
         rows.append(
             {
                 "sample_id": sample.id,
-                "sample_code": sample.code,
-                "run_code": run.code,
-                "blend_round": sample.blend_round,
+                **blending.sample_identity(sample, run.code),
                 "current_round": sample.blend_round == run.blend_round,
-                "sample_point": sample.sample_point,
-                "sampler": sample.sampler,
                 "must_not_verify": sample.sampler,
-                "sample_date": sample.sample_date.isoformat(),
                 "age_days": (as_of - sample.sample_date).days,
                 "marker_percent": sample.marker_percent,
                 "verdict": sample.verdict,
@@ -440,15 +434,10 @@ def release_docket_plan(store: Store, *, today: datetime.date | None = None) -> 
         rows.append(
             {
                 "run_id": run.id,
-                "run_code": run.code,
-                "recipe_code": recipe.code,
-                "blend_kind": recipe.blend_kind,
-                "purpose": recipe.purpose,
-                "operator": run.operator,
+                **blending.run_identity(run),
+                **blending.recipe_identity(recipe),
                 "must_not_check": run.operator,
-                "output_lot_code": run.output_lot_code,
                 "output_kg": run.output_kg,
-                "blend_round": run.blend_round,
                 "due_date": run.due_date.isoformat(),
                 "days_to_due": (run.due_date - as_of).days,
                 **blending.stats_figures(
@@ -521,14 +510,15 @@ def release_renewal_plan(
         rows.append(
             {
                 "release_id": release.id,
-                "release_code": release.code,
+                **{
+                    key: value
+                    for key, value in blending.release_identity(release).items()
+                    if key != "decision"
+                },
                 "run_code": run.code,
                 "recipe_code": recipe.code,
                 "output_lot_code": run.output_lot_code,
                 "output_kg": run.output_kg,
-                "decided_by": release.decided_by,
-                "checked_by": release.checked_by,
-                "decision_date": release.decision_date.isoformat(),
                 "expiry_date": release.expiry_date.isoformat(),
                 "days_to_expiry": (release.expiry_date - as_of).days,
                 "already_expired": release.expiry_date < as_of,

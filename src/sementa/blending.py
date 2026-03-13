@@ -53,7 +53,7 @@ from sementa.store import Store
 from sementa.store import make_transition as _make_transition
 from sementa.store import transactional as _transactional
 from sementa.store_factories import make_child_lister, make_code_getter, make_getter
-from sementa.store_factories import make_lister as _make_lister
+from sementa.store_factories import make_lister as _make_lister  # listers
 
 
 class BlendRecipe(TimestampedRecord):
@@ -181,11 +181,11 @@ class HomogeneitySample(TimestampedRecord):
     max_marker_deviation_percent: float
     verdict: str
     failure_reasons: str
-    verified_by: str
-    verified_date: datetime.date | None
+    notes: str
     status: str
     status_reason: str
-    notes: str
+    verified_date: datetime.date | None
+    verified_by: str
 
     @property
     def deviation_percent(self) -> float:
@@ -655,8 +655,8 @@ def create_recipe(
     store: Store,
     *,
     code: str,
-    name: str,
     crop_name: str,
+    name: str,
     blend_kind: str = "variety_mixture",
     purpose: str = "commercial_sowing",
     target_batch_kg: float = 0.0,
@@ -871,6 +871,12 @@ def remove_component(store: Store, component_id: int, *, reason: str) -> BlendCo
     )
 
 
+def _raise_blockers(blockers: list[str]) -> None:
+    """Refuse with every named blocker, joined for the caller."""
+    if blockers:
+        raise RuleRefusedError("; ".join(blockers))
+
+
 @_transactional
 def activate_recipe(store: Store, recipe_id: int) -> BlendRecipe:
     """Publish a draft recipe once the formulation gates pass.
@@ -880,9 +886,7 @@ def activate_recipe(store: Store, recipe_id: int) -> BlendRecipe:
     exactly, so the preview and the activation cannot disagree.
     """
     recipe = get_recipe(store, recipe_id)
-    blockers = recipe_blockers(store, recipe_id)
-    if blockers:
-        raise RuleRefusedError("; ".join(blockers))
+    _raise_blockers(recipe_blockers(store, recipe_id))
     return _move_recipe(
         store,
         recipe,
@@ -915,11 +919,12 @@ def suspend_recipe(store: Store, recipe_id: int, *, reason: str) -> BlendRecipe:
 def reinstate_recipe(store: Store, recipe_id: int) -> BlendRecipe:
     """Return a suspended recipe to accepting runs, lots rechecked."""
     recipe = get_recipe(store, recipe_id)
-    blockers: list[str] = []
-    for component in included_components(store, recipe_id):
-        blockers.extend(lot_usable_blockers(store, get_lot(store, component.seed_lot_id)))
-    if blockers:
-        raise RuleRefusedError("; ".join(blockers))
+    blockers = [
+        blocker
+        for component in included_components(store, recipe_id)
+        for blocker in lot_usable_blockers(store, get_lot(store, component.seed_lot_id))
+    ]
+    _raise_blockers(blockers)
     return _move_recipe(
         store,
         recipe,
@@ -948,8 +953,8 @@ def retire_recipe(store: Store, recipe_id: int, *, reason: str) -> BlendRecipe:
         action="blending.recipe_retired",
         detail=recorded,
         extra={
-            "status_reason": recorded,
             "notes": validation.append_note(recipe.notes, f"retired: {recorded}"),
+            "status_reason": recorded,
         },
     )
 
@@ -1061,8 +1066,8 @@ def start_run(
     store: Store,
     run_id: int,
     *,
-    started_date: str | datetime.date | None = None,
     today: datetime.date | None = None,
+    started_date: str | datetime.date | None = None,
 ) -> BlendRun:
     """Start a planned run; component lots rechecked one last time."""
     run = get_run(store, run_id)
@@ -1093,16 +1098,12 @@ def cancel_run(store: Store, run_id: int, *, reason: str) -> BlendRun:
     """Cancel a planned or in-progress run, reason kept."""
     run = get_run(store, run_id)
     recorded = validation.require_reason(reason)
+    extra = {
+        "notes": validation.append_note(run.notes, f"cancelled: {recorded}"),
+        "status_reason": recorded,
+    }
     return _move_run(
-        store,
-        run,
-        "cancelled",
-        action="blending.run_cancelled",
-        detail=recorded,
-        extra={
-            "status_reason": recorded,
-            "notes": validation.append_note(run.notes, f"cancelled: {recorded}"),
-        },
+        store, run, "cancelled", action="blending.run_cancelled", detail=recorded, extra=extra
     )
 
 
@@ -1284,7 +1285,7 @@ def complete_run(
 
 @_transactional
 def quarantine_run(store: Store, run_id: int, *, reason: str) -> BlendRun:
-    """Quarantine an in-progress or blended run, reason kept.
+    """Stop an in-progress or blended run, reason kept on row.
 
     The direct quarantine is the operator's stop button; the
     release-decision quarantine is the checked decision. Both
@@ -1292,16 +1293,12 @@ def quarantine_run(store: Store, run_id: int, *, reason: str) -> BlendRun:
     """
     run = get_run(store, run_id)
     recorded = validation.require_reason(reason)
+    extra = {
+        "status_reason": recorded,
+        "notes": validation.append_note(run.notes, f"quarantined: {recorded}"),
+    }
     return _move_run(
-        store,
-        run,
-        "quarantined",
-        action="blending.run_quarantined",
-        detail=recorded,
-        extra={
-            "status_reason": recorded,
-            "notes": validation.append_note(run.notes, f"quarantined: {recorded}"),
-        },
+        store, run, "quarantined", action="blending.run_quarantined", detail=recorded, extra=extra
     )
 
 
@@ -1415,12 +1412,12 @@ def record_sample(
             "sample_date": sampled.isoformat(),
             "target_marker_percent": recipe.target_marker_percent,
             "max_marker_deviation_percent": recipe.max_marker_deviation_percent,
-            "verdict": "fail" if failures else "pass",
-            "failure_reasons": "; ".join(failures),
-            "verified_by": "",
-            "verified_date": None,
             "status": "recorded",
             "status_reason": "",
+            "verdict": "fail" if failures else "pass",
+            "failure_reasons": "; ".join(failures),
+            "verified_date": None,
+            "verified_by": "",
         },
         "homogeneity sample",
         "blending.sample_recorded",
@@ -1460,9 +1457,9 @@ def verify_sample(
         action="blending.sample_verified",
         detail=f"verified_by={verifier} verdict={sample.verdict}",
         extra={
-            "verified_by": verifier,
-            "verified_date": verified.isoformat(),
             "status_reason": "",
+            "verified_date": verified.isoformat(),
+            "verified_by": verifier,
         },
     )
 
@@ -1741,12 +1738,12 @@ def run_row(store: Store, run: BlendRun) -> dict[str, object]:
         "completed_date": run.completed_date.isoformat() if run.completed_date else None,
         **stats_figures(
             stats,
+            "failed_samples",
             "verified_samples",
             "min_samples",
             "mean_marker_percent",
             "cv_percent",
             "max_cv_percent",
-            "failed_samples",
         ),
         "release_code": release.code if release else None,
         "release_decision": release.decision if release else None,

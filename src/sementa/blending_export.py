@@ -43,10 +43,10 @@ from sementa.store import Store
 _RECIPE_COLUMNS = (
     "recipe_id",
     "recipe_code",
-    "name",
-    "crop_name",
     "blend_kind",
     "purpose",
+    "crop_name",
+    "name",
     "target_batch_kg",
     "tolerance_percent",
     "target_marker_percent",
@@ -92,18 +92,18 @@ _COMPONENT_COLUMNS = (
 _RUN_COLUMNS = (
     "run_id",
     "run_code",
+    "output_lot_code",
+    "operator",
+    "blend_round",
     "recipe_code",
     "blend_kind",
     "purpose",
     "crop_name",
-    "output_lot_code",
-    "operator",
     "equipment",
     "planned_batch_kg",
     "additive_kg",
     "output_kg",
     "loss_kg",
-    "blend_round",
     "planned_date",
     "due_date",
     "started_date",
@@ -154,11 +154,11 @@ _SAMPLE_COLUMNS = (
     "sample_id",
     "sample_code",
     "run_code",
-    "recipe_code",
     "blend_round",
     "sample_point",
     "sampler",
     "sample_date",
+    "recipe_code",
     "sample_kg",
     "marker_percent",
     "target_marker_percent",
@@ -167,27 +167,27 @@ _SAMPLE_COLUMNS = (
     "germination_percent",
     "purity_percent",
     "moisture_percent",
-    "verdict",
     "passed",
+    "verdict",
     "failure_reasons",
-    "verified_by",
     "verified_date",
+    "verified_by",
     "verification_lag_days",
+    "notes",
     "status",
     "status_reason",
-    "notes",
 )
 _RELEASE_COLUMNS = (
     "release_id",
     "release_code",
-    "run_code",
-    "recipe_code",
-    "output_lot_code",
     "decision",
     "decided_by",
     "checked_by",
-    "operator",
     "decision_date",
+    "run_code",
+    "recipe_code",
+    "output_lot_code",
+    "operator",
     "expiry_date",
     "validity_days",
     "rationale",
@@ -207,11 +207,8 @@ def recipe_register(store: Store) -> list[dict[str, object]]:
         rows.append(
             {
                 "recipe_id": recipe.id,
-                "recipe_code": recipe.code,
+                **blending.recipe_identity(recipe),
                 "name": recipe.name,
-                "crop_name": recipe.crop_name,
-                "blend_kind": recipe.blend_kind,
-                "purpose": recipe.purpose,
                 **blending.recipe_targets(recipe),
                 **blending.status_tail(recipe.status, recipe.status_reason),
                 "accepting": recipe.accepting,
@@ -275,13 +272,8 @@ def run_register(store: Store) -> list[dict[str, object]]:
         rows.append(
             {
                 "run_id": run.id,
-                "run_code": run.code,
-                "recipe_code": recipe.code,
-                "blend_kind": recipe.blend_kind,
-                "purpose": recipe.purpose,
-                "crop_name": recipe.crop_name,
-                "output_lot_code": run.output_lot_code,
-                "operator": run.operator,
+                **blending.run_identity(run),
+                **blending.recipe_identity(recipe),
                 "equipment": run.equipment,
                 "planned_batch_kg": run.planned_batch_kg,
                 "additive_kg": run.additive_kg,
@@ -291,7 +283,6 @@ def run_register(store: Store) -> list[dict[str, object]]:
                     if run.output_kg
                     else ""
                 ),
-                "blend_round": run.blend_round,
                 "planned_date": run.planned_date.isoformat(),
                 "due_date": run.due_date.isoformat(),
                 "started_date": run.started_date.isoformat() if run.started_date else "",
@@ -381,24 +372,19 @@ def sample_register(store: Store) -> list[dict[str, object]]:
         rows.append(
             {
                 "sample_id": sample.id,
-                "sample_code": sample.code,
-                "run_code": run.code,
+                **blending.sample_identity(sample, run.code),
                 "recipe_code": recipe.code,
-                "blend_round": sample.blend_round,
-                "sample_point": sample.sample_point,
-                "sampler": sample.sampler,
-                "sample_date": sample.sample_date.isoformat(),
                 **blending.sample_figures(sample),
-                "verdict": sample.verdict,
                 "passed": sample.passed,
+                "verdict": sample.verdict,
                 "failure_reasons": sample.failure_reasons,
-                "verified_by": sample.verified_by,
                 "verified_date": sample.verified_date.isoformat() if sample.verified_date else "",
+                "verified_by": sample.verified_by,
                 "verification_lag_days": (
                     (sample.verified_date - sample.sample_date).days if sample.verified_date else ""
                 ),
-                **blending.status_tail(sample.status, sample.status_reason),
                 "notes": sample.notes,
+                **blending.status_tail(sample.status, sample.status_reason),
             }
         )
     return rows
@@ -413,15 +399,11 @@ def release_register(store: Store) -> list[dict[str, object]]:
         rows.append(
             {
                 "release_id": release.id,
-                "release_code": release.code,
+                **blending.release_identity(release),
                 "run_code": run.code,
                 "recipe_code": recipe.code,
                 "output_lot_code": run.output_lot_code,
-                "decision": release.decision,
-                "decided_by": release.decided_by,
-                "checked_by": release.checked_by,
                 "operator": run.operator,
-                "decision_date": release.decision_date.isoformat(),
                 "expiry_date": release.expiry_date.isoformat() if release.expiry_date else "",
                 "validity_days": (
                     (release.expiry_date - release.decision_date).days
@@ -438,9 +420,9 @@ def release_register(store: Store) -> list[dict[str, object]]:
 
 
 def export_summary(store: Store) -> dict[str, object]:
-    """Cover sheet: register sizes, statuses, and totals.
+    """Register sizes, statuses, and totals for the bundle.
 
-    The cover sheet for an export bundle: how many rows each
+    The cover sheet states how many rows each
     register holds, where they stand, and the kilograms and
     cents the registers add up to, so a truncated file is caught
     by its own summary before anyone pivots it.

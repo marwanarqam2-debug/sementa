@@ -29,8 +29,8 @@ MIGRATIONS_56_58: tuple[Migration, ...] = (
                 location TEXT NOT NULL DEFAULT '',
                 status TEXT NOT NULL DEFAULT 'active'
                     CHECK (status IN ('active','resting','retired')),
-                status_reason TEXT NOT NULL DEFAULT '',
-                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                notes TEXT NOT NULL DEFAULT '',
+                status_reason TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
                 CHECK ((status = 'retired') = (status_reason != ''))
             )
             """,
@@ -650,8 +650,8 @@ MIGRATIONS_56_58: tuple[Migration, ...] = (
                 status TEXT NOT NULL DEFAULT 'draft'
                     CHECK (status IN ('draft','active','suspended',
                         'retired')),
-                status_reason TEXT NOT NULL DEFAULT '',
-                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+                notes TEXT NOT NULL DEFAULT '',
+                status_reason TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
                 CHECK ((status IN ('suspended','retired'))
                     = (status_reason != ''))
             )
@@ -770,19 +770,19 @@ MIGRATIONS_56_58: tuple[Migration, ...] = (
                     CHECK (target_marker_percent BETWEEN 0 AND 100),
                 max_marker_deviation_percent REAL NOT NULL
                     CHECK (max_marker_deviation_percent BETWEEN 0 AND 100),
-                verdict TEXT NOT NULL CHECK (verdict IN ('pass','fail')),
-                failure_reasons TEXT NOT NULL DEFAULT '',
-                verified_by TEXT NOT NULL DEFAULT '',
-                verified_date TEXT,
+                notes TEXT NOT NULL DEFAULT '',
                 status TEXT NOT NULL DEFAULT 'recorded'
                     CHECK (status IN ('recorded','verified','superseded')),
                 status_reason TEXT NOT NULL DEFAULT '',
-                notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
-                CHECK ((verdict = 'fail') = (failure_reasons != '')),
+                verdict TEXT NOT NULL CHECK (verdict IN ('pass','fail')),
+                failure_reasons TEXT NOT NULL DEFAULT '',
+                verified_date TEXT,
+                verified_by TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
                 CHECK ((status = 'superseded') = (status_reason != '')),
-                CHECK ((status = 'verified')
-                    = (verified_by != '' AND verified_date IS NOT NULL)
-                    OR status = 'superseded')
+                CHECK ((verdict = 'fail') = (failure_reasons != '')),
+                CHECK (status = 'superseded'
+                    OR (status = 'verified')
+                    = (verified_by != '' AND verified_date IS NOT NULL))
             )
             """,
             """

@@ -22,9 +22,9 @@ Quality grading in practice:
 - Failed samples and over-ceiling variance cost separately:
   one wants a position investigated, the other the whole lot
   reblended, and merging them hides which remedy is owed.
-- Previews share blocker logic with the operations they
-  rehearse, so a preview that says ready and an operation that
-  refuses is a bug in one of them, never an opinion.
+- Previews rehearse through the same blocker logic as the
+  operations, so ready in preview and refused in operation
+  is a defect in one of them, never a difference of opinion.
 """
 
 import datetime

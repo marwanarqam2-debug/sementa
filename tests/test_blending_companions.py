@@ -491,18 +491,7 @@ def test_scenarios_seasonal_and_recipe_briefing(store: Store) -> None:
     titles = [row["title"] for row in scenarios]  # type: ignore[index]
     assert len(set(titles)) == 10
     verdicts = [row["verdict"] for row in scenarios]  # type: ignore[index]
-    assert verdicts == [
-        "recorded",
-        "refused",
-        "allowed",
-        "refused",
-        "refused",
-        "refused",
-        "refused",
-        "refused",
-        "refused",
-        "refused",
-    ]
+    assert verdicts == ["recorded", "refused", "allowed"] + ["refused"] * 7
     assert scenarios[0]["blockers"] == []  # type: ignore[index]
     assert "8.33" in scenarios[4]["blockers"][0]  # type: ignore[index]
     assert len(scenarios[5]["blockers"]) == 2  # type: ignore[index]
