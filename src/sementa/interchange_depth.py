@@ -301,6 +301,35 @@ def reject_preview(store: Store, package_id: int) -> dict[str, object]:
 def method_notes(store: Store) -> dict[str, object]:
     """The interchange method as structured notes, MCPD fields included."""
     return {
+        "notes": [
+            "Snapshot and delta exchanges are different contracts: absence "
+            "is evidence in one and meaningless in the other, so the "
+            "manifest must declare which.",
+            "Tombstone records keep partner copies honest when accessions "
+            "are lost, merged, or withdrawn between exchanges.",
+            "Identity fields -- number, DOI, taxon determination, origin, "
+            "rights -- carry a per-accession change log because partners "
+            "cite them.",
+            "Placeholder values are scored as absence only when recognised; "
+            "unknown, dashes, and zero coordinates must be normalised to "
+            "blanks at source.",
+            "Collecting source, crop name, and accession name are "
+            "partner-facing descriptors, not decoration; farmers and "
+            "breeders search by them.",
+            "Availability, embargo, and MLS status govern use after "
+            "acceptance, so they are checked at verdict and again before "
+            "publication.",
+            "A duplicated DOI inside one package is an identity collision "
+            "to resolve by evidence, never a finding a waiver can absorb.",
+            "Half-keys such as donor number without donor institute cannot "
+            "triangulate duplicates and are reported as their own finding "
+            "class.",
+            "Trial packages, failed uploads, and abandoned drafts stay in "
+            "the ledger so gaps in the package sequence are explained.",
+            "Archive verification is scheduled work: artefacts are "
+            "re-opened and re-checksummed, because storage corruption "
+            "announces itself to no one.",
+        ],
         "standards": list(declarations.INTERCHANGE_STANDARDS),
         "mcpd_fields": [dict(field) for field in _MCPD_FIELDS],
         "scoring": {

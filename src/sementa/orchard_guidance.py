@@ -31,6 +31,18 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "only planted orchards, before fixing isolation claims.",
         "Check late-frost history against the species' flowering week, "
         "since one frost at peak bloom can erase a seed year.",
+        "Test soil pH and texture across the block, not at one pit; a "
+        "lime pocket or sand lens will grade the stand for decades.",
+        "Read the slope and aspect for cold-air drainage, and keep "
+        "frost-sensitive flowering out of the hollow where cold air "
+        "pools.",
+        "Check summer water reliability at the driest month of a dry "
+        "year, since establishment irrigation fails exactly when it "
+        "matters most.",
+        "Survey for honey fungus and other soil-borne inoculum in old "
+        "stumps and hedgerows before committing a susceptible species.",
+        "Confirm vehicle access in wet weather for harvest trailers, "
+        "not only a dry-season track that strands a picked crop.",
     ),
     "establishment": (
         "Peg the grid and record rows, trees per row, and both spacings.",
@@ -47,6 +59,18 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "share and shrinks effective population size.",
         "Fix permanent row-end markers before planting, so grid "
         "identity survives label loss, mowing, and staff change.",
+        "Set the clone layout so self-incompatible clones sit beside "
+        "compatible pollinisers within normal bee flight between rows.",
+        "Plan alley width and cover crop together; the ground between "
+        "rows is pollinator habitat, erosion control, and machinery "
+        "road at once.",
+        "Install irrigation mains and hydrants before planting, so "
+        "trenching never cuts the roots of an established stand.",
+        "Fence against the browsing species actually present, at the "
+        "height and mesh that species requires, before the first tree "
+        "goes in.",
+        "Record the design's intended family and clone shares, so later "
+        "beating up and roguing can be judged against the plan.",
     ),
     "planting": (
         "Plant only active accessions; quarantine material stays out.",
@@ -63,6 +87,19 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "broken leaders at the gate, not after planting.",
         "Heel in stock that cannot be planted the day it arrives, in "
         "shade with roots moist, and note the delay by batch.",
+        "Dip or protect bare roots against drying between lifting and "
+        "planting, and never leave roots exposed to wind on the "
+        "trailer.",
+        "Plant at the depth the nursery grew the tree, firming soil to "
+        "remove air pockets that dry roots in the first summer.",
+        "Check each label against the planting plan at the hole, with a "
+        "second person calling positions on the first rows of each "
+        "clone.",
+        "Water to settle soil around roots even when rain is forecast; "
+        "forecast rain is not irrigation delivered.",
+        "Map any position left empty on planting day with its reason, "
+        "so the beating-up list starts accurate rather than "
+        "reconstructed.",
     ),
     "tending": (
         "Prune for the crown shape the harvest method needs, annually.",
@@ -79,6 +116,18 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "rootstock growth outcompetes the scion it supports.",
         "Time nitrogen to avoid soft late growth that frosts kill and "
         "that delays hardening before winter.",
+        "Mow alleys in rotation and leave flowering strips through "
+        "bloom, so pollinators keep forage before and after the crop "
+        "flowers.",
+        "Keep a herbicide-free or mulched circle wide enough that spray "
+        "drift and strimmer damage never reach the trunk.",
+        "Take leaf samples for nutrient analysis at the standard growth "
+        "stage, and fertilise to the analysis rather than the calendar.",
+        "Inspect ties, guards, and stakes after storms as well as on "
+        "schedule; wind moves what routine checks assume is fixed.",
+        "Prune out crossing and inward branches while they are small, "
+        "instead of removing large limbs that leave slow-healing "
+        "wounds.",
     ),
     "health_inspection": (
         "Walk every row at least twice a season, clipboard in hand.",
@@ -95,6 +144,16 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "stressed trees, which pests find before crews do.",
         "Grade flowering and fruit load beside health, so a healthy but "
         "barren clone is not mistaken for productive.",
+        "Look under bark flakes and at the root collar for voles, "
+        "borers, and collar rot that a canopy walk never sees.",
+        "Grade each tree for vigour beside disease, so a declining "
+        "clone is caught before it becomes a diseased one.",
+        "Check for fire blight strikes and bacterial canker ooze after "
+        "warm wet weather, when symptoms declare themselves fastest.",
+        "Sample soil or roots where decline clusters by position, to "
+        "separate a soil problem from a clone problem.",
+        "Revisit flagged trees within the season to confirm whether "
+        "symptoms progressed, stabilised, or were misread.",
     ),
     "roguing": (
         "Rogue diseased and off-type trees before they spread harm.",
@@ -111,6 +170,17 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "contribute no pollen to that season's crop.",
         "Keep a rogued clone's seed lots identified; past crops still "
         "carry its parentage however the stand changes.",
+        "Rogue virus-infected trees with roots where the virus is soil- "
+        "or nematode-borne, not merely the visible crown.",
+        "Time removal of pollen-contaminating off-types before their "
+        "first flowering, however healthy and vigorous they look.",
+        "Disinfect saws and secateurs between a diseased tree and the "
+        "next cut, and record that the crew was briefed to do it.",
+        "Check the stumps of rogued trees for regrowth at the next two "
+        "inspections and kill suckers before they flower unrecorded.",
+        "Weigh genetic thinning against occupancy: removing a poor "
+        "parent that also fills a pollen gap can cost more seed than it "
+        "gains.",
     ),
     "flowering": (
         "Record first, peak, and last flowering per clone each season.",
@@ -127,6 +197,16 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "and wash pollen from receptive stigmas.",
         "Mark branches for fruit-set counts at bloom so set can be "
         "measured against flowers, not guessed at harvest.",
+        "Record protandry or protogyny by clone, since male and female "
+        "phases offset within a tree change who can pollinate whom.",
+        "Score pollen viability or stigma receptivity in a poor-set "
+        "year before blaming weather, isolation, or the bees.",
+        "Place hives at the density and timing the crop needs, inside "
+        "the block, before peak bloom rather than during it.",
+        "Note competing bloom nearby -- oilseed rape, hedgerow blossom "
+        "-- that may draw pollinators away from the block.",
+        "Bag sample branches for controlled crosses where parentage "
+        "must be known, and label bags with mother, father, and date.",
     ),
     "isolation": (
         "Remeasure isolation whenever neighbours plant compatible species.",
@@ -143,6 +223,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "clones where outside pollen pressure is strongest.",
         "Record neighbour felling or new planting the season it "
         "happens; isolation is a dated fact, not a founding claim.",
+        "Re-survey the pollen neighbourhood after storms or felling "
+        "open a corridor that carries outside pollen further than "
+        "before.",
+        "Record wind direction through peak bloom each season; a "
+        "neighbour upwind in flowering week matters more than one twice "
+        "as close downwind.",
+        "Keep a flowering diary for the nearest compatible stands, so "
+        "temporal isolation is evidenced rather than asserted from "
+        "memory.",
+        "Where isolation is short, plan to discard or separately bank "
+        "the outer rows' seed instead of blending the risk through the "
+        "crop.",
+        "Negotiate neighbour planting and felling notice into land "
+        "agreements where the orchard's isolation depends on their "
+        "ground.",
     ),
     "harvest": (
         "Pick only from bearing blocks; record each picking separately.",
@@ -159,6 +254,17 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "fruit before committing crews to a full pick.",
         "Keep family or clone lots separate where parentage matters, "
         "and bulk only by a recorded mixing decision.",
+        "Test maturity on several clones separately; early and late "
+        "clones picked on one date give a crop half unripe, half shed.",
+        "Pick into shallow, ventilated containers where fruit bruises "
+        "or heats, rather than deep sacks that cook the bottom layer.",
+        "Record seed predation seen at picking -- bored, hollow, or "
+        "insect-damaged seed -- beside the yield it reduced.",
+        "Leave a recorded share of fruit for wildlife only where the "
+        "conservation plan asks for it, not by crew improvisation.",
+        "Sweep fallen fruit from under trees after harvest where it "
+        "harbours pests or disease that would overwinter into next "
+        "season.",
     ),
     "seed_handling": (
         "Dry the crop promptly; a sack of damp seed moulds in days.",
@@ -175,6 +281,18 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "banked are filled seed, not husks and wings.",
         "Hold a reserve sample from each picking uncleaned until test "
         "results confirm identity and quality.",
+        "Extract seed from cones or fruit at the temperature the "
+        "species tolerates; overheated extraction quietly kills "
+        "viability.",
+        "Dewing, threshing, and gravity-table settings are recorded per "
+        "lot, so a damaged fraction can be traced to a machine setting.",
+        "X-ray or cut-test a sample to estimate filled seed before "
+        "cleaning losses are blamed on the crop.",
+        "Dry seed to the storage moisture for the species in stages, "
+        "checking moisture rather than drying by elapsed time.",
+        "Keep lots from different picking dates apart until germination "
+        "results show they can be bulked without hiding a poor "
+        "fraction.",
     ),
     "banking": (
         "Test before banking; an untested crop is only a rumour.",
@@ -191,6 +309,17 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "however high their germination percent reads.",
         "Re-test banked orchard lots on the vault schedule; orchard "
         "origin does not exempt seed from ageing.",
+        "Bank a duplicate sample at a second site for crops from unique "
+        "or narrow-family stands, and record where it went.",
+        "Compare banked seed against the number of mothers "
+        "contributing, and flag crops where few trees supplied most of "
+        "the seed.",
+        "Record stratification or dormancy-breaking needs with the lot, "
+        "so a future germination test is not read as death.",
+        "Set the re-test date from the species' storage behaviour at "
+        "banking, not when someone next asks about the lot.",
+        "Reconcile cleaned, tested, banked, and discarded fractions so "
+        "every kilogram picked is accounted for in one of them.",
     ),
     "beating_up": (
         "Replant failed positions in the next suitable planting window.",
@@ -207,6 +336,18 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "sound, instead of losing years to replanting.",
         "Shield replacements from herbicide drift and mower damage that "
         "mature neighbours now shrug off.",
+        "Investigate repeated failure at one position -- waterlogging, "
+        "compaction, vole runs -- before planting a third tree into the "
+        "same cause.",
+        "Use larger or older nursery stock for replacements that must "
+        "compete with established neighbours for light.",
+        "Protect replacements with guards and mulch to the standard of "
+        "a new planting, not as an afterthought between mature trees.",
+        "Record whether the replacement restores the original clone or "
+        "corrects the design, so clone shares stay computable.",
+        "Check soil moisture at replacement root depth weekly through "
+        "two summers; shallow young roots dry out while mature "
+        "neighbours look fine.",
     ),
     "renewal": (
         "Plan renewal years before yield collapse forces the decision.",
@@ -223,6 +364,18 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "collect, or renewal narrows the gene pool.",
         "Overlap old and new stands through at least one flowering "
         "season to compare bloom timing side by side.",
+        "Collect scion wood from every clone worth keeping before "
+        "renewal felling starts, while identity is still labelled on "
+        "standing trees.",
+        "Trial replacement rootstocks against the site's soil and "
+        "disease history in the renewal corner before committing the "
+        "grid.",
+        "Phase renewal so pollen cover never collapses in one season; a "
+        "half-renewed block still needs a functioning pollen cloud.",
+        "Carry forward the old stand's flowering and health records "
+        "into the renewal plan, clone by clone.",
+        "Budget renewal over the full establishment period, including "
+        "beating up and guards, not only the planting year.",
     ),
     "retirement": (
         "Settle every pending harvest before closing the block.",
@@ -239,6 +392,17 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "here; a clone can be lost unnoticed.",
         "Decide whether stumps may coppice or must be killed, lest "
         "regrowth pollinate a successor block unrecorded.",
+        "Harvest or salvage seed, scions, and cuttings from unique "
+        "trees before any grubbing contract is signed.",
+        "Survey for nesting birds, bats, and protected species before "
+        "felling, and time the work to the legal and ethical window.",
+        "Decide the ground's next use and soil remediation -- stump "
+        "removal, compaction relief, disease fallow -- as part of "
+        "retirement.",
+        "Photograph the standing block and archive the final clone map "
+        "before the first tree comes out.",
+        "Close every open harvest, test, and banking decision for the "
+        "block, with reasons, before the code is retired.",
     ),
     "record_keeping": (
         "Record the tree, the position, and the date for every event.",
@@ -255,6 +419,16 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "crop year they explain, not in a separate diary.",
         "File germination, cleaning, and bulking decisions under the "
         "picking they describe, traceable to the sack.",
+        "Keep the clone map revision, flowering diary, and harvest "
+        "record for a season filed together under that crop year.",
+        "Record machine settings, extraction temperatures, and cleaning "
+        "fractions with the lot they produced.",
+        "Log hive placement, pollinator observations, and competing "
+        "bloom beside the flowering dates they explain.",
+        "Amend records with dated corrections that keep the original "
+        "entry readable, especially for identity and parentage.",
+        "Back up field maps and census sheets off site each season; a "
+        "single shed fire should not erase a stand's history.",
     ),
     "training": (
         "Pair new crew with an inspector who knows the block's history.",
@@ -271,6 +445,18 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "graft union before they prune unsupervised.",
         "Walk trainees through a retire preview and a quality grade so "
         "field work connects to decisions it drives.",
+        "Drill trainees on reading a graft union -- callus roll, bark "
+        "colour, leaf shape -- until scion and stock shoots are never "
+        "confused.",
+        "Run a calibration walk each season where all inspectors grade "
+        "the same trees and reconcile differences before the census.",
+        "Show trainees filled, empty, and insect-damaged seed in cut "
+        "tests, so harvest quality judgements start from evidence.",
+        "Brief crews on disease hygiene -- tool disinfection, material "
+        "disposal, boot cleaning -- as a demonstrated routine, not a "
+        "poster.",
+        "Let trainees keep the flowering diary for one clone for a "
+        "season, checked weekly against an experienced observer.",
     ),
     "safety": (
         "Brief crews on ladders, saws, and harvest machinery each season.",
@@ -287,6 +473,16 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "picking starts, and brief crews on stings.",
         "Plan vehicle routes so loaded trailers never reverse blindly "
         "down rows where pickers are working.",
+        "Assess hung-up branches and deadwood over rows before harvest, "
+        "and clear them with qualified saw work, not ladders and hope.",
+        "Plan lone-working check-ins for remote blocks, with a named "
+        "contact and a time after which absence triggers a search.",
+        "Store and mix crop-protection products away from seed stores "
+        "and watercourses, with spill kit and labels intact.",
+        "Brief crews on heat illness, tick bites, and wasp stings for "
+        "the season, and keep treatment within reach of the rows.",
+        "Keep trailer loads within rated weight and secure sacks so a "
+        "shifting load never takes a picker off a ladder.",
     ),
     "season_planning": (
         "Set inspection, flowering, and harvest dates before the season.",
@@ -303,6 +499,17 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "overlap has failed two seasons running.",
         "Diary genetic thinning, topworking, and crown work outside "
         "flowering and harvest peaks, with saw crews booked.",
+        "Book hives, saw crews, and lab capacity against forecast "
+        "flowering and harvest windows, with fallback dates for a late "
+        "season.",
+        "Schedule disease-hygiene, calibration, and safety briefings "
+        "before the work they govern, in the diary with named owners.",
+        "Plan beating-up stock orders a year ahead from the vacancy "
+        "list, favouring clones the design is short of.",
+        "Set the season's genetic work -- roguing, topworking, "
+        "controlled crosses -- outside flowering and harvest peaks.",
+        "Review last season's crop, rejections, and contamination flags "
+        "before fixing this season's isolation and harvest plan.",
     ),
 }
 
@@ -439,6 +646,43 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "The grade also deducts for short isolation, thinning "
         "occupancy, stale untested harvests, and no manager; a green "
         "stand can still be producing untrustworthy seed.",
+    ),
+    (
+        "Why does flowering overlap not guarantee pollination?",
+        "Dates can overlap while function does not: protandry, "
+        "unreceptive stigmas, inviable pollen, or grounded pollinators "
+        "each break the chain. Record phases and activity, not only "
+        "first and last bloom.",
+    ),
+    (
+        "Why keep picking-date lots apart until testing?",
+        "Early and late pickings differ in maturity, predation, and "
+        "germination. Bulking before results hides a poor fraction "
+        "inside a good mean and banks seed nobody actually judged.",
+    ),
+    (
+        "When is topworking better than beating up?",
+        "When roots and trunk are sound and only the clone is wrong or "
+        "poor. The new scion bears years sooner and occupancy never "
+        "lapses, at the cost of grafting skill and aftercare.",
+    ),
+    (
+        "Why survey soil-borne disease before planting?",
+        "Honey fungus and root rots persist in stumps and soil for "
+        "years and cannot be pruned away. A susceptible species planted "
+        "into inoculum is a stand designed to decline.",
+    ),
+    (
+        "Why record extraction and cleaning settings per lot?",
+        "Heat, threshing, and gravity-table settings can damage or "
+        "discard viable seed. Without the settings, a poor result is "
+        "blamed on the crop and the same loss repeats next season.",
+    ),
+    (
+        "Why leave flowering strips in the alleys?",
+        "Pollinators need forage before and after the crop blooms to be "
+        "present in numbers during it. Mowing everything bare starves "
+        "the workforce the harvest depends on.",
     ),
 )
 

@@ -186,4 +186,42 @@ _GLOSSARY: dict[str, str] = {
     "rising as isolation shortens and overlap grows.",
     "pollen parent": "The tree or clone that fathered seed, usually inferred from "
     "flowering overlap rather than observed directly.",
+    "dichogamy": "Separation of male and female function in time within a flower "
+    "or tree, as protandry or protogyny, shaping who pollinates "
+    "whom.",
+    "protandry": "Pollen shed before the same tree's stigmas are receptive, "
+    "favouring cross-pollination from later-shedding neighbours.",
+    "protogyny": "Stigmas receptive before the same tree sheds pollen, so early "
+    "seed is fathered by other trees in the stand.",
+    "self-incompatibility": "A genetic mechanism rejecting a tree's own pollen, making "
+    "compatible neighbours and pollinators essential to any crop.",
+    "pollen viability": "The share of pollen grains able to germinate and fertilise, "
+    "tested when poor set needs a cause beyond weather.",
+    "stigma receptivity": "The window in which a stigma can receive pollen and support "
+    "fertilisation, the female half of flowering overlap.",
+    "controlled pollination": "Bagging flowers and applying chosen pollen by hand so both "
+    "parents of the resulting seed are known and recorded.",
+    "progeny test": "Growing offspring of orchard parents to measure inherited "
+    "performance, the evidence base for genetic thinning decisions.",
+    "genetic thinning": "Roguing clones whose progeny or flowering data show poor "
+    "breeding value, raising the genetic quality of later crops.",
+    "seed extraction": "Removing seed from cones or fruit by heat, drying, or "
+    "maceration, at settings the species' viability can tolerate.",
+    "dewinging": "Rubbing or tumbling wings from seed after extraction so "
+    "cleaning, sowing, and counting handle the seed itself.",
+    "filled seed": "Seed containing a developed embryo, distinguished from empty "
+    "husks by cut test, flotation, or X-ray before banking.",
+    "stratification": "Cold, moist treatment that breaks seed dormancy before "
+    "germination testing or sowing, recorded with the lot.",
+    "cold-air drainage": "Downhill flow of cold air on still nights, pooling in hollows "
+    "where late frost then damages flowering trees.",
+    "cover crop": "Plants grown in the alleys between rows for soil, erosion, and "
+    "pollinator forage, managed around machinery access.",
+    "fire blight": "A bacterial disease blackening shoots as if scorched, "
+    "demanding prompt removal and disinfected tools to contain "
+    "spread.",
+    "honey fungus": "A soil-borne fungal pathogen spreading by root contact and "
+    "rhizomorphs, a site-selection risk where old stumps remain.",
+    "calibration walk": "A joint inspection where all graders score the same trees and "
+    "reconcile differences before a census begins.",
 }

@@ -77,16 +77,16 @@ def test_guidance_payloads(store: Store) -> None:
     )
     for phase in phases:
         payload = orchard_depth.checklist(store, phase)
-        assert payload["phase"] == phase and payload["step_count"] == 11
+        assert payload["phase"] == phase and payload["step_count"] == 16
         steps = payload["steps"]
         assert [step["step"] for step in steps] == list(range(1, 12))  # type: ignore[union-attr]
     with pytest.raises(ValidationError, match="phase must be one of"):
         orchard_depth.checklist(store, "pruning")
     glossary = orchard_depth.glossary(store)
     terms = [row["term"] for row in glossary["terms"]]  # type: ignore[union-attr]
-    assert terms[0] == "block" and "isolation" in terms and len(terms) == 88
+    assert terms[0] == "block" and "isolation" in terms and len(terms) == 106
     faq = orchard_depth.frequently_asked(store)
-    assert len(faq["questions"]) == 24  # type: ignore[arg-type]
+    assert len(faq["questions"]) == 30  # type: ignore[arg-type]
 
 
 def test_block_quality_clean_and_poor(store: Store, seeded_ids: dict[str, int]) -> None:

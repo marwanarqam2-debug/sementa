@@ -169,4 +169,49 @@ _GLOSSARY: dict[str, str] = {
     "restricted record": "Passport data whose locality, terms, or embargo limit "
     "publication or onward sharing, however complete its scored "
     "fields may be.",
+    "snapshot package": "An exchange carrying the full current holdings for the agreed "
+    "scope, against which absence itself is information.",
+    "delta package": "An exchange carrying only records added, changed, or withdrawn "
+    "since the previous package between the same partners.",
+    "tombstone record": "A minimal record signalling that an accession was withdrawn, "
+    "lost, or merged, so partners can retire their copy "
+    "deliberately.",
+    "availability status": "Whether material is available for distribution, safety "
+    "duplication, or documentation only, as stated in the exchanged "
+    "record.",
+    "COLLSRC": "The MCPD descriptor for collecting source, such as wild "
+    "habitat, farm, or market, shaping provenance and rights "
+    "interpretation.",
+    "CROPNAME": "The MCPD descriptor for the common crop name, the term many "
+    "partners and farmers search by before any taxon name.",
+    "ACCENAME": "The MCPD descriptor for the accession's own name, such as a "
+    "cultivar or landrace name, distinct from its number.",
+    "DUPLSITE": "The MCPD descriptor naming the institute holding a safety "
+    "duplicate of the accession, making backup claims checkable.",
+    "STORAGE": "The MCPD descriptor for how the accession is stored, such as "
+    "seed, field, in vitro, or cryopreserved material.",
+    "MLSSTAT": "The MCPD descriptor flagging Annex 1 material pooled for "
+    "facilitated access, exchanged on standard rather than "
+    "bilateral conditions.",
+    "taxon authority": "The author citation after a taxon name, distinguishing "
+    "homonyms and tracking nomenclatural change without a "
+    "reidentification.",
+    "infraspecific rank": "A rank below species, such as subspecies or variety, carried "
+    "with its epithet so partners do not collapse distinct "
+    "material.",
+    "embargo": "An agreed period during which exchanged records must not be "
+    "published or shared onward, whatever their completeness.",
+    "prior informed consent": "Permission obtained from the provider country or community "
+    "before collecting or use, underlying lawful exchange of the "
+    "material.",
+    "mutually agreed terms": "The negotiated conditions on use and benefit-sharing that "
+    "accompany material exchanged outside standard terms.",
+    "benefit-sharing": "The duty to share monetary or non-monetary benefits from use "
+    "of germplasm, as MLS and access agreements prescribe.",
+    "half-key": "An identifier fragment, such as a donor number without its "
+    "institute, that looks like provenance but cannot triangulate a "
+    "match.",
+    "placeholder value": "A filler such as unknown, a dash, or zero coordinates that "
+    "occupies a field without carrying information, defeating "
+    "completeness scoring.",
 }
