@@ -75,8 +75,8 @@ _GLOSSARY: dict[str, str] = {
     "seed-set denominator.",
     "seed set": "Share of assessed pollinated flowers that set seed, counted "
     "later on the mother.",
-    "assessed flowers": "Pollinated flowers examined for seed set, never more "
-    "than were pollinated.",
+    "assessed flowers": "Pollinated flowers examined for seed set, never "
+    "more than were pollinated.",
     "roguing": "Removing off-type or diseased parents with a reason, never "
     "silently, before they cross.",
     "off-type": "A plant whose characters do not match its parent line, "
@@ -107,10 +107,10 @@ _GLOSSARY: dict[str, str] = {
     "selfing": "Pollinating a line with its own pollen under isolation, a "
     "both-role combination.",
     "incompatibility": "Genetic refusal of pollen by the stigma, seen as repeated low seed set.",
-    "pollen viability": "How long shed pollen can still fertilise, deciding "
-    "hand-pollination timing.",
-    "stigma receptivity": "How long a stigma accepts pollen, deciding when bags "
-    "can safely come off.",
+    "pollen viability": "How long shed pollen can still fertilise, "
+    "deciding hand-pollination timing.",
+    "stigma receptivity": "How long a stigma accepts pollen, deciding when "
+    "bags can safely come off.",
     "bag": "The cover excluding stray pollen from a flower, labelled with " "mother and date.",
     "unbagging": "Removing bags after receptivity ends, recorded and inspected for mould.",
     "mesh": "Cage netting fine enough to exclude outside pollinators and " "stray pollen carriers.",
@@ -156,8 +156,8 @@ _GLOSSARY: dict[str, str] = {
     "dichogamy": "Separation of male and female timing within a flower, shaping "
     "crossing technique.",
     "herkogamy": "Spatial separation of anthers and stigma within a flower, reducing selfing.",
-    "self-incompatibility": "Genetic rejection of own pollen, forcing outcrossing "
-    "where it operates.",
+    "self-incompatibility": "Genetic rejection of own pollen, forcing "
+    "outcrossing where it operates.",
     "male sterility": "Parents producing no viable pollen, used as mothers in hybrid "
     "seed production.",
     "tester line": "A parent of known behaviour used to judge combinations against "
@@ -168,8 +168,8 @@ _GLOSSARY: dict[str, str] = {
     "seed- set records.",
     "general combining": "Average performance of a parent across all its crosses in a season.",
     "specific combining": "Performance of one particular combination beyond parental averages.",
-    "reciprocal cross": "The same pair crossed both ways, mother and father "
-    "exchanged between blocks.",
+    "reciprocal cross": "The same pair crossed both ways, mother and "
+    "father exchanged between blocks.",
     "pollinizer": "The plant supplying pollen; never confuse it with the "
     "pollinator animal that carries pollen.",
     "temporal isolation": "Separation by flowering time rather than distance, proved by "
@@ -206,4 +206,40 @@ _GLOSSARY: dict[str, str] = {
     "despite recorded pollination.",
     "xenia": "Visible effect of the father's pollen on seed tissues, "
     "sometimes revealing contamination at harvest.",
+    "vernalisation": "Cold treatment some parents require before they will flower, "
+    "scheduled weeks ahead of the crossing season.",
+    "photoperiod requirement": "Day length a parent needs to initiate flowering, controlled by "
+    "lighting or blackout where seasons mismatch.",
+    "incomplete diallel": "A crossing design mating each parent with a subset of others, "
+    "estimating combining ability without every pairing.",
+    "sentinel plant": "A compatible plant placed outside isolation whose seed set "
+    "measures stray pollen pressure at the boundary.",
+    "pollen trap": "A sticky surface or sentinel flower catching airborne pollen "
+    "to evidence what isolation had to exclude.",
+    "bud-stage scale": "A fixed scoring ladder for bud development used to forecast "
+    "emasculation and pollination lists a day ahead.",
+    "negative control": "Bagged, unpollinated flowers kept to measure selfing or "
+    "apomixis that would otherwise hide inside cross seed.",
+    "pollen dose": "The amount of pollen applied per stigma, standardised so seed "
+    "set compares parentage rather than brush loading.",
+    "pollen storage": "Holding collected pollen cool and dry for later use, with "
+    "viability retested before it is trusted on mothers.",
+    "paternity testing": "Marker analysis of progeny seed confirming which father "
+    "actually sired it, auditing the recorded combination.",
+    "flower cohort": "Flowers emasculated or pollinated together on one date, "
+    "tracked as a unit through seed set and harvest.",
+    "seed maturity index": "The colour, moisture, or age cue deciding harvest readiness "
+    "for a combination, recorded with the packet.",
+    "contribution balance": "How evenly parents contribute seed and pollen, deciding "
+    "effective population beyond the raw plant count.",
+    "incompatibility group": "Parents sharing a self-incompatibility type, crossable only "
+    "with parents outside their own group.",
+    "sex ratio": "The balance of male to female plants in a dioecious block, set "
+    "to serve both pollen supply and seed harvest.",
+    "maternal effect": "Progeny differences caused by the mother plant's condition or "
+    "cytoplasm rather than by nuclear parentage alone.",
+    "F1 progeny": "First-generation offspring of a recorded cross, whose "
+    "uniformity or segregation checks the parentage claim.",
+    "genetic bottleneck": "A sharp narrowing of contributing parents in one season that "
+    "loses alleles no later multiplication restores.",
 }

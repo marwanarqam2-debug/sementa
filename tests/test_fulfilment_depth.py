@@ -30,7 +30,7 @@ def test_guidance_accessors(store: Store) -> None:
     assert any(term["term"] == "free seed" for term in terms)
     faq = fulfilment_depth.frequently_asked(store)
     questions = faq["questions"]
-    assert isinstance(questions, list) and len(questions) == 26
+    assert isinstance(questions, list) and len(questions) == 32
     assert "priority" in questions[0]["question"]
 
 

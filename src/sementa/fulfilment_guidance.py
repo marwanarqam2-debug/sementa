@@ -133,6 +133,18 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Record whether split deliveries across seasons are acceptable.",
         "Check duplicate waits from one institution for the same trial.",
         "Note benefit-sharing limits on use or onward transfer.",
+        "Ask whether the requester can accept seed in a later season if "
+        "this one fails, and record the answer before the wait ages.",
+        "Capture a second contact at the institution, so a long wait "
+        "does not die with one person's leave, retirement, or inbox.",
+        "Record the trial's sowing rate and plot size behind the "
+        "quantity asked, making minimum viable sample a calculation, "
+        "not a guess.",
+        "Check whether the accession is under any distribution "
+        "restriction or embargo before opening a wait that cannot "
+        "legally fill.",
+        "Note the requester's customs broker and delivery address at "
+        "opening where known, while correspondence is already flowing.",
     ),
     "queue_review": (
         "Read the queue in needed-by then age order, as published.",
@@ -148,6 +160,18 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Check needed-by dates against transit time, not dispatch date.",
         "Review critical waits with no fill since last review, by name.",
         "Note accessions where one wait consumes the expected harvest.",
+        "Sort the review by days until needed-by, not only by date, so "
+        "transit time to distant recipients is visible in the ordering.",
+        "Name an owner and a next action for every wait reviewed; a "
+        "wait read aloud without either has not been reviewed, only "
+        "recited.",
+        "Check waits whose requester has gone silent through two update "
+        "cycles and escalate contact before the planting window closes.",
+        "Compare open demand against harvest forecasts by accession and "
+        "flag waits no forecast can cover, for early renegotiation.",
+        "Close each review by listing waits deliberately left unfilled "
+        "and why, so restraint is a recorded decision, not an "
+        "oversight.",
     ),
     "filling_a_backorder": (
         "Check the queue first: sooner-needed waits draw stock before yours.",
@@ -163,6 +187,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Never mix lots in one packet without labelling each portion.",
         "Check the fill does not drop the lot below its safety minimum.",
         "Seal filled packets with desiccant where transit is humid.",
+        "Recount the lot after picking a large fill; a discrepancy "
+        "found at the shelf is cheaper than one found by the next "
+        "claimant.",
+        "Fill from the oldest suitable lot first where viability "
+        "allows, so stock rotates instead of ageing behind newer "
+        "harvests.",
+        "Keep filled packets in a named dispatch tray per request, "
+        "never loose on the bench where packets migrate between "
+        "promises.",
+        "Check packet seal integrity and label legibility at filling, "
+        "since a split packet in transit loses seed and identity "
+        "together.",
+        "Record the picker and checker as two names on fills above a "
+        "set size, making count errors traceable to a process, not a "
+        "person hunt.",
     ),
     "reserving_stock": (
         "Reserve against a named request and stated reason, never speculatively.",
@@ -178,6 +217,20 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Check the hold against import-permit validity, not MTA alone.",
         "Warn the next claimant when a hold fences the last free seed.",
         "Review holds whose request trial window has already passed.",
+        "State the paperwork milestone the hold is waiting on in the "
+        "hold reason itself, so expiry review needs no email "
+        "archaeology.",
+        "Avoid fencing the entire free quantity of an accession for one "
+        "request without curator approval, however complete its papers "
+        "look.",
+        "Set a mid-hold check date before expiry, when paperwork "
+        "progress is confirmed while there is still time to release "
+        "usefully.",
+        "Record the quantity in both seeds and grams where the lot is "
+        "weighed, so later conversions do not drift between records.",
+        "Tell the requester the hold expiry in their confirmation, with "
+        "the consequence stated: seed returns to the queue after that "
+        "date.",
     ),
     "paperwork": (
         "Chase MTA signatures before holds approach expiry.",
@@ -193,6 +246,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Verify the permit names the species and quantity being shipped.",
         "Obtain customs broker details before the parcel reaches a border.",
         "Record who signed the agreement and their authority to bind.",
+        "Verify the signatory's authority against the institution, not "
+        "the signature's appearance, before treating an agreement as "
+        "settled.",
+        "Check permit validity dates against realistic dispatch plus "
+        "transit, not against today's date, so papers do not lapse "
+        "mid-journey.",
+        "Keep a paperwork checklist per destination country, updated "
+        "when rules change, instead of rediscovering requirements per "
+        "parcel.",
+        "Record agreement version and date on the request, since terms "
+        "change and old shipments are judged by the terms they "
+        "travelled under.",
+        "Chase missing documents with a named document, a named owner, "
+        "and a date, rather than a general reminder that invites "
+        "general delay.",
     ),
     "dispatch": (
         "Consume the request's holds as the parcel leaves, not days later.",
@@ -208,6 +276,20 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Avoid dispatch into weekend storage in hot carrier warehouses.",
         "Include a germination note where a viability waiver was granted.",
         "Photograph sealed labels where carrier disputes are common.",
+        "Weigh the sealed parcel and record it; carrier weight disputes "
+        "and missing-packet claims are settled by that one number.",
+        "Include a packing list inside the parcel naming accessions and "
+        "quantities, so recipients can reconcile without opening every "
+        "packet.",
+        "Choose carrier service by transit time and customs handling "
+        "for seed, not headline price, where a planting window is at "
+        "stake.",
+        "Send tracking and expected arrival window to the requester on "
+        "dispatch day, while they can still prepare inspection or "
+        "sowing.",
+        "Hold dispatch where destination holidays or known customs "
+        "closures would strand seed in hot storage, and tell the "
+        "requester why.",
     ),
     "expiry_sweep": (
         "Preview the sweep and read every name it would close.",
@@ -223,6 +305,19 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Reoffer freed seed to the next wait the same day, not later.",
         "Record whether an expired wait was ever offered a substitute.",
         "Sample expired waits for wrong needed-by dates set at opening.",
+        "Notify requesters a set number of days before their wait or "
+        "hold expires, giving silence a deadline instead of a surprise.",
+        "Sweep in two passes -- holds first, then waits -- re-running "
+        "allocation between them so freed seed can rescue expiring "
+        "waits.",
+        "Record the contact attempts behind every expired wait, "
+        "distinguishing unreachable requesters from unanswered bank "
+        "letters.",
+        "Check expiring holds against parcels already packed; a hold "
+        "consumed by a parcel on the bench must not be swept as lapsed.",
+        "Report sweep results by cause each season -- silence, "
+        "paperwork, missed window -- so prevention targets the real "
+        "failure mode.",
     ),
     "renegotiating_a_wait": (
         "Offer a substitute accession only with passport data attached.",
@@ -238,6 +333,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "State germination and harvest year for every substitute offered.",
         "Agree who pays second-parcel shipping before promising a split.",
         "Set a response deadline after which the wait returns to review.",
+        "Put every renegotiation offer in writing with quantity, "
+        "accession, germination, and response date, so consent is "
+        "informed and auditable.",
+        "Ask what trait or origin the requester actually needs before "
+        "offering substitutes; the nearest accession by name may not "
+        "serve the trial.",
+        "Offer to keep the original wait open beside a substitute "
+        "shipment where stock allows, rather than forcing an either-or "
+        "choice.",
+        "Record declined offers and the reason given; a pattern of "
+        "refusals teaches which substitutes the collection should stop "
+        "proposing.",
+        "Confirm the renegotiated quantity still meets the minimum "
+        "viable sample before agreeing a smaller fill that wastes a "
+        "season.",
     ),
     "auditing_promises": (
         "Reconcile open waits against request lines monthly.",
@@ -253,6 +363,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Compare held quantities against physical packet counts in store.",
         "Look for waits opened after dispatch that need a new request.",
         "Verify substitute shipments carry recorded requester consent.",
+        "Trace a sample of dispatched parcels back through fill, hold, "
+        "and lot movement each quarter, not only when a complaint "
+        "arrives.",
+        "Check for orphan fills -- seed recorded against waits that no "
+        "longer exist -- which strand stock outside every queue "
+        "reading.",
+        "Reconcile held quantities against physical packets in store, "
+        "since ledger fences on seed already shipped block real "
+        "claimants.",
+        "Audit response times to requester messages beside fill rates, "
+        "because slow answers are a fulfilment failure seed counts "
+        "hide.",
+        "Verify expired and cancelled waits carry contact-attempt "
+        "records, so closure by silence is evidenced rather than "
+        "assumed.",
     ),
     "harvest_arrival": (
         "Match new lots against open waits before general allocation.",
@@ -268,6 +393,20 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Check harvest identity against regeneration plot records first.",
         "Tell queue review which planting windows this harvest saves.",
         "Record the expected shortfall if yield missed its forecast.",
+        "Quarantine incoming harvest lots until identity, viability, "
+        "and seed-health checks pass, however loudly the queue is "
+        "waiting.",
+        "Announce expected harvest quantities to queue review before "
+        "arrival, so renegotiations can be timed against real incoming "
+        "seed.",
+        "Allocate the safety-duplication and base-collection shares "
+        "before distribution fills, in that order, on the day the lot "
+        "lands.",
+        "Check new lot thousand-seed weight before converting gram "
+        "waits against it; last harvest's weight is not this harvest's.",
+        "Record harvest shortfalls against forecast by accession, "
+        "feeding next season's grow-out sizing with measured yield "
+        "error.",
     ),
     "regeneration_planning": (
         "Feed persistent shortfalls into regeneration priorities.",
@@ -283,6 +422,17 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Plan multiplication where one harvest cannot cover the backlog.",
         "Seek curator review before regenerating for one requester alone.",
         "Track forecast harvest dates against waits' needed-by dates.",
+        "Size grow-outs from open remainders plus a distribution "
+        "margin, not from the single loudest wait in the queue.",
+        "Check parent seed viability before promising a regeneration "
+        "timeline; a grow-out that cannot establish fills no waits.",
+        "Sequence regenerations by needed-by pressure and seed age "
+        "together, since the oldest lot may not be the most demanded.",
+        "Tell waiting requesters the realistic harvest season for "
+        "regeneration-only waits, and offer substitutes against that "
+        "honesty.",
+        "Track regeneration cost per wait closed, so persistent demand "
+        "for one accession can argue for larger or repeated grow-outs.",
     ),
     "seed_health_gates": (
         "Check distribution blockers before every fill, without exception.",
@@ -298,6 +448,19 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Separate treated seed and record treatment on shipment papers.",
         "Never fill from lots awaiting confirmatory pathogen results.",
         "Warn requesters where treatment may affect their trial protocol.",
+        "Match the seed-health test panel to the destination's pest "
+        "list before filling, since a clean standard panel may miss a "
+        "named organism.",
+        "Retest lots after any storage incident -- humidity excursion, "
+        "pest sighting, flood -- before they fill waits again.",
+        "Keep treated seed physically separate and labelled with "
+        "treatment and date, so shipment papers never describe the "
+        "wrong material.",
+        "Record the test method and laboratory beside health results, "
+        "because a negative means only what that method could detect.",
+        "Warn requesters where a required treatment may affect "
+        "germination or their trial protocol, before the parcel is "
+        "sealed.",
     ),
     "recipient_communication": (
         "Update waiting requesters before they have to ask.",
@@ -313,6 +476,20 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Ask requesters to confirm receipt and packet condition.",
         "Explain split parcels so a second packet is not read as error.",
         "Meet language and format needs for agreement documents.",
+        "Give every waiting requester a named contact and the next "
+        "update date in each message, ending the need to chase for "
+        "news.",
+        "Explain queue position honestly without naming other "
+        "requesters, whose identities and trials are not the enquirer's "
+        "business.",
+        "Confirm receipt and packet condition after dispatch, and log "
+        "non-replies so lost parcels surface before the planting "
+        "window.",
+        "Write updates in the requester's working language where the "
+        "bank can, since agreement terms misunderstood become disputes "
+        "later.",
+        "State plainly when seed will not arrive in time for the stated "
+        "window, early enough for the requester to redesign the trial.",
     ),
     "record_keeping": (
         "Record priority, needed-by, and reason at opening, not later.",
@@ -328,6 +505,19 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Note consent for substitutes, splits, and reduced quantities.",
         "Preserve the original needed-by date when it is renegotiated.",
         "Record carrier delays separately from bank dispatch delays.",
+        "Record contact attempts with dates and channels on the wait "
+        "itself, so expiry by silence can be evidenced to any auditor.",
+        "Keep the original requested quantity visible beside "
+        "renegotiated quantities, preserving what was first promised "
+        "and why it changed.",
+        "Store permit, certificate, and agreement copies against the "
+        "request code, retrievable without searching personal inboxes.",
+        "Log carrier, service level, parcel weight, and tracking "
+        "together at dispatch, completing the shipment record in one "
+        "pass.",
+        "Version queue exports used for allocation rounds, so a "
+        "disputed fill can be replayed against the queue as it then "
+        "stood.",
     ),
     "training": (
         "Pair new staff with an experienced queue review first.",
@@ -343,6 +533,18 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Teach customs and permit vocabulary beside queue vocabulary.",
         "Role-play telling a requester their planting window is missed.",
         "Test trainees on held versus free seed with worked lot examples.",
+        "Have trainees run a mock expiry sweep on copied data and "
+        "defend every closure before they touch the live queue.",
+        "Teach the arithmetic identities -- wanted equals filled plus "
+        "remaining, lot equals held plus free -- until they are "
+        "reflexes.",
+        "Role-play the hardest calls: missed window, substitute "
+        "refusal, germination complaint, with a supervisor scoring "
+        "honesty and clarity.",
+        "Pair new staff with paperwork chasing for a full cycle, since "
+        "holds usually lapse on documents, not on seed.",
+        "Test trainees on destination paperwork for the bank's "
+        "commonest recipient countries before they own dispatch work.",
     ),
     "season_planning": (
         "Grade the queue before planting season, not during it.",
@@ -358,6 +560,19 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Plan cover for sweep and paperwork during staff holidays.",
         "Forecast harvest arrivals against backlog by accession monthly.",
         "Set substitute-offer deadlines before planting windows close.",
+        "Map requester planting windows by hemisphere and crop against "
+        "harvest arrivals, exposing waits no calendar can satisfy "
+        "early.",
+        "Book phytosanitary inspection capacity against forecast "
+        "dispatch peaks, not average weeks, since certificates gate "
+        "every parcel.",
+        "Plan sweep, allocation, and renegotiation cadence around staff "
+        "holidays, naming cover for each function before leave begins.",
+        "Set substitute-offer deadlines ahead of planting windows, "
+        "after which offers become next-season conversations by "
+        "default.",
+        "Review last season's expiry causes and set one measurable "
+        "reduction target, owned by name, for the coming season.",
     ),
     "equity_review": (
         "Compare waits and fills by recipient type and region.",
@@ -373,6 +588,18 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Review hold extensions granted by recipient type and region.",
         "Audit who was offered splits, substitutes, or second parcels.",
         "Check paperwork burden is not filtering requesters out silently.",
+        "Compare time from request to first fill, not only final fill "
+        "rate, across recipient types and regions.",
+        "Check whether paperwork support -- reminders, translations, "
+        "broker help -- reaches small recipients as reliably as large "
+        "institutions.",
+        "Review allocation exceptions by recipient, since argued "
+        "exceptions are where familiarity can quietly accumulate "
+        "advantage.",
+        "Examine waits cancelled for silence by region, testing whether "
+        "communication channels, not interest, explain the pattern.",
+        "Publish the queue rules and equity findings where requesters "
+        "can read them, making fairness a claim they can check.",
     ),
     "incident_response": (
         "Tell affected requesters first when stock is lost or quarantined.",
@@ -388,6 +615,17 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Check neighbouring lots after pest, mould, or moisture incidents.",
         "Preserve packaging evidence for customs or insurance claims.",
         "Offer priority re-fill openly where bank error caused the loss.",
+        "Freeze fills and holds on an affected lot immediately on "
+        "suspicion, before confirmation, so suspect seed stops moving.",
+        "List every wait, hold, and parcel touching the affected lot in "
+        "one pass, and work that list to zero with named owners.",
+        "Offer affected requesters a concrete remedy -- substitute, "
+        "top-up, priority re-fill, or refund -- not only an "
+        "explanation.",
+        "Preserve packaging, labels, and carrier evidence from damaged "
+        "or returned parcels until claims and investigations close.",
+        "Write the incident review while records are fresh, naming the "
+        "process change that prevents recurrence and its owner.",
     ),
 }
 
@@ -555,6 +793,52 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "conditions. Offer a germination-adjusted top-up or substitute "
         "where stock allows, record the complaint against the lot, and "
         "retest before filling other waits.",
+    ),
+    (
+        "The requester never answers substitute offers. How long do we wait?",
+        "Until the response deadline stated in the offer. Send one "
+        "reminder naming that date, then return the wait to queue "
+        "review and record the unanswered offer. Silence after a clear "
+        "deadline is information, not a reason to fence seed or stall "
+        "other requesters indefinitely.",
+    ),
+    (
+        "Two institutions seem to be waiting for the same trial. What now?",
+        "Ask both, openly. Duplicate waits for one trial double-count "
+        "demand and can starve other requesters of scarce seed. If the "
+        "trial is shared, agree which institution receives and ships "
+        "onward under the agreement terms, and close or merge the "
+        "duplicate with reasons.",
+    ),
+    (
+        "A hold expires today but the parcel is packed and ready. Sweep it?",
+        "No. Expiry is for lapsed paperwork, not for seed already "
+        "picked and packed for dispatch. Consume the hold at dispatch, "
+        "record the timing, and check why the expiry date was set "
+        "inside the dispatch window so the next hold is sized honestly.",
+    ),
+    (
+        "The lot count disagrees with the ledger during a fill. Which wins?",
+        "The physical count, once verified by a second counter. Pause "
+        "fills from the lot, reconcile holds and recent movements, "
+        "amend the ledger with the reason, and re-run allocation for "
+        "waits the correction affects before promising anyone the "
+        "disputed seed.",
+    ),
+    (
+        "A requester asks who is ahead of them in the queue. Can I tell them?",
+        "Give their position, the rule that sets it, and their expected "
+        "timeline, but not other requesters' names or trials. Queue "
+        "rules are public; other institutions' research plans are not, "
+        "and fairness does not require exposing them.",
+    ),
+    (
+        "Harvest seed arrived but viability results are pending and " "windows close. Fill?",
+        "Not on hope. Expedite the germination test, tell waiting "
+        "requesters the result date, and prepare fills so seed moves "
+        "the day results pass. Filling untested seed to beat a window "
+        "risks sending dead seed that costs the requester the very "
+        "season you tried to save.",
     ),
 )
 

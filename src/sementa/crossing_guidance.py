@@ -63,6 +63,19 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Rank combinations so short overlap sacrifices the lowest first.",
         "Reserve spare isolation space against storm or cage damage.",
         "Agree discard criteria for breaches before flowering begins.",
+        "Check the crossing site's cropping history; a recent "
+        "same-species crop leaves a volunteer seed bank under the "
+        "block.",
+        "Draw the crossing design as a mother-by-father matrix before "
+        "sowing, so missing combinations are choices, not discoveries.",
+        "Confirm vernalisation and photoperiod needs for every parent, "
+        "and schedule cold treatment or day-length control accordingly.",
+        "Plan a stored-pollen backup for fathers expected to flower "
+        "briefly, with viability testing before the season depends on "
+        "it.",
+        "Decide at planning which combinations get marker paternity "
+        "checks, and reserve leaf tissue sampling in the bench "
+        "calendar.",
     ),
     "parent_selection": (
         "Select parent lines for identity first and vigour second.",
@@ -78,6 +91,19 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Avoid selecting only early, vigorous plants; breadth is the point.",
         "Check ploidy compatibility before planning a wide cross.",
         "Cap any one father's share so contributions stay balanced.",
+        "Balance heterostylous morphs or incompatibility groups among "
+        "parents, since compatible pairings may be only half the "
+        "matrix.",
+        "Set the sex ratio deliberately in dioecious blocks; too few "
+        "males thins pollen, too few females thins harvested seed.",
+        "Prefer parents from several families or collection sites over "
+        "many siblings, so relatedness does not quietly narrow the "
+        "cross.",
+        "Record each father's typical pollen production and flowering "
+        "duration, not only his identity, when assigning combinations.",
+        "Keep a named reserve father per mother group whose "
+        "substitution, if needed, is planned rather than improvised "
+        "mid-flowering.",
     ),
     "establishment": (
         "Sow or transplant parents so flowering windows can overlap.",
@@ -93,6 +119,18 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Harden transplants; shock delays flowering unevenly by line.",
         "Avoid excess nitrogen, which delays flowering and softens growth.",
         "Water edges and centre alike; gradients skew flowering dates.",
+        "Test soil or substrate and correct pH and major nutrients "
+        "before parents are planted, not after deficiency mimics "
+        "off-types.",
+        "Stake or trellis tall parents before flowering so lodged stems "
+        "do not bury flowers where pollinators and crews cannot reach.",
+        "Thin seedlings to final spacing in one recorded pass, keeping "
+        "the map of which plant positions survived thinning.",
+        "Monitor with sticky traps and scouting for thrips and aphids "
+        "that damage buds and also move between flowers inside "
+        "isolation.",
+        "Give parents a guard row or buffer planting where edge effects "
+        "would otherwise make boundary plants flower out of step.",
     ),
     "isolation": (
         "Stand the cage, bags, or distance plot before first flower opens.",
@@ -108,6 +146,20 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Match mesh aperture to the smallest pollinator to be excluded.",
         "Keep dedicated tools inside; outside tools carry stray pollen.",
         "Re-inspect isolation immediately after storms, not weekly only.",
+        "Work an entry protocol at cage doors: one person in, door "
+        "closed behind them, no propping open while carrying plants or "
+        "tools.",
+        "Brush down clothing and change or cover footwear before "
+        "entering isolation, since pollen rides fabric as readily as "
+        "insects.",
+        "Place sentinel plants of the same species just outside the "
+        "isolation; seed set on them measures the pollen pressure "
+        "outside.",
+        "Remove flowering weeds and alternative host plants inside the "
+        "enclosure, which shelter pests and distract pollinators from "
+        "parents.",
+        "Lock or latch cages between visits and sign the entry log, so "
+        "an opened cage is a known event rather than a mystery tear.",
     ),
     "flowering_watch": (
         "Walk the block daily once buds begin to colour.",
@@ -123,6 +175,18 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Flag heat or cold nights that sterilise pollen or delay shed.",
         "Use degree-days to forecast peak overlap, not calendar habit.",
         "Pinch precocious flowers that open before partners are ready.",
+        "Score bud stage on a fixed scale for each line, so tomorrow's "
+        "emasculation list is forecast from buds, not guessed at dawn.",
+        "Note the hour anthesis peaks for each parent; hand crosses "
+        "scheduled outside that window fight closed or spent flowers.",
+        "Track cumulative open flowers per line through the season, "
+        "revealing lines whose contribution is front-loaded or fading.",
+        "Record flower abortion and bud drop beside flowering dates, "
+        "since a line can be in window yet offering almost no viable "
+        "flowers.",
+        "Watch pollinator visits per flower in cages and flag lines "
+        "being ignored, which may need hand supplementation before they "
+        "finish.",
     ),
     "emasculation": (
         "Emasculate hand-cross mothers before their anthers shed.",
@@ -138,6 +202,18 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Discard flowers with nicked styles or damaged ovaries.",
         "Mark each emasculated cohort with a dated thread or paint code.",
         "Leave bagged unpollinated controls to expose selfing rates.",
+        "Dispose of removed anthers into a closed container away from "
+        "mothers; shed pollen on the bench recontaminates cleaned "
+        "tools.",
+        "Re-inspect emasculated cohorts the next day for late-emerging "
+        "anthers the first pass could not yet see inside the bud.",
+        "Support the flower by its peduncle and never squeeze the "
+        "ovary, since bruised ovaries abort seed that pollination "
+        "earned.",
+        "Rotate operators before fatigue sets in; emasculation damage "
+        "rates climb measurably in the last hour of a long session.",
+        "Keep a small dissected reference series of bud stages at the "
+        "bench so new hands match bud size to anther maturity visually.",
     ),
     "bagging": (
         "Bag mothers before anthesis; a bagging event precedes pollination.",
@@ -153,6 +229,19 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Check for morning condensation and replace persistently damp bags.",
         "Plug the tie with cotton wool against ants and thrips entry.",
         "Number bags in sequence so a missing bag is noticed at once.",
+        "Test bag material against the smallest local pollen carrier; "
+        "thrips pass mesh that stops bees and still move pollen grain "
+        "to grain.",
+        "Tie bags below the ovary without constricting the stem, and "
+        "check ties as stems thicken so bags do not girdle the "
+        "inflorescence.",
+        "Use pale, reflective bag material in hot sun; dark bags cook "
+        "stigmas and turn a sound cross into a heat-sterility record.",
+        "Bag spare inflorescences on each mother beyond the planned "
+        "crosses, so storm or mould losses do not erase a combination.",
+        "Write bag labels in weatherproof ink and photograph each "
+        "labelled cohort, giving a second record when tags fade or tear "
+        "off.",
     ),
     "pollination": (
         "Pollinate only parents in flower on the day, and record it that day.",
@@ -168,6 +257,19 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Collect pollen dry, label by father, and use it within hours.",
         "Change gloves between fathers; hands carry pollen like tools.",
         "Never pollinate rain-wet stigmas; rebag and return when dry.",
+        "Standardise pollen dose per stigma where seed number matters, "
+        "so combinations differ by parentage rather than by brush "
+        "loading.",
+        "Coat every stigma lobe, not only the easiest face; partial "
+        "coating sets partial seed and skews seed-set comparisons.",
+        "Store collected pollen cool, dry, and labelled by father and "
+        "hour, and retest viability before using stored lots on "
+        "mothers.",
+        "Use a fresh brush or cleaned applicator per father, and keep "
+        "pollen vials capped between flowers to stop cross-loading.",
+        "Record temperature and humidity at pollination; pollen "
+        "germination on the stigma fails at extremes that look like "
+        "incompatibility.",
     ),
     "cage_management": (
         "Introduce the named pollinator only after isolation stands.",
@@ -183,6 +285,20 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Remove spiders and ants inside that prey on pollinators.",
         "Prune canopy so flowers are reachable, not buried in shade.",
         "Remove pollinators before harvest so none escape with seed work.",
+        "Match pollinator species to flower structure: buzz-pollinated "
+        "crops need bumblebees, not honeybees that cannot release the "
+        "pollen.",
+        "Orient hive entrances away from the cage door and prevailing "
+        "wind, and shade hives so colonies keep flying through hot "
+        "afternoons.",
+        "Count visits per line at set hours; a line receiving no visits "
+        "needs repositioning or hand help while its window is still "
+        "open.",
+        "Provide clean water and, during flowering gaps, sugar feed "
+        "inside the cage so colonies do not dwindle between parent "
+        "flushes.",
+        "Rotate potted parents within the cage weekly where layout "
+        "allows, evening out position effects on pollinator attention.",
     ),
     "distance_isolation": (
         "Distance excludes foreign pollen, not pollen within the plot.",
@@ -198,6 +314,19 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Clear compatible weeds from the buffer before they flower.",
         "Map the nearest compatible source and its measured distance.",
         "Use shifted sowing as temporal isolation where space is short.",
+        "Map wild relatives and roadside plants of compatible species "
+        "around the plot, not only neighbouring crops, before "
+        "flowering.",
+        "Ask nearby beekeepers where hives will stand during flowering; "
+        "an apiary between two plots bridges distance isolation.",
+        "Plant a tall barrier crop on the windward boundary where space "
+        "allows, slowing wind-borne pollen before it reaches edge "
+        "parents.",
+        "Set sentinel trap plants at the boundary and test their seed "
+        "where contamination is disputed, instead of arguing from "
+        "distance alone.",
+        "Mow buffer strips before compatible weeds flower, timing the "
+        "cut so regrowth does not flower exactly with the parents.",
     ),
     "seed_set": (
         "Count seed set per combination before bulk harvest mixes mothers.",
@@ -213,6 +342,19 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Record dropped or damaged flowers excluded from the denominator.",
         "Compare seed yield per mother to judge contribution balance.",
         "Have a second assessor recount where counts look implausible.",
+        "Report seeds per fruit beside fruit set, since many fruits "
+        "with one seed each tell a different story from full pods.",
+        "Distinguish parthenocarpic fruit, which forms without "
+        "fertilisation, from seeded fruit before crediting a "
+        "combination with set.",
+        "Sample seed for marker paternity testing from combinations "
+        "where selfing or stray pollen would most damage the parentage "
+        "claim.",
+        "State the sample size behind every seed-set percentage; a rate "
+        "from six flowers cannot carry the same decisions as one from "
+        "sixty.",
+        "Use X-ray or cut tests on a subsample to count filled seed "
+        "inside fruit where external appearance overstates viable set.",
     ),
     "harvest": (
         "Harvest mother lines separately where parentage must stay known.",
@@ -228,6 +370,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Discard ground seed; its parentage can no longer be proved.",
         "Weigh seed per combination against assessed set and reconcile.",
         "Dry to a metered safe moisture, never judged by touch alone.",
+        "Harvest by maturity index -- pod colour, seed moisture, or "
+        "days from pollination -- recorded per combination, not by "
+        "calendar alone.",
+        "Keep early and late flowering cohorts in separate packets "
+        "where season position could matter to progeny performance or "
+        "identity checks.",
+        "Set threshing equipment gently and test on a small sample "
+        "first; cracked seed from aggressive threshing masquerades as "
+        "poor viability.",
+        "Equilibrate harvested seed to store humidity before sealing "
+        "foil packets, so trapped moisture does not mould a sound "
+        "harvest.",
+        "Send a seed-health sample from each harvested combination "
+        "before distribution, while its identity is still separable "
+        "from bulk lots.",
     ),
     "cancellation": (
         "Preview what cancelling strands before anyone signs it.",
@@ -243,6 +400,20 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Record breach extent by exposure dates, not discovery date.",
         "Notify partners expecting seed and revise the regeneration plan.",
         "Clean and store cages so disease does not carry to next season.",
+        "Take cuttings, stored pollen, or leaf tissue from unique "
+        "parents before clearing a cancelled block, preserving the "
+        "material itself.",
+        "Release cages, pollinators, and bench crew back to the season "
+        "plan in writing, so cancelled work stops consuming scarce "
+        "resources.",
+        "Archive photographs, bench sheets, and the cancellation "
+        "preview together, keeping the evidence trail a later audit "
+        "will ask for.",
+        "Cultivate or cover the cleared site promptly so shed seed and "
+        "volunteers from the cancelled block do not seed next season's "
+        "plot.",
+        "Tell every partner expecting seed from the block what will not "
+        "arrive and what alternative, if any, replaces it.",
     ),
     "waivers": (
         "Waive the parent floor only with a reason on record.",
@@ -258,6 +429,20 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Flag waived seed lots for restricted distribution until restored.",
         "Name which lines are missing, not only the plant-count deficit.",
         "Consider delaying or merging blocks before waiving the floor.",
+        "Estimate effective population size under the waiver and record "
+        "it, so the genetic cost is a number, not an adjective.",
+        "Seek pollen or plants of the same accession from a duplicate "
+        "holding before waiving, since imported parents can restore the "
+        "floor.",
+        "Bring the next regeneration of a waived lot forward in the "
+        "plan, because breadth lost this season should not wait a full "
+        "cycle.",
+        "Require a second curator or geneticist to countersign waivers, "
+        "keeping the decision from resting on the crew that benefits "
+        "from proceeding.",
+        "Sample waived-lot progeny for marker checks where budget "
+        "allows, measuring realised parentage instead of assuming the "
+        "waiver's cost.",
     ),
     "record_keeping": (
         "Record mother, father, date, and flowers for every event.",
@@ -273,6 +458,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Record negatives too: no pollen, no receptivity, missed day.",
         "Link every protocol deviation to the combinations it touched.",
         "Map plant positions by row and plot for later identity checks.",
+        "Give every parent plant a durable unique identifier tied to "
+        "its row and position, so plant-level losses never blur into "
+        "line totals.",
+        "Record the protocol version used for each block; technique "
+        "changes mid-season explain seed-set shifts that parentage "
+        "cannot.",
+        "Keep units explicit on every count -- flowers, fruits, seeds, "
+        "grams -- since mixed units corrupt seed-set arithmetic "
+        "silently.",
+        "Synchronise offline bench devices daily and resolve conflicts "
+        "by amendment, never by whichever copy synced last overwriting "
+        "the rest.",
+        "Retain raw bench sheets and photographs with the block record "
+        "after transcription, because transcription errors need a "
+        "source to check against.",
     ),
     "training": (
         "Pair new hands with a curator through a full crossing season.",
@@ -288,6 +488,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Drill the torn-cage decision before a real breach forces it.",
         "Compare trainee seed counts against a second assessor's counts.",
         "Provide pictorial procedures for seasonal crews who need them.",
+        "Maintain a competency matrix by operator and method, and "
+        "schedule refresher sign-off before each season rather than "
+        "assuming last year's skill.",
+        "Have trainees emasculate a practice row and dissect their "
+        "work, counting missed anthers and damaged styles before "
+        "touching real mothers.",
+        "Teach the entry protocol and clothing discipline as crossing "
+        "technique, not housekeeping, since most contamination walks in "
+        "on people.",
+        "Review the season's error log with trainees -- torn bags, "
+        "missed windows, mislabels -- so known failure modes are "
+        "recognised early.",
+        "Assess trainees on a blind set of off-type and pollen-shed "
+        "photographs, recording scores before they judge real parents "
+        "unsupervised.",
     ),
     "safety": (
         "Brief crews on ladders, cages, and field machinery each season.",
@@ -303,6 +518,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Schedule shade, water, and rest cycles through flowering heat.",
         "Use check-ins for lone work on remote distance plots.",
         "Observe spray withholding periods before entering treated blocks.",
+        "Store ethanol and other tool sterilants away from ignition "
+        "sources and label decanted bottles, since bench flames and "
+        "solvents share small spaces.",
+        "Provide eye wash and first aid at the crossing site itself, "
+        "not only in the main building, where pollen and chemical "
+        "splashes happen.",
+        "Plan shade, drinking water, and rest breaks into "
+        "flowering-peak rotas, when crews work longest in the hottest "
+        "part of the day.",
+        "Check for ticks and biting insects after field blocks and "
+        "brief crews on local risks before the season, not after the "
+        "first bite.",
+        "Inspect fans, extension leads, and cage electrics before the "
+        "season; damp enclosures and improvised wiring are a poor "
+        "combination.",
     ),
     "season_planning": (
         "Set sowing, isolation, and harvest dates before the season.",
@@ -318,6 +548,19 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Set go or no-go dates for replacing failed parent lines.",
         "Budget bags and labels from forecast flowers treated.",
         "Reserve germination-testing capacity for the harvest rush.",
+        "Build the season plan backwards from flowering peaks, placing "
+        "staff leave blackouts and pollinator bookings against those "
+        "weeks first.",
+        "Hold a second sowing date in reserve for parents that fail to "
+        "establish, with seed and bench space already allocated to it.",
+        "Book greenhouse or glasshouse space as weather insurance for "
+        "the highest-value combinations, before a storm makes the "
+        "decision for you.",
+        "Schedule weekly season reviews with authority to reassign crew "
+        "between blocks as flowering, not the original plan, demands.",
+        "Cost consumables from forecast flowers treated -- bags, "
+        "labels, vials, brushes -- and order against that forecast with "
+        "a margin.",
     ),
 }
 
@@ -505,6 +748,53 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "that order, before invoking incompatibility. Controls that set "
         "seed beside failing combinations separate bench error from a "
         "genuinely incompatible pairing.",
+    ),
+    (
+        "Can I use stored pollen from a father who finished flowering?",
+        "Yes, if it was stored cool and dry, labelled by father and "
+        "collection hour, and retested for viability before use. Record "
+        "the pollination as stored-pollen work on the combination, so "
+        "low seed set is read against pollen age rather than blamed on "
+        "the mother.",
+    ),
+    (
+        "Marker tests show some seed is selfed. Is the whole lot ruined?",
+        "Not necessarily. Quantify the selfed share, check whether "
+        "negative controls predicted it, and decide with the curator "
+        "whether the lot is discarded, cleaned by selection, or "
+        "distributed with the contamination rate stated. What ruins "
+        "trust is hiding the result.",
+    ),
+    (
+        "The reciprocal cross sets seed but the original direction does not. Why?",
+        "Direction matters through cytoplasm, maternal condition, and "
+        "incompatibility interactions. Record both directions as "
+        "separate combinations, check pollen viability and stigma "
+        "timing in the failing direction, and use the direction that "
+        "works without pretending they are interchangeable.",
+    ),
+    (
+        "Pollinators ignore one parent line in the cage. What do I do?",
+        "Count visits by line to confirm it, then reposition plants, "
+        "check flower reward and colour differences, and hand-pollinate "
+        "that line while its window lasts. A line nobody visits "
+        "contributes nothing, however well it meets the parent floor on "
+        "paper.",
+    ),
+    (
+        "Sentinel plants outside the cage set seed. Does that condemn the block?",
+        "No: sentinels measure outside pollen pressure, which is "
+        "exactly what the cage exists to exclude. They condemn the "
+        "block only with evidence the barrier failed -- tears, open "
+        "doors, or marker results inside matching the outside source.",
+    ),
+    (
+        "F1 progeny all look like the mother. Did the cross fail?",
+        "Possibly selfing, apomixis, or a dominant maternal appearance. "
+        "Check the negative controls, test progeny with markers before "
+        "discarding, and review emasculation timing for that mother "
+        "line, since cleistogamous flowers can self before any bench "
+        "work begins.",
     ),
 )
 
