@@ -316,6 +316,26 @@ def method_notes(store: Store) -> dict[str, object]:
             "against the calendar plan.",
             "Verification samples are drawn independently of the owner and "
             "exclude cases the owner offers as examples of the fix working.",
+            "Sample-expansion rules agreed before fieldwork stop a bad "
+            "first sample being argued down to the original size.",
+            "Interviewing only managers audits the organogram; the bench, "
+            "the night shift, and seasonal hands hold the process as lived.",
+            "A control that only produces paperwork is itself a finding "
+            "waiting for management review to simplify it.",
+            "Near-miss reports are free audit evidence; a bank that "
+            "punishes them stops receiving them.",
+            "Management's own deferred decisions age in the same queue as "
+            "finding owners' actions, or the queue is theatre.",
+            "Verification under quiet conditions cannot clear a defect that "
+            "only appears under seasonal load.",
+            "Obsolete forms within arm's reach of the bench are a "
+            "corrective action that has not finished landing.",
+            "Supplier failures get supplier corrective action with "
+            "deadlines, not only internal workarounds that hide them.",
+            "Severity disputes are settled on exposure evidence by the "
+            "quality lead, recorded, and never at the bench.",
+            "A refused budget converts a finding into dated risk "
+            "acceptance, never into silent closure.",
         ],
     }
 

@@ -65,6 +65,23 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "the audit is planned; findings whose fixes need parts, "
         "calibration, or overtime stall when nobody funded the "
         "follow-through.",
+        "Rank candidate areas by incident, complaint, and excursion "
+        "history plus time since last audit and volume of recent "
+        "change, so new staff, equipment, or procedures attract "
+        "examination before their first failure does.",
+        "Agree the sample-expansion rule before fieldwork: how many "
+        "defects in the first sample trigger a larger one, and who may "
+        "authorise stopping at the original size.",
+        "Sequence related audits so evidence flows between them: "
+        "viability testing before distribution, chamber engineering "
+        "before storage, so later scopes can test whether earlier "
+        "findings changed the work they depend on.",
+        "Check the auditor has not designed, consulted on, or recently "
+        "worked in the area, and apply a cooling-off period where they "
+        "have; familiarity is a conflict even without ownership.",
+        "Plan interviews across shifts and contract types, including "
+        "seasonal and temporary staff, since the process at harvest "
+        "intake is rarely the process the day shift describes.",
     ),
     "preparation": (
         "Pull the register extracts the auditor will sample from and "
@@ -106,6 +123,22 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "calibrated thermometer, and camera; an audit that cannot read "
         "a barcode or prove a chamber temperature produces opinions, "
         "not evidence.",
+        "Issue the document and records request list with a deadline "
+        "before fieldwork, and log late or missing items as evidence "
+        "rather than chasing them silently during the audit.",
+        "Compare SOP versions in the document system against printed "
+        "copies actually at the benches; divergence found in "
+        "preparation shapes where fieldwork should sample.",
+        "Arrange read-only access to raw systems and audit-trail "
+        "exports in advance, so fieldwork examines records themselves "
+        "rather than screenshots prepared for the occasion.",
+        "Prepare handling rules for confidential material the audit may "
+        "touch -- partner agreements, depositor terms, personal data -- "
+        "including what may be copied into the audit pack.",
+        "Scan regulatory change since the last audit of the area, from "
+        "phytosanitary rules to access and benefit-sharing terms, so "
+        "criteria reflect obligations the team may not yet have "
+        "absorbed.",
     ),
     "fieldwork": (
         "Start the audit in the register on the day fieldwork begins; "
@@ -147,6 +180,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "packet codes, chamber and shelf, SOP clause, logger timestamp, "
         "and the sample denominator -- so the finding can be retested "
         "without the auditor present.",
+        "Watch work as it is done without interrupting critical steps, "
+        "note deviations as they happen, and ask about them afterwards; "
+        "an interrupted drying or sealing step is audit-made damage.",
+        "Check calibration stickers against certificates and due dates "
+        "for balances, moisture meters, and germination cabinets, then "
+        "ask what happens to results produced since any lapse.",
+        "Test the out-of-hours alarm path for chambers: who is called, "
+        "in what order, and when it was last exercised for real rather "
+        "than assumed to work.",
+        "Sample electronic audit trails for edited results, deleted "
+        "records, shared logins, and timestamps that cannot be true, "
+        "especially around viability and distribution entries.",
+        "Follow rejected and discarded seed to its destruction or "
+        "disposal record, confirming it cannot quietly re-enter stock "
+        "through a side door.",
     ),
     "findings": (
         "Check every finding names one defect, one owner, and one due "
@@ -189,6 +237,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "only acceptable fix where engineering or staffing options "
         "exist; owners who choose the method defend it better at "
         "verification.",
+        "State the exposure window and the number of accessions, lots, "
+        "or distributions affected, not only the defect rate in the "
+        "sample, so management can price the risk being carried.",
+        "Write findings against roles and processes, not named "
+        "individuals, while keeping the evidence specific enough that "
+        "the responsible team recognises its own work.",
+        "Check whether the defect triggers a regulatory or contractual "
+        "notification duty, such as a permit breach, and record its "
+        "deadline inside the finding rather than in correspondence.",
+        "Decide bundling deliberately: one systemic finding with "
+        "sub-evidence where a single cause explains several symptoms, "
+        "separate findings where owners or fixes genuinely differ.",
+        "Set interim milestone dates inside long corrective actions, so "
+        "a nine-month fix reports slippage at month two instead of "
+        "arriving overdue at month nine.",
     ),
     "corrective_action": (
         "Start the finding when work begins, not when it ends; "
@@ -230,6 +293,22 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "or sites sharing the cause, or record with evidence why they "
         "are not exposed; a fix that stops at one bench invites the "
         "same finding next door.",
+        "Pilot the fix on one bench, species group, or shift and "
+        "measure the error rate there before rolling it across the "
+        "bank, so a flawed remedy fails small.",
+        "Close training with observed practice sign-off for the people "
+        "who do the work, not with an email confirming the new SOP was "
+        "sent to them.",
+        "Raise supplier corrective action where a vendor contributed -- "
+        "calibration, labels, chamber servicing -- with a response "
+        "deadline and evidence required, tracked like an internal "
+        "owner.",
+        "Prefer error-proofing over exhortation where possible: forced "
+        "barcode scans, software hard stops, colour-coded packets, and "
+        "interlocks survive busy seasons better than reminders.",
+        "Cost the fix and name the fallback if funding is refused, "
+        "escalating the residual risk for explicit acceptance instead "
+        "of letting the action die quietly in a budget round.",
     ),
     "verification": (
         "Verify as someone other than the owner; self-verification is "
@@ -270,6 +349,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "verification and require a revised action with a new "
         "monitoring period; extending observation is honest, verifying "
         "hope is not.",
+        "Ask staff who were not part of the fix to demonstrate the "
+        "process and explain why it changed; understanding at the bench "
+        "is stronger evidence than the owner's completion report.",
+        "Read the metric trend before and after the change, with enough "
+        "points to see a shift, rather than verifying on a single clean "
+        "sample drawn the week after implementation.",
+        "Search benches, drawers, and noticeboards for obsolete forms, "
+        "labels, and printed SOPs; a fix that left its predecessor "
+        "within reach has not fully landed.",
+        "Reconcile training records against the current roster, "
+        "including seasonal starters who joined after the fix, so the "
+        "new practice covers everyone now doing the work.",
+        "Where the original defect was workload-driven, verify under "
+        "comparable load -- peak intake, dispatch day, out-of-hours "
+        "alarm -- not in the quiet conditions that flatter any process.",
     ),
     "closure": (
         "Complete the audit only with an outcome its unverified "
@@ -310,6 +404,20 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Check for orphaned actions at closure: owners who have left, "
         "budget codes closed, and equipment orders cancelled each get a "
         "named successor or an explicit decision to stop.",
+        "Circulate a short lessons-learned note with searchable terms "
+        "to sister teams, so the next area can find this audit's "
+        "experience before repeating it.",
+        "Update the audit programme risk scores from the outcome and "
+        "any recurrence, so closure changes where the next audits go.",
+        "Confirm donor, depositor, or partner reporting obligations "
+        "arising from the findings were actually discharged, with "
+        "dates, before the audit pack is filed.",
+        "Set access permissions and a retention date on the audit pack, "
+        "minimising personal data it retains while keeping evidence "
+        "retrievable for the next auditor.",
+        "Check good-practice observations reached their named adopters "
+        "and either became standard work or were declined with reasons, "
+        "rather than evaporating as compliments.",
     ),
     "management_review": (
         "Read the heatmap before the anecdotes: area and severity "
@@ -351,6 +459,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Review preventive actions and the change-control backlog "
         "separately from corrections, because the forward-looking work "
         "is always the first crowded out by urgent repairs.",
+        "Review programme coverage against the risk map, naming areas "
+        "never audited or long overdue, instead of reporting only "
+        "audits completed against plan.",
+        "Normalise finding rates by audit hours and sample size before "
+        "comparing areas or auditors, so thoroughness is not mistaken "
+        "for failure.",
+        "Identify controls that generate paperwork without reducing "
+        "risk, using finding evidence, and decide to simplify or stop "
+        "them on the record.",
+        "Assess accreditation and external-audit readiness from "
+        "internal results, and schedule a mock audit where the gap is "
+        "widest rather than where it is most comfortable.",
+        "Track management's own decisions from the previous review -- "
+        "funding promised, staffing deferred, risks accepted -- with "
+        "the same overdue discipline applied to finding owners.",
     ),
 }
 
@@ -470,6 +593,55 @@ _GLOSSARY: dict[str, str] = {
     "data-integrity finding": "Defect in the trustworthiness of records themselves: "
     "backdating, overwritten results, shared logins, or audit "
     "trails switched off.",
+    "sampling frame": "The defined population an audit sample is drawn from, stated "
+    "before fieldwork so exclusions cannot quietly remove the "
+    "difficult cases.",
+    "sample expansion": "The pre-agreed enlargement of an audit sample when early "
+    "defects suggest the problem is wider than the first cases "
+    "showed.",
+    "finding triage": "Sorting new findings by severity, exposure, and notification "
+    "duty in the first days, so critical containment is never "
+    "queued behind paperwork.",
+    "evidence index": "The list tying each finding to its records, photographs, and "
+    "data extracts, so a verifier can retest without the auditor in "
+    "the room.",
+    "auditor calibration": "Deliberate comparison of severity grading between auditors on "
+    "similar defects, correcting drift before it distorts outcome "
+    "gates.",
+    "process owner": "The role accountable for how a workflow is designed, staffed, "
+    "and resourced across teams, distinct from the finding owner "
+    "who owes one corrective action by a date.",
+    "management override": "A senior decision to proceed despite a control or finding, "
+    "recorded with its reasoning and expiry so it cannot become "
+    "invisible custom.",
+    "repeat finding": "The same defect proved again after a verified fix, raised as a "
+    "new finding and read as evidence about the system, not the "
+    "individual.",
+    "verification sample": "Post-fix cases a verifier examines, chosen from the full "
+    "population of work since the change rather than from examples "
+    "the owner presents.",
+    "closure pack": "The indexed bundle of plan, criteria, sample, evidence, "
+    "actions, and verification records filed when an audit closes.",
+    "risk acceptance": "A named manager's dated decision to carry a known exposure, "
+    "with a review point, instead of funding or fixing it now.",
+    "supplier corrective action": "A formal demand on an external vendor whose service "
+    "contributed to a defect, with response deadline and evidence "
+    "tracked to verification.",
+    "training effectiveness": "Whether training changed bench practice, shown by observed "
+    "work and error rates, not by attendance records alone.",
+    "document obsolescence": "Superseded SOPs, forms, or labels still physically present "
+    "where work happens, ready to be followed by mistake.",
+    "audit fatigue": "Declining cooperation after audits that bring findings without "
+    "visible improvement, seen in slow evidence and defensive "
+    "interviews.",
+    "finding dispute": "A formal challenge to a finding's evidence or grading, decided "
+    "on the record by the quality lead rather than negotiated at "
+    "the bench.",
+    "escalation ladder": "The named sequence of managers a finding climbs as it ages or "
+    "recurs, agreed in advance so escalation is procedure, not "
+    "personal.",
+    "near-miss report": "A logged event that nearly caused loss or error -- a chamber "
+    "alarm caught in time -- treated as free audit evidence.",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (
@@ -673,6 +845,54 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "meanwhile. Auditing people against a defective SOP, or quietly "
         "working around it, both destroy the record; the document is "
         "the defect and gets the owner and due date.",
+    ),
+    (
+        "The finding owner has left the bank. Who owes the action now?",
+        "A named successor, appointed promptly and recorded against the "
+        "finding with the original due date unless renegotiated openly. "
+        "The obligation belongs to the role and the process, so "
+        "departure transfers it; it never deletes it, and closure "
+        "checks look specifically for orphaned actions.",
+    ),
+    (
+        "Two audits have raised the same defect. Do we run two actions?",
+        "One corrective action, owned once, with both findings "
+        "cross-referenced to it and verification evidence satisfying "
+        "both. Duplicate actions split accountability and let each "
+        "owner assume the other is fixing it. The second raising still "
+        "counts toward repeat-area and recurrence reporting.",
+    ),
+    (
+        "The fix needs funding that has been refused. Can we close the finding?",
+        "Not as verified. Record the refusal, the interim containment "
+        "that remains, and a named manager's dated risk acceptance with "
+        "a review point. The finding stays visible in ageing and "
+        "management review until the risk is funded, fixed another way, "
+        "or formally carried.",
+    ),
+    (
+        "The owner disputes the severity grading. Who decides?",
+        "The quality lead, on the evidence and the severity "
+        "definitions, with the reasoning recorded against the finding. "
+        "Grading is by consequence to seed, data, or trust, so the "
+        "dispute is settled by exposure facts, not by how difficult the "
+        "corrective action will be.",
+    ),
+    (
+        "The new practice works, but the SOP update is still in approval. Resolve?",
+        "Only when the interim instruction is issued, trained, and the "
+        "document change has a dated path through change control. "
+        "Resolving against an unwritten procedure leaves verification "
+        "nothing stable to test and the next new starter nothing "
+        "authoritative to follow.",
+    ),
+    (
+        "Evidence includes a partner's confidential agreement terms. " "Where does it go?",
+        "Into the audit pack under restricted access, cited by clause "
+        "rather than copied wholesale where possible. Findings must "
+        "remain retestable, but confidentiality handling agreed at "
+        "preparation governs who may read the pack and how long it is "
+        "retained.",
     ),
 )
 

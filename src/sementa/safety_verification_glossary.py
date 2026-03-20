@@ -168,4 +168,55 @@ _GLOSSARY: dict[str, str] = {
     "size a round requests.",
     "replacement prompt": "Planning of fresh seed triggered at case closure, before cover "
     "silently lapses.",
+    "shelf census": "A complete count of every packet in a store or box against its "
+    "list, used after a loss reprices trust in sampling alone.",
+    "packet genealogy": "The chain of splits, draws, and resealings connecting today's "
+    "packet to the original deposit as shipped.",
+    "sole surviving copy": "A deposit whose accession exists nowhere else, so its loss is "
+    "the accession's loss and its method of verification should "
+    "reflect that.",
+    "cold-chain break": "Any period a deposit spent above its storage temperature, in "
+    "transit or in store, long enough to age the seed faster than "
+    "the register assumes.",
+    "humidity excursion": "A rise in store or packet moisture beyond the agreed band, the "
+    "usual precursor to mould found at the next round.",
+    "barcode mismatch": "A scanned code that disagrees with the printed deposit code "
+    "beside it, treated as an identity question until one of them "
+    "is proved wrong.",
+    "accession alias": "A former name, synonym, or old number for an accession, "
+    "recorded so partner labels from an earlier era still resolve "
+    "to the right deposit.",
+    "phytosanitary hold": "A regulatory stop on moving seed, including germination draws, "
+    "until inspection or certification clears it for the border it "
+    "must cross.",
+    "partner attestation": "A signed statement from the holding institution that named "
+    "deposits are present, weaker evidence than a shelf round and "
+    "never a substitute for one.",
+    "remote verification": "A round conducted through partner-taken photographs and live "
+    "video where travel is impossible, claiming only what the "
+    "images can actually show.",
+    "witnessed count": "A count performed by partner staff in the verifier's presence, "
+    "used where agreement or custom bars the verifier from opening "
+    "packets personally.",
+    "shelf drift": "The gradual divergence between a shelf map and where packets "
+    "physically sit, built from small unrecorded moves between "
+    "rounds.",
+    "label legibility": "Whether a packet label can still be read character by "
+    "character after years in the cold, graded before it fails "
+    "completely.",
+    "foil fatigue": "Degradation of laminate packet material -- delamination, "
+    "pinholes, brittle seams -- that ends seal integrity without "
+    "anyone opening the packet.",
+    "repatriation request": "A formal ask for safety seed to be returned to its country or "
+    "institution of origin, which removes deposits from future "
+    "samples once granted.",
+    "identity check": "Morphological or fingerprint comparison of packet seed with "
+    "reference material, used to settle whether a label's accession "
+    "claim can be trusted.",
+    "ghost packet": "A deposit still listed on a shelf map or box list after "
+    "write-off or return, which future rounds must not be sent to "
+    "search for.",
+    "verification fatigue": "Partner disengagement after rounds that only ever bring "
+    "findings, visible as slow replies and unreported losses, and "
+    "managed by credit and support.",
 }

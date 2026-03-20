@@ -127,9 +127,9 @@ def test_guidance_and_methods(store: Store) -> None:
     with pytest.raises(ValidationError, match="phase"):
         capa_depth.checklist(store, "lunch")
     terms = capa_depth.glossary(store)["terms"]
-    assert len(terms) == 66  # type: ignore[arg-type]
+    assert len(terms) == 84  # type: ignore[arg-type]
     questions = capa_depth.frequently_asked(store)["questions"]
-    assert len(questions) == 30  # type: ignore[arg-type]
+    assert len(questions) == 36  # type: ignore[arg-type]
     methods = capa_depth.method_notes(store)
     assert methods["finding_stale_days"] == 60
     assert methods["due_warning_days"] == 14

@@ -69,6 +69,23 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Estimate shelf time per packet for the chosen method and "
         "refuse a sample the visit cannot physically observe, however "
         "good it looks on paper.",
+        "Ask whether the partner store has moved, merged, or changed "
+        "management since the last round; a relocated cold store needs "
+        "its shelf map reconciled before packets are sampled against "
+        "it.",
+        "Check what the home bank still holds for each candidate "
+        "accession: where the deposit is the sole surviving copy, plan "
+        "a count or germination method rather than seals alone.",
+        "Confirm the agreement permits opening packets and exporting "
+        "germination draws, including any phytosanitary certificate the "
+        "border crossing will require.",
+        "Build a contingency day into the visit for defrost cycles, "
+        "power cuts, or escort absence, so a lost morning does not "
+        "shrink the sample that gets observed.",
+        "Note accessions regenerated recently at home, where "
+        "replacement seed is already in hand, and let that lower the "
+        "urgency of their method without removing them from the "
+        "oldest-first order.",
     ),
     "sampling": (
         "Exclude deposits already in an open round from the new sample.",
@@ -94,6 +111,22 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Refuse a sample size the free eligible deposits cannot fill, "
         "and record the shortfall rather than quietly rounding the "
         "request down.",
+        "Check sampled deposits against pending withdrawals, "
+        "repatriation requests, and planned returns, so seed already "
+        "promised to leave the shelf is not sampled as if it were "
+        "staying.",
+        "Flag sampled deposits that arrived in the same original "
+        "shipment; a shared journey means a shared failure mode, and "
+        "the pattern matters if several of them disappoint together.",
+        "List taxonomic renames and synonyms for sampled accessions, so "
+        "a partner label carrying the older name is read as history "
+        "rather than as a substituted packet.",
+        "Add up the expected seeds the method will expose to room air, "
+        "and stage the work so opened packets are not waiting unsealed "
+        "while the verifier finishes a neighbouring shelf.",
+        "Mark deposits so small that one seed exceeds the tolerance "
+        "band; for those, the count must be exact and a single-seed "
+        "shortfall will open a case however careful everyone was.",
     ),
     "dispatch": (
         "Send deposit codes and accession numbers, not expected counts.",
@@ -119,6 +152,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Agree the response window and the escalation contact before "
         "the window expires, not after silence has already aged the "
         "round.",
+        "Send the condition definitions with the request, in the "
+        "language the shelf team works in, so mouldy and damaged mean "
+        "the same thing on both ends of the correspondence.",
+        "State the photograph standard up front: seal close-up, whole "
+        "label, packet in its shelf position, and a scale reference "
+        "where damage is claimed.",
+        "Ask the partner to declare, before the visit, any freezer "
+        "failures, pest treatments, floods, or staff departures since "
+        "the last round, while there is still time to widen the sample.",
+        "Give a secure route for photographs and count sheets to travel "
+        "back, with file naming by deposit code, instead of personal "
+        "mailboxes that leave with departing staff.",
+        "Agree the reminder cadence and the named alternate contact at "
+        "dispatch, so silence escalates to a person rather than to a "
+        "general inbox nobody owns.",
     ),
     "preparation": (
         "Print deposit codes in shelf order where the site layout is known.",
@@ -141,6 +189,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "weight counting will be used for small-seeded deposits.",
         "Brief the escort on black-box discipline: site staff produce "
         "packets by code and do not announce what counts they expect.",
+        "Test the heat sealer on dummy foil of the packet type in use "
+        "and carry desiccant sachets, so resealing in a humid room does "
+        "not trap moisture against the seed.",
+        "Pack respirator, gloves, and sealed disposal bags for mouldy "
+        "packets; spore exposure is a verifier health issue, not only a "
+        "seed viability one.",
+        "Carry offline copies of the register extract, shelf map, and "
+        "contact list; cold stores are exactly where connectivity and "
+        "phone signal go to die.",
+        "Charge and test the barcode scanner against a sample label, "
+        "and agree the manual transcription check for codes the scanner "
+        "refuses to read.",
+        "Clean footwear, tools, and sample bags between sites, so the "
+        "verifier does not carry storage pests from one partner store "
+        "into the next.",
     ),
     "observing": (
         "Record condition before count, so arithmetic cannot soften damage.",
@@ -165,6 +228,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "another name.",
         "Let the verdict derive from condition and count; never state "
         "confirmed or discrepancy by hand at the shelf.",
+        "Let sealed packets warm to room temperature before opening "
+        "them, so condensation does not form on cold seed the moment "
+        "the foil is cut.",
+        "Weigh each packet whole before opening where a gross weight "
+        "was recorded at storage; a light packet warns the counter "
+        "before the tally begins.",
+        "Note what shares the shelf with the deposits: chemicals, food, "
+        "or unlabelled material stored alongside seed is a finding "
+        "about segregation, whatever the packets say.",
+        "Record the freezer display or logger reading, door-seal state, "
+        "and frost build-up on arrival, before the door has been opened "
+        "for the round itself.",
+        "Write the missing verdict down when the search of neighbouring "
+        "positions ends, and add later search results as case notes, so "
+        "the observation stays a record of the day.",
     ),
     "counting": (
         "Count by weight only where the seed lot calibration is trusted.",
@@ -189,6 +267,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Where a count collapses beyond 25 percent, treat it as "
         "critical like absence, and escalate the same day rather than "
         "finishing the shelf first.",
+        "Count large lots in batches of a hundred with tally marks per "
+        "batch, then reconcile the batch sum before the packet is "
+        "resealed; one long tally hides its own errors.",
+        "Separate pure seed, inert matter, and other-species seed while "
+        "counting, photograph any contaminants, and keep them until the "
+        "case decision says they may be discarded.",
+        "Use a magnifier and anti-static tray for very small seed, and "
+        "count what is left on the bench and tray before recording, so "
+        "handling loss is not reported as shortfall.",
+        "Where two independent counts disagree, run a third count "
+        "before recording and file all three tally sheets; the recorded "
+        "figure should be the one the evidence can defend.",
+        "Return every counted seed to its packet apart from the agreed "
+        "draw, check the tray empty, and note any spill quantity beside "
+        "the observation rather than absorbing it silently.",
     ),
     "visual_inspection": (
         "Inspect seals for cuts, resealing, and mismatched numbers.",
@@ -212,6 +305,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "face.",
         "Photograph the shelf bay as found before packets are pulled, "
         "so position evidence survives the search that follows.",
+        "Hold foil packets to the light for pinholes and delamination, "
+        "and feel for vacuum loss or puffiness that suggests moisture "
+        "or gas has been at work inside.",
+        "Compare label stock, print style, and barcode format with the "
+        "era the deposit was stored; an anachronistic label means the "
+        "packet was relabelled at some point, for some reason.",
+        "Inspect the box and shelf, not only the packet: droppings, "
+        "webbing, and dead insects around intact foil still say pests "
+        "reached the store.",
+        "Count packets in the box against the box list even where only "
+        "one is sampled; disturbed neighbours are early warning that "
+        "unsampled deposits have been handled too.",
+        "Check any inner label visible through a window against the "
+        "outer one, and treat a disagreement between them as an "
+        "identity case, not a labelling curiosity.",
     ),
     "germination_draws": (
         "Draw the agreed sample quantity, no more, from each packet.",
@@ -234,6 +342,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Chase lab results back to the round item they belong to, and "
         "open follow-up where germination fails even though the packet "
         "confirmed.",
+        "Agree the dormancy-breaking treatment with the lab before "
+        "drawing, species by species, so a flat result is not later "
+        "explained away as unbroken dormancy.",
+        "Mix the packet gently and draw from across it, not from the "
+        "top layer only, so the test sample is not biased toward large "
+        "or light seed that settled in transit.",
+        "Send a reference lot of known germination in the same lab "
+        "batch, so a cabinet or substrate failure is not read as "
+        "deposit death.",
+        "Time the draw to the lab sowing window and protect seed in "
+        "transit from heat and humidity; a draw that cooks in a courier "
+        "van tests the van, not the deposit.",
+        "Consider a tetrazolium test instead of germination for deeply "
+        "dormant or slow species, recording that the method is "
+        "destructive and estimates viability rather than proving it.",
     ),
     "discrepancies": (
         "Let cases open automatically; never negotiate findings at the shelf.",
@@ -258,6 +381,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Separate damaged-but-counted packets from mouldy ones in "
         "follow-up, because resealing fixes one and only replacement "
         "fixes the other.",
+        "Photograph the labels of neighbouring packets when a surplus "
+        "or wrong packet appears; the swap partner is usually within "
+        "arm's reach and its label is half the evidence.",
+        "Check whether today's discrepancies cluster by box, shelf, or "
+        "original shipment before treating each as isolated; clusters "
+        "point at storage events, singletons at handling.",
+        "Keep a sealed subsample of mouldy seed for pathogen "
+        "identification under quarantine rules, and never open it in a "
+        "clean packing area to have a look.",
+        "Tell the home curator the same day when a discrepant accession "
+        "has no other surviving copy, because regeneration or "
+        "repatriation decisions then outrank routine follow-up.",
+        "Use the whole-packet weight to separate counting error from "
+        "packet error before investigation hardens around the wrong "
+        "explanation.",
     ),
     "investigation": (
         "Open investigation with what is known, not with a theory.",
@@ -283,6 +421,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Set the next review date when investigation opens, because a "
         "critical case ageing past 30 days costs more than its severity "
         "alone.",
+        "Reconstruct a timeline with the staff who handled store moves, "
+        "freezer repairs, and pest control, dated against the deposit's "
+        "own history rather than against memory alone.",
+        "Ask for the partner's inventory adjustments and disposal logs; "
+        "an unauthorised discard recorded as housekeeping is still an "
+        "answer, and a useful one.",
+        "Where substitution is suspected, compare the packet seed with "
+        "the same accession held elsewhere, by morphology or "
+        "fingerprint, before accusing a label of lying.",
+        "Pull the environmental logger history for the storage period "
+        "and look for the excursion that matches mould or damage found "
+        "today; causes have dates.",
+        "Agree a proportionate stopping point for the search, based on "
+        "the accession's uniqueness, and record who set it, so "
+        "write-off later rests on a decision rather than on exhaustion.",
     ),
     "resolution": (
         "Resolve only with evidenced answers, not with reassurance.",
@@ -307,6 +460,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "File the recount sheet or photograph that settled the case "
         "against the case itself, not in a mailbox or a round folder "
         "alone.",
+        "When a packet turns up in the wrong box, correct the shelf map "
+        "and check the whole box for the reciprocal swap before closing "
+        "the case as a simple misfile.",
+        "Where an unrecorded earlier draw explains a short count, amend "
+        "the deposit quantity through the proper amendment route with "
+        "the draw evidence attached, not by editing the observation.",
+        "Record the preventive change the partner will make -- new box "
+        "labels, a logger alarm, staff briefing -- inside the "
+        "resolution, so the next round can test whether it happened.",
+        "Name resolved critical deposits for deliberate inclusion in "
+        "the next round at that site, so the fix is re-observed rather "
+        "than assumed to have held.",
+        "Share the lesson with other partner sites, anonymised, when "
+        "the cause is systemic, such as label adhesive failing at "
+        "freezer temperatures across the network.",
     ),
     "write_off": (
         "Write off only after the search is genuinely exhausted.",
@@ -330,6 +498,22 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Decide marking the deposit lost as its own safety decision "
         "with its own approval, separate from closing the verification "
         "case.",
+        "Read the agreement clauses on loss notification, liability, "
+        "and replacement obligation before accepting a write-off, so "
+        "the register decision and the contractual one do not diverge.",
+        "Assess what genetic material the loss actually removes -- "
+        "population representation, unique alleles, collection site -- "
+        "and whether recollection from origin is feasible and "
+        "permitted.",
+        "Strike the packet from the partner shelf map and box lists at "
+        "write-off, so no future round searches for a ghost or samples "
+        "a position that no longer exists.",
+        "Decide at write-off whether the remaining deposits at that "
+        "site need an accelerated census, because one confirmed loss "
+        "reprices trust in the whole shelf.",
+        "Report the loss where safety duplication was a funded "
+        "commitment, in the donor or annual reporting that claimed the "
+        "cover, rather than only inside the register.",
     ),
     "completion": (
         "Complete only with no pending items and no unresolved critical case.",
@@ -354,6 +538,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "keeping the round's chronology defensible to auditors.",
         "Summarise for the partner which minor and major cases ride on "
         "as follow-up, with owners and review dates attached.",
+        "Reconcile photographs received against items observed before "
+        "completing, and chase missing images while the verifier can "
+        "still say which packet each frame shows.",
+        "Confirm every resealed packet's new seal number is entered and "
+        "the old seal voided, so the next visual round is not failed by "
+        "this round's own resealing.",
+        "Check germination draws have courier tracking numbers and lab "
+        "receipt expected dates before the round paperwork closes "
+        "around them.",
+        "Debrief the partner team on preliminary findings before "
+        "leaving site, so the written report contains no number they "
+        "first meet in an email.",
+        "File field notes, tally sheets, and logger downloads in the "
+        "round pack with a retention date, not in the verifier's "
+        "personal drive or notebook.",
     ),
     "coverage_review": (
         "Read coverage as distinct deposits confirmed inside the interval.",
@@ -379,6 +578,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Compare coverage by site before portfolio coverage, since a "
         "healthy average can bury one partner whose shelves were never "
         "checked.",
+        "Weight coverage by uniqueness: ninety percent confirmed means "
+        "little if the unconfirmed tenth holds the sole copies of "
+        "threatened accessions.",
+        "Explain coverage movements by separating denominator changes "
+        "-- new deposits, losses, returns -- from confirmations earned, "
+        "so a rising percentage is not just a shrinking shelf.",
+        "List accessions with no verified safety copy at any site, "
+        "across the whole network, beside the site-by-site percentages "
+        "that can hide them.",
+        "Review the confirmation interval against species longevity and "
+        "storage quality; short-lived seed in a warm store should not "
+        "wait the standard interval between sightings.",
+        "Set a dated coverage trajectory per site, based on partner "
+        "capacity, and report progress against the trajectory rather "
+        "than against an undated aspiration.",
     ),
     "partner_communication": (
         "Frame rounds as shared assurance, not inspection of honesty.",
@@ -404,6 +618,20 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Put lapsed-agreement renewal on the table with verification "
         "evidence in hand, showing what the partner demonstrably still "
         "holds.",
+        "Write to a named institutional contact with a named deputy "
+        "copied, so findings survive one person's leave, promotion, or "
+        "departure.",
+        "Keep the factual findings letter separate from agreement or "
+        "funding negotiation, so neither conversation is softened to "
+        "protect the other.",
+        "Offer practical support where capacity is the cause -- label "
+        "printer, seals, a training exchange -- and record what was "
+        "offered alongside what was found.",
+        "Credit the partner publicly where reporting allows; "
+        "institutions that are thanked for holding duplicates keep "
+        "holding them carefully.",
+        "Agree joint handling of donor or media enquiries before a "
+        "significant loss is announced by either side alone.",
     ),
     "record_keeping": (
         "Record verifier, method, dates, and sample size at planning.",
@@ -429,6 +657,19 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Reconcile open cases against discrepant items quarterly; a "
         "case without an item, or an item without its case, is a "
         "register defect.",
+        "Retain raw logger files with units and timezone stated, not "
+        "only the summary someone typed from them, so excursions can be "
+        "re-examined years later.",
+        "Version every shelf map with its revision date and keep "
+        "superseded versions; investigations of old losses need the map "
+        "as it stood then.",
+        "Record partner staff names and roles at each round, so a query "
+        "two years later can still find who produced the packets.",
+        "Never reuse a deposit code after write-off or return; a "
+        "recycled code silently merges two packets' histories into one.",
+        "Test restoration of the verification database backup on a "
+        "schedule, including the audit trail export, rather than "
+        "assuming the backup file is a recovery plan.",
     ),
     "training": (
         "Pair new verifiers with an experienced round before solo work.",
@@ -452,6 +693,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "different failure modes.",
         "Review a written-off case file together and ask whether an "
         "auditor could reconstruct the search from the reason alone.",
+        "Run a mock shelf with planted faults -- swapped labels, a "
+        "mouldy packet, a short count, a missing deposit -- and assess "
+        "trainees on finding them before they verify alone.",
+        "Teach enough seed identification for the species being sampled "
+        "that a wrong-species packet is spotted at the shelf, not in a "
+        "photograph afterwards.",
+        "Cover cold-store safety explicitly: door release from inside, "
+        "lone-working rules, frostbite, and what to do when the alarm "
+        "sounds during a round.",
+        "Practise non-accusatory questioning for the moment a packet "
+        "cannot be produced; the first five minutes decide whether "
+        "staff help search or start defending.",
+        "Drill observation entry in a test register -- condition "
+        "shapes, dates, severity derivation -- until refusals stop "
+        "being surprises encountered live at a partner site.",
     ),
     "season_planning": (
         "Schedule rounds from the oldest-unverified list each year.",
@@ -476,6 +732,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "seed.",
         "Close the season by reviewing discrepancy rates by method, so "
         "next year's method choices rest on evidence rather than habit.",
+        "Align round dates with the partner's harvest peaks, academic "
+        "terms, and public holidays, when escorts and shelf access "
+        "actually exist.",
+        "Combine verification travel with deposit deliveries or "
+        "training where it saves cost, without letting the delivery "
+        "schedule dictate which deposits get sampled.",
+        "Bring rounds forward for sites facing conflict, flooding, or "
+        "institutional closure risk, and agree a remote-verification "
+        "fallback while contact is still easy.",
+        "Forecast verifier workload by method, since count rounds run "
+        "slower per packet than visual ones and germination rounds "
+        "carry lab lead times.",
+        "Start visa, insurance, and travel-safety paperwork for "
+        "international partners at season planning, not when the round "
+        "is dispatched.",
     ),
 }
 
@@ -636,6 +907,54 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "No. A deposit no longer stored or verified is not the "
         "partner's to produce. Remove the item with a reason instead of "
         "observing it into a false critical case.",
+    ),
+    (
+        "Two packets carry the same deposit code. Which one is real?",
+        "Neither, until identity is settled. Photograph both labels and "
+        "seals, weigh and if permitted count both, and open a case on "
+        "the sampled item. A duplicated code means a relabelling or "
+        "splitting event went unrecorded, and choosing the tidier "
+        "packet by eye would bury exactly the evidence needed.",
+    ),
+    (
+        "Seed in the packet is plainly another species, though the "
+        "numbers agree. What verdict follows?",
+        "No. Identity is part of what the deposit promises. Record the "
+        "condition and count honestly, photograph the seed beside "
+        "reference material, and let the discrepancy case carry an "
+        "identity check. An exact count of the wrong seed protects "
+        "nothing.",
+    ),
+    (
+        "The verifier falls ill mid-round. Can a colleague finish it?",
+        "Yes, with the handover recorded: which items each person "
+        "observed, on which dates, and who now owns the findings. "
+        "Observations already recorded stand under the first name; the "
+        "round does not restart, and nobody re-observes settled items "
+        "to make the paperwork uniform.",
+    ),
+    (
+        "The partner offers their inventory spreadsheet instead of a " "shelf visit. Acceptable?",
+        "As preparation, yes; as verification, no. A spreadsheet proves "
+        "what the partner believes, and rounds exist to test belief "
+        "against packets. Use the file to plan shelf order and spot "
+        "drift, then still produce the sampled deposits physically.",
+    ),
+    (
+        "A flood hits the partner store between dispatch and the visit. What changes?",
+        "The round becomes partly an incident assessment: record the "
+        "event, observe sampled packets for water damage as found, and "
+        "expect condition findings to cluster. Do not quietly resample "
+        "around the flooded shelves; the damage pattern is the "
+        "information the bank most needs.",
+    ),
+    (
+        "A packet written off last year has just been found. Now what?",
+        "Treat it as a new sighting, not a resurrection of the old "
+        "case. Verify identity, condition, and count in a fresh round, "
+        "record where it had been, and let the curator decide whether "
+        "the deposit returns to live status. The write-off and its "
+        "search description stay on record as they were.",
     ),
 )
 

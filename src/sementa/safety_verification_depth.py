@@ -338,6 +338,25 @@ def method_notes(store: Store) -> dict[str, object]:
             "A cancelled round's confirmations still refresh deposit "
             "verification dates, so coverage can improve from a visit that "
             "never formally finished.",
+            "A deposit that is the sole surviving copy earns a stronger "
+            "method than seals alone, however tidy its packet looks.",
+            "Small deposits live outside tolerance in practice: one seed "
+            "can exceed the band, so their counts must be exact.",
+            "Condensation on cold seed is verifier-made damage; sealed "
+            "packets warm before they are opened.",
+            "Whole-packet weight is triage, not verdict: it warns the "
+            "counter and separates counting error from packet error.",
+            "Clusters of discrepancies by box or shipment indicate storage "
+            "events; singletons indicate handling.",
+            "A partner spreadsheet is preparation for a round, never the round itself.",
+            "Remote verification claims only what its photographs can show, "
+            "and says so in the report.",
+            "Logger history gives storage failures dates; mould found "
+            "without an excursion to explain it is only half investigated.",
+            "Coverage weighted by uniqueness outranks raw coverage: sole "
+            "copies unverified outweigh percentages confirmed.",
+            "Shelf maps are versioned evidence, kept superseded as well as "
+            "current, because old losses are investigated on old maps.",
         ],
     }
 
