@@ -342,6 +342,26 @@ def method_notes(store: Store) -> dict[str, object]:
             "Certificates are verified against manifest quantities by name.",
             "Fallback dates keep one absence from stranding condemned seed.",
             "Decontamination after infected material is recorded, not assumed.",
+            "Deposit terms are destruction law for that material; consent "
+            "checked late is consent checked too late.",
+            "A biological indicator that survives outranks a dial that "
+            "behaved; the load is alive until proved otherwise.",
+            "Approval expiry is a safety device, not bureaucracy: "
+            "duplicates die and stock moves while orders wait.",
+            "Overfilled autoclave loads protect the seed at their centre "
+            "from the steam meant to kill it.",
+            "Numbered tamper seals turn 'the container looked fine' into "
+            "evidence a container was never opened.",
+            "Certificate amendments preserve history; silently replaced "
+            "copies destroy trust in every other certificate.",
+            "Near misses reviewed openly are free lessons; near misses "
+            "hidden become next season's incidents.",
+            "Vault space recovered, not seed counted, is what destruction "
+            "contributes to next season's intake.",
+            "Residue that germinates rewrites the order from certified to "
+            "failed, however tidy the paperwork was.",
+            "Hard-coated dormant seed can outlive careless heat; maceration "
+            "removes the embryo's shelter first.",
         ],
     }
 

@@ -133,17 +133,17 @@ def test_plan_preview_blockers_and_warnings(store: Store, seeded_ids: dict[str, 
 def test_guidance_payloads(store: Store) -> None:
     checklist = imaging_depth.checklist(store, "capture")
     assert checklist["phase"] == "capture"
-    assert checklist["step_count"] == 17
+    assert checklist["step_count"] == 22
     with pytest.raises(ValidationError, match="phase must be one of"):
         imaging_depth.checklist(store, "polishing")
     glossary = imaging_depth.glossary(store)
     terms = glossary["terms"]
     assert isinstance(terms, list)
-    assert len(terms) == 66
+    assert len(terms) == 84
     faq = imaging_depth.frequently_asked(store)
     questions = faq["questions"]
     assert isinstance(questions, list)
-    assert len(questions) == 30
+    assert len(questions) == 36
     notes = imaging_depth.method_notes(store)
     assert notes["damage_ceiling_percent"] == 10.0
     assert notes["required_traits"] == ["length_mm", "width_mm", "damage_percent"]
