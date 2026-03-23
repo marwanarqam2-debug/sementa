@@ -111,7 +111,7 @@ def test_empty_store_companions_answer_zeros(store: Store) -> None:
     assert blending_analysis.operator_profile(store) == []
     assert blending_analysis.sampler_profile(store) == []
     points = blending_analysis.sample_point_profile(store)
-    assert len(points) == 6 and all(row["pass_percent_of_verified"] is None for row in points)
+    assert len(points) == 7 and all(row["pass_percent_of_verified"] is None for row in points)
     mix = blending_analysis.failure_reason_mix(store)
     assert len(mix) == 7
     assert all(row["assessed"] == 0 and row["failure_percent_of_assessed"] is None for row in mix)
