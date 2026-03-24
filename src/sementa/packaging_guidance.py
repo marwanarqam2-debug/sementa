@@ -59,6 +59,25 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "dry- weight -- and convert before comparing with the sealing "
         "ceiling; the two bases differ by enough to pass wet seed as "
         "dry on paper.",
+        "Dry in shallow, even layers and turn trays on a schedule; a "
+        "deep bed dries at the surface while the centre stays wet, and "
+        "the packet inherits the wettest seed, not the average.",
+        "Track batch weight loss alongside meter readings and treat a "
+        "plateau at drying-room humidity as corroboration of the "
+        "endpoint; a single meter figure with no weight history is thin "
+        "evidence.",
+        "Set the target by seed composition as well as species: oily "
+        "seed reads lower moisture than starchy seed at the same water "
+        "activity, so one percentage target across both misjudges "
+        "ageing risk.",
+        "Move dried seed to the sealing bench in a closed transit "
+        "container with an indicator card, and open it only at the "
+        "sealer; an open tray crossing a humid corridor re-adsorbs "
+        "moisture in minutes.",
+        "Guard against over-drying as well as under-drying: seed taken "
+        "far below its target can suffer coat and membrane damage on "
+        "rewetting, so stop at the protocol figure instead of drying "
+        "for luck.",
     ),
     "choosing_containers": (
         "Match container to seed size and count: vials for small lots, "
@@ -101,6 +120,23 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "inspection for seed lodged in threads, and never reuse foil; a "
         "single stray seed from the last accession is a contaminant "
         "with a false identity.",
+        "Quote moisture vapour transmission rate at chamber temperature "
+        "when specifying film, not at room conditions; barrier "
+        "performance shifts with temperature and a room-rated film can "
+        "underperform in the cold.",
+        "Choose cryovials with seals rated for liquid-nitrogen "
+        "temperatures for any accession destined for cryo storage; "
+        "ordinary caps contract, crack, and admit nitrogen that expands "
+        "dangerously on warming.",
+        "Check that packet dimensions fit both the sealer jaw width and "
+        "the tray module before ordering stock; an oversized packet "
+        "folded to fit creases its own barrier at the fold.",
+        "Use tamper-evident closures for packets leaving the building "
+        "on loan or exchange, so a recipient can tell whether the seal "
+        "they received is the seal that was sent.",
+        "Provide a separate small test packet drawn at sealing time for "
+        "accessions sampled often, so routine viability draws never "
+        "breach the base packet just to take a hundred seeds.",
     ),
     "sealing": (
         "Set and test the sealer on scrap film at the start of every "
@@ -138,6 +174,23 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "seed to save shelf space; crushing and coat abrasion trade a "
         "tidier tray for viability the germination test will miss until "
         "sowing.",
+        "Inspect sealer jaws and release strips for wear, residue, and "
+        "misalignment at session start; a scored strip prints its "
+        "defect into every seam until somebody looks at the machine, "
+        "not the packets.",
+        "Seal in the driest room available and note its humidity; "
+        "sealing in humid bench air traps that air in the headspace, "
+        "where its moisture equilibrates into seed dried hours earlier.",
+        "Keep printed ink and label adhesive out of the seam zone; ink "
+        "layers and glue films interrupt fusion and leave a seam that "
+        "peels cleanly in the pull test yet leaks in store.",
+        "Measure finished seam width with a gauge on the session sample "
+        "rather than judging by eye; narrowing seams are the first sign "
+        "of jaw wear or film-feed drift.",
+        "Where nitrogen flushing or an oxygen absorber is specified, "
+        "record it on the packet notes; a later curator opening the "
+        "packet needs to know the atmosphere was engineered, not "
+        "accidental.",
     ),
     "labelling_and_positions": (
         "Label inside and out where the container allows; outer labels "
@@ -179,6 +232,22 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "have a second person verify accession and packet code against "
         "the register; identity-critical relabels are exactly where a "
         "solo guess does lasting damage.",
+        "Write dates in ISO order on every packet label; a day-month "
+        "figure read month-first by a partner institution silently "
+        "moves a seal date by months in their register.",
+        "Carry taxon name and collector number as secondary identifiers "
+        "beside the accession code, so a packet whose code is damaged "
+        "can be re-identified from evidence instead of discarded for a "
+        "printing failure.",
+        "Prove label stock against the solvents and disinfectants used "
+        "on the bench, not only against cold; a wipe of ethanol across "
+        "a tray can erase a season of labels in one cleaning round.",
+        "Mark chemically treated seed with its hazard warning on the "
+        "packet itself, not only in the register; whoever opens it in "
+        "twenty years reads the packet first and the database second.",
+        "Keep an offline shelf list for each chamber, refreshed at "
+        "census, so packets can be found and audited during a database "
+        "or power outage instead of from memory in the dark.",
     ),
     "chamber_placement": (
         "Shelve only in operational chambers; a packet parked during "
@@ -220,6 +289,22 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "packets in every chamber plan; without it, suspect packets end "
         "up shelved among sound stock because there was nowhere else to "
         "put them.",
+        "Anchor shelving and fit tray lids or retaining bars where "
+        "seismic risk or forklift traffic exists; a tray shaken off a "
+        "shelf bursts foil seams that inspection would have passed.",
+        "Store packets of chemically dressed seed apart from untreated "
+        "stock where volatile carriers could migrate; shared air in a "
+        "closed chamber is a slow, unrecorded treatment for neighbours.",
+        "Maintain a priority retrieval list for fire or flood response, "
+        "naming irreplaceable accessions and their positions; salvage "
+        "decisions made in smoke should already have been made on "
+        "paper.",
+        "Log chamber entry for base-collection rooms, with who entered "
+        "and why; unexplained packet movement is investigated from the "
+        "entry log, not from recollection.",
+        "Stage incoming packets through a tempering shelf when moving "
+        "them between very different temperatures, so thermal shock and "
+        "condensation do not punish seed for a change of address.",
     ),
     "inspection_rounds": (
         "Work the due list longest-overdue first; the order is the "
@@ -260,6 +345,23 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "failures per hundred packets by method, container, film batch, "
         "and sealing session -- each quarter; raw counts reward "
         "whichever method was used least.",
+        "Compare each suspect packet against its sealing-session "
+        "photograph where one exists; a seam unchanged since sealing "
+        "and a seam that has crept look alike without a baseline image.",
+        "Read humidity indicator cards through transparent containers "
+        "without opening them, and record the reading; a card that has "
+        "turned is evidence gathered at zero cost to the seal.",
+        "Check film for delamination, brittleness, and whitening at "
+        "folds as well as for holes; laminate layers parting company "
+        "announce a barrier near the end of its life.",
+        "Run a missing-packet search protocol the moment a census gap "
+        "appears -- neighbouring trays, transit shelf, bench, "
+        "quarantine box -- while the trail is days old, not at the next "
+        "annual count.",
+        "Set an action threshold on the failure rate by method before "
+        "the round starts, so a bad quarter triggers a sealer or film "
+        "review automatically instead of a discussion about whether it "
+        "matters.",
     ),
     "opening_and_resealing": (
         "Open only with a purpose recorded: test sample, distribution, "
@@ -300,6 +402,22 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "shortened, or contaminated, keeping the same packet code and "
         "recording the transfer; resealing damaged film preserves the "
         "damage under a new date.",
+        "Open very dry base packets in a low-humidity room or glove box "
+        "where one exists; seed at five percent moisture pulls water "
+        "from ordinary bench air faster than the withdrawal takes.",
+        "Carry the original inner label into the resealed packet "
+        "alongside any new one; the chain of labels is the packet's "
+        "biography and should not be rewritten at each opening.",
+        "Allow resealed seed a short equilibration check before it "
+        "returns to the chamber if bench humidity was high, and record "
+        "the exposure; resealing promptly is right, resealing blind is "
+        "not.",
+        "Clean or replace cutting tools between accessions and cut over "
+        "a tray that catches spilled seed; the opening bench is where "
+        "small lots quietly lose their margin.",
+        "Split a withdrawal into its test, distribution, and return "
+        "shares before resealing, weighing each share; arithmetic done "
+        "after the seam closes is arithmetic done from memory.",
     ),
     "quarantine_and_discard": (
         "Quarantine is a hold, not a verdict: inspect, then reseal or "
@@ -341,6 +459,23 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "through the documented hazardous or controlled waste stream "
         "with its paperwork; the packet's obligations outlast the "
         "seed's usefulness.",
+        "Give every quarantined packet a decision deadline and an owner "
+        "at intake; quarantine without a date becomes a second, sadder "
+        "collection that nobody inspects.",
+        "Consider a freezing treatment to kill storage insects in a "
+        "sound but infested packet before condemning it, then re-test "
+        "viability; the pest may be curable even when the seal was not.",
+        "Sort and salvage visibly sound seed from a partly mouldy "
+        "packet only under seed-health advice, and keep the salvage as "
+        "a separate sub-lot; rescued seed must never silently rejoin "
+        "the parent lot.",
+        "Reconcile the discard count against the packet quantity with a "
+        "witness for large or valuable packets, and file both "
+        "signatures; destruction records are where diversion would "
+        "hide.",
+        "Retain the emptied packet and its labels in a discard archive "
+        "for a defined period; when a partner queries a shipment years "
+        "later, the physical label settles what the register cannot.",
     ),
 }
 
@@ -371,8 +506,8 @@ _GLOSSARY: dict[str, str] = {
     "where hands should find it.",
     "seal condition": "Inspector's verdict on a closure: intact, compromised "
     "(doubtful barrier), or failed (plainly open).",
-    "inspection interval": "The longest a sealed packet may go "
-    "unlooked-at before it joins the due list.",
+    "inspection interval": "The longest a sealed packet may go unlooked-at "
+    "before it joins the due list.",
     "weight drift": "Change between a packet's first and latest recorded weights; "
     "movement implies exchange with the room.",
     "hermetic": "Airtight in practice: foil and glass with sound seals, as "
@@ -441,6 +576,53 @@ _GLOSSARY: dict[str, str] = {
     "warm spot": "A shelf position running persistently above chamber setpoint "
     "-- near doors, lights, or fans -- mapped so sensitive packets "
     "are shelved elsewhere.",
+    "water activity": "The equilibrium humidity of seed expressed as a fraction; the "
+    "ageing-relevant measure that moisture percentage only "
+    "approximates, since oily and starchy seed differ at equal "
+    "percentages.",
+    "moisture vapour transmission rate": "Mass of water vapour passing through a film per "
+    "area per day "
+    "under stated conditions; the specification that decides "
+    "whether a packet holds its drying for decades.",
+    "sorption isotherm": "The curve relating seed moisture content to equilibrium "
+    "humidity at a fixed temperature, used to translate drying-room "
+    "humidity into expected seed moisture.",
+    "dew point": "The temperature at which air deposits condensation; seed or "
+    "packets colder than the bench dew point wet themselves on "
+    "contact with room air.",
+    "desiccant regeneration": "Heating indicating silica gel or similar material to drive off "
+    "adsorbed water and restore drying capacity, done away from "
+    "seed being dried.",
+    "nitrogen flushing": "Displacing packet headspace air with nitrogen before sealing "
+    "to slow oxidative ageing of sensitive seed.",
+    "oxygen absorber": "A sachet that scavenges residual oxygen inside a sealed "
+    "packet; recorded on the notes so openers expect it.",
+    "tamper-evident seal": "A closure that visibly breaks or changes on first opening, "
+    "proving a packet arrived as it was sent.",
+    "cryovial": "A small vial and cap rated for liquid-nitrogen temperatures, "
+    "used for seed or tissue held in cryo storage.",
+    "delamination": "Separation of a laminate packet's layers, visible as bubbling "
+    "or whitening, marking a barrier approaching failure.",
+    "heat-seal jaw": "The heated bar pair that fuses film layers; its alignment, "
+    "covering strip, and temperature set seam quality.",
+    "humidity indicator card": "A card whose spots change colour at set humidity levels, read "
+    "through clear containers as a seal check that costs no "
+    "opening.",
+    "base collection": "The long-term security holding, opened rarely and only for "
+    "regeneration or rescue, behind the active collection's working "
+    "packets.",
+    "transit packet": "A short-life packet made to move seed between rooms or "
+    "institutions, resealed or replaced on arrival rather than "
+    "shelved as storage.",
+    "archival ink": "Pigment ink rated against fading, water, and solvent wipes, "
+    "specified for labels expected to outlive their writers.",
+    "packet-years": "Exposure denominator for seal failure rates: packets "
+    "multiplied by years in store, so old methods are not blamed "
+    "for simply being old.",
+    "over-drying": "Taking seed well below its target moisture, risking coat and "
+    "membrane injury that appears only on rewetting.",
+    "seam width": "The fused band's measured width, gauged on session samples as "
+    "an early indicator of jaw wear or feed drift.",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (
@@ -558,6 +740,48 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "operational chamber, but the container type stays as first "
         "recorded. Transferring to fresh film keeps the packet code; a "
         "genuinely new container is a new packet.",
+    ),
+    (
+        "Two packets carry the same packet code. Which one is real?",
+        "Neither, until evidence decides. Freeze both out of "
+        "circulation, compare labels, quantities, seal dates, and shelf "
+        "history against the register, and correct the record only when "
+        "the physical evidence identifies each packet.",
+    ),
+    (
+        "The indicator card has turned pink but packet weight is " "unchanged. Trust which?",
+        "Treat the card as the earlier warning: it reads headspace "
+        "humidity, while weight drift needs enough exchange to move a "
+        "scale. Quarantine, inspect the seam, and let a moisture "
+        "reading on opening settle it.",
+    ),
+    (
+        "Can an expired film roll be used if dummy seams pass the pull test?",
+        "No. Expiry covers adhesive and barrier ageing that a pull test "
+        "cannot see; a seam can be strong today and channel-leak in "
+        "five years. Quarantine expired stock for training packets "
+        "only.",
+    ),
+    (
+        "A base packet is the only seed left and a request arrives. Ship from it?",
+        "Only under curator decision, and split rather than ship whole: "
+        "draw the request, reseal the remainder, and trigger "
+        "regeneration planning, because the base packet has just become "
+        "the active collection.",
+    ),
+    (
+        "Seed was dried correctly but sealed on a humid afternoon. Reopen it?",
+        "Judge by the recorded bench humidity and headspace size: a "
+        "small packet sealed in very humid air may need reopening, "
+        "re-drying, and resealing, while a full packet in mild air "
+        "equilibrates negligibly. Record the decision either way.",
+    ),
+    (
+        "Count and hundred-seed weight disagree on a packet's contents. " "Which figure stands?",
+        "The direct count, once recounted by a second person. Weight "
+        "conversions inherit every error in the calibration sample; "
+        "keep the discrepancy in the notes, since it may indict the "
+        "lot's thousand-seed weight instead.",
     ),
 )
 

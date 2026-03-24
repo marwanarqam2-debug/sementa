@@ -339,6 +339,33 @@ def method_notes(store: Store) -> dict[str, object]:
             "Moisture state is derived, never stored: absent reads "
             "unmeasured, above 8.0% over-ceiling, and anything at or below "
             "the ceiling within it.",
+            "Seal failure rates are read per packet-year of exposure, so a "
+            "method used for twenty years is not compared raw against last "
+            "year's film.",
+            "Weight drift is signed: gain suggests moisture ingress, loss "
+            "suggests seed escape or a swapped label, and the two "
+            "directions are never averaged away.",
+            "Quarantine ageing is reported beside quarantine count; a small "
+            "queue left undecided for a year is a worse finding than a "
+            "large fresh one.",
+            "Discard rates are grouped by stated cause before container or "
+            "method, because mould and insect losses indict storage, not "
+            "sealing.",
+            "Label illegibility is tracked as its own rate, since it "
+            "predicts identity loss earlier than any seal statistic.",
+            "Position completeness is measured per chamber, so one badly "
+            "mapped room cannot hide inside a good estate average.",
+            "Reseal frequency is read by opening reason; packets opened "
+            "repeatedly for small draws argue for a separate test packet.",
+            "Moisture risk is weighted by quantity as well as packet count, "
+            "because one wet bulk packet endangers more seed than ten small "
+            "ones.",
+            "Inspection coverage states its denominator -- packets due, not "
+            "packets existing -- so a round cannot look complete by "
+            "inspecting the easy shelves.",
+            "Mean seal age is quantity-weighted in portfolio views, keeping "
+            "a few ancient bulk packets visible among many young small "
+            "ones.",
         ],
     }
 
