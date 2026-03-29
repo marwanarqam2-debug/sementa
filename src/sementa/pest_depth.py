@@ -409,6 +409,27 @@ def method_notes(store: Store) -> dict[str, object]:
             "Check preview derives its level from the hypothetical count "
             "alone, not the chamber's other traps, and names companion- "
             "field blockers before anything is recorded.",
+            "A trap nobody can reach is a trap nobody reads; siting is a "
+            "rota decision as much as an entomological one.",
+            "Perimeter traps read the pressure outside the door, so a "
+            "summer surge is forecast before it is a vault problem.",
+            "Counting in grid sections turns a heavy card from an estimate "
+            "into evidence a second checker can recount.",
+            "Parasitoid wasps are witnesses, not defendants: they testify "
+            "that a host population is feeding nearby.",
+            "Packaging reinfests cleaned shelves faster than seed does; "
+            "cardboard and pallets belong in every inspection.",
+            "Exposure clocks start at the seed core, not at the switch; air "
+            "temperature is a promise, core temperature is the treatment.",
+            "An emergence jar of treated seed, held warm and watched, "
+            "catches survivors while they are still a sample and not a "
+            "chamber.",
+            "Time-to-rebound separates treatments that cleared from "
+            "treatments that merely paused the population.",
+            "A register hold without a physical tag relies on every "
+            "colleague reading the register before touching the packet.",
+            "Building changes invalidate trap maps silently; new racking "
+            "and moved benches deserve a fresh siting walk.",
         ],
     }
 

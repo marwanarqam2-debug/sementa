@@ -22,13 +22,13 @@ def test_guidance_payloads(store: Store) -> None:
     ]
     for phase in phases:
         payload = pest_depth.checklist(store, phase)
-        assert payload["phase"] == phase and payload["step_count"] == 15
+        assert payload["phase"] == phase and payload["step_count"] == 20
     with pytest.raises(ValidationError, match="phase"):
         pest_depth.checklist(store, "panicking")
     glossary = pest_depth.glossary(store)
-    assert len(glossary["terms"]) == 42  # type: ignore[arg-type]
+    assert len(glossary["terms"]) == 60  # type: ignore[arg-type]
     faq = pest_depth.frequently_asked(store)
-    assert len(faq["questions"]) == 18  # type: ignore[arg-type]
+    assert len(faq["questions"]) == 24  # type: ignore[arg-type]
 
 
 def test_store_briefing_readings(store: Store, seeded_ids: dict[str, int]) -> None:
@@ -187,7 +187,7 @@ def test_pest_cli_end_to_end(db: str, capsys: pytest.CaptureFixture[str]) -> Non
 def test_pest_cli_guidance_and_previews(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     seed_chamber_cli(db)
     code, payload = run_json(db, capsys, "pest", "checklist", "treating")
-    assert code == 0 and payload["step_count"] == 15  # type: ignore[index]
+    assert code == 0 and payload["step_count"] == 20  # type: ignore[index]
     assert run(db, "pest", "glossary") == 0
     assert run(db, "pest", "faq") == 0
     assert run(db, "pest", "methods") == 0

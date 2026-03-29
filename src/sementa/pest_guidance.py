@@ -57,6 +57,25 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Choose positions a checker can reach without shifting foil "
         "packets or fetching a ladder, because a trap that costs effort "
         "to read is the trap that gets skipped.",
+        "Pair device types at the highest-risk bays -- a pheromone trap "
+        "for the named pest beside a pitfall or sticky card for "
+        "everything else -- so a blank on one is corroborated, not "
+        "merely repeated, by the other.",
+        "Site a perimeter trap outside the vault door and near the "
+        "loading dock as well as inside; outdoor pressure rising in "
+        "warm months warns you before insects find the door seal gap.",
+        "Keep traps away from insecticide-treated skirting, "
+        "cleaning-chemical stores, and recently sprayed corners, where "
+        "repellency or knockdown suppresses catch and manufactures a "
+        "reassuring blank.",
+        "Check competing light before choosing a light-trap wall: a "
+        "bright window, skylight, or corridor light beside it draws "
+        "flying insects away and quietly halves what the device can "
+        "prove.",
+        "Put a trap where packets are opened for viability sampling and "
+        "distribution packing, not only where they sleep; handling "
+        "benches spill seed, tear seals, and concentrate exactly the "
+        "food insects need.",
     ),
     "installing": (
         "Install only in a live chamber; a decommissioned room takes no "
@@ -92,6 +111,24 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Note in the trap record what the chamber held at installation "
         "-- fresh regeneration harvest, returned loans, or long-term "
         "base seed -- as the baseline context.",
+        "Test the device before leaving it: light tube lit and fan "
+        "turning, sticky film peeled, pitfall ramp seated, lure cap "
+        "opened as the label directs. An untested trap is furniture, "
+        "not monitoring.",
+        "Write the lure expiry on the trap body beside the code, so the "
+        "checker in the doorway sees a spent lure without opening the "
+        "register or trusting memory.",
+        "Store spare pheromone lures sealed and cold exactly as the "
+        "supplier label states, rotate stock first-in first-out, and "
+        "let a frozen lure warm still sealed before opening so "
+        "condensation does not wet it.",
+        "Scan or read back the trap code into the register at the shelf "
+        "rather than transcribing from a notebook later; one transposed "
+        "digit attaches a season of catches to the wrong chamber.",
+        "Record the chamber temperature and humidity band at "
+        "installation beside the trap notes, giving later catches a "
+        "baseline when a warm excursion, not a new arrival, explains a "
+        "surge.",
     ),
     "checking": (
         "Read every active trap at least monthly; an overdue trap's "
@@ -127,6 +164,25 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Use the action field deliberately: replace_lure only with the "
         "new expiry in hand, retire_trap only with a reason, and "
         "escalate when the response owner is engaged.",
+        "Count dense sticky cards in grid sections under a hand lens, "
+        "marking sections already tallied, so a heavy catch is counted "
+        "once and completely instead of estimated from its busiest "
+        "corner.",
+        "Photograph any card at or near escalation before replacing it, "
+        "with the trap code in frame; the image lets a second person "
+        "recount and lets identification revisit specimens already "
+        "discarded.",
+        "Enter an explicit zero for a blank trap rather than leaving "
+        "the count field empty; an empty field reads as a missed trap "
+        "in every later audit, however honest the round was.",
+        "Empty pitfall traps into a sealed bag or tray, never shake "
+        "them out over the chamber floor, and wipe tweezers and "
+        "counting trays between chambers so specimens are not carried "
+        "into the next count.",
+        "Note building events on the round -- doors propped for "
+        "deliveries, roof work, a warm spell, a flooded drain -- "
+        "because next season that note is the difference between a "
+        "mystery surge and an explained one.",
     ),
     "identifying": (
         "Separate stored-product pests from incidental visitors: one "
@@ -168,6 +224,25 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "movement, fresh pale frass, and intact wings argue for current "
         "breeding, while brittle bodies may be last season's catch on a "
         "card nobody replaced.",
+        "Key specimens out on structure -- antennae, elytra pattern, "
+        "body shape -- not on colour alone; faded corpses and "
+        "dust-coated beetles lose the colours field guides photograph.",
+        "Preserve unknowns the way the identifying laboratory asks, "
+        "usually in ethanol for soft larvae and dry for adult beetles, "
+        "with trap code, date, chamber, and host seed on a label inside "
+        "the vial, not only on its lid.",
+        "Treat parasitoid wasps in a trap as a signpost, not a pest: "
+        "they breed in stored-product hosts, so their presence argues a "
+        "host population is feeding somewhere nearby even when host "
+        "catches stay low.",
+        "Look for storage mites and mould grazers on packet seams when "
+        "humidity has run high; they rarely eat sound seed, but they "
+        "flag damp, allergen risk for staff, and seals that are no "
+        "longer doing their job.",
+        "Send identification photographs as dorsal and side views "
+        "beside a scale, with the seed species stored nearby and the "
+        "chamber conditions; a single blurred top view invites a "
+        "confident wrong name.",
     ),
     "escalating": (
         "A catch of ten or more on one check is escalation, however "
@@ -208,6 +283,25 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "and counting holed seed, so the treatment decision rests on "
         "damaged-seed proportion, not trap catch alone, and keep base "
         "packets sealed throughout.",
+        "Physically tag suspect packets and move them, still sealed, "
+        "into insect-proof quarantine bins or a holding freezer pending "
+        "the decision; a register hold alone does not stop a helpful "
+        "colleague reshelving them.",
+        "Inspect the non-seed contents of the chamber -- pallets, "
+        "cardboard outers, paper sacks, returned shipping boxes -- "
+        "since packaging harbouring larvae reinfests cleaned shelves "
+        "faster than seed does.",
+        "Pull the temperature and humidity log for the weeks before the "
+        "catch; a warm excursion shortens generation time and can turn "
+        "a dormant few into an escalated many without any new arrival.",
+        "Set a dated decision point with the response owner -- treat, "
+        "isolate and observe, or monitor at a shortened interval -- and "
+        "record a monitor-only decision with its reasoning, so drift is "
+        "not mistaken for a plan.",
+        "Walk the seed-handling chain beyond the chamber -- drying "
+        "room, threshing bench, packing area, waste route -- looking "
+        "for the spilled-seed reservoir that keeps reseeding the vault "
+        "after each response.",
     ),
     "treating": (
         "Plan the treatment with a date and a reason tied to the "
@@ -249,6 +343,27 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Calibrate the gas detector and agree re-entry readings with "
         "the operator before starting, including who may enter "
         "neighbouring occupied laboratories during airing.",
+        "Start the exposure clock when the seed mass core reaches "
+        "target, not when the chamber is switched on: put a probe or "
+        "logger inside a dummy packet at the centre of the load for "
+        "freezing, heat, and anoxia alike.",
+        "Duplicate packet labels on the outside of treatment bags "
+        "before freezing or heating, and confirm label adhesive and ink "
+        "survive the regime; a treatment that erases identity destroys "
+        "accessions as surely as insects.",
+        "Plan for interruption before starting a multi-day regime: "
+        "backup power, alarm callout, and a written rule for whether a "
+        "warming or oxygen leak restarts the clock or extends it, "
+        "agreed while nobody is tired.",
+        "Leak-test a controlled-atmosphere enclosure and calibrate its "
+        "oxygen sensor before seed goes in; a slow leak holds insects "
+        "at a sublethal atmosphere that trains tolerance instead of "
+        "killing.",
+        "Keep residual insecticide, if it is used at all, to cracks, "
+        "voids, and non-seed surfaces under label directions and "
+        "licence, never broadcast over packets; rotation of chemistry "
+        "matters because one repeated active ingredient selects "
+        "survivors.",
     ),
     "clearing": (
         "Complete the treatment with the day work ended and the "
@@ -287,6 +402,26 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "File the operator's re-entry gas readings beside the clearance "
         "date; the date says when seed may return, the readings say why "
         "that date was safe for people first.",
+        "Reconcile the inventory moved out against the inventory "
+        "returned, packet by packet for suspect lots, before the "
+        "chamber is declared restocked; treatment moves are where "
+        "packets quietly change shelves or vanish.",
+        "Hold a sample of treated active-stock seed warm in a sealed "
+        "emergence jar and watch it through a generation interval; "
+        "survivors inside seed announce themselves there before they "
+        "announce themselves in the vault.",
+        "Inspect packet seals, foil, and labels after treatment for "
+        "condensation damage, brittleness, and loosened adhesive, and "
+        "reseal or repackage compromised packets before they rejoin "
+        "long-term storage.",
+        "Confirm chamber temperature and humidity have restabilised "
+        "inside their storage band before seed returns, not merely that "
+        "gas has aired; restocking into a warm, damp room trades one "
+        "loss mechanism for another.",
+        "Debrief the operator and file the treatment certificate, "
+        "exposure log, and any interruption against the chamber history "
+        "while memories are fresh; next year's repeat decision is only "
+        "as good as this record.",
     ),
     "reviewing": (
         "Read the dashboard monthly: overdue checks, dead lures, "
@@ -327,6 +462,25 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "month, since a treatment planned but unstarted and a chamber "
         "awaiting clearance both keep seed movements frozen for "
         "opposite reasons.",
+        "Reconcile the physical trap estate against the register at "
+        "least annually, walking every chamber with the list in hand; "
+        "lost, duplicated, and unofficial traps are found by feet, not "
+        "by reports.",
+        "Review catches by host crop as well as by chamber, since "
+        "bruchids follow legumes and weevils follow cereals; a "
+        "crop-shaped pattern points at intake and regeneration, a "
+        "chamber-shaped one at the building.",
+        "Track time-to-rebound after each treatment by method and "
+        "chamber, so a method that clears for a month and one that "
+        "clears for a year stop looking equal in the history.",
+        "Audit checker-level completeness -- rounds on time, species "
+        "named, notes written, lures replaced -- as a training signal, "
+        "and pair a struggling checker with an experienced one before "
+        "blaming the person.",
+        "Revisit trap placement after any building change -- new "
+        "racking, moved doors, replaced cooling plant, altered packing "
+        "benches -- because a map drawn for the old room monitors a "
+        "room that no longer exists.",
     ),
 }
 
@@ -428,6 +582,61 @@ _GLOSSARY: dict[str, str] = {
     "moisture-driven infestation": "Mould grazers and fungus beetles flourishing because seed or "
     "room humidity rose; the cure is drying and sealing, not "
     "insecticide alone.",
+    "pitfall trap": "A floor-level trap insects walk or fall into, often with a "
+    "ramp and a retaining surface or fluid; it samples floor "
+    "wanderers such as bruchids that flight traps miss.",
+    "sticky card": "An adhesive card that retains flying or crawling insects for "
+    "counting and identification. Dust, scales, and saturation end "
+    "its useful life before its calendar life.",
+    "pheromone plume": "The airborne trail of attractant downwind of a lure. "
+    "Overlapping plumes from neighbouring traps blur which bay a "
+    "catch came from, so species traps are spaced apart.",
+    "khapra beetle": "Trogoderma granarium, a quarantine-listed stored-product pest "
+    "whose larvae tolerate starvation and dry conditions; a "
+    "suspected find is a regulatory event, not routine "
+    "housekeeping.",
+    "bruchid": "A seed beetle whose larva develops inside a legume seed and "
+    "exits through a round hole, hollowing the cotyledons and "
+    "destroying germination while the packet looks intact.",
+    "diapause": "A dormant, development-arresting state some stored-product "
+    "larvae enter under adverse conditions, letting them survive "
+    "treatments and starvation that kill active stages.",
+    "freezing treatment": "Holding seed at a lethal sub-zero temperature until the core "
+    "of the load has spent the full exposure there; safe for dry "
+    "orthodox seed, dangerous for wet or recalcitrant seed.",
+    "heat treatment": "Raising a chamber or load to a lethal temperature for a set "
+    "exposure, with ramp rate and peak monitored because the margin "
+    "between insect death and viability loss is narrow.",
+    "airing period": "The ventilated interval after fumigation or anoxia during "
+    "which gas or low-oxygen air clears to safe levels; it ends at "
+    "the clearance date, not when odour fades.",
+    "re-entry reading": "A measured gas concentration, taken with a calibrated "
+    "detector, showing a treated chamber is safe for people to "
+    "enter; it is evidence, where a sniff is only an opinion.",
+    "specimen voucher": "A preserved, labelled insect kept as the physical evidence "
+    "behind an identification, so a later specialist can confirm or "
+    "overturn the name attached to a catch.",
+    "sieve test": "Shaking a seed sample over a mesh above a tray to separate "
+    "insects, frass, and holed seed, turning a trap suspicion into "
+    "a damaged-seed proportion for the treatment decision.",
+    "rebound catch": "A catch rising again after treatment and clearance, signalling "
+    "survivors, reinfestation from harbourages or packaging, or a "
+    "method that never reached insects inside sealed packets.",
+    "exposure period": "The time a load actually spends at lethal temperature, gas "
+    "concentration, or low oxygen, counted from when the seed core "
+    "reaches target, not from switch-on.",
+    "contaminated waste": "Sweepings, spilled seed, dead insects, and used cards from an "
+    "infested chamber, bagged and destroyed away from the building "
+    "so survivors cannot walk back in.",
+    "door seal": "The gasket closing the gap around a chamber door; a perished "
+    "or ill-fitting seal admits insects, leaks fumigant and cold "
+    "air, and undermines every treatment run behind it.",
+    "insect-proof mesh": "Fine screening over vents, drains, and openings with apertures "
+    "too small for stored-product pests, keeping the building's "
+    "necessary holes from becoming entry routes.",
+    "intake inspection": "Examination of incoming seed and its packaging at receipt -- "
+    "sieving, looking for holes, webbing, and live insects -- "
+    "before accessions are allowed near stored collections.",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (
@@ -557,6 +766,58 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "started. Plan a fresh treatment with its own code and reason, "
         "leaving the original history -- including its clearance date "
         "-- intact for audit.",
+    ),
+    (
+        "Can I spray insecticide in the vault when a catch rises?",
+        "Not as a reflex, and never broadcast over seed packets. Sprays "
+        "contaminate packets and work surfaces, miss larvae sealed "
+        "inside seed, and select resistant survivors. Escalate the "
+        "reading, inspect and isolate suspect lots, and let the "
+        "response owner choose a treatment the seed can survive; any "
+        "residual chemical belongs in cracks and voids under label and "
+        "licence.",
+    ),
+    (
+        "The light trap caught forty insects in summer. Is that an escalation?",
+        "Record forty honestly and let the flag stand, then identify "
+        "before reacting. Light traps harvest outdoor fliers through "
+        "door gaps in warm months, so the species decides whether you "
+        "have a breeding stored-product population or weather with "
+        "wings. A named seed pest at that number is a response; "
+        "incidental visitors argue for door seals and mesh.",
+    ),
+    (
+        "Can recalcitrant or high-moisture seed be frozen like the rest?",
+        "No. Freezing is safe for dry orthodox seed and lethal to seed "
+        "that cannot tolerate drying or ice formation inside its "
+        "tissues. Check the species storage behaviour and the lot "
+        "moisture before any cold treatment, and choose anoxia or "
+        "another method for lots freezing would kill faster than the "
+        "insects.",
+    ),
+    (
+        "The trap caught tiny wasps, not beetles or moths. Should I worry?",
+        "Identify them, but do not treat the wasps. Parasitoid wasps "
+        "breed inside stored-product pest larvae, so a wasp catch is "
+        "evidence a host population is feeding nearby even if host "
+        "adults are scarce. Shorten the interval, inspect surrounding "
+        "packets, and hunt the host rather than the messenger.",
+    ),
+    (
+        "A lure spent the summer in a warm office drawer. Can I still use it?",
+        "Only if the supplier label storage conditions were met, which "
+        "a warm drawer usually breaks. Heat degrades pheromone "
+        "silently, and a weakened lure produces blanks that look like "
+        "safety. Quarantine doubtful stock, order fresh, and store "
+        "spares sealed and cold as directed.",
+    ),
+    (
+        "Can seed move to a clear neighbouring chamber during treatment?",
+        "Only inspected, sealed, and recorded seed, and only if the "
+        "destination chamber is monitored and reading clear. Moving "
+        "uninspected packets exports the infestation to a clean room "
+        "and splits the traceability the treatment history depends on. "
+        "Suspect lots stay isolated until their own decision lands.",
     ),
 )
 
