@@ -79,7 +79,7 @@ def test_guidance_payloads(store: Store) -> None:
         payload = orchard_depth.checklist(store, phase)
         assert payload["phase"] == phase and payload["step_count"] == 16
         steps = payload["steps"]
-        assert [step["step"] for step in steps] == list(range(1, 12))  # type: ignore[union-attr]
+        assert [step["step"] for step in steps] == list(range(1, 17))  # type: ignore[union-attr]
     with pytest.raises(ValidationError, match="phase must be one of"):
         orchard_depth.checklist(store, "pruning")
     glossary = orchard_depth.glossary(store)
