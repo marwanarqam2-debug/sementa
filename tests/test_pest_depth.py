@@ -132,7 +132,7 @@ def test_method_notes(store: Store) -> None:
     assert notes["escalation_catch"] == 10
     assert notes["check_interval_days"] == 30
     assert notes["lure_warning_days"] == 14
-    assert len(notes["notes"]) == 48  # type: ignore[arg-type]
+    assert len(notes["notes"]) == 58  # type: ignore[arg-type]
 
 
 def seed_chamber_cli(db: str) -> None:
