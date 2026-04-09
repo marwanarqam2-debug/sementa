@@ -11,6 +11,7 @@ readings pass ``today=`` explicitly.
 import datetime
 
 import pytest
+
 from conftest import make_accession, make_chamber, make_donor, make_lot, make_taxon
 from sementa import blending as b
 from sementa import blending_analysis as a
