@@ -18,14 +18,9 @@ from sementa import blending_analysis as a
 from sementa import blending_depth as d
 from sementa import blending_history as h
 from sementa import blending_scenarios as s
+from sementa import errors as err
 from sementa import lots
 from sementa.accessions import set_accession_status
-from sementa.errors import (
-    ConflictError,
-    NotFoundError,
-    RuleRefusedError,
-    ValidationError,
-)
 from sementa.store import Store
 from test_blending import (
     make_recipe,
@@ -49,16 +44,18 @@ def _lots(store: Store, suffix: str, count: int = 2) -> list[int]:
     donor_id = make_donor(store, code=f"DNR{suffix}")
     accession_id = make_accession(store, taxon_id, donor_id, number=f"ACC{suffix}")
     chamber_id = make_chamber(store, code=f"BASE{suffix}")
-    return [
-        make_lot(
-            store,
-            accession_id,
-            chamber_id,
-            code=f"LOT-{chr(65 + index)}{suffix}",
-            quantity_seeds=100000,
+    lot_ids: list[int] = []
+    for index in range(count):
+        lot_ids.append(
+            make_lot(
+                store,
+                accession_id,
+                chamber_id,
+                code=f"LOT{suffix}-{index + 1}",
+                quantity_seeds=100000,
+            )
         )
-        for index in range(count)
-    ]
+    return lot_ids
 
 
 def _active(store: Store, suffix: str, **overrides: object) -> tuple[int, list[int]]:
@@ -500,7 +497,7 @@ def test_depth_previews_and_quality_states(store: Store) -> None:
     for decision in ("release", "quarantine", "reject"):
         preview = d.release_preview(store, run_id, decision=decision)
         assert preview["ready"] is True and preview["decision"] == decision
-    with pytest.raises(ValidationError):
+    with pytest.raises(err.ValidationError):
         d.release_preview(store, run_id, decision="soup")
     make_release(store, run_id, code="REL-P")
     quality = d.run_quality(store, run_id)
@@ -623,7 +620,7 @@ def test_core_component_and_recipe_refusals(store: Store) -> None:
         proportion_percent=60.0,
         code="CMP-C-1",
     )
-    with pytest.raises(ConflictError):
+    with pytest.raises(err.ConflictError):
         b.add_component(
             store,
             recipe_id=recipe_id,
@@ -636,7 +633,7 @@ def test_core_component_and_recipe_refusals(store: Store) -> None:
         {"proportion_percent": 0.0},
         {"proportion_percent": 101.0},
     ):
-        with pytest.raises(ValidationError):
+        with pytest.raises(err.ValidationError):
             b.add_component(
                 store,
                 recipe_id=recipe_id,
@@ -657,7 +654,7 @@ def test_core_component_and_recipe_refusals(store: Store) -> None:
     assert "share trimmed" in updated.notes
     noted = b.update_component(store, component.id, notes="second look agreed")
     assert "second look agreed" in noted.notes
-    with pytest.raises(ValidationError, match="needs a figure or a note"):
+    with pytest.raises(err.ValidationError, match="needs a figure or a note"):
         b.update_component(store, component.id)
     for overrides in (
         {"proportion_percent": 0.0},
@@ -665,29 +662,29 @@ def test_core_component_and_recipe_refusals(store: Store) -> None:
         {"unit_cost_cents_per_kg": -1},
         {"sequence": -1},
     ):
-        with pytest.raises(ValidationError):
+        with pytest.raises(err.ValidationError):
             b.update_component(store, component.id, **overrides)  # type: ignore[arg-type]
 
     b.remove_component(store, component.id, reason="identity doubted")
-    with pytest.raises(RuleRefusedError, match="re-include it before revising"):
+    with pytest.raises(err.RuleRefusedError, match="re-include it before revising"):
         b.update_component(store, component.id, proportion_percent=50.0)
-    with pytest.raises(RuleRefusedError):
+    with pytest.raises(err.RuleRefusedError):
         b.remove_component(store, component.id, reason="again")
-    with pytest.raises(ValidationError):
+    with pytest.raises(err.ValidationError):
         b.suspend_recipe(store, recipe_id, reason="")
-    with pytest.raises(RuleRefusedError):
+    with pytest.raises(err.RuleRefusedError):
         b.suspend_recipe(store, recipe_id, reason="draft cannot suspend")
 
     active_id, active_lots = _active(store, "-G")
-    with pytest.raises(RuleRefusedError, match="only a draft recipe activates"):
+    with pytest.raises(err.RuleRefusedError, match="only a draft recipe activates"):
         b.activate_recipe(store, active_id)
     assert any("only a draft" in item for item in b.recipe_blockers(store, active_id))
     component_id = b.included_components(store, active_id)[0].id
-    with pytest.raises(RuleRefusedError, match="draft recipe"):
+    with pytest.raises(err.RuleRefusedError, match="draft recipe"):
         b.remove_component(store, component_id, reason="too late")
     b.suspend_recipe(store, active_id, reason="lot questioned")
     lots.adjust_lot_quantity(store, active_lots[1], delta=-100000, reason="distributed")
-    with pytest.raises(RuleRefusedError, match="holds no seed"):
+    with pytest.raises(err.RuleRefusedError, match="holds no seed"):
         b.reinstate_recipe(store, active_id)
     lots.adjust_lot_quantity(store, active_lots[1], delta=100000, reason="returned")
     assert b.reinstate_recipe(store, active_id).accepting
@@ -709,46 +706,46 @@ def test_core_lot_usable_blockers_variants(store: Store) -> None:
     blockers = b.lot_usable_blockers(store, lots.get_lot(store, lot_ids[2]))
     assert len(blockers) == 1 and "deaccessioned accession" in blockers[0]
     recipe_id = make_recipe(store, code="RCP-L")
-    with pytest.raises(RuleRefusedError, match="deaccessioned"):
+    with pytest.raises(err.RuleRefusedError, match="deaccessioned"):
         b.add_component(store, recipe_id=recipe_id, seed_lot_id=lot_ids[2], proportion_percent=10.0)
 
 
 def test_core_run_and_draw_refusals(store: Store) -> None:
     recipe_id, lot_ids = _active(store, "-N")
-    with pytest.raises(ValidationError):
+    with pytest.raises(err.ValidationError):
         _planned(store, recipe_id, "RUN-FUTURE", planned="2026-06-02")
-    with pytest.raises(ValidationError):
+    with pytest.raises(err.ValidationError):
         _planned(store, recipe_id, "RUN-NEG", additive_kg=-1.0)
-    with pytest.raises(ValidationError):
+    with pytest.raises(err.ValidationError):
         _planned(store, recipe_id, "RUN-ANON", operator="")
     run_id = _planned(store, recipe_id, "RUN-N")
-    with pytest.raises(ConflictError):
+    with pytest.raises(err.ConflictError):
         _planned(store, recipe_id, "RUN-N")
-    with pytest.raises(RuleRefusedError, match="in-progress run"):
+    with pytest.raises(err.RuleRefusedError, match="in-progress run"):
         b.supersede_draw(store, b.run_draws(store, run_id)[0].id, reason="too soon")
-    with pytest.raises(RuleRefusedError, match="only an in-progress run completes"):
+    with pytest.raises(err.RuleRefusedError, match="only an in-progress run completes"):
         b.complete_run(store, run_id, output_kg=98.0)
-    with pytest.raises(RuleRefusedError):
+    with pytest.raises(err.RuleRefusedError):
         b.quarantine_run(store, run_id, reason="not started")
-    with pytest.raises(ValidationError, match="predates"):
+    with pytest.raises(err.ValidationError, match="predates"):
         b.start_run(store, run_id, started_date="2026-05-19")
 
     lots.adjust_lot_quantity(store, lot_ids[1], delta=-100000, reason="distributed")
-    with pytest.raises(RuleRefusedError, match="holds no seed"):
+    with pytest.raises(err.RuleRefusedError, match="holds no seed"):
         b.start_run(store, run_id, started_date="2026-05-21")
     lots.adjust_lot_quantity(store, lot_ids[1], delta=100000, reason="returned")
     b.start_run(store, run_id, started_date="2026-05-21")
-    with pytest.raises(RuleRefusedError):
+    with pytest.raises(err.RuleRefusedError):
         b.start_run(store, run_id, started_date="2026-05-21")
 
     draws = b.current_draws(store, b.get_run(store, run_id))
-    with pytest.raises(ValidationError, match="predates"):
+    with pytest.raises(err.ValidationError, match="predates"):
         b.record_draw(store, draws[0].id, drawn_kg=60.0, drawn_by="sam", drawn_date="2026-05-20")
     for overrides in ({"drawn_kg": 0.0}, {"drawn_by": ""}):
-        with pytest.raises(ValidationError):
+        with pytest.raises(err.ValidationError):
             b.record_draw(store, draws[0].id, **{"drawn_kg": 60.0, "drawn_by": "sam", **overrides})  # type: ignore
     lots.adjust_lot_quantity(store, lot_ids[1], delta=-100000, reason="distributed")
-    with pytest.raises(RuleRefusedError, match="holds no seed"):
+    with pytest.raises(err.RuleRefusedError, match="holds no seed"):
         b.record_draw(store, draws[1].id, drawn_kg=40.0, drawn_by="sam", drawn_date="2026-05-21")
     lots.adjust_lot_quantity(store, lot_ids[1], delta=100000, reason="returned")
     b.record_draw(
@@ -760,7 +757,7 @@ def test_core_run_and_draw_refusals(store: Store) -> None:
         notes="scale two",
     )
     b.supersede_draw(store, draws[0].id, reason="scale misread")
-    with pytest.raises(RuleRefusedError):
+    with pytest.raises(err.RuleRefusedError):
         b.record_draw(store, draws[0].id, drawn_kg=60.0, drawn_by="sam", drawn_date="2026-05-21")
     replacement = next(
         row
@@ -769,39 +766,39 @@ def test_core_run_and_draw_refusals(store: Store) -> None:
     )
     b.record_draw(store, replacement.id, drawn_kg=60.0, drawn_by="sam", drawn_date="2026-05-21")
     b.record_draw(store, draws[1].id, drawn_kg=40.0, drawn_by="sam", drawn_date="2026-05-21")
-    with pytest.raises(ValidationError, match="predates"):
+    with pytest.raises(err.ValidationError, match="predates"):
         b.complete_run(store, run_id, output_kg=98.0, completed_date="2026-05-20")
-    with pytest.raises(ValidationError):
+    with pytest.raises(err.ValidationError):
         b.complete_run(store, run_id, output_kg=0.0)
-    with pytest.raises(ValidationError):
+    with pytest.raises(err.ValidationError):
         b.complete_run(store, run_id, output_kg=98.0, additive_kg=-1.0)
     b.complete_run(store, run_id, output_kg=98.0, completed_date="2026-05-22")
-    with pytest.raises(RuleRefusedError):
+    with pytest.raises(err.RuleRefusedError):
         b.cancel_run(store, run_id, reason="already blended")
 
     b.quarantine_run(store, run_id, reason="check the weights")
     resumed = b.resume_run(store, run_id, reason="reblend", started_date="2026-05-27")
     assert resumed.blend_round == 2
-    with pytest.raises(RuleRefusedError):
+    with pytest.raises(err.RuleRefusedError):
         b.resume_run(store, run_id, reason="already blending", started_date="2026-05-27")
-    with pytest.raises(RuleRefusedError, match="belongs to round 1"):
+    with pytest.raises(err.RuleRefusedError, match="belongs to round 1"):
         b.record_draw(store, draws[1].id, drawn_kg=40.0, drawn_by="sam", drawn_date="2026-05-27")
 
 
 def test_core_sample_and_release_refusals(store: Store) -> None:
     recipe_id, _ = _active(store, "-M")
     planned_id = _planned(store, recipe_id, "RUN-MP")
-    with pytest.raises(RuleRefusedError, match="blended run"):
+    with pytest.raises(err.RuleRefusedError, match="blended run"):
         b.record_sample(store, code="SMP-MP", run_id=planned_id, sampler="lee", marker_percent=60.0)
     assert b.release_blockers(store, planned_id, decision="quarantine") != []
-    with pytest.raises(ValidationError):
+    with pytest.raises(err.ValidationError):
         b.release_blockers(store, planned_id, decision="soup")
 
     run_id = _blend(store, recipe_id, "RUN-M")
     stats = b.homogeneity_stats(store, run_id)
     assert stats["verified_samples"] == 0 and stats["cv_percent"] is None
     assert stats["mean_marker_percent"] is None
-    with pytest.raises(ValidationError, match="predates"):
+    with pytest.raises(err.ValidationError, match="predates"):
         b.record_sample(
             store,
             code="SMP-M-0",
@@ -815,7 +812,7 @@ def test_core_sample_and_release_refusals(store: Store) -> None:
         {"marker_percent": 101.0},
         {"sampler": ""},
     ):
-        with pytest.raises(ValidationError):
+        with pytest.raises(err.ValidationError):
             b.record_sample(
                 store,
                 code="SMP-M-X",
@@ -844,15 +841,15 @@ def test_core_sample_and_release_refusals(store: Store) -> None:
         )
         == []
     )
-    with pytest.raises(ValidationError, match="predates"):
+    with pytest.raises(err.ValidationError, match="predates"):
         b.verify_sample(store, sample.id, verified_by="pat", verified_date="2026-05-22")
     b.verify_sample(store, sample.id, verified_by="pat", verified_date="2026-05-24")
     stats = b.homogeneity_stats(store, run_id)
     assert stats["verified_samples"] == 1 and stats["std_dev_percent"] is None
-    with pytest.raises(RuleRefusedError):
+    with pytest.raises(err.RuleRefusedError):
         b.verify_sample(store, sample.id, verified_by="pat")
     b.supersede_sample(store, sample.id, reason="resample taken")
-    with pytest.raises(RuleRefusedError):
+    with pytest.raises(err.RuleRefusedError):
         b.supersede_sample(store, sample.id, reason="again")
 
     poor_id = _blend(store, recipe_id, "RUN-MQ")
@@ -883,14 +880,14 @@ def test_core_sample_and_release_refusals(store: Store) -> None:
         {"checked_by": ""},
         {"decision": "soup"},
     ):
-        with pytest.raises(ValidationError):
+        with pytest.raises(err.ValidationError):
             make_release(store, run_id, code="REL-MX", **overrides)
-    with pytest.raises(ValidationError, match="predates"):
+    with pytest.raises(err.ValidationError, match="predates"):
         make_release(store, run_id, code="REL-MX", decision_date="2026-05-21")
-    with pytest.raises(ValidationError, match="expiry_date"):
+    with pytest.raises(err.ValidationError, match="expiry_date"):
         make_release(store, run_id, code="REL-MX", expiry_date="2026-05-24")
     release = make_release(store, run_id, code="REL-M")
-    with pytest.raises(RuleRefusedError, match="already stands"):
+    with pytest.raises(err.RuleRefusedError, match="already stands"):
         make_release(
             store,
             run_id,
@@ -900,7 +897,7 @@ def test_core_sample_and_release_refusals(store: Store) -> None:
             decision_date="2026-05-26",
         )
     b.supersede_release(store, release.id, reason="evidence rechecked")
-    with pytest.raises(RuleRefusedError):
+    with pytest.raises(err.RuleRefusedError):
         b.supersede_release(store, release.id, reason="again")
     quarantine = make_release(
         store,
@@ -929,10 +926,10 @@ def test_core_getters_listers_and_figures(store: Store) -> None:
         b.get_sample_by_code,
         b.get_release_by_code,
     ):
-        with pytest.raises(NotFoundError):
+        with pytest.raises(err.NotFoundError):
             getter(store, "NOPE-9")
     for getter in (b.get_component, b.get_draw, b.get_sample, b.get_release):
-        with pytest.raises(NotFoundError):
+        with pytest.raises(err.NotFoundError):
             getter(store, 9999)
 
     assert [row.code for row in b.list_recipes(store, status="active")] == ["RCP-1"]
@@ -942,9 +939,9 @@ def test_core_getters_listers_and_figures(store: Store) -> None:
     assert len(b.list_samples(store, verdict="pass")) == 3
     assert b.list_samples(store, verdict="fail") == []
     assert [row.code for row in b.list_releases(store, decision="release")] == ["REL-1"]
-    with pytest.raises(ValidationError):
+    with pytest.raises(err.ValidationError):
         b.list_recipes(store, status="soup")
-    with pytest.raises(ValidationError):
+    with pytest.raises(err.ValidationError):
         b.list_runs(store, status="soup")
 
     component = b.included_components(store, recipe.id)[0]
