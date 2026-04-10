@@ -46,6 +46,18 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "and how the remainder will be identified afterwards.",
         "Check for pending germination, health, or distribution work "
         "that still needs this seed before asking to end it.",
+        "Check the deposit terms before condemning: some depositors "
+        "require return, consent, or notification before their seed is "
+        "destroyed.",
+        "Weigh and measure the bulk, not only the seed count, so "
+        "incinerator, autoclave, and vehicle capacity can be judged "
+        "honestly.",
+        "Record packaging materials on the manifest; foil laminate, "
+        "plastic, and metal tags behave differently in fire and steam.",
+        "Ask whether a herbarium voucher, DNA sample, or teaching set "
+        "should be retained before the last material is ended.",
+        "Flag toxic, allergenic, or invasive seed explicitly, since it "
+        "changes handling, transport, and where residue may go.",
     ),
     "approval": (
         "Judge as a second person: the requester cannot approve their "
@@ -75,6 +87,17 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "dressings forbid burial, composting, or open burning.",
         "Set a fallback date and witness at approval, so one absence "
         "does not strand condemned seed beside live stock for weeks.",
+        "Confirm any required depositor consent or regulator "
+        "notification is on file, not merely promised in "
+        "correspondence.",
+        "Set an approval expiry: if execution slips beyond it, stock, "
+        "duplicates, and consent are rechecked before proceeding.",
+        "Check the facility permit covers this material class and "
+        "quantity on the scheduled date, including emissions limits.",
+        "Require a recorded alternative-use check for unique material: "
+        "transfer, research use, or voucher retention considered first.",
+        "Declare conflicts of interest; an approver who collected or "
+        "deposited the material should hand the decision to a peer.",
     ),
     "staging": (
         "Pull packets by code and count them against the manifest "
@@ -106,6 +129,16 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "flows, so dust and pests cannot reach incoming collections.",
         "Brief handlers on protective equipment for treated or infected "
         "seed before containers are opened or moved.",
+        "Number every tamper seal and record seal numbers against "
+        "container codes, so a swapped container cannot pass unnoticed.",
+        "Sort containers into method batches within the equipment load "
+        "limit; overfilled autoclave loads block steam penetration.",
+        "Scan packet barcodes at the staging door and let the scan, not "
+        "memory, confirm the manifest was pulled correctly.",
+        "Keep staged infected seed cool and sealed for the shortest "
+        "possible time, so pests do not emerge and disperse indoors.",
+        "Remove batteries, silica sachets, and loose metal tags where "
+        "the method requires it, logging what was taken out.",
     ),
     "execution": (
         "Witness from the start: the witness watches seed go in, not " "ash or steam coming out.",
@@ -137,6 +170,17 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "destroying first and reconciling later proves nil.",
         "Decontaminate trolleys, containers, and the staging area after "
         "infected material, and note who did it and how.",
+        "Place a biological indicator in the densest part of an "
+        "autoclave load and read it before calling the cycle "
+        "successful.",
+        "Log incinerator chamber temperature through the burn, not only "
+        "at ignition, and keep the trace with the order.",
+        "For composting, probe the pile core temperature over the full "
+        "thermophilic period; surface heat proves nothing.",
+        "Macerate or grind hard-coated seed where heat alone may leave "
+        "dormant embryos alive inside intact coats.",
+        "Check wind direction and local burning restrictions on the day "
+        "before any open burn, and postpone if either fails.",
     ),
     "certification": (
         "Obtain the certificate reference itself, not a promise that "
@@ -167,6 +211,16 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "manifest instead of filing it and hoping nobody compares.",
         "Confirm lot adjustments for destroyed and remainder seed are "
         "posted before the order is treated as fully closed.",
+        "Send certificate copies to the depositor or regulator where "
+        "deposit terms or the quarantine notice require it.",
+        "Correct a wrong certificate by formal amendment referencing "
+        "the original, never by quietly replacing the filed copy.",
+        "Record the archive location and retention period for the "
+        "certificate pack, matching funder and legal requirements.",
+        "Link the certificate to accession history entries, so a future "
+        "curator sees why the holding ended, not only that it did.",
+        "Verify digital certificates carry a valid signature and open "
+        "in the archive viewer before the order is closed.",
     ),
     "review": (
         "Read destruction by reason: contamination points at seed "
@@ -199,6 +253,16 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "scheduling or witness availability is the real bottleneck.",
         "Feed burial sites and treated-seed restrictions into site "
         "records, so future orders inherit the constraints.",
+        "Track vault space and shelf metres actually recovered by "
+        "destruction, beside seed counts, to test capacity claims.",
+        "Review near misses -- wrong packet pulled, seal broken, "
+        "indicator failed -- with the same seriousness as failures.",
+        "Count approvals that expired unused and ask whether requesting "
+        "discipline or scheduling capacity caused the waste.",
+        "Compare cost per kilogram destroyed by method and contractor, "
+        "including staff time, transport, and certificate chasing.",
+        "Forecast next season's destruction load from viability results "
+        "and duplicate holdings, and book facility capacity early.",
     ),
 }
 
@@ -222,8 +286,8 @@ _GLOSSARY: dict[str, str] = {
     "executed": "the physical act is done and witnessed, but the certificate " "may still be owed",
     "certified": "executed and proved on paper; the order is closed and its seed "
     "counts as destroyed with evidence",
-    "pending approval": "a request ageing in the queue while condemned seed "
-    "waits beside live stock",
+    "pending approval": "a request ageing in the queue while condemned "
+    "seed waits beside live stock",
     "overdue execution": "an approved order whose scheduled date passed with the seed "
     "still physically present",
     "schedule variance": "executed date minus scheduled date; the honest distance "
@@ -298,6 +362,42 @@ _GLOSSARY: dict[str, str] = {
     "closing gaps in custody",
     "site constraint": "recorded limit on a burial or burning site, such as water "
     "distance, inherited by future orders",
+    "depositor consent": "permission from the institution or person who deposited seed, "
+    "required by some agreements before destruction",
+    "legal hold": "an instruction preserving material and records for a dispute "
+    "or investigation, suspending any destruction",
+    "biological indicator": "a spore test placed in an autoclave load whose death proves "
+    "sterilising conditions were reached",
+    "steam penetration": "steam reaching the centre of a dense load; blocked by "
+    "overfilling, it leaves inner seed alive",
+    "load density": "mass and packing of material per cycle, kept within limits so "
+    "heat reaches every packet",
+    "tamper seal": "a numbered single-use seal whose recorded number proves a "
+    "container was not opened or swapped",
+    "transport permit": "authorisation to move regulated or infected seed between sites "
+    "under stated containment conditions",
+    "emissions permit": "facility licence setting what may be burned, in what quantity, "
+    "and what may leave the stack",
+    "maceration": "grinding or crushing seed so no intact embryo survives, used "
+    "where heat alone may fail",
+    "thermophilic composting": "hot composting whose sustained core temperature devitalises "
+    "seed and many pathogens within it",
+    "herbarium voucher": "a pressed reference specimen retained to prove identity after "
+    "the living seed is destroyed",
+    "approval validity": "the window during which an approval may be executed before its "
+    "checks must be repeated",
+    "certificate amendment": "a formal correction referencing the original certificate, "
+    "preserving both versions in the record",
+    "retention period": "how long certificate packs and order records must be kept for "
+    "audit and legal purposes",
+    "near miss": "an error caught before harm, such as a wrong packet pulled, "
+    "reviewed to prevent recurrence",
+    "vault space recovered": "shelf or freezer volume freed by destruction, measured beside "
+    "seed counts in capacity reviews",
+    "invasive propagule": "seed capable of establishing a harmful population if it "
+    "escapes during handling or disposal",
+    "residue viability test": "germinating a sample of treated residue to confirm no seed "
+    "survived the chosen method",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (
@@ -409,6 +509,54 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "behind, or certified from another job. Filing it closes the "
         "order on false proof; resolve the difference with the "
         "contractor and witness while both remember the day.",
+    ),
+    (
+        "The depositor now wants the seed returned instead. Can we?",
+        "Yes, if execution has not happened and deposit terms allow "
+        "return. Cancel the order with the reason recorded, confirm the "
+        "material may legally travel, and document the handover. Once "
+        "destruction is executed and witnessed, there is nothing to "
+        "return, which is why consent is checked at approval.",
+    ),
+    (
+        "The biological indicator survived the autoclave cycle. What now?",
+        "Treat the load as not devitalised. Keep it sealed and "
+        "quarantined, investigate load density and cycle settings, and "
+        "re-run a corrected cycle with a fresh indicator. Do not "
+        "certify the original run; the indicator exists precisely to "
+        "catch cycles that looked fine on the dial.",
+    ),
+    (
+        "Our approval expired before the facility slot arrived. Execute anyway?",
+        "No. Expiry means stock, duplicates, consent, and permits may "
+        "have changed since approval. Reconfirm those checks and obtain "
+        "a renewed approval with a new date; executing on stale "
+        "authority undermines the certificate even if the seed is truly "
+        "dead.",
+    ),
+    (
+        "A partner bank's safety duplicate died after we approved destruction.",
+        "Pause execution and reassess. The approval rested on that "
+        "duplicate protecting the accession; with it gone, your lot may "
+        "now be the final copy. Record the change, seek a fresh "
+        "decision, and consider regeneration or re-duplication before "
+        "destroying anything.",
+    ),
+    (
+        "Seed germinated from residue we thought was devitalised.",
+        "Quarantine the residue and the site, notify the approver and "
+        "any regulator the material class requires, and treat the "
+        "method as failed for that batch. Re-treat by a stronger "
+        "method, test again, and amend the certificate record rather "
+        "than leaving false proof standing.",
+    ),
+    (
+        "The contractor certificate names the wrong method. Does it matter?",
+        "Yes. The certificate is the legal proof of how regulated seed "
+        "ended; a wrong method may mean the wrong treatment actually "
+        "happened. Query the contractor, establish what was done, and "
+        "obtain a formal amendment referencing the original before "
+        "closing the order.",
     ),
 )
 

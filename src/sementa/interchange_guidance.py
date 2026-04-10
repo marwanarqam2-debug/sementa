@@ -32,6 +32,17 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Settle rights terms before data moves: SMTA and MLS status, "
         "embargo, restricted localities, and any redistribution or "
         "publication conditions attached to the records.",
+        "Decide whether the exchange is a full snapshot of the holdings "
+        "or a delta of records changed since the last package, and say "
+        "which in the manifest.",
+        "Agree how withdrawn or lost accessions are signalled, so a "
+        "record absent from a snapshot is not read as still held.",
+        "Settle the availability field: whether partners may request "
+        "material, or the record is documentation only.",
+        "Agree the language and transliteration for collector names and "
+        "site text that were first written in another script.",
+        "Fix a file naming convention carrying partner, direction, and "
+        "date, so artefacts sort correctly in both archives.",
     ),
     "preparing": (
         "Load records as prepared; do not tidy values before validation.",
@@ -48,6 +59,20 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Export in UTF-8 and round-trip the file before loading; "
         "diacritics in collector and site names corrupted to mojibake "
         "will defeat matching on the partner's side.",
+        "Strip spreadsheet artefacts before loading: trailing spaces, "
+        "non-breaking spaces, and numbers coerced into dates by the "
+        "sheet.",
+        "Protect accession numbers with leading zeros from numeric "
+        "coercion; 00417 and 417 are different keys to a matching "
+        "routine.",
+        "Check every INSTCODE against the current WIEWS register; a "
+        "plausible-looking code for a defunct institute misdirects "
+        "requests.",
+        "Split a combined taxon string into genus, species, authority, "
+        "and infraspecific rank before export, not after findings "
+        "arrive.",
+        "Exclude test, duplicate-working, and unaccessioned rows from "
+        "the extract, and count what was excluded and why.",
     ),
     "validating": (
         "Read findings by field; one broken field often repeats per record.",
@@ -64,6 +89,20 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Flag acquisition before collecting, collecting in the future, "
         "and partial dates padded with an invented day or month to "
         "satisfy an ISO field.",
+        "Check elevation sign and units against the site: a collecting "
+        "altitude of 4500 in a lowland delta is a feet-versus-metres "
+        "slip.",
+        "Flag coordinates of exactly zero, or a point in the ocean for "
+        "a land collection, as placeholder values wearing real "
+        "formatting.",
+        "Test taxon names against the accepted-name list and report "
+        "synonyms separately from misspellings; they need different "
+        "remedies.",
+        "Look for the same DOI on two records inside one package, which "
+        "means identity was copied rather than minted per material.",
+        "Check donor number without donor institute, and collecting "
+        "number without collector, as half-keys that cannot triangulate "
+        "anything.",
     ),
     "correcting": (
         "Correct the source system first, then reload the record.",
@@ -80,6 +119,20 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Treat a wrong accession number as an identity correction: "
         "notify the partner explicitly and never renumber quietly and "
         "resend the record as if nothing changed.",
+        "When a taxon authority changes but the name stands, correct "
+        "SPAUTHOR alone and tell the partner it is nomenclatural, not a "
+        "reidentification.",
+        "Fix transposed latitude and longitude at the source with the "
+        "field book open; swapping signs blindly can move a site across "
+        "a border.",
+        "Merge records proven to be one accession by retiring one "
+        "number into other-numbers, never by deleting the retired "
+        "record outright.",
+        "After correcting ORIGCTY, re-check coordinates, collecting "
+        "site text, and MLS eligibility, which were all judged against "
+        "the old origin.",
+        "Send corrections as a superseding package with a change list, "
+        "not as loose amended rows the partner must splice in by hand.",
     ),
     "waiving": (
         "Waive only findings that were seen, judged, and reasoned.",
@@ -96,6 +149,18 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "A waiver for a historic country code names the modern "
         "successor mapping used for reporting, so dissolved-state "
         "origins stay interpretable in current summaries.",
+        "Waive a missing collecting site only where the material is a "
+        "bred line with no site to give, and say that in the reason.",
+        "Time-limit waivers for data expected from a donor or "
+        "expedition report, with a review date rather than an "
+        "open-ended pass.",
+        "Never waive a duplicated DOI or accession number; identity "
+        "collisions are resolved by evidence, not absorbed by a reason.",
+        "Record who else was consulted for a waiver touching rights or "
+        "locality, so the judgement is visibly not one person's "
+        "convenience.",
+        "Re-open waivers granted under a superseded descriptor version "
+        "when the package is reissued under the new one.",
     ),
     "dispatching": (
         "Checksum the exact bytes being sent, not an earlier draft.",
@@ -112,6 +177,20 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Confirm the partner can ingest DOI and other-number fields; "
         "fields silently dropped at import are duplicate evidence lost "
         "before matching ever runs.",
+        "Mint or confirm GLIS DOIs before dispatch where the agreement "
+        "promises them, so the sent artefact already carries stable "
+        "identifiers.",
+        "Run a final read of the covering note against the issue list; "
+        "every waived error and travelling warning named there must "
+        "still exist.",
+        "Send through the channel that preserves bytes exactly; a mail "
+        "system that rewraps or re-encodes text files breaks the "
+        "checksum story.",
+        "State the response the dispatch expects -- verdict, findings "
+        "list, or acknowledgement only -- so the partner is not "
+        "guessing the ask.",
+        "Keep the dispatch receipt, message identifier, or upload "
+        "confirmation filed with the checksum it carried.",
     ),
     "receiving": (
         "Register the package before loading records, count declared.",
@@ -128,6 +207,17 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Check the SMTA or MLS terms accompanying the data match the "
         "records claimed under them; passport data arriving without its "
         "terms is held undecided, not accepted.",
+        "Quarantine inbound records from any public catalogue until the "
+        "verdict, however complete they look on arrival.",
+        "Check the artefact against the manifest before loading: file "
+        "name, record count, standard, and encoding all as declared.",
+        "Note records claiming our own institute code in an inbound "
+        "package; they are either returns, errors, or someone else's "
+        "claim on our identity.",
+        "Hold records under embargo or restricted terms out of shared "
+        "indexes from the moment of receipt, not from acceptance.",
+        "Acknowledge receipt with the checksum received, so the partner "
+        "knows the bytes that arrived are the bytes they sent.",
     ),
     "matching": (
         "Match inbound records by accession number, exactly as written.",
@@ -144,6 +234,19 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Remember ACCENUMB is unique only inside INSTCODE; the same "
         "number under another institute code is a different accession "
         "until provenance evidence says otherwise.",
+        "Normalise case, spacing, and punctuation only for candidate "
+        "generation; confirm a match on the values exactly as written.",
+        "Match on DOI first where both sides carry one, then fall back "
+        "to institute-plus-number, then to collecting provenance.",
+        "Treat a taxon mismatch on an otherwise exact number match as a "
+        "possible reidentification to discuss, not as proof of "
+        "non-identity.",
+        "Look for one inbound record matching two local accessions, "
+        "which exposes a local duplicate the exchange just did us a "
+        "favour by finding.",
+        "Record match confidence and the evidence used, so a later "
+        "curator can see why two records were declared the same "
+        "material.",
     ),
     "deciding": (
         "Preview acceptance: blockers, matching, and discrepancies.",
@@ -160,6 +263,20 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Record which optional descriptors were actually received at "
         "acceptance, so later absence of donor or coordinate data is "
         "not blamed on the wrong side of the exchange.",
+        "Check embargo, MLS, and locality restrictions one last time "
+        "before acceptance makes the records ours to publish or share "
+        "onward.",
+        "Where acceptance depends on a partner promise -- a corrected "
+        "file, missing terms -- reject or defer; do not accept on a "
+        "promise.",
+        "Name in the verdict which records, if any, are accepted for "
+        "documentation only and not for distribution or safety "
+        "duplication.",
+        "If the partner disputes a rejection, answer from the archived "
+        "artefact and findings, not from a re-extract of current data.",
+        "Record the decision against the standard version judged, so a "
+        "later revision does not retroactively make the verdict look "
+        "lax.",
     ),
     "archiving": (
         "Archive only decided or deliberately abandoned packages.",
@@ -176,6 +293,19 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Preserve superseded determinations and former numbers in the "
         "archived package, so citations to the old name or number still "
         "resolve to this exchange.",
+        "Archive the field-mapping table and extract query beside the "
+        "artefact, so the package can be reproduced or explained years "
+        "later.",
+        "Store the covering note, verdict correspondence, and "
+        "acknowledgement with the package, not in a personal mailbox.",
+        "Verify archived artefacts open and checksum correctly on a "
+        "schedule; silent storage corruption is found by checking, not "
+        "by hoping.",
+        "Keep superseded packages linked to their successors in both "
+        "directions, so following a citation lands on current data with "
+        "history visible.",
+        "Apply the retention period from the exchange agreement, and "
+        "record any legal or donor condition that extends it.",
     ),
     "partner_relations": (
         "Answer findings correspondence promptly and in field order.",
@@ -192,6 +322,19 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Notify partners proactively when reidentification or "
         "renumbering touches records they already hold; do not leave "
         "them to discover it in the next package.",
+        "Offer a small trial package before a first full exchange, so "
+        "format and vocabulary problems surface on fifty records, not "
+        "fifty thousand.",
+        "Share the validation rules in advance; partners who can "
+        "pre-check send packages that pass first time.",
+        "Agree a named deputy contact for leave and departures, and "
+        "test the address before a deadline depends on it.",
+        "Report back what became of accepted records -- catalogued, "
+        "duplicated for safety, requested -- so partners see the value "
+        "of clean data.",
+        "Raise a partner's systematic error once, with the pattern and "
+        "examples, rather than annotating every affected record "
+        "separately.",
     ),
     "standards": (
         "State the standard and version on every package, every time.",
@@ -208,6 +351,19 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Carry the GLIS DOI alongside ACCENUMB, never instead of it: "
         "the DOI identifies material across institutes, the local "
         "number identifies it on our shelves.",
+        "Map COLLSRC collecting-source codes explicitly; a farm, a "
+        "market, and a wild habitat imply different provenance and "
+        "different rights.",
+        "Carry CROPNAME and ACCENAME where they exist, since partners "
+        "and farmers often search by the name the material is known "
+        "under.",
+        "Record storage type and safety-duplication site in DUPLSITE "
+        "and STORAGE terms, so backup claims are checkable rather than "
+        "asserted.",
+        "Distinguish Genesys upload fields from MCPD exchange fields; a "
+        "record valid for one can still be incomplete for the other.",
+        "When Darwin Core is the claim, map occurrence terms honestly "
+        "and do not dress a genebank accession as a wild observation.",
     ),
     "data_quality": (
         "Score completeness per record, not only per package average.",
@@ -224,6 +380,20 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Chase missing donor and collecting provenance first for MLS "
         "and available material partners actually request; provenance "
         "effort follows demand, not alphabet order.",
+        "Audit authority strings for inconsistent abbreviation, which "
+        "splits one taxon into several apparent names in partner "
+        "indexes.",
+        "Replace placeholder values such as unknown, n/a, and a dash "
+        "with true blanks, so completeness scoring measures absence "
+        "honestly.",
+        "Prioritise georeferencing records partners request most, using "
+        "site text and collector itineraries before guessing from a "
+        "map.",
+        "Check acquisition dates against institute history; material "
+        "acquired before the collection existed signals a copied or "
+        "defaulted date.",
+        "Track completeness by collecting mission and donor, so quality "
+        "work targets the source cohort that produced the gaps.",
     ),
     "security": (
         "Exchange packages through the channels the agreement names.",
@@ -240,6 +410,19 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Verify institute code and contact domain before sending "
         "restricted records; a plausible partner name is not proof the "
         "requester holds that collection.",
+        "Treat pre-release and embargoed passport data as confidential "
+        "until the release date, including in screenshots and meeting "
+        "slides.",
+        "Limit bulk export rights to named roles and log large "
+        "downloads of partner-supplied records.",
+        "Redact precise localities of threatened taxa in every public "
+        "view, and test the redaction after each catalogue release.",
+        "Verify a changed partner contact or bank-detail-style "
+        "instruction through a second channel before sending restricted "
+        "data to a new address.",
+        "Remove partner data from laptops and shared drives once the "
+        "exchange closes, keeping only the archived artefact under "
+        "access control.",
     ),
     "record_keeping": (
         "Record partner, direction, standard, and count at registration.",
@@ -256,6 +439,19 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Index DOI, donor number, and other numbers in the ledger, so "
         "duplicate queries are answerable without reopening every "
         "archived artefact.",
+        "Log the extract date, query, and source-system version for "
+        "each package, so drift between packages can be explained "
+        "record by record.",
+        "Record DOI minting and any DOI metadata updates against the "
+        "package that first carried them.",
+        "Keep a change log per accession for identity-bearing fields: "
+        "number, taxon determination, origin, and rights status.",
+        "File trial packages and failed uploads as attempts with "
+        "outcomes, so a missing package in the sequence is explained, "
+        "not suspicious.",
+        "Reconcile the ledger against the public catalogue annually; "
+        "records published but never exchanged, or exchanged but never "
+        "published, both need reasons.",
     ),
     "training": (
         "Walk new curators through a rejected package before a clean one.",
@@ -272,6 +468,18 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Drill the awkward values -- historic country codes, partial "
         "dates, leading zeros, diacritics -- because clean examples "
         "never show where exchanges break.",
+        "Have trainees validate a package seeded with known faults -- "
+        "transposed coordinates, coerced numbers, a duplicated DOI -- "
+        "and score what they catch.",
+        "Teach the difference between a synonym, a misspelling, and a "
+        "reidentification, with real examples from the collection's own "
+        "history.",
+        "Walk through an SMTA and an embargo letter beside the records "
+        "they govern, so rights terms are read as data, not paperwork.",
+        "Practise writing a rejection a partner can act on: field, "
+        "example records, expected remedy, and what happens next.",
+        "Pair a trainee with the curator who owns a partner "
+        "relationship for one full correction cycle, start to verdict.",
     ),
     "auditing": (
         "Sample archived packages and re-check their checksums.",
@@ -288,6 +496,17 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Audit public exports for restricted coordinates leaking past "
         "generalisation, and confirm embargo expiries were honoured on "
         "the date agreed, not eventually.",
+        "Recompute completeness on a sample of archived packages and "
+        "confirm the recorded scores reproduce from the artefacts.",
+        "Check that records accepted under restriction never appeared "
+        "in public exports, by searching the catalogue as an outsider "
+        "would.",
+        "Sample DOIs and confirm they resolve to metadata matching the "
+        "accession they were minted for.",
+        "Verify every dispatched package has a verdict, an open chase, "
+        "or a recorded abandonment; silence is not a status.",
+        "Audit waiver reasons for boilerplate: identical text across "
+        "unlike findings means judgement was templated, not exercised.",
     ),
     "season_planning": (
         "Schedule exchanges around collecting and regeneration seasons.",
@@ -304,6 +523,19 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Schedule DOI registration and Genesys or EURISCO uploads after "
         "verdicts settle, not before corrections land and the published "
         "record needs chasing.",
+        "Sequence large exchanges after regeneration and viability "
+        "results land, so availability statements in the data are "
+        "current.",
+        "Plan DOI minting and catalogue uploads in batches with the "
+        "partner's release calendar, not against it.",
+        "Reserve curator time for the correction cycle a first exchange "
+        "with a new partner always needs, however clean the trial "
+        "looked.",
+        "Schedule the annual ledger-to-catalogue reconciliation and "
+        "archive checksum verification in a quiet month, and protect "
+        "the dates.",
+        "Agree next year's exchange calendar with regular partners "
+        "before collecting season fills every diary.",
     ),
 }
 
@@ -463,6 +695,45 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "archived artefact and checksum are never rewritten. Redaction "
         "governs use from now on; it does not falsify what was "
         "exchanged and judged at the time.",
+    ),
+    (
+        "Should an exchange be a full snapshot or a delta?",
+        "A snapshot lets absence speak -- withdrawn accessions "
+        "disappear visibly -- but costs more to validate. A delta is "
+        "lighter yet needs tombstone records and a trusted baseline, or "
+        "partners drift apart silently.",
+    ),
+    (
+        "What do we do with records absent from a partner's new snapshot?",
+        "Treat absence as a question, not a deletion. Confirm whether "
+        "the accession was lost, merged, withdrawn from availability, "
+        "or simply out of scope before retiring the local copy.",
+    ),
+    (
+        "Why mint DOIs before dispatch rather than after acceptance?",
+        "The DOI is part of the identity the partner validates and "
+        "matches on. Minting afterwards changes the artefact that was "
+        "judged and forces a second exchange to convey one identifier.",
+    ),
+    (
+        "A record's coordinates fall in the sea. Waive or correct?",
+        "Correct or blank them with a reasoned finding. Zero and ocean "
+        "points are usually placeholders or sign errors, and publishing "
+        "them sends collectors and modellers to a place the material "
+        "never grew.",
+    ),
+    (
+        "Why keep trial packages in the ledger?",
+        "A trial explains the shape of the first real package: which "
+        "vocabulary and format faults were found cheaply. Deleting it "
+        "makes the partner's improvement look like luck and loses the "
+        "training example.",
+    ),
+    (
+        "Can documentation-only records be safety duplicated?",
+        "Only if the terms say so. Availability for documentation is "
+        "not availability for distribution or duplication; the verdict "
+        "should name the permitted uses record by record.",
     ),
 )
 

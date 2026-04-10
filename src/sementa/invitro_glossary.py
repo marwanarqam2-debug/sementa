@@ -213,4 +213,40 @@ _GLOSSARY: dict[str, str] = {
     "proficiency testing": "Blind samples checking lab accuracy.",
     "interlaboratory comparison": "Same material tested by several labs.",
     "reference material": "Known standard used to calibrate judgements.",
+    "aseptic technique": "Working methods that keep cultures free of microbes: hood "
+    "discipline, tool sterilisation, and minimal vessel-open time.",
+    "explant take": "Whether an initiated explant survives and begins growing, the "
+    "first verdict on a new line.",
+    "filter sterilisation": "Passing heat-labile additives through a sterile membrane "
+    "instead of autoclaving them.",
+    "heat-labile additive": "Hormone, vitamin, or antibiotic destroyed by autoclave "
+    "temperatures and added afterwards.",
+    "stock solution": "Concentrated medium component diluted into batches, so "
+    "weighing errors happen once, visibly.",
+    "medium exhaustion": "Depletion of nutrients and accumulation of waste that ends a "
+    "vessel's useful growth.",
+    "vessel headspace": "Air volume above the medium, governing gas exchange and "
+    "ethylene build-up around shoots.",
+    "condensation lid": "Water pooling under a vessel lid, dripping onto tissue and "
+    "favouring bacterial spread.",
+    "subculture due date": "Last transfer date plus the line interval; the day the next "
+    "transfer falls due.",
+    "critical overdue": "More than 14 days past the due date, when vigour loss and "
+    "quality deductions escalate.",
+    "healthy-vessel denominator": "Vessels before transfer minus contaminated ones, the base a "
+    "multiplication rate is honestly divided by.",
+    "contamination rate": "Contaminated vessels as a share of vessels handled, compared "
+    "by medium, explant, and operator.",
+    "survival percentage": "Plantlets surviving acclimatisation divided by plantlets "
+    "moved, counted at batch completion.",
+    "living coverage": "Share of recalcitrant or intermediate accessions holding at "
+    "least one living or established line.",
+    "uncovered accession": "Recalcitrant or intermediate accession with no living line, "
+    "carrying no vault insurance.",
+    "ageing line": "Line alive 180 days or more without establishing, consuming "
+    "bench space without completing.",
+    "rescue line": "New line started from clean tissue after the original was "
+    "lost, with its own history.",
+    "bench capacity": "Transfer work the rota can actually perform inside intervals, "
+    "the real limit on line numbers.",
 }

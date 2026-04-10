@@ -63,6 +63,16 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "length for this species, and write the rule on the session.",
         "Reserve storage and a file path named by session code, so the "
         "checksum later points at findable pictures, not a card.",
+        "Estimate detection power for rare foreign seed: a 200-seed "
+        "frame cannot prove purity below roughly one seed in 200.",
+        "Record seed moisture or equilibration state in the plan, since "
+        "swollen or shrunken seed shifts every size trait.",
+        "Fix the file format and naming convention before capture, "
+        "preferring lossless files named by session and frame number.",
+        "Decide the randomisation method for drawing and spreading, so "
+        "tray position cannot quietly select for size.",
+        "Check archive storage headroom for the batch; a sitting whose "
+        "files have nowhere durable to land should not start.",
     ),
     "device_setup": (
         "Fix the camera height and lens setting for the seed size in "
@@ -99,6 +109,16 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "darken edge seed and bend colour scores by position.",
         "Level the tray and square it to the lens; a tilted plane "
         "stretches seed on one side and shrinks it on the other.",
+        "Correct or characterise lens distortion at the working height, "
+        "since straight seed near corners bends measurably.",
+        "Inspect the sensor and lens for dust spots with a blank frame; "
+        "fixed dark blobs segment as foreign objects.",
+        "Fit a polarising filter or cross-polarised light for glossy "
+        "coats when diffusion alone cannot kill glare.",
+        "Note lamp colour temperature and mains flicker behaviour; "
+        "banding across frames corrupts colour and area alike.",
+        "Save the full settings profile -- lens, height, exposure, "
+        "lighting -- so the setup can be rebuilt after servicing.",
     ),
     "capture": (
         "Mix the lot gently and draw the sample blind; seed picked by "
@@ -134,6 +154,16 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "sequence look like missing evidence when files are audited.",
         "Take one empty-tray frame per batch to expose dust, hairs, and "
         "scratches that segmentation might count as foreign seed.",
+        "Check the histogram before the batch: clipped highlights or "
+        "crushed shadows mean coat detail is already lost.",
+        "Use a remote release or timer so shutter vibration cannot "
+        "soften outlines during longer exposures.",
+        "Ground the tray or use anti-static tools for tiny seed that "
+        "jumps and clings under electrostatic charge.",
+        "Photograph a grid or ruler at tray corners when distortion "
+        "checks are due, not only a central scale bar.",
+        "Keep frame sequence complete and in order; a missing number "
+        "must be explained in notes the same day.",
     ),
     "measurement": (
         "Segment with the settings recorded for this device and seed "
@@ -169,6 +199,16 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "a giant seed may be a contaminant worth reporting.",
         "Record the pixels-per-millimetre factor actually applied, so a "
         "later reader can rebuild millimetres from raw pixels.",
+        "Record the threshold method and value used to separate seed "
+        "from tray, since threshold choice moves area means.",
+        "Set a minimum object size in pixels so dust and hairs are "
+        "excluded by rule, not by operator mood.",
+        "Use watershed separation cautiously on touching seed and "
+        "inspect splits, which can halve one seed into two.",
+        "Report Feret diameter or aspect ratio where length alone hides "
+        "shape differences between accessions.",
+        "Mask the scale bar, label, and tray edges out of the region of "
+        "interest before any trait is read.",
     ),
     "analysis": (
         "Mark the session analysed only when at least one trait summary "
@@ -202,6 +242,16 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "both axes fall points at segmentation or units.",
         "Read colour beside harvest maturity notes, since immature seed "
         "often images pale without being old or dead.",
+        "Read the median and interquartile range beside the mean when "
+        "outliers may be contaminants or merged pairs.",
+        "Attach a confidence interval to damage and purity shares, so a "
+        "small sample cannot sound more certain than it is.",
+        "Compare traits against the species reference range and flag "
+        "values outside it for identity review, not silent filing.",
+        "Plot accepted sessions on a control chart per device, so slow "
+        "drift shows as a trend before it becomes error.",
+        "State the purity detection limit in words: zero foreign seed "
+        "found in n seeds bounds, but does not prove, purity.",
     ),
     "acceptance": (
         "Confirm length, width, and damage are all present; area and "
@@ -238,6 +288,16 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "only, appendages excluded, or glare on glossy coats.",
         "Check the image backup opens from its stored path before "
         "accepting; a checksum of unreachable files proves little.",
+        "Verify embedded metadata -- device, date, session code -- "
+        "matches the register before freezing the evidence.",
+        "Confirm the image set exists in two independent locations, one "
+        "off the bench machine, before accepting.",
+        "Record analysis software name and version with the session, so "
+        "future re-reads know what produced the numbers.",
+        "Have identification and waiver verdicts countersigned where "
+        "staffing allows, separating measurer from approver.",
+        "Check trait summaries against raw frame counts one final time; "
+        "acceptance should never bless impossible counts.",
     ),
     "rejection": (
         "Reject for trust, not for inconvenience: blurred frames, the "
@@ -272,6 +332,16 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "before rebooking, so the replacement sitting fixes the cause.",
         "Do not simply re-measure a flawed spread with new settings and "
         "call it new evidence; recapture the sample properly.",
+        "Reject reused image sets: a checksum identical to an earlier "
+        "session means new evidence was never captured.",
+        "Quarantine the lot identity, not only the session, when a "
+        "spilled or mixed sample makes packet contents doubtful.",
+        "Classify file corruption separately from capture flaws, since "
+        "storage failure may threaten neighbouring sessions too.",
+        "Notify anyone who already saw preliminary numbers that they "
+        "are withdrawn, so decisions do not cite rejected means.",
+        "Retain rejected frames under restricted naming so they cannot "
+        "be mistaken for accepted evidence in the archive.",
     ),
     "review": (
         "Work the damage queue worst first, and read each session "
@@ -309,6 +379,16 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "distribution decisions, not merely the easiest packets.",
         "Review rejection causes each season and turn the commonest "
         "into bench training, updated setup sheets, or new kit.",
+        "Run round-robin checks where each device images the same "
+        "reference lot and results are compared across benches.",
+        "Track turnaround from capture to verdict by purpose, so "
+        "distribution-season damage evidence is not the slowest queue.",
+        "Review operator competency sign-offs annually against blind "
+        "repeatability results, not attendance at training.",
+        "Monitor archive growth and file-format obsolescence, migrating "
+        "image sets before readers for them disappear.",
+        "Audit software version changes for trait shifts by "
+        "re-measuring a reference set before and after each upgrade.",
     ),
 }
 
@@ -419,6 +499,42 @@ _GLOSSARY: dict[str, str] = {
     "trait summaries from the same seed.",
     "calibration drift": "Slow shift in scale, light, or colour response that makes old "
     "and new sessions quietly incomparable.",
+    "Feret diameter": "the distance between two parallel tangents touching opposite "
+    "sides of a seed outline, a robust size measure",
+    "aspect ratio": "length divided by width, summarising elongation in one number "
+    "comparable across seed sizes",
+    "solidity": "seed area divided by its convex hull area; low values reveal "
+    "dents, wings, or merged outlines",
+    "perimeter": "length of the seed outline in the frame, sensitive to coat "
+    "roughness and segmentation noise",
+    "Otsu threshold": "an automatic grey-level cut separating seed from background, "
+    "recorded so area means stay reproducible",
+    "watershed separation": "an algorithm splitting touching outlines at their narrow neck, "
+    "inspected because it can split single seed",
+    "region of interest": "the masked frame area actually measured, excluding scale bar, "
+    "labels, and tray edges",
+    "lens distortion": "bending of straight lines toward frame corners, biasing size "
+    "and shape of edge seed",
+    "polarising filter": "a filter cutting reflected glare from glossy coats so colour "
+    "and outlines read truly",
+    "colour temperature": "the warmth or coolness of bench light in kelvin, matched "
+    "between card and sample readings",
+    "histogram": "the distribution of pixel brightness in a frame, checked for "
+    "clipped highlights and crushed shadows",
+    "focus stacking": "combining frames at several focal planes so deep or piled seed "
+    "is sharp throughout",
+    "detection limit": "the rarest foreign-seed share a sample could reveal; zero "
+    "found bounds purity, never proves it",
+    "confidence interval": "the range a trait share plausibly occupies given sample size, "
+    "widening as samples shrink",
+    "interquartile range": "spread of the middle half of values, resistant to outliers "
+    "that drag the mean",
+    "control chart": "a running plot of reference measurements whose trends expose "
+    "device drift before failure",
+    "round-robin": "the same reference lot imaged on every device so benches can "
+    "be compared fairly",
+    "EXIF metadata": "camera-written data inside image files -- device, date, "
+    "settings -- checked against the register",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (
@@ -620,6 +736,53 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "mimics coat damage. Seal the packet, let it reach room "
         "temperature, then draw and spread the sample; the wait is "
         "shorter than defending numbers read through water.",
+    ),
+    (
+        "The checksum matches an earlier session exactly. Accept it?",
+        "No. Identical digests mean identical files, so this sitting "
+        "captured nothing new, however honest the mistake. Reject the "
+        "session, recapture the sample properly, and check whether "
+        "other recent sessions reused frames before trusting their "
+        "coverage.",
+    ),
+    (
+        "Mean damage looks alarming but the median is low. Which is true?",
+        "Both describe the sample; a few heavily damaged or merged "
+        "seeds can drag the mean while most seed is sound. Inspect the "
+        "outliers in the frame, report median and interquartile range "
+        "beside the mean, and let the waiver decision cite the "
+        "distribution, not one number.",
+    ),
+    (
+        "We found zero foreign seed. Can we certify the lot pure?",
+        "Only within the detection limit. Zero in 200 seeds bounds "
+        "contamination roughly below one in 200 at useful confidence; "
+        "it cannot prove absence. State the sample size and limit "
+        "beside the purity claim so distribution decisions know what "
+        "was actually shown.",
+    ),
+    (
+        "New analysis software shifts area means. Re-measure old sessions?",
+        "First re-measure a reference set under both versions and "
+        "quantify the shift. Accepted sessions stay frozen as evidence "
+        "of their time; if comparability matters, run new sessions "
+        "under the new version and record the version on every summary "
+        "from then on.",
+    ),
+    (
+        "Tiny seed keeps jumping and clinging to tools. What helps?",
+        "Static is the culprit. Ground the tray, use anti-static "
+        "brushes and a humidifier where available, and avoid plastic "
+        "scoops. Record the difficulty in notes, since clinging seed "
+        "also biases which seeds reach the frame and how they lie.",
+    ),
+    (
+        "Seed near frame corners measures longer than central seed. Why?",
+        "Suspect lens distortion or a tilted tray. Image a grid at the "
+        "working height, correct or restrict measurement to the "
+        "calibrated central region, and re-check level. Until fixed, "
+        "edge measurements carry a position bias no averaging can "
+        "remove.",
     ),
 )
 

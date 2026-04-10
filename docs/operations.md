@@ -2397,3 +2397,43 @@ expiring certificates) and `dashboard` exit 1 while they
 flag anything. Analysis, planning, scenarios, seasonal
 readiness, CSV register exports, and scheme-to-appeal traces
 read the certification position with denominators stated.
+
+# Seed lot blending and formulation
+
+Blending formulates a stated mixture from named seed lots. A
+recipe (draft, then active, suspended, or retired) states the
+blend kind, purpose, target batch, proportion tolerance,
+marker target and deviation, coefficient-of-variation ceiling,
+minimum homogeneity samples, germination and purity floors,
+and moisture ceiling, with run and sample fees in cents.
+Components name one seed lot each at a proportion and role and
+edit only while the recipe is draft; activation requires at
+least two included components, proportions summing to 100
+within 0.01, and every lot usable, rechecked when a run is
+created and started.
+
+A run seeds planned draws from the components; completion
+requires every current-round draw recorded, actual
+proportions inside tolerance, and output no more than drawn
+plus additive, with loss stated. Homogeneity samples snapshot
+the marker target, compute their verdict, and verify by a
+second person. Release is a checked decision (release,
+quarantine, or reject) whose checker is neither decider nor
+run operator; release requires draws in tolerance, at least
+the recipe minimum verified samples with none failed, the
+mean marker on target, variation under the ceiling, and
+quality means inside floors, and expires after 180 days.
+Quarantine resumes into a new blending round with fresh draws
+seeded, so prior-round evidence stops counting. Draws record
+kilograms and never edit seed-lot inventory.
+
+```bash
+sementa blending dashboard  # exits 1 while attention stands
+```
+
+Flagged queues (overdue runs, unverified or failed samples,
+homogeneity failures, expiring releases) and `dashboard`
+exit 1 while they flag anything. Analysis, planning,
+scenarios, seasonal readiness, CSV register exports, and
+recipe-to-release traces read the blending position with
+denominators stated.

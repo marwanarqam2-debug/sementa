@@ -365,6 +365,26 @@ def method_notes(store: Store) -> dict[str, object]:
             "Awns count in length only where the species rule says so.",
             "Reference lots re-imaged per device expose calibration drift.",
             "Blind second-operator checks measure repeatability, not loyalty.",
+            "Zero foreign seed in a frame bounds purity by sample size; it "
+            "never certifies a lot absolutely pure.",
+            "A duplicate checksum is reused evidence, and reused evidence "
+            "is a rejected session, however tidy it looks.",
+            "Threshold choice is a measurement decision: record the method, "
+            "or area means cannot be reproduced.",
+            "Lens distortion taxes edge seed silently; grids and corner "
+            "checks collect that tax before acceptance.",
+            "Median and interquartile range keep a few merged or damaged "
+            "seeds from impersonating the whole lot.",
+            "Software upgrades are instrument changes; reference sets "
+            "re-measured across versions prove comparability.",
+            "Static charge selects tiny seed before the operator can, "
+            "biasing samples that look carefully drawn.",
+            "Control charts turn calibration drift from a surprise into a "
+            "trend somebody was watching all along.",
+            "Accepted evidence needs two homes for its files; one bench "
+            "disk is a single point of loss.",
+            "Detection limits stated in words stop small samples sounding "
+            "more certain than their seed count allows.",
         ],
     }
 

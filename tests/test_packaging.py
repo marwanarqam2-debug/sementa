@@ -248,7 +248,7 @@ def test_cli_packaging_round_trip(db: str, capsys: pytest.CaptureFixture[str]) -
     code, payload = run_json_line(db, capsys, "packaging due")
     assert code == 0 and payload == []
     code, payload = run_json_line(db, capsys, "packaging checklist sealing")
-    assert code == 0 and payload["step_count"] == 15  # type: ignore[index]
+    assert code == 0 and payload["step_count"] == 20  # type: ignore[index]
     code, payload = run_json_line(
         db, capsys, "packaging create --code PKT-2 --lot-id 1 --quantity-seeds 9999"
     )

@@ -277,6 +277,34 @@ def harvest_forecast(
 def method_notes(store: Store) -> dict[str, object]:
     """Orchard definitions and the thresholds every report applies."""
     return {
+        "notes": [
+            "Flowering is recorded as function -- pollen shed, receptivity, "
+            "pollinator activity -- because calendar overlap alone does not "
+            "make seed.",
+            "Clone layout respects self-incompatibility and dichogamy, "
+            "placing compatible pollinisers within ordinary bee flight of "
+            "every tree.",
+            "Harvest lots stay separate by block, clone group, and picking "
+            "date until germination evidence justifies a recorded bulking.",
+            "Extraction temperature, dewinging, and cleaning settings "
+            "travel with the lot, so viability losses are traceable to a "
+            "process step.",
+            "Filled-seed estimation by cut test or X-ray precedes banking "
+            "decisions, separating an empty crop from a dead one.",
+            "Genetic thinning follows progeny and flowering evidence and is "
+            "timed before pollen shed, never as cosmetic tidying.",
+            "Soil-borne inoculum, cold-air pooling, and dry-year water are "
+            "site facts checked before planting, not problems tending can "
+            "cure.",
+            "Alleys are managed as pollinator habitat and machinery road "
+            "together, with mowing rotated around bloom.",
+            "Replacement trees get establishment-grade guards, mulch, and "
+            "watering, because competing with mature neighbours is harder, "
+            "not easier.",
+            "Retirement closes harvests, tests, salvage, and the final "
+            "clone map before grubbing, so no accession leaves the record "
+            "silently.",
+        ],
         "capacity": "row_count * trees_per_row positions",
         "occupancy_percent": "standing trees / capacity; dead and missing stand",
         "productive_health": ["healthy", "stressed", "diseased"],

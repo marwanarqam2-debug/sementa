@@ -26,20 +26,20 @@ from sementa import guidance
 
 _CHECKLISTS: dict[str, tuple[str, ...]] = {
     "drafting": (
-        "Write for the newest technician on the bench, not for"
-        " the colleague who already knows the shortcuts.",
-        "Name one owner who answers for the wording; shared"
-        " ownership means nobody re-reads it at review time.",
-        "Say which area the text governs and pick the type"
-        " honestly: procedure, instruction, form, policy, manual.",
-        "If this replaces a live document, declare the"
-        " predecessor now so handover retires it in one move.",
-        "Plan the review date while drafting; a text with no"
-        " re-reading booked is already ageing.",
-        "Keep steps in bench order, with the check that proves"
-        " each step worked written beside it.",
-        "Record why this version exists in the notes, while"
-        " the reason is still obvious to everyone.",
+        "Write for the newest technician on the bench, not for the "
+        "colleague who already knows the shortcuts.",
+        "Name one owner who answers for the wording; shared ownership "
+        "means nobody re-reads it at review time.",
+        "Say which area the text governs and pick the type honestly: "
+        "procedure, instruction, form, policy, manual.",
+        "If this replaces a live document, declare the predecessor now "
+        "so handover retires it in one move.",
+        "Plan the review date while drafting; a text with no re-reading "
+        "booked is already ageing.",
+        "Keep steps in bench order, with the check that proves each "
+        "step worked written beside it.",
+        "Record why this version exists in the notes, while the reason "
+        "is still obvious to everyone.",
         "State the work the document governs in its first lines.",
         "Name the owner who will answer for the text.",
         "Check the area for a live rival title before drafting.",
@@ -63,22 +63,39 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Define abbreviations at first use.",
         "State what records prove completion.",
         "Remove duplicate instructions across texts.",
+        "Add a decision table for borderline cases -- a moisture "
+        "reading on the limit, a germination count between bands -- so "
+        "two technicians reach the same disposition from the same "
+        "numbers.",
+        "State prerequisites before step one: competence required, "
+        "protective equipment, calibrated kit, and any permit or donor "
+        "condition the work depends on.",
+        "Write the exception path beside the normal path: insufficient "
+        "sample, equipment down, or an ambiguous result means "
+        "quarantine and escalate, never improvise a substitute step.",
+        "Draft each step with its evidence in mind, naming the record "
+        "field, unit, and rounding rule the operator must fill in as "
+        "the step is done.",
+        "Classify the change honestly while drafting: wording that "
+        "alters practice, limits, or responsibilities needs fresh "
+        "signatures and training; a purely editorial fix still travels "
+        "as a successor, not a silent edit.",
     ),
     "review": (
-        "Read against practice, not against the previous"
-        " version: follow one packet through the written steps.",
-        "Check every form, code, and cross-reference the text"
-        " names still exists under that name.",
-        "Ask who must sign and who must be taught before this"
-        " governs; approval without readers is filing.",
-        "Send it back to draft with the reason recorded when"
-        " wording would mislead, however small the fix looks.",
-        "Confirm the review date leaves time to consult the"
-        " bench before the next re-reading falls due.",
-        "Test the title against live documents in the area;"
-        " two governors with one name will be refused.",
-        "Agree the effective date with the team who will work"
-        " under it, not at them after the fact.",
+        "Read against practice, not against the previous version: "
+        "follow one packet through the written steps.",
+        "Check every form, code, and cross-reference the text names "
+        "still exists under that name.",
+        "Ask who must sign and who must be taught before this governs; "
+        "approval without readers is filing.",
+        "Send it back to draft with the reason recorded when wording "
+        "would mislead, however small the fix looks.",
+        "Confirm the review date leaves time to consult the bench "
+        "before the next re-reading falls due.",
+        "Test the title against live documents in the area; two "
+        "governors with one name will be refused.",
+        "Agree the effective date with the team who will work under it, "
+        "not at them after the fact.",
         "Reviewers read against practice, not against preference.",
         "Return with reasons the drafter can act on.",
         "Confirm review dates survive the next audit cycle.",
@@ -102,20 +119,35 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Confirm waste routes match disposal practice.",
         "Ask who is affected but not yet consulted.",
         "Record decisions on every review comment.",
+        "Trace every numeric limit in the draft back to its source "
+        "clause -- standard, donor term, or permit condition -- and "
+        "record the citation where the next reviewer can re-check it.",
+        "Pilot the revised steps on one real batch under observation "
+        "before approval, timing the work and noting where hands "
+        "hesitate or records do not fit.",
+        "Review the handoffs to neighbouring areas with both owners "
+        "present; most procedure failures sit where storage hands to "
+        "viability or viability hands to distribution.",
+        "Check each form field for unit, valid range, and mandatory "
+        "status, so impossible entries are refused at entry rather than "
+        "explained at audit.",
+        "Challenge the proposed review interval against how fast "
+        "practice, equipment, and external standards are actually "
+        "changing, instead of accepting a default year.",
     ),
     "approval": (
-        "Make the document effective only from review; the"
-        " register refuses draft-to-governing shortcuts.",
-        "Date effect honestly: today, or the day staff truly"
-        " came under the text, never a future promise.",
-        "Watch the predecessor retire to superseded in the"
-        " same move; if it does not, stop and ask why.",
-        "Withdraw the old printed copies the same day; paper"
-        " on the wall outlives registers that forget it.",
-        "Tell the bench team what changed in plain words" " before collecting a single signature.",
-        "Flag who needs training, not only who needs to read;" " a signature is not a lesson.",
-        "File the approval reasoning in the notes so the next"
-        " reviewer inherits more than a version label.",
+        "Make the document effective only from review; the register "
+        "refuses draft-to-governing shortcuts.",
+        "Date effect honestly: today, or the day staff truly came under "
+        "the text, never a future promise.",
+        "Watch the predecessor retire to superseded in the same move; "
+        "if it does not, stop and ask why.",
+        "Withdraw the old printed copies the same day; paper on the "
+        "wall outlives registers that forget it.",
+        "Tell the bench team what changed in plain words before " "collecting a single signature.",
+        "Flag who needs training, not only who needs to read; a " "signature is not a lesson.",
+        "File the approval reasoning in the notes so the next reviewer "
+        "inherits more than a version label.",
         "Effect only after review; never shortcut the gate.",
         "Retire the predecessor in the same transaction.",
         "Announce the new version where work happens.",
@@ -139,21 +171,36 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Brief trainers before readers are chased.",
         "Update wall charts the day effect lands.",
         "Archive review evidence with approval.",
+        "Run the make-effective preview and clear every named blocker "
+        "-- future effect date, review date not after effect, "
+        "predecessor no longer effective, rival live title -- before "
+        "asking for approval.",
+        "Decide how in-flight work crosses the handover: batches "
+        "mid-test finish under the old text or migrate to the successor "
+        "explicitly, with the choice recorded per batch.",
+        "Warn readers that a successor is in review while the "
+        "predecessor still governs, so signatures keep attaching to the "
+        "live text until the handover transaction lands.",
+        "Re-point external citations at handover: permits, donor "
+        "reports, and partner agreements quoting the predecessor code "
+        "must cite the successor from effect day.",
+        "Name a deputy owner at approval and diary the review for both, "
+        "so leave or a role change cannot strand the next re-reading.",
     ),
     "acknowledgement": (
-        "Sign only against the effective version; drafts may"
-        " change before they ever govern anyone.",
-        "Read the change, not the title: sign for the steps"
-        " you will actually perform differently.",
-        "Date the signature the day you read it; backdating"
-        " to the effective date invents coverage.",
-        "One signature per person per document; a second"
-        " signing is refused however the name is spelt.",
-        "Say at signing whether training is required, so the" " teaching debt exists from day one.",
-        "Chase the unsigned by name from the coverage list,"
-        " starting with whoever works the area daily.",
-        "New starters sign the live version they will follow,"
-        " not the one their predecessor signed.",
+        "Sign only against the effective version; drafts may change "
+        "before they ever govern anyone.",
+        "Read the change, not the title: sign for the steps you will "
+        "actually perform differently.",
+        "Date the signature the day you read it; backdating to the "
+        "effective date invents coverage.",
+        "One signature per person per document; a second signing is "
+        "refused however the name is spelt.",
+        "Say at signing whether training is required, so the teaching " "debt exists from day one.",
+        "Chase the unsigned by name from the coverage list, starting "
+        "with whoever works the area daily.",
+        "New starters sign the live version they will follow, not the "
+        "one their predecessor signed.",
         "Signatures follow effect, never precede it.",
         "One signature per person per version, however spelt.",
         "Chase unsigned readers by name, not by broadcast.",
@@ -177,21 +224,36 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Chase safety signatures before other queues.",
         "Verify names against current staff lists.",
         "Report coverage by role, not only totals.",
+        "Preview each signature before recording it; the preview names "
+        "duplicates however the name is capitalised, future dates, and "
+        "dates predating the effective version.",
+        "Chase readers in exposure order -- staff rostered into the "
+        "area this week first, occasional readers after -- rather than "
+        "working the staff list alphabetically.",
+        "Set the training-required flag at signing and only then accept "
+        "a completion date; a completion date without the flag is "
+        "refused, as is one before the signature.",
+        "Fix one canonical spelling per staff name and use it every "
+        "time, so the duplicate gate protects coverage instead of "
+        "blocking a second person with a similar name.",
+        "Brief long-leave returners on every version that took effect "
+        "while they were away, then collect one signature against the "
+        "current text dated the day they read it.",
     ),
     "training": (
-        "Teach the change at the bench with real seed, forms,"
-        " and equipment, not from slides alone.",
-        "Date completion when the person can do the step"
-        " unaided, not when the session was booked.",
-        "Never date training before the acknowledgement it"
-        " belongs to; the register refuses the fiction.",
-        "Work the training queue oldest first; stale debts"
-        " mean practice and paper have parted company.",
-        "Record completion once and honestly; overwriting" " the first date erases the evidence.",
-        "If training reveals the wording is wrong, return"
-        " the document through review, not corridor edits.",
-        "Close the loop with the owner: taught readers are"
-        " the first reviewers of the next version.",
+        "Teach the change at the bench with real seed, forms, and "
+        "equipment, not from slides alone.",
+        "Date completion when the person can do the step unaided, not "
+        "when the session was booked.",
+        "Never date training before the acknowledgement it belongs to; "
+        "the register refuses the fiction.",
+        "Work the training queue oldest first; stale debts mean "
+        "practice and paper have parted company.",
+        "Record completion once and honestly; overwriting the first " "date erases the evidence.",
+        "If training reveals the wording is wrong, return the document "
+        "through review, not corridor edits.",
+        "Close the loop with the owner: taught readers are the first "
+        "reviewers of the next version.",
         "Date completion when teaching actually happened.",
         "Stale training queues name owners, not only staff.",
         "Refuse completion nobody required.",
@@ -215,21 +277,36 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Pair trainees with experienced readers.",
         "Document questions training uncovered.",
         "Refresh when equipment changes.",
+        "Complete only an outstanding debt: training nobody required, "
+        "or already dated, refuses completion, so investigate the "
+        "record instead of overwriting the first honest date.",
+        "Seed practice runs with the faults the change was written to "
+        "catch -- borderline counts, a mislabelled packet, a failing "
+        "check -- and watch the trainee disposition each one.",
+        "Train cover and deputy staff to the same standard as the "
+        "primary operator; absence is when an untrained reader is most "
+        "likely to be handed the work.",
+        "Re-train when the form, equipment, or software around a "
+        "procedure changes, even if the governing text itself did not, "
+        "because the step as performed has changed.",
+        "Audit the first batches worked after training for the exact "
+        "errors the revision targeted, and feed what survives back to "
+        "the owner as review evidence.",
     ),
     "periodic_review": (
-        "Start from the review queue sixty days out, while"
-        " re-reading is a diary entry, not a confession.",
-        "Re-read against current practice, audit findings,"
-        " and incidents since the last version took effect.",
-        "Decide plainly: reaffirm through a successor,"
-        " revise, or withdraw with the reason recorded.",
-        "An overdue review still governs; do not let staff"
-        " improvise around text nobody has re-checked.",
-        "Check acknowledgement coverage before reaffirming;"
-        " unread procedures need readers, not new dates.",
-        "Clear stale training debts the review uncovers;"
-        " they are findings about the last change.",
-        "Set the next review date from evidence: fast-moving" " practice earns a shorter leash.",
+        "Start from the review queue sixty days out, while re-reading "
+        "is a diary entry, not a confession.",
+        "Re-read against current practice, audit findings, and "
+        "incidents since the last version took effect.",
+        "Decide plainly: reaffirm through a successor, revise, or "
+        "withdraw with the reason recorded.",
+        "An overdue review still governs; do not let staff improvise "
+        "around text nobody has re-checked.",
+        "Check acknowledgement coverage before reaffirming; unread "
+        "procedures need readers, not new dates.",
+        "Clear stale training debts the review uncovers; they are "
+        "findings about the last change.",
+        "Set the next review date from evidence: fast-moving practice " "earns a shorter leash.",
         "Re-read live texts before their due dates.",
         "Overdue reviews outrank new drafting each week.",
         "Withdraw obsolete texts with reasons recorded.",
@@ -253,6 +330,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Merge texts owners agree overlap.",
         "Retire instructions for retired equipment.",
         "Plan training for the successor early.",
+        "Pull usage evidence into the re-read: how often the text was "
+        "invoked, deviations raised, near misses, and questions readers "
+        "asked since it took effect.",
+        "Compare the text against the current edition of every external "
+        "standard it cites; a superseded citation is a revision trigger "
+        "even when bench practice feels unchanged.",
+        "Read the lineage depth before reaffirming: a long chain of "
+        "patched successors may need a clean rewrite rather than one "
+        "more amendment layered on amendments.",
+        "Confirm the owner still holds the role and the stale load they "
+        "carry is realistic; reassign ownership at review, not after a "
+        "missed due date exposes the gap.",
+        "Reset the next interval from observed change: repeated "
+        "returns, incidents, or fast-moving standards shorten the "
+        "leash; stable practice with clean audits earns a longer one.",
     ),
     "quality_control": (
         "Sample records against the procedure that created them.",
@@ -275,6 +367,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Verify training records against rosters.",
         "Check indexes after every handover.",
         "Report document health annually.",
+        "Work the portfolio worst-first by grade: an overdue review "
+        "costs more than unsigned readers, which costs more than owed "
+        "training, so clear deductions in that order.",
+        "Flag in-review texts with no review date planned and drafts "
+        "with no notes; both are graded faults that are cheap to fix "
+        "before approval day.",
+        "Check every successor in flight still has an effective "
+        "predecessor; a predecessor withdrawn early strands the "
+        "handover and must be resolved before effect is attempted.",
+        "Hunt imported or legacy records for dates the gates would now "
+        "refuse -- signatures before effect, training before signing, "
+        "future-dated completions -- and correct them openly.",
+        "Reconcile the register against point-of-use copies after each "
+        "handover, sampling walls, bench folders, and shared drives "
+        "where obsolete printouts survive.",
     ),
     "records": (
         "File approvals with the version they authorised.",
@@ -297,12 +404,27 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Export registers for external audits.",
         "Protect archives from silent editing.",
         "Summarise stale load for management.",
+        "Treat notes as append-only narrative: return reasons and "
+        "withdrawal reasons accumulate in the text, and earlier wording "
+        "is never overwritten to tidy the story.",
+        "Export the register together with its acknowledgements, so an "
+        "auditor can reconstruct who signed which version without "
+        "joining files by guesswork.",
+        "Record metadata revisions -- title, version label, owner, "
+        "review date -- with the fields changed, because identity "
+        "history is part of the audit trail.",
+        "Remember identity fields never move: code, type, area, and "
+        "predecessor are fixed at creation, so a genuinely different "
+        "instruction starts as a new document.",
+        "Place superseded texts and their signatures under retention or "
+        "legal hold when donor terms or an open audit require it; "
+        "archive life is not a deletion queue.",
     ),
 }
 
 _GLOSSARY: dict[str, str] = {
-    "controlled document": "An approved instruction under version"
-    " control, with an owner and a review date.",
+    "controlled document": "An approved instruction under version control, with an owner "
+    "and a review date.",
     "procedure": "The approved way a whole task is done, start to finish.",
     "work instruction": "Bench-level steps for one part of a procedure.",
     "form": "A controlled template whose fields are themselves instruction.",
@@ -458,108 +580,162 @@ _GLOSSARY: dict[str, str] = {
     "experienced reader": "Signer who can pair with trainees.",
     "training question": "Gap teaching uncovered in wording.",
     "equipment change": "Trigger for refresher training.",
+    "redline": "Marked-up draft showing exactly what wording changed.",
+    "clean copy": "Successor text with all review marks resolved.",
+    "change request": "Recorded proposal that starts a revision.",
+    "impact assessment": "Who and what a wording change affects.",
+    "deviation permit": "Time-limited, approved departure from a text.",
+    "point-of-use copy": "Copy kept where the work is actually done.",
+    "master list": "Register view of every governing version.",
+    "obsolete marking": "Stamp showing a copy no longer governs.",
+    "read-and-understand": "Acknowledgement without observed training.",
+    "competency check": "Observed proof a reader can perform a step.",
+    "electronic signature": "System-recorded signing with identity and date.",
+    "print-on-demand": "Copy printed from the register when needed.",
+    "legal hold": "Retention freeze while audit or dispute is open.",
+    "retention schedule": "How long each record class is kept.",
+    "external reference": "Standard or permit a procedure cites.",
+    "translation master": "Source text translations are checked against.",
+    "identity field": "Code, type, area, or predecessor; fixed at creation.",
+    "preview blocker": "Named reason a gated move would be refused.",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (
     (
         "Can a draft become effective without review?",
-        "No. Only an in-review document takes effect, so a second"
-        " reader always tests the wording first.",
+        "No. Only an in-review document takes effect, so a second "
+        "reader always tests the wording first.",
     ),
     (
         "What happens to the old version at handover?",
-        "The declared predecessor becomes superseded in the same"
-        " transaction; there is never a day with two governors.",
+        "The declared predecessor becomes superseded in the same "
+        "transaction; there is never a day with two governors.",
     ),
     (
         "Why was my document refused as a duplicate title?",
-        "Another effective document already carries that title in"
-        " the area. Supersede it explicitly or retitle yours.",
+        "Another effective document already carries that title in the "
+        "area. Supersede it explicitly or retitle yours.",
     ),
     (
         "Can staff sign a document before it takes effect?",
-        "No. Signatures certify the governing text, and a draft"
-        " may change before it ever governs.",
+        "No. Signatures certify the governing text, and a draft may "
+        "change before it ever governs.",
     ),
     (
         "I signed last version; must I sign the successor?",
-        "Yes. Each effective version collects its own signatures,"
-        " because the change is what you are certifying.",
+        "Yes. Each effective version collects its own signatures, "
+        "because the change is what you are certifying.",
     ),
     (
         "Does signing mean training is done?",
-        "Only when no training was required. Flagged training is"
-        " dated separately, when you can do the step unaided.",
+        "Only when no training was required. Flagged training is dated "
+        "separately, when you can do the step unaided.",
     ),
     (
         "Our review date passed; is the procedure still live?",
-        "Yes, and flagged overdue. Staff keep following it while"
-        " the owner re-reads, revises, or withdraws it openly.",
+        "Yes, and flagged overdue. Staff keep following it while the "
+        "owner re-reads, revises, or withdraws it openly.",
     ),
     (
         "How do we retire a form nobody uses any more?",
-        "Withdraw it with the reason recorded. The text stays"
-        " readable as history; it simply stops governing.",
+        "Withdraw it with the reason recorded. The text stays readable "
+        "as history; it simply stops governing.",
     ),
     (
         "Who owns a document with no named owner?",
-        "Nobody, which is the finding. Every controlled text needs"
-        " one person answering for wording, review, and readers.",
+        "Nobody, which is the finding. Every controlled text needs one "
+        "person answering for wording, review, and readers.",
     ),
     (
         "Can two areas share one procedure title?",
-        "Yes. The live-title gate is per area, because storage and"
-        " quarantine may govern different work under one name.",
+        "Yes. The live-title gate is per area, because storage and "
+        "quarantine may govern different work under one name.",
     ),
     (
         "What if training reveals the procedure is wrong?",
-        "Return the document through review and revise it. Corridor"
-        " edits leave signatures certifying text nobody approved.",
+        "Return the document through review and revise it. Corridor "
+        "edits leave signatures certifying text nobody approved.",
     ),
     (
         "When should successor drafting start?",
-        "Before the review due date, while readers and incidents"
-        " since effect can still shape the next version calmly.",
+        "Before the review due date, while readers and incidents since "
+        "effect can still shape the next version calmly.",
     ),
     (
         "Must agency staff sign procedures?",
-        "Yes, while they do the work. Temporary status changes employment, not"
-        "the governing text or its risks.",
+        "Yes, while they do the work. Temporary status changes "
+        "employment, notthe governing text or its risks.",
     ),
     (
         "Can I sign for a colleague who read it?",
-        "No. A signature certifies one named reader; signing for another"
-        "falsifies the coverage record.",
+        "No. A signature certifies one named reader; signing for "
+        "anotherfalsifies the coverage record.",
     ),
     (
         "What if I disagree with a procedure?",
-        "Raise it through review with evidence. Until revised, the effective"
-        "text governs the work.",
+        "Raise it through review with evidence. Until revised, the "
+        "effectivetext governs the work.",
     ),
     (
         "How long are signatures kept?",
-        "With the version they certify, through its archive life, so audits can"
-        "reconstruct who was taught.",
+        "With the version they certify, through its archive life, so "
+        "audits canreconstruct who was taught.",
     ),
     (
         "Does a form need acknowledgement?",
-        "When its fields are instruction, yes. Templates that guide decisions"
-        "govern like procedures.",
+        "When its fields are instruction, yes. Templates that guide "
+        "decisionsgovern like procedures.",
     ),
     (
         "Who chases overdue reviews?",
-        "The owner first, management monthly. Overdue governing texts are a"
-        "standing audit finding.",
+        "The owner first, management monthly. Overdue governing texts "
+        "are astanding audit finding.",
     ),
     (
         "Can review dates be extended quietly?",
-        "No. Reaffirm through a successor or revise openly; quiet extensions"
-        "erase the review promise.",
+        "No. Reaffirm through a successor or revise openly; quiet "
+        "extensionserase the review promise.",
     ),
     (
         "What happens after an incident?",
-        "The governing procedure is re-read against what happened, and training"
-        "debts are closed promptly.",
+        "The governing procedure is re-read against what happened, and "
+        "trainingdebts are closed promptly.",
+    ),
+    (
+        "Can a successor take effect from next Monday?",
+        "No. The effective date records when staff truly came under the "
+        "text and a future date is refused; approve it when the bench "
+        "is ready to work under it.",
+    ),
+    (
+        "Why was effect refused over the review date?",
+        "A review due date is required before effect and must fall "
+        "after the effective date; a date on or before effect leaves "
+        "the text born overdue.",
+    ),
+    (
+        "Our predecessor was withdrawn before handover. Now what?",
+        "Only an effective document can be superseded, so the successor "
+        "is blocked. Draft it as a fresh document, or restore "
+        "governance through a new effective text first.",
+    ),
+    (
+        "Can I fix the area or type while revising a draft?",
+        "No. Code, type, area, and predecessor are identity fields "
+        "fixed at creation; metadata revision covers title, version "
+        "label, owner, review date, and notes only.",
+    ),
+    (
+        "Can we withdraw a document that is in review?",
+        "Return it to draft first, with the reviewer reason recorded, "
+        "then withdraw the draft with its reason. Withdrawal never "
+        "silently cancels a live review.",
+    ),
+    (
+        "Why was my training completion date refused?",
+        "Completion needs training flagged as required at signing, "
+        "dated on or after the signature and not in the future; an "
+        "unrequired or predating date is refused.",
     ),
 )
 

@@ -18,6 +18,7 @@ from sementa import (
     cli_access,
     cli_agreements,
     cli_analytics,
+    cli_blending,
     cli_budget,
     cli_capa,
     cli_catalogue,
@@ -162,6 +163,7 @@ GROUPS = (
     cli_fleet.GROUP,
     cli_soil.GROUP,
     cli_certification.GROUP,
+    cli_blending.GROUP,
     cli_substrate.GROUP,
 )
 

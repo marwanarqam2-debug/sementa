@@ -51,7 +51,7 @@ def test_guidance_payloads(store: Store) -> None:
         "parent line",
     ]
     questions = frequently_asked(store)["questions"]
-    assert len(questions) == 26  # type: ignore[arg-type]
+    assert len(questions) == 32  # type: ignore[arg-type]
     assert all(row["answer"] for row in questions)  # type: ignore[union-attr]
 
 
@@ -118,7 +118,7 @@ def test_method_notes_carry_the_constants(store: Store) -> None:
     assert notes["seed_set"]["low_percent"] == 20.0  # type: ignore[index]
     assert notes["lifecycle"]["transitions"]["harvested"] == ["closed"]  # type: ignore[index]
     assert notes["stale_event_days"] == 14
-    assert len(notes["readings"]) == 50  # type: ignore[arg-type]
+    assert len(notes["readings"]) == 60  # type: ignore[arg-type]
 
 
 def test_depth_cli_round_trip(db: str, capsys: pytest.CaptureFixture[str]) -> None:
@@ -208,7 +208,7 @@ def test_all_checklist_phases_and_methods(store: Store) -> None:
         "season_planning",
     ):
         payload = checklist(store, phase)
-        assert payload["step_count"] == 13  # type: ignore[operator]
+        assert payload["step_count"] == 18  # type: ignore[operator]
         steps = payload["steps"]
         assert [row["step"] for row in steps] == list(  # type: ignore[index,union-attr]
             range(1, len(steps) + 1)  # type: ignore[arg-type]

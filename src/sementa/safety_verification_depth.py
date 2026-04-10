@@ -264,7 +264,7 @@ def method_notes(store: Store) -> dict[str, object]:
         "notes": [
             "Surplus seed is deviation too; an overfull packet may be the wrong packet.",
             "Visual rounds confirm seals and labels, not counts they never took.",
-            "Germination rounds still record seeds found; viability detail lives in notes.",
+            "Germination rounds still record seeds found; viability detail " "lives in notes.",
             "Coverage denominators count only deposits the partner could produce today.",
             "A deposit promised to an open round is invisible to the next sample.",
             "Written-off cases stay in discrepancy rates; honesty is not penalised twice.",
@@ -272,7 +272,7 @@ def method_notes(store: Store) -> dict[str, object]:
             "The verifier's name travels with findings so partners know who to answer.",
             "Cancelled rounds keep their verdicts; cut-short visits still saw shelves.",
             "Replacement deposits are planned in safety, prompted by cases closed here.",
-            "Oldest-unverified sampling bounds the longest silence a packet can accumulate.",
+            "Oldest-unverified sampling bounds the longest silence a packet " "can accumulate.",
             "Expected counts freeze at planning; later edits do not move goalposts.",
             "Condition outranks arithmetic: mould with an exact count still fails.",
             "Critical cases hold completion open; minor and major ride as follow-up.",
@@ -310,6 +310,53 @@ def method_notes(store: Store) -> dict[str, object]:
             "Renew agreements with verification evidence on the table.",
             "Record keeping corrects by amendment, never silent overwrite.",
             "Audit readiness means cover can be proved, not assumed.",
+            "Severity is graded condition first, then deviation: missing "
+            "critical, mouldy at least major, damaged minor unless the "
+            "count collapses further.",
+            "Quality grading deducts for coverage shortfall, "
+            "never-confirmed deposits, overdue rounds, ageing critical "
+            "cases, and unsigned agreements, in that spirit.",
+            "A major case ageing past 90 days deducts separately from "
+            "critical ageing, so follow-up cannot drift without cost.",
+            "Site readings lead with critical cases, then coverage under "
+            "half, then overdue rounds, because shelf truth outranks "
+            "schedule.",
+            "Round readings distinguish pending packets, blocked "
+            "completion, follow-up discrepancies, and full confirmation in "
+            "one line.",
+            "Deposit history joins every round item and case for one "
+            "deposit, so repeat discrepancies are visible as a pattern, not "
+            "isolated events.",
+            "Method outcomes compare confirmation rates by evidence type; "
+            "visual rounds confirming more may mean seals are easier than "
+            "counts.",
+            "Condition census separates damage, mould, and absence across a "
+            "site, pointing at storage, humidity, or inventory failures "
+            "respectively.",
+            "Overdue rounds carry no grace window: an open round past its "
+            "scheduled date is overdue, whoever caused the delay.",
+            "A cancelled round's confirmations still refresh deposit "
+            "verification dates, so coverage can improve from a visit that "
+            "never formally finished.",
+            "A deposit that is the sole surviving copy earns a stronger "
+            "method than seals alone, however tidy its packet looks.",
+            "Small deposits live outside tolerance in practice: one seed "
+            "can exceed the band, so their counts must be exact.",
+            "Condensation on cold seed is verifier-made damage; sealed "
+            "packets warm before they are opened.",
+            "Whole-packet weight is triage, not verdict: it warns the "
+            "counter and separates counting error from packet error.",
+            "Clusters of discrepancies by box or shipment indicate storage "
+            "events; singletons indicate handling.",
+            "A partner spreadsheet is preparation for a round, never the round itself.",
+            "Remote verification claims only what its photographs can show, "
+            "and says so in the report.",
+            "Logger history gives storage failures dates; mould found "
+            "without an excursion to explain it is only half investigated.",
+            "Coverage weighted by uniqueness outranks raw coverage: sole "
+            "copies unverified outweigh percentages confirmed.",
+            "Shelf maps are versioned evidence, kept superseded as well as "
+            "current, because old losses are investigated on old maps.",
         ],
     }
 

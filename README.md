@@ -292,6 +292,10 @@ sementa --db collection.db --actor CUR-1 operator summary
   person, honest downgrades re-judged from raw figures,
   serial labels capped by declared quantity, and appeals
   freezing label issue.
+- Blending: recipes gated on proportions summing to 100
+  and usable lots, runs recording every draw, homogeneity
+  samples judged on mean and variation, and releases
+  checked by a person other than decider and operator.
 - Audit: every mutation attributed to an actor in the same
   transaction.
 

@@ -245,18 +245,18 @@ def test_guidance_counts_and_accessors(store: Store) -> None:
         "appeals_records",
     ):
         payload = certification_depth.checklist(store, phase)
-        assert payload["step_count"] == 40
+        assert payload["step_count"] == 45
     with pytest.raises(ValidationError, match="phase must be one of"):
         certification_depth.checklist(store, "harvest_party")
     glossary = certification_depth.glossary(store)
     terms = glossary["terms"]
-    assert isinstance(terms, list) and len(terms) == 120
+    assert isinstance(terms, list) and len(terms) == 138
     faq = certification_depth.frequently_asked(store)
     questions = faq["questions"]
-    assert isinstance(questions, list) and len(questions) == 48
+    assert isinstance(questions, list) and len(questions) == 54
     notes = certification_depth.method_notes(store)
     note_rows = notes["notes"]
-    assert isinstance(note_rows, list) and len(note_rows) == 80
+    assert isinstance(note_rows, list) and len(note_rows) == 90
 
 
 def test_cli_certification_end_to_end(tmp_path: object, capsys: pytest.CaptureFixture[str]) -> None:
@@ -425,4 +425,4 @@ def test_cli_certification_end_to_end(tmp_path: object, capsys: pytest.CaptureFi
     code, payload = run_json(db, capsys, "certification", "glossary")
     assert code == 0 and isinstance(payload, dict)
     terms = payload["terms"]
-    assert isinstance(terms, list) and len(terms) == 120
+    assert isinstance(terms, list) and len(terms) == 138

@@ -248,4 +248,40 @@ _GLOSSARY: dict[str, str] = {
     "pressure never spends it as distribution cover.",
     "response deadline": "Date by which a requester must answer a substitute or split "
     "offer before the wait returns to queue review.",
+    "order cut-off": "The daily or weekly deadline after which new requests join the "
+    "next allocation round rather than the current one.",
+    "pick accuracy": "Share of picked packets matching accession, lot, and quantity "
+    "on the pick list, measured at checking.",
+    "receipt confirmation": "Requester's recorded acknowledgement that a parcel arrived, "
+    "with packet condition noted for the ledger.",
+    "germination complaint": "Recipient report that arrived seed germinated below the "
+    "promised rate, triggering lot retest and remedy review.",
+    "displaced wait": "A wait pushed later in effective order when another wait's "
+    "needed-by date honestly moves earlier.",
+    "date-shopping": "Repeatedly advancing a needed-by date to gain queue position "
+    "without a real change in planting window.",
+    "paperwork milestone": "The named document or signature a hold is waiting on, recorded "
+    "so expiry review needs no archaeology.",
+    "customs broker": "The agent clearing a parcel through destination customs, named "
+    "before dispatch where the route requires one.",
+    "inspection slot": "Booked phytosanitary inspection capacity ahead of dispatch "
+    "peaks, without which certificates gate every parcel.",
+    "desiccant sachet": "Moisture-absorbing packet sealed with seed to protect "
+    "viability through humid transit and storage delays.",
+    "humidity indicator": "Card or label changing colour at set humidity, evidencing "
+    "conditions inside a sealed packet or parcel.",
+    "lot provenance": "The harvest, regeneration, or donor origin of a seed lot, "
+    "recorded so fills can be traced to their source.",
+    "retest trigger": "An event -- storage incident, complaint, aged evidence -- "
+    "requiring viability or health retesting before further fills.",
+    "service recovery": "The concrete remedy offered after a failed promise: "
+    "substitute, top-up, priority re-fill, or refund.",
+    "promise ageing": "How long open remainders have waited, read by bucket so old "
+    "waits are not hidden inside averages.",
+    "stranded hold": "A live reservation fencing seed for a request that has "
+    "stalled, shipped, or vanished without release.",
+    "orphan fill": "Seed recorded against a wait or request that no longer exists, "
+    "stranding stock outside every queue reading.",
+    "fill-or-release review": "The scheduled decision point where a hold must fill, extend "
+    "with a milestone, or return seed to the pool.",
 }

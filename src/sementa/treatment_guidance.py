@@ -62,6 +62,22 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Plan the germination sample size with the aliquot, using "
         "replicate counts the seed supply can afford; wild lots may "
         "need smaller replicates stated in the notes.",
+        "Run a seed-health test on the lot before planning disinfection "
+        "or release for export, so the protocol targets organisms "
+        "actually present rather than the bench's favourite fungicide.",
+        "Sequence combined treatments on paper before drawing seed: "
+        "scarification before disinfection, disinfection before "
+        "coating, priming last; the wrong order can seal pathogens "
+        "under a coat or wash a protectant off.",
+        "Trial an unfamiliar protocol on a small dose-response aliquot "
+        "first, spanning durations or concentrations, and commit the "
+        "production aliquot only to the arm that earned it.",
+        "Sample the aliquot across maternal lines or collection "
+        "sub-lots where the lot is structured, so treatment and "
+        "regeneration do not quietly select a few prolific mothers.",
+        "Check the recipient's sowing equipment before choosing pellet "
+        "size or coating build; a pellet the drill cannot singulate is "
+        "an expensive way to sow doubles.",
     ),
     "preparation": (
         "Draw the aliquot and label the tray with batch code and lot code.",
@@ -91,6 +107,22 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Run a coating trial on a small handful to test slurry "
         "viscosity, colour cover, and drying time before the whole "
         "aliquot enters the drum.",
+        "Test rinse and priming water for pH and electrical "
+        "conductivity when results drift; hard or alkaline water "
+        "changes disinfectant strength and priming behaviour without "
+        "changing the recipe.",
+        "Randomise replicate trays across cabinet shelves and rotate "
+        "positions at each reading, so a warm shelf is not mistaken for "
+        "a treatment effect.",
+        "Size-grade the aliquot before coating or pelleting where the "
+        "lot is mixed; one slurry setting cannot coat dust and gravel "
+        "evenly in the same drum run.",
+        "Prepare neutraliser, spill kit, and waste container before "
+        "opening acid or concentrated disinfectant, not after the first "
+        "splash decides the order of work.",
+        "Verify cabinet temperature mapping with loggers on each shelf "
+        "before a long stratification, and place the batch where the "
+        "map says the protocol temperature actually lives.",
     ),
     "application": (
         "Follow protocol concentration, temperature, and duration as written.",
@@ -120,6 +152,23 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Sequence warm-then-cold stratification where the species needs "
         "embryo growth first; putting morphophysiological seed straight "
         "into the cold wastes the season.",
+        "Check available chlorine in hypochlorite disinfectant before "
+        "use; the bottle's label strength decays in storage, and a "
+        "contact time calculated on fresh stock under-doses old stock.",
+        "Where gibberellic acid or smoke water is specified, record "
+        "concentration and soak duration as strictly as any chemical "
+        "dose; dormancy-breaking hormones overshoot into weak, "
+        "etiolated seedlings.",
+        "Leach inhibitor-bearing seed under running or frequently "
+        "changed water for the stated period, and do not shorten it "
+        "because the water runs clear; the compounds leaving are "
+        "invisible.",
+        "Apply fungicide dressing by calibrated dose per kilogram of "
+        "seed, weighing both, rather than by scoop; under-dosing breeds "
+        "resistance and over-dosing can suppress germination.",
+        "Cure coated seed at the humidity the polymer specifies; "
+        "coating dried too fast cracks, and coating held damp blocks "
+        "and sticks in the bag.",
     ),
     "monitoring": (
         "Take moisture and temperature readings on the protocol schedule.",
@@ -148,6 +197,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Download cold-room and cabinet logger traces for long "
         "protocols; a weekend excursion matters even if Monday's spot "
         "reading looks innocent.",
+        "Count emergence daily once it starts and derive the time to "
+        "fifty percent, not only the final figure; speed is the vigour "
+        "signal a single end count throws away.",
+        "Record abnormal seedling types -- missing root, glassy shoot, "
+        "split coleoptile -- not just their total; the pattern points "
+        "at chemical injury, ageing, or disease.",
+        "Check priming solution pH at each change; a drifting pH warns "
+        "of microbial growth or seed exudates before smell or turbidity "
+        "announce them.",
+        "Inspect stratification trays for premature germination in the "
+        "cold and move affected seed to sowing conditions; a radicle "
+        "grown in the tray is easily broken at transplant.",
+        "Weigh coated or pelleted samples on humid days to catch "
+        "moisture pickup during storage between treatment and dispatch; "
+        "a pellet that has drunk from the air sows differently.",
     ),
     "completion": (
         "Dry primed seed back to storage moisture before judging it.",
@@ -177,6 +241,22 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Label chemically treated or dyed seed with its handling "
         "warning at completion, before it reaches a sowing team that "
         "may handle it bare-handed.",
+        "State the germination test conditions with the result -- "
+        "substrate, temperature regime, light, and any "
+        "dormancy-breaking step -- because a figure without its "
+        "conditions cannot be compared with the baseline.",
+        "Separate fresh ungerminated seed from dead seed at the final "
+        "count, by firmness or tetrazolium where needed; fresh seed is "
+        "dormancy information, dead seed is a quality verdict.",
+        "Sieve finished coated seed to remove dust and broken coating "
+        "before bagging, and weigh what was removed; dust-off in the "
+        "recipient's drill is chemical where nobody planned it.",
+        "Stabilise treated seed at storage humidity before sealing it "
+        "for dispatch, and record its moisture; a warm, damp pellet in "
+        "a sealed bag moulds in transit.",
+        "Dispose of spent disinfectant, acid, and priming liquor by the "
+        "chemical waste route the same day; a labelled bottle of "
+        "mystery liquor on the bench is next month's accident.",
     ),
     "release_decision": (
         "Compare post-treatment germination with the release floor.",
@@ -206,6 +286,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "For genetically irreplaceable lots, weigh a below-floor waiver "
         "against losing representation entirely, and record that "
         "trade-off explicitly.",
+        "Set a use-by window on primed or coated seed at release and "
+        "tell the recipient in writing; treated seed released without a "
+        "date is stored like untreated seed and judged unfairly later.",
+        "Attach sowing instructions covering depth, soil temperature, "
+        "and any hard-seed flush to expect, so field failure is not "
+        "manufactured by sowing treated seed as though it were raw.",
+        "Allow partial release of a batch only as a recorded split with "
+        "its own quantity and destination; the remainder keeps its "
+        "awaiting-decision status and its ageing clock.",
+        "Have waivers approved by someone other than the operator who "
+        "ran the batch where staffing allows; the person closest to the "
+        "work is worst placed to excuse its shortfall.",
+        "Check phytosanitary and seed-health certification requirements "
+        "for the destination before release, not at the dispatch bench; "
+        "a certificate that needs a fresh test adds weeks.",
     ),
     "contamination_response": (
         "Isolate the tray from clean batches before reading anything else.",
@@ -235,6 +330,21 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "If a sibling aliquot has already been dispatched, notify the "
         "recipient and record the warning; silence turns a bench "
         "problem into a field outbreak.",
+        "Stop and review when contamination clusters across batches in "
+        "one week, even if each batch alone is waivable; a cluster "
+        "indicts water, medium, or air handling, not individual lots.",
+        "Test the bench water supply and reused medium as suspects in "
+        "their own right, culturing inputs alongside seed, so the "
+        "source is found instead of the symptom repeatedly disinfected.",
+        "Treat mouldy batches as a respiratory hazard during disposal: "
+        "bag before moving, avoid shaking trays dry, and clean with wet "
+        "methods that keep spores out of the air.",
+        "Quarantine shared equipment -- drums, dividers, sieves -- used "
+        "by a contaminated batch until cleaned and verified, since the "
+        "next clean batch through a dirty drum inherits the problem.",
+        "Record the organism, source hypothesis, and salvage outcome in "
+        "the protocol book, so the next occurrence starts from evidence "
+        "rather than from folklore.",
     ),
     "records_audit": (
         "Reconcile batch codes on trays against the register weekly.",
@@ -264,6 +374,20 @@ _CHECKLISTS: dict[str, tuple[str, ...]] = {
         "Run occasional blind recounts of germination trays between "
         "operators and file the agreement rate with the bench quality "
         "records.",
+        "Record chemical and coating-material lot numbers on the batch, "
+        "so a manufacturer's recall or a bad drum of polymer can be "
+        "traced to every aliquot it touched.",
+        "Classify protocol deviations as minor or major at the time, "
+        "with major deviations requiring a decision note; an "
+        "undifferentiated notes field hides the deviations that matter.",
+        "Link recipient emergence reports back to the batch record and "
+        "review lab-to-field agreement each season; a protocol that "
+        "wins in the cabinet and loses in soil needs redesign.",
+        "Keep raw replicate counts, not only the averaged percentage, "
+        "so later auditors can see whether one tray carried the result.",
+        "Review operator competency sign-offs against the protocols "
+        "each person actually ran; acid scarification by an unsigned "
+        "operator is a training finding, not a batch finding.",
     ),
 }
 
@@ -283,8 +407,8 @@ _GLOSSARY: dict[str, str] = {
     "dormancy in temperate species.",
     "protocol": "The named, written recipe a batch follows: concentration, "
     "temperature, duration.",
-    "post-treatment germination": "Germination percent measured on the "
-    "aliquot after the protocol ends.",
+    "post-treatment germination": "Germination percent measured on the aliquot after "
+    "the protocol ends.",
     "baseline": "The parent lot's latest viability result, against which uplift is measured.",
     "uplift": "Post-treatment germination minus baseline, in percentage points.",
     "release floor": "The germination percent a batch must reach to release without a waiver.",
@@ -336,6 +460,45 @@ _GLOSSARY: dict[str, str] = {
     "sowing moisture breaks it down.",
     "seed health test": "Blotter or agar assay incubated to reveal pathogens travelling "
     "with a seed lot before sowing or dispatch.",
+    "after-ripening": "Dry storage period after harvest during which physiological "
+    "dormancy gradually lifts without any moist treatment.",
+    "tetrazolium test": "Staining assay in which living seed tissues turn red, "
+    "estimating viability of dormant or slow seed faster than "
+    "germination.",
+    "time to fifty percent germination": "Days for half the final germination to occur; the speed "
+    "measure that exposes vigour differences final counts hide.",
+    "mean germination time": "Average day on which seeds germinated, weighted by daily "
+    "counts; lower means a faster, more uniform batch.",
+    "fresh ungerminated seed": "Firm, apparently living seed still ungerminated at test end, "
+    "distinguished from dead seed because it signals dormancy, not "
+    "loss.",
+    "gibberellic acid": "Hormone soak used to substitute for cold or light "
+    "dormancy-breaking signals in some species, dosed carefully "
+    "against weak seedlings.",
+    "smoke water": "Water carrying smoke-derived karrikin compounds that trigger "
+    "germination in fire-adapted species.",
+    "leaching": "Washing seed in running or changed water to remove germination "
+    "inhibitors held in coats or surrounding fruit tissues.",
+    "available chlorine": "The active disinfecting strength of a hypochlorite solution, "
+    "decaying in storage below the label figure.",
+    "dose-response trial": "Small aliquots run across concentrations or durations to find "
+    "the effective treatment before committing production seed.",
+    "maternal line": "Seed descended from one mother plant; sampling across lines "
+    "protects genetic breadth in treatment and regeneration.",
+    "size grading": "Separating seed into size classes so coating, pelleting, and "
+    "sowing machinery treat uniform material.",
+    "prechill": "A moist cold period applied inside the germination test itself "
+    "to break dormancy before counting begins.",
+    "top-of-paper test": "Germination assay on moist blotter surface, chosen for small "
+    "or light-requiring seed that burial would suppress.",
+    "alternating temperature regime": "Daily cycling between warm and cool test temperatures, "
+    "mimicking soil surface conditions many wild species require.",
+    "dry-heat treatment": "Controlled hot, dry exposure used to reduce seed-borne "
+    "pathogens or break hard-seededness in some species.",
+    "seed dressing": "Protective chemical applied to seed surface before sowing, "
+    "dosed by seed weight and declared on the label.",
+    "use-by window": "The period after treatment within which primed or coated seed "
+    "should be sown before its advantage decays.",
 }
 
 _QUESTIONS: tuple[tuple[str, str], ...] = (
@@ -462,6 +625,48 @@ _QUESTIONS: tuple[tuple[str, str], ...] = (
         "bench window and never in the future. A count taken after the "
         "recorded completion date cannot be back-fitted; the completion "
         "date should have reflected when judging evidence finished.",
+    ),
+    (
+        "Tetrazolium says 90 percent viable but germination counted 55. "
+        "Which figure releases the batch?",
+        "The germination figure governs release; tetrazolium says the "
+        "seed is alive, not that it will emerge. The gap is dormancy to "
+        "be broken by protocol, and both figures belong on the record.",
+    ),
+    (
+        "Primed seed missed its sowing window. Store it for next season?",
+        "Only with eyes open: primed seed generally stores worse than "
+        "untreated seed, so re-test germination before any later "
+        "release and expect to re-prime or discard rather than assume "
+        "the advantage survived.",
+    ),
+    (
+        "Can half a released batch go now and half next month?",
+        "Yes, as a recorded split: the dispatched share carries the "
+        "batch identity and quantity, and the remainder stays awaiting "
+        "its own dispatch inside the use-by window, re-checked if that "
+        "window is passing.",
+    ),
+    (
+        "Scarify first or disinfect first when both are planned?",
+        "Scarify, then disinfect, then coat. Disinfecting before "
+        "scarification leaves the newly breached coat untreated, and "
+        "coating before either seals the problem in.",
+    ),
+    (
+        "The cabinet failed warm over a weekend mid-stratification. " "Start the clock again?",
+        "Not automatically. Log the excursion from the trace, inspect "
+        "for premature germination or mould, and extend or restart by "
+        "species sensitivity; some seed tolerates a warm spell, some "
+        "enters secondary dormancy because of it.",
+    ),
+    (
+        "Germination rose after treatment but field emergence did not. "
+        "Was the protocol useless?",
+        "Not proven either way until sowing depth, soil temperature, "
+        "and hard-seed flushes are checked against the instructions "
+        "sent. Record the field result on the batch; repeated lab-field "
+        "gaps retire protocols, single ones indict sowing.",
     ),
 )
 

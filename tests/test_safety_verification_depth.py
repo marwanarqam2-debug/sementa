@@ -93,11 +93,11 @@ def test_guidance_payload_shapes(store: Store) -> None:
         depth.checklist(store, "tidying")
     glossary = depth.glossary(store)
     terms = glossary["terms"]
-    assert isinstance(terms, list) and len(terms) == 102
+    assert isinstance(terms, list) and len(terms) == 138
     assert terms[0]["term"] == "verification round"
     faq = depth.frequently_asked(store)
     questions = faq["questions"]
-    assert isinstance(questions, list) and len(questions) == 20
+    assert isinstance(questions, list) and len(questions) == 32
     assert all(row["question"].endswith("?") for row in questions)
 
 
@@ -195,7 +195,7 @@ def test_depth_cli_commands(db: str, capsys: pytest.CaptureFixture[str]) -> None
     code, payload = run_json_line(db, capsys, "verify glossary")
     assert code == 0 and isinstance(payload, dict) and payload["terms"]
     code, payload = run_json_line(db, capsys, "verify checklist planning")
-    assert code == 0 and isinstance(payload, dict) and payload["step_count"] == 8
+    assert code == 0 and isinstance(payload, dict) and payload["step_count"] == 18
     code, payload = run_json_line(db, capsys, "verify faq")
     assert code == 0 and isinstance(payload, dict) and payload["questions"]
     code, payload = run_json_line(db, capsys, "verify methods")
