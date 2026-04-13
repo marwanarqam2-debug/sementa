@@ -1,12 +1,13 @@
 """CLI handlers for characterization: spec, dispatch, format.
 
+Guidance commands answer from the depth module without writing.
 Gaps exits 1 while active accessions miss a core trait, so descriptor
 completeness can gate an export or a distribution round.
 """
 
 import argparse
 
-from sementa import characterization
+from sementa import characterization, characterization_depth
 from sementa import cli_support as cli
 from sementa.store import Store
 
@@ -29,6 +30,10 @@ _CHARACTERIZATION_COMMANDS = (
     ("summary", "latest trait values for an accession", "accession_id:int"),
     ("stats", "trait distribution across the collection", "trait_id:int"),
     ("gaps", "accessions missing core traits (exit 1 if any)"),
+    ("checklist", "ordered steps for one characterization phase", "phase"),
+    ("glossary", "characterization terms in teaching order"),
+    ("faq", "questions new scorers ask first"),
+    ("methods", "characterization definitions and thresholds"),
 )
 
 
@@ -58,6 +63,10 @@ _CHARACTERIZATION_HANDLERS: dict[str, cli.Handler] = {
     "summary": cli.answer(characterization.accession_characterization, by="accession_id"),
     "stats": cli.answer(characterization.trait_statistics, by="trait_id"),
     "gaps": cli.flagged_answer(characterization.core_trait_gaps),
+    "checklist": cli.answer(characterization_depth.checklist, "phase"),
+    "glossary": cli.answer(characterization_depth.glossary),
+    "faq": cli.answer(characterization_depth.frequently_asked),
+    "methods": cli.answer(characterization_depth.method_notes),
 }
 
 GROUP = cli.Group(
