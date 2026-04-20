@@ -87,10 +87,11 @@ def test_json_round_trip_into_empty_database(
         report = import_accessions_json(other, bundle.text)
         assert not report.partial and report.taxa_imported == 1
         assert report.accessions_imported == 1 and count_accessions(other) == 1
-        # Second import: taxon reused identically, accession conflicts.
+        # Second import is idempotent: taxon and accession both reused.
         again = import_accessions_json(other, bundle.text)
-        assert again.taxa_reused == 1 and again.failed == 1 and again.partial
-        assert "already exists" in again.errors[0]
+        assert again.taxa_reused == 1 and again.accessions_reused == 1
+        assert again.accessions_imported == 0 and not again.partial
+        assert count_accessions(other) == 1
 
 
 def test_json_import_per_row_errors_keep_good_rows(store: Store) -> None:

@@ -4,7 +4,11 @@ Import applies in one transaction with a savepoint per row: a bad
 row is reported by line number and skipped, a crash rolls back the
 whole file, and the result is explicitly partial (never dressed up
 as success) when any row failed. Unknown columns are refused up
-front rather than silently dropped.
+front rather than silently dropped. Import is idempotent: a row
+whose accession number already exists for the same taxon and
+acquisition date is counted as skipped, so a failed-and-retried
+load converges instead of colliding; the same number under a
+different taxon or date is a conflict, never a silent merge.
 """
 
 import csv
@@ -13,7 +17,7 @@ import io
 import pathlib
 import sqlite3
 
-from sementa.accessions import create_accession
+from sementa.accessions import create_accession, find_accession_by_number
 from sementa.errors import SementaError, StoreError, ValidationError
 from sementa.store import Store, create_owner_only_file, transactional
 from sementa.taxa import find_taxon
@@ -47,10 +51,12 @@ class PartialImport:
 @dataclasses.dataclass(frozen=True)
 class ImportResult(PartialImport):
     imported: int = 0
+    skipped: int = 0
 
     def as_dict(self) -> dict[str, object]:
         return {
             "imported": self.imported,
+            "skipped": self.skipped,
             "failed": self.failed,
             "partial": self.partial,
             "errors": list(self.errors),
@@ -110,7 +116,7 @@ def import_accessions_csv(store: Store, text: str, *, donor_id: int | None = Non
     ]
     if missing:
         raise ValidationError(f"missing import columns: {', '.join(missing)}")
-    imported = 0
+    imported = skipped = 0
     errors: list[str] = []
     for line_number, row in enumerate(reader, start=2):
         store.execute("SAVEPOINT import_row")
@@ -118,6 +124,19 @@ def import_accessions_csv(store: Store, text: str, *, donor_id: int | None = Non
             taxon = find_taxon(store, row["genus"] or "", row["species"] or "")
             if taxon is None:
                 raise ValidationError(f"unknown taxon: {row['genus']} {row['species']}")
+            existing = find_accession_by_number(store, row["number"] or "")
+            if existing is not None:
+                same = existing.taxon_id == taxon.id and existing.acquisition_date.isoformat() == (
+                    row["acquisition_date"] or ""
+                )
+                if not same:
+                    raise ValidationError(
+                        f"accession {existing.number} already exists for a different "
+                        "taxon or acquisition date; refusing to merge"
+                    )
+                skipped += 1
+                store.execute("RELEASE import_row")
+                continue
             create_accession(
                 store,
                 number=row["number"] or "",
@@ -138,7 +157,9 @@ def import_accessions_csv(store: Store, text: str, *, donor_id: int | None = Non
         else:
             store.execute("RELEASE import_row")
             imported += 1
-    return ImportResult(imported=imported, failed=len(errors), errors=tuple(errors))
+    return ImportResult(
+        imported=imported, skipped=skipped, failed=len(errors), errors=tuple(errors)
+    )
 
 
 def backup_database(store: Store, destination: str | pathlib.Path) -> pathlib.Path:
