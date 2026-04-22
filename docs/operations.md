@@ -193,7 +193,9 @@ cycle it was scored in. Mark descriptor traits `--core` and
 (exit 1 when any). `characterization summary ACCESSION_ID` shows the
 latest value per trait; `characterization stats TRAIT_ID` gives the
 collection-wide distribution (mean, spread, and range, or state
-counts for qualitative traits).
+counts for qualitative traits). Scoring guidance answers without
+writing: `characterization checklist PHASE`, `glossary`, `faq`, and
+`methods` state the descriptor rules the gates enforce.
 
 ## Quarantine and phytosanitary certificates
 
