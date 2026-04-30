@@ -106,6 +106,14 @@ def require_live_accession(store: Store, accession_id: int, refusal: str) -> Acc
     return accession
 
 
+def find_accession_by_number(store: Store, number: str) -> Accession | None:
+    """The accession with this number, or None; import reconciliation."""
+    row = store.fetch_one(
+        "SELECT * FROM accessions WHERE number = ?", (validation.require_code("number", number),)
+    )
+    return record_from_row(Accession, row) if row is not None else None
+
+
 def get_accession_by_number(store: Store, number: str) -> Accession:
     row = store.fetch_one(
         "SELECT * FROM accessions WHERE number = ?", (validation.require_code("number", number),)

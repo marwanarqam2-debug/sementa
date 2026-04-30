@@ -138,3 +138,40 @@ def test_health_degrades_on_schema_drift(
     code, payload = run_json(str(path), capsys, "status")
     assert code == 1
     assert isinstance(payload, dict) and "metrics" in payload
+
+
+def test_logging_config_is_inspectable_data() -> None:
+    stream = io.StringIO()
+    config = observability.logging_config("info", "json", stream)
+    assert config["version"] == 1
+    assert config["disable_existing_loggers"] is False
+    handler = config["handlers"]["stderr"]
+    assert handler["class"] == "logging.StreamHandler"
+    assert handler["formatter"] == "json"
+    assert handler["stream"] is stream
+    logger_config = config["loggers"]["sementa"]
+    assert logger_config["level"] == logging.INFO
+    assert logger_config["handlers"] == ["stderr"]
+    assert logger_config["propagate"] is False
+    off = observability.logging_config("off", "text", stream)
+    assert off["handlers"] == {}
+    assert off["loggers"]["sementa"]["handlers"] == []
+    with pytest.raises(ValueError, match="unknown log level"):
+        observability.logging_config("chatty")
+
+
+def test_error_code_rides_the_allowlist() -> None:
+    stream = io.StringIO()
+    logger = observability.configure_logging("info", "json", stream)
+    observability.log_event(
+        logger,
+        logging.ERROR,
+        "command_failed",
+        command="lot",
+        actor="curator",
+        exit_status=1,
+        error_code="not_found",
+    )
+    record = json.loads(stream.getvalue())
+    assert record["error_code"] == "not_found"
+    assert record["level"] == "error"

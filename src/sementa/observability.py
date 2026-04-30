@@ -19,6 +19,7 @@ SEMENTA_LOG_LEVEL / SEMENTA_LOG_FORMAT environment variables.
 import datetime
 import json
 import logging
+import logging.config
 import os
 import sys
 import typing
@@ -88,6 +89,46 @@ def resolve_format(explicit: str | None) -> str:
     return chosen
 
 
+def logging_config(
+    level: str | None = None,
+    log_format: str | None = None,
+    stream: typing.TextIO | None = None,
+) -> dict[str, typing.Any]:
+    """The dictConfig describing Sementa's structured logging.
+
+    Returned as data so embedders and tests can inspect or adapt
+    the exact configuration ``configure_logging`` applies: one
+    stderr handler, the allowlist formatter for the chosen format,
+    no propagation to the host application's root logger, and no
+    handler at all when the level is ``off``.
+    """
+    chosen_level = resolve_level(level)
+    formatter = "json" if resolve_format(log_format) == "json" else "text"
+    handlers: dict[str, typing.Any] = {}
+    if chosen_level != "off":
+        handlers["stderr"] = {
+            "class": "logging.StreamHandler",
+            "formatter": formatter,
+            "stream": stream if stream is not None else sys.stderr,
+        }
+    return {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "formatters": {
+            "json": {"()": JsonFormatter},
+            "text": {"()": TextFormatter},
+        },
+        "handlers": handlers,
+        "loggers": {
+            "sementa": {
+                "level": LEVELS[chosen_level],
+                "handlers": list(handlers),
+                "propagate": False,
+            }
+        },
+    }
+
+
 def configure_logging(
     level: str | None = None,
     log_format: str | None = None,
@@ -95,24 +136,14 @@ def configure_logging(
 ) -> logging.Logger:
     """(Re)configure the ``sementa`` logger; idempotent across calls.
 
-    Replacing the handler instead of stacking means tests and
-    embedded callers can reconfigure without duplicate lines.
-    Propagation is off so a host application's root handlers never
-    see Sementa records twice.
+    Applied through ``logging.config.dictConfig`` from the
+    ``logging_config`` data, so reconfiguring replaces the handler
+    instead of stacking: tests and embedded callers can reconfigure
+    without duplicate lines, and a host application's root handlers
+    never see Sementa records twice.
     """
-    logger = logging.getLogger("sementa")
-    for handler in list(logger.handlers):
-        logger.removeHandler(handler)
-        handler.close()
-    chosen_level = resolve_level(level)
-    logger.setLevel(LEVELS[chosen_level])
-    logger.propagate = False
-    if chosen_level != "off":
-        handler = logging.StreamHandler(stream if stream is not None else sys.stderr)
-        formatter = JsonFormatter() if resolve_format(log_format) == "json" else TextFormatter()
-        handler.setFormatter(formatter)
-        logger.addHandler(handler)
-    return logger
+    logging.config.dictConfig(logging_config(level, log_format, stream))
+    return logging.getLogger("sementa")
 
 
 def log_event(

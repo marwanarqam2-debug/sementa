@@ -119,8 +119,8 @@ def test_export_import_backup_restore(
     assert "ACC-0001" in export_file.read_text()
     run_ok(db, "export")
     assert "number,genus" in capsys.readouterr().out
-    # Re-importing the same numbers is a partial result -> exit 1.
-    assert run(db, "import", str(export_file), "--donor-id", "1") == 1
+    # Re-importing the same numbers is idempotent: skipped, exit 0.
+    assert run(db, "import", str(export_file), "--donor-id", "1") == 0
     backup = tmp_path / "backup.db"
     assert run(db, "backup", str(backup)) == 0
     restored = tmp_path / "restored.db"

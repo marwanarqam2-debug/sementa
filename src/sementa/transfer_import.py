@@ -3,8 +3,9 @@
 Keeps the legacy CSV contract (transfer.py): one transaction,
 savepoint per row, bad rows reported/skipped, explicitly partial.
 Shape errors refuse the whole file before any write; value and
-reference errors are per-row. Taxa are created or reused when
-identical (never merged); donors/missions resolve by code and are
+reference errors are per-row. Taxa and accessions are created or
+reused when identical (never merged), so re-importing a file is
+idempotent; donors/missions resolve by code and are
 never created. Dry run rolls the real import back, audit included.
 """
 
@@ -15,7 +16,7 @@ import typing
 from collections.abc import Iterator, Mapping
 
 from sementa import transfer
-from sementa.accessions import create_accession, set_accession_status
+from sementa.accessions import create_accession, find_accession_by_number, set_accession_status
 from sementa.errors import ConflictError, SementaError, ValidationError
 from sementa.store import Store
 from sementa.taxa import create_taxon
@@ -41,6 +42,7 @@ class ImportReport(transfer.PartialImport):
     taxa_imported: int = 0
     taxa_reused: int = 0
     accessions_imported: int = 0
+    accessions_reused: int = 0
 
     def as_dict(self) -> dict[str, object]:
         data = dataclasses.asdict(self)
@@ -229,7 +231,8 @@ def _import_accession(
     row: Mapping[str, object],
     taxon_ids: Mapping[tuple[str, str, str], int],
     donor_id: int | None,
-) -> None:
+) -> bool:
+    """Import one accession row; True when created, False when reused."""
     genus = _text(row, "genus")
     species = _text(row, "species")
     authority = _text(row, "authority", "")
@@ -242,6 +245,17 @@ def _import_accession(
     resolved_donor = _resolve_code(store, "donors", "donor", donor_code)
     if resolved_donor is not None and donor_id is not None and resolved_donor != donor_id:
         raise ValidationError(f"donor_code {donor_code} disagrees with --donor-id {donor_id}")
+    existing = find_accession_by_number(store, _text(row, "number"))
+    if existing is not None:
+        same = existing.taxon_id == taxon_id and existing.acquisition_date.isoformat() == _text(
+            row, "acquisition_date"
+        )
+        if not same:
+            raise ConflictError(
+                f"accession {existing.number} already exists for a different "
+                "taxon or acquisition date; refusing to merge"
+            )
+        return False
     status = _text(row, "status", "active")
     reason = _text(row, "deaccession_reason", "")
     if status != "deaccessioned" and reason:
@@ -263,13 +277,14 @@ def _import_accession(
     if status != "active":
         # Reuse status rules (reason required, audited), not a raw write.
         set_accession_status(store, accession.id, status, reason)
+    return True
 
 
 def import_accessions_json(
     store: Store, text: str, *, donor_id: int | None = None, dry_run: bool = False
 ) -> ImportReport:
     taxa_rows, accession_rows = _parse_envelope(store, text)
-    taxa_imported = taxa_reused = imported = 0
+    taxa_imported = taxa_reused = imported = reused = 0
     errors: list[str] = []
     taxon_ids: dict[tuple[str, str, str], int] = {}
     with _dry_run_scope(store, dry_run):
@@ -282,9 +297,12 @@ def import_accessions_json(
                 taxa_imported += int(created)
                 taxa_reused += int(not created)
         for index, row in enumerate(accession_rows, start=1):
+            created = False
             with _row_scope(store, "accessions", index, errors) as scope:
-                _import_accession(store, row, taxon_ids, donor_id)
-            imported += int(scope["ok"])
+                created = _import_accession(store, row, taxon_ids, donor_id)
+            if scope["ok"]:
+                imported += int(created)
+                reused += int(not created)
     return ImportReport(
         failed=len(errors),
         errors=tuple(errors),
@@ -293,6 +311,7 @@ def import_accessions_json(
         taxa_imported=taxa_imported,
         taxa_reused=taxa_reused,
         accessions_imported=imported,
+        accessions_reused=reused,
     )
 
 
@@ -311,4 +330,5 @@ def dry_run_import(
         format_name="accessions-csv",
         dry_run=True,
         accessions_imported=result.imported,
+        accessions_reused=result.skipped,
     )

@@ -92,3 +92,18 @@ def test_backup_and_restore(store: Store, taxon_id: int, tmp_path: pathlib.Path)
         restore_database(backup, restored)
     with pytest.raises(StoreError, match="does not exist"):
         restore_database(tmp_path / "nope.db", tmp_path / "x.db")
+
+
+def test_import_is_idempotent_and_conflicts_refuse(store: Store, taxon_id: int) -> None:
+    text = HEADER + "ACC-0001,Triticum,aestivum,exchange,2022-01-15,EG,landrace,,,\n"
+    first = import_accessions_csv(store, text)
+    assert first.imported == 1 and first.skipped == 0 and not first.partial
+    again = import_accessions_csv(store, text)
+    assert again.imported == 0 and again.skipped == 1 and not again.partial
+    assert again.as_dict()["skipped"] == 1
+    assert count_accessions(store) == 1
+    moved = HEADER + "ACC-0001,Triticum,aestivum,exchange,2026-02-01,EG,landrace,,,\n"
+    conflict = import_accessions_csv(store, moved)
+    assert conflict.imported == 0 and conflict.skipped == 0 and conflict.failed == 1
+    assert "refusing to merge" in conflict.errors[0]
+    assert count_accessions(store) == 1

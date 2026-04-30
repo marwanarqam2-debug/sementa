@@ -5,6 +5,28 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.66.0] - 2023-12-26
+
+### Added
+
+- Characterization guidance: checklist, glossary, FAQ, and
+  method-notes commands answering from a new depth module.
+- Structured logging configuration is inspectable data
+  (`observability.logging_config`) applied through
+  `logging.config.dictConfig`, with the error code carried
+  on failure records.
+
+### Changed
+
+- Accession import (CSV and JSON) is idempotent: a row
+  whose number already exists for the same taxon and
+  acquisition date is counted as skipped/reused, so a
+  retried load converges; the same number under a
+  different taxon or date still refuses to merge.
+- Certification row shapes and soil interpretation split
+  into their own modules; the core modules re-export the
+  same names.
+
 ## [0.65.0] - 2023-12-26
 
 ### Added
