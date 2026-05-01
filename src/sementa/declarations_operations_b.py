@@ -1,0 +1,1020 @@
+"""Operations vocabularies part b, split from declarations_operations."""
+
+from sementa.declarations import REGENERATION_TRANSITIONS, transitions
+
+# Seed processing: cleaning, drying, sorting, treatment, and
+# packaging batches between harvest/intake and storage. Drying has a
+# moisture target because base storage assumes dry seed; cleaning
+# and sorting are judged by purity gain against yield loss.
+PROCESSING_STEPS = ("cleaning", "drying", "sorting", "treatment", "packaging")
+
+PROCESSING_STATUSES = ("planned", "in_progress", "completed", "failed")
+
+PROCESSING_TRANSITIONS = transitions(
+    "planned>in_progress,failed in_progress>completed,failed completed> failed>"
+)
+
+DRYING_TARGET_MOISTURE = 8.0
+
+# Equipment registry and calibration. Processing batches record
+# equipment by name; the registry gives that name a status and a
+# calibration clock, so a dryer running past its calibration due
+# date is visible before its moisture readings are trusted.
+EQUIPMENT_KINDS = tuple(
+    ("dryer cleaner sorter balance germinator chamber_sensor freezer other").split()
+)
+
+EQUIPMENT_STATUSES = ("active", "maintenance", "retired")
+
+CALIBRATION_RESULTS = ("pass", "adjusted", "fail")
+
+# A synonym name pointing at the accepted taxon: homotypic (same type
+# specimen), heterotypic (different type, judged same taxon), or a
+# misapplied name used in error for this material.
+SYNONYM_KINDS = ("homotypic", "heterotypic", "misapplied")
+
+# Risk register vocabularies: hazards a seed bank actually plans
+# against, the scope a risk attaches to, and its lifecycle.
+RISK_CATEGORIES = tuple(
+    (
+        "equipment_failure power_loss fire flood pest disease funding staffing "
+        "permit_lapse genetic_erosion data_loss supply_chain"
+    ).split()
+)
+
+RISK_SCOPES = ("collection", "chamber", "accession", "partner_site", "equipment")
+
+RISK_STATUSES = ("open", "mitigating", "monitored", "closed")
+
+RISK_ACTION_STATUSES = ("open", "done", "dropped")
+
+# Origin-environment vocabularies for site profiles. Soil and land
+# use are closed so envelope and coverage reports group cleanly;
+# free-text detail belongs in profile notes.
+SOIL_TYPES = tuple(
+    ("clay silt sand loam clay_loam sandy_loam peat chalk volcanic saline unknown").split()
+)
+
+LAND_USES = tuple(
+    ("cropland grassland forest shrubland wetland desert urban protected fallow " "unknown").split()
+)
+
+PROFILE_SOURCES = tuple(
+    ("field_observation climate_database soil_survey literature estimated").split()
+)
+
+# Operator competencies: assessed skills tied to operations. Level
+# order matters -- an assessor may sign off others, a trainee may
+# only work supervised, and expired assessments stop counting.
+COMPETENCIES = tuple(
+    (
+        "viability_testing seed_health_testing seed_processing quarantine_inspection "
+        "distribution_approval shipment_dispatch chamber_monitoring inventory_audit "
+        "regeneration equipment_calibration data_import"
+    ).split()
+)
+
+COMPETENCY_LEVELS = ("trainee", "competent", "assessor")
+
+COMPETENCY_STATUSES = ("active", "suspended", "revoked")
+
+# Seed longevity modelling. The viability equation (Ellis & Roberts)
+# describes orthodox seed death in storage as a normal distribution
+# of seed deaths over time: probit viability falls linearly, and
+# sigma is the standard deviation of that distribution in years.
+# The FAO genebank standard sets the regeneration threshold at 85%
+# of initial viability and the monitoring interval at one third of
+# the predicted time to reach it.
+LONGEVITY_METHODS = ("ellis_roberts", "probit_fit", "comparative", "expert")
+
+LONGEVITY_CONFIDENCE_LEVELS = ("low", "medium", "high")
+
+LONGEVITY_THRESHOLD_FRACTION = 0.85
+
+# No monitoring interval is scheduled beyond this horizon however
+# long-lived the lot: chambers, staff, and standards all change
+# inside forty years, so the assessment itself must be revisited.
+LONGEVITY_MAX_MONITORING_YEARS = 40.0
+
+# Cryopreservation: material that cannot survive drying is held at
+# liquid-nitrogen temperature as embryos, shoot tips, dormant buds,
+# pollen, callus, or (for intermediate seed) whole seed. Units are
+# counted in vials; events consume or count them.
+CRYO_MATERIAL_TYPES = ("seed", "embryo", "pollen", "shoot_tip", "callus", "dormant_bud")
+
+CRYO_UNIT_STATUSES = ("stored", "thawed", "discarded", "lost")
+
+CRYO_EVENT_KINDS = ("thaw", "viability_check", "inventory", "transfer")
+
+# Community seed bank links: partner banks borrow seed before
+# planting and return seed after harvest, often multiplied.
+COMMUNITY_BANK_STATUSES = ("active", "suspended", "closed")
+
+SEED_LOAN_STATUSES = ("outstanding", "returned", "written_off")
+
+SEED_LOAN_PURPOSES = ("planting", "multiplication", "conservation", "education")
+
+# Field trials: one accession, one site, one season, with
+# observations for emergence, flowering, pollinator visitation,
+# seed set, and yield.
+TRIAL_PURPOSES = ("characterization", "evaluation", "regeneration_support")
+
+TRIAL_STATUSES = ("planned", "sown", "growing", "harvested", "failed", "cancelled")
+
+# A trial follows the same grow-out lifecycle as a regeneration
+# cycle, so the transition table is shared, not restated.
+TRIAL_TRANSITIONS = REGENERATION_TRANSITIONS
+
+# Genebank standards compliance (FAO operationalisation): the
+# checks each active accession is judged against, the base-storage
+# moisture ceiling, and the minimum live seed quantity.
+COMPLIANCE_STANDARDS = tuple(
+    (
+        "base_storage cryo_backup seed_moisture viability safety_duplication "
+        "minimum_quantity documentation regeneration_population"
+    ).split()
+)
+
+BASE_MOISTURE_CEILING = 8.0
+
+MINIMUM_ACCESSION_SEEDS = 1500
+
+# Distribution feedback: recipient reports in stages after
+# shipment -- arrival condition, growing performance, final use.
+FEEDBACK_STAGES = ("arrival", "growing", "final")
+
+FEEDBACK_CONDITIONS = ("good", "damaged", "poor", "not_received")
+
+FEEDBACK_OUTCOMES = tuple(
+    ("not_yet_used research breeding conservation education commercial failed").split()
+)
+
+# Herbarium vouchers: the pressed specimens that anchor an
+# accession's identity. Type status follows the nomenclatural code;
+# a voucher on loan is physically absent, so loan state and voucher
+# status move together and neither is edited independently.
+VOUCHER_STATUSES = ("unmounted", "mounted", "on_loan", "damaged", "lost", "deaccessioned")
+
+VOUCHER_TYPE_STATUSES = tuple("none holotype isotype paratype lectotype neotype topotype".split())
+
+DETERMINATION_CONFIDENCES = ("certain", "probable", "possible")
+
+VOUCHER_LOAN_STATUSES = ("out", "returned", "lost")
+
+VOUCHER_LOAN_PURPOSES = ("identification", "research", "exhibition", "imaging", "exchange")
+
+VOUCHER_CONDITIONS = ("good", "damaged", "poor", "lost")
+
+# A determination older than this is stale evidence: taxonomy moves,
+# and a sheet named decades ago may no longer carry the accepted name.
+DETERMINATION_STALE_YEARS = 25
+
+# Population monitoring: wild populations behind accessions,
+# revisited on a census interval and sampled for allele
+# frequencies so decline and drift are measured, not assumed.
+POPULATION_STATUSES = ("active", "paused", "ended")
+
+CENSUS_METHODS = ("full_count", "transect", "quadrat", "estimate")
+
+# Climate adaptation screening: protocols impose one stress at a
+# stated intensity; runs score an accession against a paired
+# control. The tolerance index reads 100 at parity with the
+# control on either scale direction, so the bands and the
+# repeatability ceiling are stated once, here.
+STRESS_TYPES = ("drought", "heat", "salinity", "flooding", "frost", "nutrient")
+
+SCREENING_SCALE_DIRECTIONS = ("higher_is_better", "lower_is_better")
+
+SCREENING_PROTOCOL_STATUSES = ("active", "retired")
+
+SCREENING_RUN_STATUSES = ("planned", "running", "scored", "failed", "cancelled")
+
+SCREENING_RUN_TRANSITIONS = transitions(
+    "planned>running,cancelled running>scored,failed,cancelled scored> failed> " "cancelled>"
+)
+
+SCREENING_ENVIRONMENTS = ("growth_chamber", "greenhouse", "field", "laboratory")
+
+SCREENING_TRAITS = tuple(
+    (
+        "survival biomass height leaf_damage chlorophyll germination yield root_length "
+        "wilting flowering_delay"
+    ).split()
+)
+
+# Index at or above this reads "tolerant"; below the sensitive
+# line the accession bore the stress worse than its control.
+SCREENING_TOLERANT_INDEX = 110.0
+
+SCREENING_SENSITIVE_INDEX = 90.0
+
+# Repeat screenings whose indices vary by more than this percent
+# of their mean have not characterised the accession yet.
+SCREENING_REPEATABILITY_CV_CEILING = 15.0
+
+# Days past a protocol's expected duration before a running run
+# counts as overdue rather than merely slow.
+SCREENING_OVERDUE_GRACE_DAYS = 7
+
+# Grants and budgets: a funder award divided into category lines.
+# Money is integer USD cents everywhere, so the currency vocabulary
+# is closed at USD -- a foreign award is converted before entry.
+GRANT_STATUSES = ("proposed", "active", "closed", "terminated")
+
+GRANT_TRANSITIONS = transitions(
+    "proposed>active,terminated active>closed,terminated closed> terminated>"
+)
+
+GRANT_CURRENCIES = ("USD",)
+
+GRANT_REPORT_KINDS = ("interim", "final", "financial", "technical")
+
+GRANT_REPORT_STATUSES = ("pending", "submitted", "waived")
+
+BUDGET_CATEGORIES = tuple("staff fieldwork equipment consumables travel overhead other".split())
+
+EXPENDITURE_STATUSES = ("pending", "approved", "rejected")
+
+COMMITMENT_STATUSES = ("open", "settled", "cancelled")
+
+# Burn-rate pace band, in percentage points of spend vs elapsed
+# period; expiry warning horizon; approval-queue staleness.
+BURN_VARIANCE_POINTS = 10.0
+
+GRANT_EXPIRY_WARNING_DAYS = 90
+
+EXPENDITURE_STALE_DAYS = 30
+
+# Multi-site federation: partner genebank nodes exchanging sync
+# packages. Trust gates conflict waivers (provisional nodes get
+# every clash looked at); scope gates which entity kinds a package
+# may carry at all. Package lifecycle is direction-aware in the
+# domain (outbound is acknowledged, inbound is applied); the table
+# states the union of legal moves.
+FEDERATION_NODE_STATUSES = ("invited", "active", "suspended", "retired")
+
+FEDERATION_NODE_TRANSITIONS = transitions(
+    "invited>active,retired active>suspended,retired suspended>active,retired " "retired>"
+)
+
+FEDERATION_TRUST_LEVELS = ("provisional", "standard", "full")
+
+SYNC_ENTITY_KINDS = tuple(
+    ("accessions taxa seed_lots viability_tests vouchers characterization").split()
+)
+
+FEDERATION_SCOPES = ("passport", "inventory", "identity", "full_collection")
+
+FEDERATION_SCOPE_ENTITIES: dict[str, tuple[str, ...]] = {
+    "passport": ("accessions", "taxa"),
+    "inventory": ("accessions", "seed_lots", "viability_tests"),
+    "identity": ("taxa", "vouchers", "characterization"),
+    "full_collection": SYNC_ENTITY_KINDS,
+}
+
+SYNC_DIRECTIONS = ("outbound", "inbound")
+
+SYNC_PACKAGE_STATUSES = tuple("prepared sent acknowledged applied rejected failed".split())
+
+SYNC_PACKAGE_TRANSITIONS = transitions(
+    "prepared>sent,applied,rejected,failed sent>acknowledged,rejected,failed "
+    "acknowledged> applied> rejected> failed>"
+)
+
+SYNC_CONFLICT_STATES = ("unresolved", "resolved", "waived")
+
+SYNC_RESOLUTIONS = ("keep_local", "accept_remote", "merge_manual")
+
+# An active node silent longer than this is stale; an inbound
+# package waiting longer than this to be applied is a blockage.
+FEDERATION_STALE_DAYS = 30
+
+FEDERATION_APPLY_STALE_DAYS = 14
+
+# Public catalogue publishing: curated editions of the collection for
+# a named audience under a named licence. Audience drives privacy --
+# public editions show availability bands, never exact counts -- and
+# licence pairing is enforced both ways (internal material cannot
+# carry a reuse licence, public material cannot hide behind
+# internal_only). A published edition is immutable; the only moves
+# out of published are supersession by a successor edition and
+# withdrawal with a reason.
+CATALOGUE_AUDIENCES = ("public", "researchers", "internal")
+
+CATALOGUE_LICENCES = tuple(
+    ("CC0_1.0 CC_BY_4.0 CC_BY_NC_4.0 all_rights_reserved internal_only").split()
+)
+
+CATALOGUE_EDITION_STATUSES = tuple("draft in_review published withdrawn superseded".split())
+
+CATALOGUE_EDITION_TRANSITIONS = transitions(
+    "draft>in_review,withdrawn in_review>draft,published,withdrawn "
+    "published>superseded,withdrawn withdrawn> superseded>"
+)
+
+CATALOGUE_DECISIONS = ("included", "excluded")
+
+# Availability bands for public rendering, least to most stock; the
+# ceilings live in catalogue.py beside the banding function.
+CATALOGUE_AVAILABILITY_BANDS = ("none", "very_low", "low", "moderate", "plentiful")
+
+CATALOGUE_RELEASE_FORMATS = ("csv", "html", "text")
+
+CATALOGUE_RELEASE_CHANNELS = ("web", "email", "print", "partner", "archive")
+
+# A published edition older than this is stale even if nothing in it
+# has visibly broken: its snapshot no longer describes the vault.
+CATALOGUE_STALE_DAYS = 365
+
+# Molecular characterization: marker panels fingerprint accessions so
+# duplicates, mislabelling, and diversity loss are visible in DNA
+# rather than guessed from morphology. A panel is a named locus set
+# for one marker technology; samples move tissue -> extract ->
+# genotype, and a sample only counts as genotyped when calls cover
+# at least MOLECULAR_CALL_MINIMUM_PERCENT of the panel loci, so a
+# mostly-empty plate cannot masquerade as a fingerprint.
+MOLECULAR_MARKER_TYPES = ("ssr", "snp", "dart", "isozyme", "rflp", "sequencing")
+
+MOLECULAR_PANEL_STATUSES = ("draft", "active", "retired")
+
+MOLECULAR_PANEL_TRANSITIONS = transitions("draft>active,retired active>retired retired>")
+
+MOLECULAR_TISSUES = ("leaf", "seed", "seedling", "root", "embryo", "pollen")
+
+MOLECULAR_SAMPLE_STATUSES = tuple("collected extracted genotyped failed discarded".split())
+
+MOLECULAR_SAMPLE_TRANSITIONS = transitions(
+    "collected>extracted,failed,discarded extracted>genotyped,failed,discarded "
+    "genotyped> failed>discarded discarded>"
+)
+
+MOLECULAR_CALL_MINIMUM_PERCENT = 80.0
+
+# In-vitro culture: recalcitrant and intermediate material that
+# cannot be dried into a vault is kept alive as sterile culture
+# lines. A line moves explant -> multiplication -> rooting ->
+# acclimatisation -> established plants, or dies honestly as
+# contaminated or discarded with the reason kept. Subculture is
+# the heartbeat: a line not transferred within its interval plus
+# INVITRO_SUBCULTURE_OVERDUE_DAYS is overdue and losing vigour.
+INVITRO_EXPLANTS = tuple("shoot_tip nodal_segment leaf_disc embryo meristem callus seed".split())
+
+INVITRO_MEDIA = ("ms", "half_ms", "woody_plant", "b5", "n6", "custom")
+
+INVITRO_LINE_STATUSES = tuple(
+    ("initiated multiplying rooting acclimatising established contaminated discarded").split()
+)
+
+INVITRO_LINE_TRANSITIONS = transitions(
+    "initiated>multiplying,contaminated,discarded "
+    "multiplying>rooting,contaminated,discarded "
+    "rooting>acclimatising,multiplying,contaminated,discarded "
+    "acclimatising>established,discarded established> contaminated>discarded "
+    "discarded>"
+)
+
+INVITRO_ACCLIMATISATION_STATUSES = ("in_progress", "completed", "failed")
+
+INVITRO_ACCLIMATISATION_TRANSITIONS = transitions("in_progress>completed,failed completed> failed>")
+
+INVITRO_SUBCULTURE_OVERDUE_DAYS = 14
+
+# Seed orchards and field genebank blocks: long-lived plantings whose
+# crop is seed (or whose trees are themselves the conserved material).
+# A block is planned on paper, planted tree by tree, comes into
+# bearing, and eventually is retired (standing, no longer harvested)
+# or removed (grubbed up, ground released). Planned blocks may be
+# abandoned straight to removed; a planted block that fails before
+# bearing retires without ever cropping. Nothing moves backwards:
+# a retired block that is wanted again is a new block, so the history
+# of the old stand is never rewritten.
+ORCHARD_PURPOSES = tuple("seed_production field_genebank breeding conservation research".split())
+
+ORCHARD_BLOCK_STATUSES = ("planned", "planted", "bearing", "retired", "removed")
+
+ORCHARD_BLOCK_TRANSITIONS = transitions(
+    "planned>planted,removed planted>bearing,retired,removed bearing>retired,removed "
+    "retired>removed removed>"
+)
+
+# Standing-tree health at last inspection. Dead and missing trees
+# still occupy their position until formally removed, because the
+# gap in the row is exactly what a replanting decision needs to see.
+ORCHARD_TREE_HEALTH_STATUSES = ("healthy", "stressed", "diseased", "dead", "missing")
+
+# One season's crop from one block: recorded at picking, tested for
+# germination, then banked as a named lot or rejected with a reason.
+ORCHARD_HARVEST_STATUSES = ("recorded", "tested", "banked", "rejected")
+
+ORCHARD_HARVEST_TRANSITIONS = transitions(
+    "recorded>tested,rejected tested>banked,rejected banked> rejected>"
+)
+
+# A harvest banks only at or above this germination percentage, the
+# same floor distribution applies to lots; the schema CHECK mirrors
+# the number, so change both together.
+ORCHARD_BANKING_GERMINATION_FLOOR = 85.0
+
+# Isolation distance (metres to the nearest compatible pollen source)
+# below which a bearing block's seed is treated as contamination-
+# prone in audits. A flag, not a creation refusal: temporal
+# isolation or a shelter belt may compensate, but the shortfall must
+# be visible rather than assumed away.
+ORCHARD_ISOLATION_FLOOR_M = 200.0
+
+# Bearing/planted occupancy under this share of positions is a
+# thinning stand: gaps cost pollination and invite rogue seedlings.
+ORCHARD_LOW_OCCUPANCY_PERCENT = 50.0
+
+# Age from planting year at which a standing block is due a
+# retirement review, whatever its current yield.
+ORCHARD_AGEING_REVIEW_YEARS = 30
+
+# A recorded harvest still untested after this many days is seed
+# losing viability in a sack instead of a decision being made.
+ORCHARD_UNTESTED_HARVEST_DAYS = 90
+
+# Passport-data interchange: MCPD-shaped packages exchanged with
+# partner genebanks, judged on data quality rather than moved as
+# payload. Federation sync carries collection state between trusted
+# nodes and transfer export renders files; interchange is the audit
+# trail for a declared set of passport records -- what standard it
+# claims, how complete each record is against the MCPD core, what
+# validation found, and whether the package was fit to send or accept.
+# The lifecycle is direction-aware in the domain (outbound packages
+# are sent, inbound packages are received; the verdict that follows
+# is the partner's for outbound and ours for inbound), so the table
+# states the union of legal moves and interchange.py gates the
+# direction-specific ones.
+INTERCHANGE_DIRECTIONS = ("inbound", "outbound")
+
+INTERCHANGE_STANDARDS = ("MCPD_v2_1", "Genesys", "EURISCO", "DarwinCore")
+
+INTERCHANGE_PACKAGE_STATUSES = tuple(
+    ("draft validated sent received accepted rejected archived").split()
+)
+
+INTERCHANGE_PACKAGE_TRANSITIONS = transitions(
+    "draft>validated,archived validated>draft,sent,received,archived "
+    "sent>accepted,rejected received>accepted,rejected accepted>archived "
+    "rejected>archived archived>"
+)
+
+# "unchecked" is the pre-validation state of a freshly loaded record;
+# validation replaces it with one of the three verdicts.
+INTERCHANGE_RECORD_STATUSES = ("unchecked", "valid", "warning", "error")
+
+INTERCHANGE_ISSUE_SEVERITIES = ("error", "warning", "info")
+
+INTERCHANGE_ISSUE_STATUSES = ("open", "resolved", "waived")
+
+# Auto issues are regenerated by every validation run; manual issues
+# are a curator's own finding and survive re-validation untouched.
+INTERCHANGE_ISSUE_ORIGINS = ("auto", "manual")
+
+# The MCPD core a passport record is scored against. Required fields
+# missing or malformed are errors; the recommended field missing is
+# a warning. Completeness is the share of scored fields present and
+# free of error findings, so the two tuples together are the score's
+# denominator and must change only with the scoring rule.
+INTERCHANGE_REQUIRED_FIELDS = tuple(
+    (
+        "institute_code accession_number taxon_name country_of_origin biological_status "
+        "acquisition_date"
+    ).split()
+)
+
+INTERCHANGE_RECOMMENDED_FIELDS = ("collecting_number",)
+
+INTERCHANGE_SCORED_FIELDS = INTERCHANGE_REQUIRED_FIELDS + INTERCHANGE_RECOMMENDED_FIELDS
+
+# A validated package not dispatched (or not taken in) within this
+# many days is drifting; a sent/received package awaiting its verdict
+# longer than the verdict window needs a chase; an open issue older
+# than the issue window has outlived the exchange it belongs to.
+INTERCHANGE_STALE_DAYS = 14
+
+INTERCHANGE_VERDICT_STALE_DAYS = 30
+
+INTERCHANGE_ISSUE_STALE_DAYS = 30
+
+# Controlled crossing / pollination planning for regeneration: a block
+# is one isolated crossing unit (cage, bags, distance plot, or hand
+# pollination) whose parents are named lines, not anonymous stand
+# plants. Isolation is a state the block enters before any pollen
+# moves, so planned -> isolated -> pollinating is never skipped;
+# harvested seed closes the block, and cancellation is the only exit
+# before harvest, always with a reason on record.
+CROSSING_ISOLATION_METHODS = ("cage", "bagging", "distance", "hand")
+
+CROSSING_STATUSES = tuple("planned isolated pollinating harvested closed cancelled".split())
+
+CROSSING_TRANSITIONS = transitions(
+    "planned>isolated,cancelled isolated>pollinating,cancelled "
+    "pollinating>harvested,cancelled harvested>closed closed> cancelled>"
+)
+
+# A parent line may supply pollen, receive it, or do both (the usual
+# case in a polycross cage, and the only case in a controlled self).
+CROSSING_PARENT_ROLES = ("mother", "father", "both")
+
+# Bench events in the order a season produces them. Seed set is its
+# own follow-up kind, counted on the mother after pollination, so a
+# pollination record never carries a result nobody could know yet.
+CROSSING_EVENT_KINDS = tuple(
+    ("emasculation bagging pollination unbagging seed_set inspection").split()
+)
+
+# A pollinating block with no recorded event for this long has either
+# finished flowering unrecorded or been forgotten; both need a visit.
+CROSSING_STALE_EVENT_DAYS = 14
+
+# An isolated block whose last parent stops flowering within this
+# window must start pollinating now or lose the season.
+CROSSING_FLOWERING_ENDING_DAYS = 7
+
+# Seed set below this share of assessed flowers is flagged: the cross
+# may still be worth harvesting, but the combination is not working.
+CROSSING_LOW_SEED_SET_PERCENT = 20.0
+
+# Safety-duplication verification: black-box rounds against deposits
+# already held at partner sites. A round samples deposits oldest-
+# unverified first, the verifier records what is actually on the
+# shelf, and any shortfall beyond SAFETY_VERIFICATION_TOLERANCE_PERCENT
+# of the expected count -- or any condition worse than intact --
+# opens a discrepancy case automatically. Critical cases (a missing
+# packet, or a count collapsed past the critical band) block round
+# completion until resolved or written off with a reason; minor and
+# major cases may outlive the round as follow-up work, because the
+# round's job is to surface them, not to wait for every recount.
+SAFETY_VERIFICATION_ROUND_STATUSES = tuple(
+    ("planned dispatched in_progress completed cancelled").split()
+)
+
+SAFETY_VERIFICATION_ROUND_TRANSITIONS = transitions(
+    "planned>dispatched,cancelled dispatched>in_progress,cancelled "
+    "in_progress>completed,cancelled completed> cancelled>"
+)
+
+# Visual rounds inspect seals and labels without opening packets;
+# count rounds open and tally; germination rounds draw a test sample
+# from the packet; mixed rounds combine seal inspection with counts
+# on a subset, recorded item by item in the observation notes.
+SAFETY_VERIFICATION_METHODS = ("visual", "germination", "count", "mixed")
+
+SAFETY_VERIFICATION_CONDITIONS = ("intact", "damaged", "missing", "mouldy")
+
+SAFETY_VERIFICATION_VERDICTS = ("pending", "confirmed", "discrepancy")
+
+SAFETY_VERIFICATION_SEVERITIES = ("minor", "major", "critical")
+
+SAFETY_VERIFICATION_CASE_STATUSES = tuple("open investigating resolved written_off".split())
+
+SAFETY_VERIFICATION_CASE_TRANSITIONS = transitions(
+    "open>investigating,resolved,written_off investigating>resolved,written_off "
+    "resolved> written_off>"
+)
+
+# Observed counts within this share of expected confirm the deposit;
+# exactly at the boundary still confirms, beyond it a case opens.
+SAFETY_VERIFICATION_TOLERANCE_PERCENT = 5.0
+
+# Deviation bands for count-driven severity. Condition can raise the
+# band (mouldy is at least major, missing is always critical) but a
+# tidy packet never lowers a count collapse back to minor.
+SAFETY_VERIFICATION_MAJOR_DEVIATION_PERCENT = 10.0
+
+SAFETY_VERIFICATION_CRITICAL_DEVIATION_PERCENT = 25.0
+
+# Distribution fulfilment depth: what happens when an order line
+# cannot be filled from orderable stock today, and how seed that
+# does exist is held for one requester against every other claim.
+# A backorder is the unfilled remainder of one request line (one
+# accession on one request); partial fills accumulate against it
+# until it is filled, cancelled with a reason, or expires past its
+# needed-by date in a sweep. A stock reservation is a time-boxed
+# hold on one lot for one request: held seed is spoken for, so
+# later reservations and backorder fills may only draw on what the
+# holds leave free. Holds end by release, by consumption when the
+# request ships, or by expiry in the same sweep that expires
+# backorders -- never by quietly lingering past their date.
+FULFILMENT_BACKORDER_STATUSES = tuple("waiting partially_filled filled cancelled expired".split())
+
+FULFILMENT_BACKORDER_TRANSITIONS = transitions(
+    "waiting>partially_filled,filled,cancelled,expired "
+    "partially_filled>filled,cancelled,expired filled> cancelled> expired>"
+)
+
+# The two statuses that still owe a requester seed; queue, ageing,
+# and demand reports all read this one definition of "open".
+FULFILMENT_OPEN_BACKORDER_STATUSES = ("waiting", "partially_filled")
+
+FULFILMENT_RESERVATION_STATUSES = ("held", "released", "consumed", "expired")
+
+FULFILMENT_RESERVATION_TRANSITIONS = transitions(
+    "held>released,consumed,expired released> consumed> expired>"
+)
+
+# Priority is the escalation label staff attach when a planting
+# season, a treaty obligation, or a partner's trial window makes
+# one wait costlier than another. Queue order itself is needed-by
+# date then age (see fulfilment_reports.backorder_queue); priority
+# colours reports and quality grading rather than jumping the line
+# silently, so two curators reading the queue see the same order.
+FULFILMENT_PRIORITIES = ("low", "normal", "high", "critical")
+
+# A hold placed without an explicit expiry lasts this long: long
+# enough for MTA paperwork and payment to settle, short enough
+# that forgotten holds return seed to the pool within a season.
+FULFILMENT_RESERVATION_DEFAULT_DAYS = 30
+
+# Holds expiring inside this window are named in the dashboard so
+# staff can ship, extend by re-reserving, or release deliberately
+# instead of discovering the lapse after promising the seed.
+FULFILMENT_EXPIRY_WARNING_DAYS = 7
+
+# An open backorder older than this with no fill at all is stale:
+# either regeneration should have produced seed by now or the
+# requester deserves a conversation about substitutes.
+FULFILMENT_STALE_DAYS = 90
+
+# Seed packaging and container sealing: the physical packets a lot
+# is subdivided into. A lot states how much seed exists; packets
+# state where that seed actually sits, in what, and whether the
+# seal that was supposed to keep chamber air out is still doing
+# its job. Packet quantities subdivide the lot quantity -- they
+# never deduct from it -- so the live packets of a lot may sum to
+# at most the lot quantity, and the remainder is seed still loose
+# or not yet packeted. Container words here are deliberately not
+# the lot-level CONTAINER_TYPES: a lot's container is a coarse
+# storage note (foil_pouch, can), while a packet is one sealed
+# unit whose closure can be inspected, so the vocabularies differ
+# on purpose and must not be merged for tidiness.
+PACKAGING_CONTAINER_TYPES = tuple("foil_packet glass_jar plastic_tub paper_envelope vial".split())
+
+# How the closure was made. The method matters at inspection time:
+# a heat seal fails by channel leaks along the seam, a crimp by
+# loosening, cap torque by gasket creep, adhesive by embrittlement
+# in the cold, wax by cracking when knocked. Recording the method
+# lets a compromised-seal cluster point at a sealer setting or a
+# consumable batch instead of at "packaging" in general.
+PACKAGING_SEAL_METHODS = ("heat_seal", "crimp", "cap_torque", "adhesive", "wax")
+
+# Packet lifecycle. "sealed" is only ever the first seal: once a
+# packet has been opened and closed again it is "resealed" for
+# life, because a reseal is bench work on seed that has breathed
+# room air and the register should never pretend otherwise.
+# "quarantined" is a protective hold for a suspect seal, not a
+# verdict; it leaves only by resealing after inspection or by
+# discard with a reason. An opened packet cannot be quarantined
+# -- its seal is already broken by hand, so there is nothing left
+# to protect; it is resealed or discarded.
+PACKAGING_PACKET_STATUSES = ("sealed", "opened", "resealed", "quarantined", "discarded")
+
+PACKAGING_PACKET_TRANSITIONS = transitions(
+    "sealed>opened,quarantined,discarded opened>resealed,discarded "
+    "resealed>opened,quarantined,discarded quarantined>resealed,discarded discarded>"
+)
+
+# The statuses whose seed still counts against the lot quantity.
+# Discarded packets free their share of the lot total, because
+# their seed has left the collection and the space in the
+# arithmetic belongs to whatever replaces it.
+PACKAGING_LIVE_PACKET_STATUSES = ("sealed", "opened", "resealed", "quarantined")
+
+# The statuses where a seal is expected to be holding chamber air
+# out right now; inspection-due and seal-age reports read these.
+PACKAGING_SEALED_PACKET_STATUSES = ("sealed", "resealed")
+
+# What an inspector found the closure doing. "compromised" means
+# the barrier is doubtful (pinched seam, loose cap, cracked wax)
+# but seed has not obviously exchanged air for long; "failed"
+# means it plainly has. Both quarantine a sealed packet on the
+# spot -- the distinction is kept for the reseal-versus-discard
+# decision and for spotting a failing sealer early.
+PACKAGING_SEAL_CONDITIONS = ("intact", "compromised", "failed")
+
+# What the inspector decided. "reseal" and "relabel" are recorded
+# intent: the work happens at the bench and is recorded by its
+# own command when done. "quarantine" and "discard" act at once,
+# because leaving a suspect packet in circulation while paperwork
+# catches up is how one bad seal becomes a shelf of them.
+PACKAGING_INSPECTION_ACTIONS = ("none", "reseal", "relabel", "quarantine", "discard")
+
+# Orthodox seed sealed above roughly this moisture content keeps
+# respiring and ageing inside its own packet however good the
+# chamber is; the seal then preserves the problem instead of the
+# seed. Sealing wetter than this needs a recorded waiver (a
+# recalcitrant accession, a rescue packet sealed in the field),
+# never a silent exception.
+PACKAGING_MAX_SEAL_MOISTURE_PERCENT = 8.0
+
+# A sealed packet is looked at at least this often even when
+# nothing is suspected: seams creep, labels fade, and a packet
+# nobody has touched in years is a packet whose loss would be
+# discovered by the person who needed the seed.
+PACKAGING_INSPECTION_INTERVAL_DAYS = 365
+
+# Packet weight is a cheap leak detector: a sealed packet gaining
+# or losing more than this share of its recorded weight between
+# inspections has exchanged something with the room, or the label
+# and the packet have parted company. Either way it gets opened
+# and counted rather than argued about.
+PACKAGING_WEIGHT_DRIFT_PERCENT = 2.0
+
+# An opened packet left unresealed longer than this is bench
+# clutter, not work in progress; quality grading docks it and the
+# briefing names it, because open seed equilibrates to room air.
+PACKAGING_OPEN_STALE_DAYS = 30
+
+# Storage pest management: the traps that watch a chamber, the
+# checks that read them, and the treatments that answer a bad
+# reading. Stored-seed insects (bruchids, moths, beetles) work
+# quietly inside packets, so the register treats trap evidence as
+# the early-warning system and a treatment as a chamber-level
+# event with a clearance date before seed returns. A trap is a
+# placed device with a position a checker can find again; a check
+# is one reading of it; a treatment is one intervention against
+# one chamber. Keeping the three apart means a high catch can be
+# traced to a device, a place, and a response without any of the
+# three records pretending to be the others.
+# Pheromone traps draw a named species to a lure with a finite
+# life; sticky cards and light traps sample whatever flies or
+# walks past; pitfall traps catch floor-wandering beetles near
+# doors and drains. The type decides what a zero means: a blank
+# pheromone trap with a live lure is evidence, a blank one with a
+# dead lure is silence.
+PEST_TRAP_TYPES = ("pheromone", "sticky", "light", "pitfall")
+
+# Active traps are checked on the interval below. Retired traps
+# were taken out deliberately (damaged, replaced, no longer
+# needed); lost traps could not be found at their position, which
+# is a different audit story and keeps its own status. Both
+# closings carry a reason, and neither reopens: a replacement
+# device is a new trap with its own installed date, so catch
+# history never spans two physical devices under one code.
+PEST_TRAP_STATUSES = ("active", "retired", "lost")
+
+PEST_TRAP_TRANSITIONS = transitions("active>retired,lost retired> lost>")
+
+# What the checker decided at the trap. "none" is a reading that
+# needed nothing; "replace_lure" swaps the attractant and moves
+# the expiry; "escalate" hands the reading to whoever owns pest
+# response; "retire_trap" ends the device on the spot, reason
+# recorded with the check that condemned it.
+PEST_CHECK_ACTIONS = ("none", "replace_lure", "escalate", "retire_trap")
+
+# Interventions a chamber can undergo. Freezing and heat are
+# temperature treatments, fumigation and anoxia change the air
+# seed sits in, cleaning removes the harbourage (spilled seed,
+# dust, webbing) that lets insects persist between packets.
+PEST_TREATMENT_TYPES = ("freezing", "fumigation", "heat", "anoxia", "cleaning")
+
+PEST_TREATMENT_STATUSES = ("planned", "in_progress", "completed", "cancelled")
+
+# A treatment is planned before it starts so seed movements can
+# be arranged around it; completion stamps both the day the work
+# ended and the later clearance day seed may return. Cancelling
+# is possible from either live state, always with a reason --
+# a planned fumigation quietly abandoned is how a chamber ends
+# up believed treated when it never was.
+PEST_TREATMENT_TRANSITIONS = transitions(
+    "planned>in_progress,cancelled in_progress>completed,cancelled completed> " "cancelled>"
+)
+
+# Gas and low-oxygen work needs a named, accountable operator on
+# the plan before it starts, not a signature reconstructed after.
+PEST_OPERATOR_REQUIRED_TYPES = ("fumigation", "anoxia")
+
+# A single check catching this many insects stops being routine
+# monitoring: the reading is flagged wherever traps are reported
+# until a later check on that trap reads lower. The check itself
+# is still recorded -- refusing the number would lose the very
+# evidence the response depends on.
+PEST_ESCALATION_CATCH = 10
+
+# Half the escalation count: a chamber whose best trap reading
+# reaches this is watched, not yet treated. Two bands keep one
+# unlucky moth from reading the same as an established infestation.
+PEST_WATCH_CATCH = 5
+
+# Active traps are read at least this often. Monthly reading
+# catches a breeding cycle before it compounds; a trap unread
+# past the interval is overdue, and its silence proves nothing.
+PEST_CHECK_INTERVAL_DAYS = 30
+
+# Lures expiring inside this window are queued for replacement
+# while the trap is still attracting, so the swap happens before
+# the device goes deaf rather than after a blank check.
+PEST_LURE_WARNING_DAYS = 14
+
+# Seed treatment and priming: work done to a drawn aliquot of one lot
+# shortly before sowing or distribution, to wake, protect, or make
+# seed handleable. This is deliberately not processing: processing
+# turns intake seed into storable seed (cleaning, drying, sorting,
+# packaging) and is judged on yield and moisture, whereas treatment
+# starts from an already-stored lot and is judged on what the seed
+# does afterwards -- germination first, contamination second. A
+# batch therefore names a protocol and an aliquot size, never an
+# input/output pair, and its quantity is not deducted from the lot:
+# the lot ledger moves when seed is distributed or sown, and
+# deducting at planning would strand seed behind every cancelled
+# batch and double-count seed that is treated then dispatched.
+#
+# The six types split by purpose. Priming, coating, and pelleting
+# exist to change germination behaviour, so completion without a
+# post-treatment germination figure would be an unjudged claim and
+# the domain refuses it. Disinfection, scarification, and
+# stratification may legitimately finish on other evidence (a clean
+# plate, a breached coat, a cold period served), so their
+# germination figure is optional -- but recorded whenever measured,
+# because release and uplift reporting read it when present.
+SEED_TREATMENT_TYPES = tuple(
+    ("priming coating pelleting disinfection scarification stratification").split()
+)
+
+
+__all__ = [
+    "BASE_MOISTURE_CEILING",
+    "BUDGET_CATEGORIES",
+    "BURN_VARIANCE_POINTS",
+    "CALIBRATION_RESULTS",
+    "CATALOGUE_AUDIENCES",
+    "CATALOGUE_AVAILABILITY_BANDS",
+    "CATALOGUE_DECISIONS",
+    "CATALOGUE_EDITION_STATUSES",
+    "CATALOGUE_EDITION_TRANSITIONS",
+    "CATALOGUE_LICENCES",
+    "CATALOGUE_RELEASE_CHANNELS",
+    "CATALOGUE_RELEASE_FORMATS",
+    "CATALOGUE_STALE_DAYS",
+    "CENSUS_METHODS",
+    "COMMITMENT_STATUSES",
+    "COMMUNITY_BANK_STATUSES",
+    "COMPETENCIES",
+    "COMPETENCY_LEVELS",
+    "COMPETENCY_STATUSES",
+    "COMPLIANCE_STANDARDS",
+    "CROSSING_EVENT_KINDS",
+    "CROSSING_FLOWERING_ENDING_DAYS",
+    "CROSSING_ISOLATION_METHODS",
+    "CROSSING_LOW_SEED_SET_PERCENT",
+    "CROSSING_PARENT_ROLES",
+    "CROSSING_STALE_EVENT_DAYS",
+    "CROSSING_STATUSES",
+    "CROSSING_TRANSITIONS",
+    "CRYO_EVENT_KINDS",
+    "CRYO_MATERIAL_TYPES",
+    "CRYO_UNIT_STATUSES",
+    "DETERMINATION_CONFIDENCES",
+    "DETERMINATION_STALE_YEARS",
+    "DRYING_TARGET_MOISTURE",
+    "EQUIPMENT_KINDS",
+    "EQUIPMENT_STATUSES",
+    "EXPENDITURE_STALE_DAYS",
+    "EXPENDITURE_STATUSES",
+    "FEDERATION_APPLY_STALE_DAYS",
+    "FEDERATION_NODE_STATUSES",
+    "FEDERATION_NODE_TRANSITIONS",
+    "FEDERATION_SCOPES",
+    "FEDERATION_SCOPE_ENTITIES",
+    "FEDERATION_STALE_DAYS",
+    "FEDERATION_TRUST_LEVELS",
+    "FEEDBACK_CONDITIONS",
+    "FEEDBACK_OUTCOMES",
+    "FEEDBACK_STAGES",
+    "FULFILMENT_BACKORDER_STATUSES",
+    "FULFILMENT_BACKORDER_TRANSITIONS",
+    "FULFILMENT_EXPIRY_WARNING_DAYS",
+    "FULFILMENT_OPEN_BACKORDER_STATUSES",
+    "FULFILMENT_PRIORITIES",
+    "FULFILMENT_RESERVATION_DEFAULT_DAYS",
+    "FULFILMENT_RESERVATION_STATUSES",
+    "FULFILMENT_RESERVATION_TRANSITIONS",
+    "FULFILMENT_STALE_DAYS",
+    "GRANT_CURRENCIES",
+    "GRANT_EXPIRY_WARNING_DAYS",
+    "GRANT_REPORT_KINDS",
+    "GRANT_REPORT_STATUSES",
+    "GRANT_STATUSES",
+    "GRANT_TRANSITIONS",
+    "INTERCHANGE_DIRECTIONS",
+    "INTERCHANGE_ISSUE_ORIGINS",
+    "INTERCHANGE_ISSUE_SEVERITIES",
+    "INTERCHANGE_ISSUE_STALE_DAYS",
+    "INTERCHANGE_ISSUE_STATUSES",
+    "INTERCHANGE_PACKAGE_STATUSES",
+    "INTERCHANGE_PACKAGE_TRANSITIONS",
+    "INTERCHANGE_RECOMMENDED_FIELDS",
+    "INTERCHANGE_RECORD_STATUSES",
+    "INTERCHANGE_REQUIRED_FIELDS",
+    "INTERCHANGE_SCORED_FIELDS",
+    "INTERCHANGE_STALE_DAYS",
+    "INTERCHANGE_STANDARDS",
+    "INTERCHANGE_VERDICT_STALE_DAYS",
+    "INVITRO_ACCLIMATISATION_STATUSES",
+    "INVITRO_ACCLIMATISATION_TRANSITIONS",
+    "INVITRO_EXPLANTS",
+    "INVITRO_LINE_STATUSES",
+    "INVITRO_LINE_TRANSITIONS",
+    "INVITRO_MEDIA",
+    "INVITRO_SUBCULTURE_OVERDUE_DAYS",
+    "LAND_USES",
+    "LONGEVITY_CONFIDENCE_LEVELS",
+    "LONGEVITY_MAX_MONITORING_YEARS",
+    "LONGEVITY_METHODS",
+    "LONGEVITY_THRESHOLD_FRACTION",
+    "MINIMUM_ACCESSION_SEEDS",
+    "MOLECULAR_CALL_MINIMUM_PERCENT",
+    "MOLECULAR_MARKER_TYPES",
+    "MOLECULAR_PANEL_STATUSES",
+    "MOLECULAR_PANEL_TRANSITIONS",
+    "MOLECULAR_SAMPLE_STATUSES",
+    "MOLECULAR_SAMPLE_TRANSITIONS",
+    "MOLECULAR_TISSUES",
+    "ORCHARD_AGEING_REVIEW_YEARS",
+    "ORCHARD_BANKING_GERMINATION_FLOOR",
+    "ORCHARD_BLOCK_STATUSES",
+    "ORCHARD_BLOCK_TRANSITIONS",
+    "ORCHARD_HARVEST_STATUSES",
+    "ORCHARD_HARVEST_TRANSITIONS",
+    "ORCHARD_ISOLATION_FLOOR_M",
+    "ORCHARD_LOW_OCCUPANCY_PERCENT",
+    "ORCHARD_PURPOSES",
+    "ORCHARD_TREE_HEALTH_STATUSES",
+    "ORCHARD_UNTESTED_HARVEST_DAYS",
+    "PACKAGING_CONTAINER_TYPES",
+    "PACKAGING_INSPECTION_ACTIONS",
+    "PACKAGING_INSPECTION_INTERVAL_DAYS",
+    "PACKAGING_LIVE_PACKET_STATUSES",
+    "PACKAGING_MAX_SEAL_MOISTURE_PERCENT",
+    "PACKAGING_OPEN_STALE_DAYS",
+    "PACKAGING_PACKET_STATUSES",
+    "PACKAGING_PACKET_TRANSITIONS",
+    "PACKAGING_SEALED_PACKET_STATUSES",
+    "PACKAGING_SEAL_CONDITIONS",
+    "PACKAGING_SEAL_METHODS",
+    "PACKAGING_WEIGHT_DRIFT_PERCENT",
+    "PEST_CHECK_ACTIONS",
+    "PEST_CHECK_INTERVAL_DAYS",
+    "PEST_ESCALATION_CATCH",
+    "PEST_LURE_WARNING_DAYS",
+    "PEST_OPERATOR_REQUIRED_TYPES",
+    "PEST_TRAP_STATUSES",
+    "PEST_TRAP_TRANSITIONS",
+    "PEST_TRAP_TYPES",
+    "PEST_TREATMENT_STATUSES",
+    "PEST_TREATMENT_TRANSITIONS",
+    "PEST_TREATMENT_TYPES",
+    "PEST_WATCH_CATCH",
+    "POPULATION_STATUSES",
+    "PROCESSING_STATUSES",
+    "PROCESSING_STEPS",
+    "PROCESSING_TRANSITIONS",
+    "PROFILE_SOURCES",
+    "RISK_ACTION_STATUSES",
+    "RISK_CATEGORIES",
+    "RISK_SCOPES",
+    "RISK_STATUSES",
+    "SAFETY_VERIFICATION_CASE_STATUSES",
+    "SAFETY_VERIFICATION_CASE_TRANSITIONS",
+    "SAFETY_VERIFICATION_CONDITIONS",
+    "SAFETY_VERIFICATION_CRITICAL_DEVIATION_PERCENT",
+    "SAFETY_VERIFICATION_MAJOR_DEVIATION_PERCENT",
+    "SAFETY_VERIFICATION_METHODS",
+    "SAFETY_VERIFICATION_ROUND_STATUSES",
+    "SAFETY_VERIFICATION_ROUND_TRANSITIONS",
+    "SAFETY_VERIFICATION_SEVERITIES",
+    "SAFETY_VERIFICATION_TOLERANCE_PERCENT",
+    "SAFETY_VERIFICATION_VERDICTS",
+    "SCREENING_ENVIRONMENTS",
+    "SCREENING_OVERDUE_GRACE_DAYS",
+    "SCREENING_PROTOCOL_STATUSES",
+    "SCREENING_REPEATABILITY_CV_CEILING",
+    "SCREENING_RUN_STATUSES",
+    "SCREENING_RUN_TRANSITIONS",
+    "SCREENING_SCALE_DIRECTIONS",
+    "SCREENING_SENSITIVE_INDEX",
+    "SCREENING_TOLERANT_INDEX",
+    "SCREENING_TRAITS",
+    "SEED_LOAN_PURPOSES",
+    "SEED_LOAN_STATUSES",
+    "SEED_TREATMENT_TYPES",
+    "SOIL_TYPES",
+    "STRESS_TYPES",
+    "SYNC_CONFLICT_STATES",
+    "SYNC_DIRECTIONS",
+    "SYNC_ENTITY_KINDS",
+    "SYNC_PACKAGE_STATUSES",
+    "SYNC_PACKAGE_TRANSITIONS",
+    "SYNC_RESOLUTIONS",
+    "SYNONYM_KINDS",
+    "TRIAL_PURPOSES",
+    "TRIAL_STATUSES",
+    "TRIAL_TRANSITIONS",
+    "VOUCHER_CONDITIONS",
+    "VOUCHER_LOAN_PURPOSES",
+    "VOUCHER_LOAN_STATUSES",
+    "VOUCHER_STATUSES",
+    "VOUCHER_TYPE_STATUSES",
+]
