@@ -188,3 +188,6 @@ TASK_ENTITY_KINDS = tuple(
 # neither grows past the size a reader can hold. The import sits at
 # the end because that module reads REGENERATION_TRANSITIONS above.
 from sementa.declarations_operations import *  # noqa: E402,F403
+from sementa.declarations_operations_b import *  # noqa: E402,F403
+from sementa.declarations_operations_c import *  # noqa: E402,F403
+from sementa.declarations_operations_d import *  # noqa: E402,F403
