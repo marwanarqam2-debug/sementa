@@ -5,6 +5,15 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.67.0] - 2023-12-26
+
+### Changed
+
+- Split the seven largest guidance modules: glossary and FAQ data
+  move to per-domain reference modules, checklists stay.
+- Split declarations_operations vocabularies into four era files,
+  re-exported through declarations as before.
+
 ## [0.66.0] - 2023-12-26
 
 ### Added
