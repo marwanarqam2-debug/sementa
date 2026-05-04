@@ -80,6 +80,7 @@ from sementa import (
     cli_trials,
     cli_viability,
     diagnostics,
+    error_tracking,
     observability,
 )
 from sementa.cli_support import HandlerResult
@@ -279,6 +280,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             duration_ms=(time.perf_counter() - started) * 1000,
             error_code=exc.code.value,
         )
+        error_tracking.record_error(exc.code.value, command=args.command, actor=args.actor)
         if args.json:
             print(render_json(exc.as_dict()), file=sys.stderr)
         else:
