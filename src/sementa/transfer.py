@@ -19,6 +19,7 @@ import sqlite3
 
 from sementa.accessions import create_accession, find_accession_by_number
 from sementa.errors import SementaError, StoreError, ValidationError
+from sementa.schema_validation import ACCESSION_IMPORT_SCHEMA, validate_row
 from sementa.store import Store, create_owner_only_file, transactional
 from sementa.taxa import find_taxon
 
@@ -119,6 +120,10 @@ def import_accessions_csv(store: Store, text: str, *, donor_id: int | None = Non
     imported = skipped = 0
     errors: list[str] = []
     for line_number, row in enumerate(reader, start=2):
+        checked = validate_row(ACCESSION_IMPORT_SCHEMA, row, line=line_number)
+        if not checked.ok:
+            errors.extend(str(error) for error in checked.errors)
+            continue
         store.execute("SAVEPOINT import_row")
         try:
             taxon = find_taxon(store, row["genus"] or "", row["species"] or "")
