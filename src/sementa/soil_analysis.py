@@ -42,7 +42,8 @@ def _latest_panels(
     store: Store,
 ) -> list[tuple[soil.SoilField, soil.NutrientPanel | None]]:
     """Each live field beside its latest verified panel, or None."""
-    return [(field, soil.latest_verified_panel(store, field.id)) for field in _live_fields(store)]
+    panels = soil.latest_verified_panels(store)
+    return [(field, panels.get(field.id)) for field in _live_fields(store)]
 
 
 def _mean(values: list[float], digits: int = 2) -> float | None:

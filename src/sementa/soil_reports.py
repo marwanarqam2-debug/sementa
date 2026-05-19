@@ -34,9 +34,13 @@ from sementa import declarations, soil, validation
 from sementa.store import Store
 
 
-def _field_row(store: Store, field: soil.SoilField, as_of: datetime.date) -> dict[str, object]:
+def _field_row(
+    field: soil.SoilField,
+    as_of: datetime.date,
+    panels: dict[int, soil.NutrientPanel],
+) -> dict[str, object]:
     """One field with its latest verified panel judged."""
-    panel = soil.latest_verified_panel(store, field.id)
+    panel = panels.get(field.id)
     return {
         **soil.field_identity(field),
         "latest_panel_code": panel.code if panel else None,
@@ -186,8 +190,9 @@ def unverified_panels(
 def field_standing(store: Store, *, today: datetime.date | None = None) -> list[dict[str, object]]:
     """Every live field with its latest verified verdict."""
     as_of = validation.resolve_today(today)
+    panels = soil.latest_verified_panels(store)
     rows = [
-        _field_row(store, field, as_of)
+        _field_row(field, as_of, panels)
         for field in soil.list_fields(store, limit=10000)
         if field.live
     ]
@@ -254,12 +259,13 @@ def nutrient_status_by_crop(store: Store) -> list[dict[str, object]]:
         }
         for group in declarations.SOIL_CROP_GROUPS
     }
+    panels = soil.latest_verified_panels(store)
     for field in soil.list_fields(store, limit=10000):
         if not field.live:
             continue
         bucket = buckets[field.crop_group]
         validation.bump(bucket, "fields")
-        panel = soil.latest_verified_panel(store, field.id)
+        panel = panels.get(field.id)
         validation.bump(bucket, panel.verdict if panel else "unjudged")
     return [buckets[group] for group in declarations.SOIL_CROP_GROUPS]
 
@@ -281,10 +287,11 @@ def analyte_flag_counts(store: Store) -> list[dict[str, object]]:
         }
         for analyte in declarations.SOIL_ANALYTES
     }
+    panels = soil.latest_verified_panels(store)
     for field in soil.list_fields(store, limit=10000):
         if not field.live:
             continue
-        panel = soil.latest_verified_panel(store, field.id)
+        panel = panels.get(field.id)
         if panel is None:
             continue
         for analyte, flag in panel.flags.items():
@@ -466,7 +473,7 @@ def field_summary(
     ]
     return {
         "field": field.as_dict(),
-        "standing": _field_row(store, field, as_of),
+        "standing": _field_row(field, as_of, soil.latest_verified_panels(store)),
         "samples_by_status": soil.samples_by_status(store, field_id),
         "samples": [
             _sample_row(store, sample, as_of) for sample in soil.field_samples(store, field_id)
