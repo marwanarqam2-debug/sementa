@@ -171,4 +171,20 @@ def record_error(error_code: str, *, command: str, actor: str) -> TrackedError:
     return _DEFAULT.record(error_code, command=command, actor=actor)
 
 
-__all__ = ["ErrorTracker", "TrackedError", "default_tracker", "record_error"]
+def error_snapshot(store: object = None) -> dict[str, object]:
+    """Snapshot for CLI reporting; store accepted and ignored.
+
+    The tracker is process state, not database state, but report
+    handlers receive the store uniformly.
+    """
+    del store
+    return _DEFAULT.snapshot()
+
+
+__all__ = [
+    "ErrorTracker",
+    "TrackedError",
+    "default_tracker",
+    "error_snapshot",
+    "record_error",
+]
