@@ -859,3 +859,230 @@ SOIL_TURNAROUND_WARNING_DAYS = 14
 # Resampling due inside this window joins the due queue while the
 # field crew can still plan the walk.
 SOIL_DUE_WARNING_DAYS = 30
+# Nursery transplant production: a protocol fixes the tray
+# geometry before seed is committed -- how many cells a tray
+# carries, how many seeds go in a cell, how much bench the
+# batch may occupy -- and the evidence bars the seedlings must
+# clear on the way out: emergence counted on the germination
+# bench, survival after pricking-out, days spent hardening
+# off, and a dispatch decision checked by a second person
+# before the plants leave. Tray kind is stated, never inferred
+# from the cell count, because the cell band and the
+# seeds-per-cell ceiling are judged against the kind: a
+# 288-cell plug tray and a seed flat are different promises
+# about root volume, however their arithmetic overlaps.
+NURSERY_TRAY_KINDS = tuple("plug_tray seed_flat cell_pack root_trainer soil_block".split())
+
+# Why the seedlings exist. Purpose gates little by itself; it
+# separates dispatch work, whose plants are promised to a
+# recipient by a date, from regeneration and grow-out work,
+# whose plants are owed to the collection. Commercial dispatch
+# additionally states a target height at activation, because a
+# buyer is promised a plant of a size, not a tray of hope.
+NURSERY_PURPOSES = tuple(
+    "regeneration grow_out restoration research_trial"
+    " conservation_distribution commercial_dispatch".split()
+)
+
+# Where germination happens. The bench kind is declared on the
+# protocol so a count taken on a mist bench is never read as
+# evidence about a heated bench, and so bench capacity means
+# the same surface in every queue that totals it.
+NURSERY_BENCH_KINDS = tuple("germination_bench heated_bench mist_bench shade_bench".split())
+
+# Where pricked-out seedlings go. Destination kind travels with
+# each transplant event because survival in a larger cell and
+# survival in a field bed are different claims, and the
+# survival profile splits on exactly this word.
+NURSERY_DESTINATION_KINDS = tuple("larger_cell pot soil_block grow_bag field_bed".split())
+
+# How seedlings are hardened off. The regime is stated on the
+# hardening record, not inferred from the location name: a
+# cold frame used with the lid shut is not wind exposure, and
+# a dispatch failure traced to a regime nobody named cannot be
+# repeated or avoided next season.
+NURSERY_HARDENING_REGIMES = tuple(
+    "shade_cloth wind_exposure reduced_watering cold_frame" " outdoor_yard combined".split()
+)
+
+# Cell bands per tray kind. A plug tray stated at 12 cells is
+# a cell pack wearing a plug tray's label; a soil block tray
+# at 500 blocks is a bench nobody can lift. Activation refuses
+# a geometry outside its kind's band so kind, cells, and bench
+# capacity agree before a batch is planned against them.
+NURSERY_CELL_RANGES: dict[str, tuple[int, int]] = {
+    "plug_tray": (24, 288),
+    "seed_flat": (1, 200),
+    "cell_pack": (6, 72),
+    "root_trainer": (24, 160),
+    "soil_block": (20, 200),
+}
+
+# Seeds-per-cell ceilings per tray kind. More seed in a cell
+# buys emergence insurance and pays for it in thinning and
+# tangled roots at pricking-out; a root trainer grown for one
+# straight root tolerates two, a seed flat sown broadcast
+# tolerates ten, and no kind tolerates a handful.
+NURSERY_MAX_SEEDS_PER_CELL: dict[str, int] = {
+    "plug_tray": 3,
+    "seed_flat": 10,
+    "cell_pack": 3,
+    "root_trainer": 2,
+    "soil_block": 3,
+}
+
+# A seed lot is sowable only while the lots module calls it
+# live, with seed still counted in it. The batch also checks
+# the counted seed against the tray geometry: trays times
+# cells times seeds per cell may not promise seed the lot
+# does not hold.
+NURSERY_USABLE_LOT_STATUSES = tuple("available reserved".split())
+
+# A protocol is drafted (geometry and bars editable),
+# activated once its geometry sits inside its tray kind's
+# bands and its windows are coherent (then frozen, so a batch
+# is always read against the bars it was sown under),
+# suspended when a substrate or bench is questioned,
+# reinstated, or retired once no open batch depends on it. A
+# changed geometry is a new protocol.
+NURSERY_PROTOCOL_STATUSES = tuple("draft active suspended retired".split())
+NURSERY_PROTOCOL_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "draft": ("active", "retired"),
+    "active": ("suspended", "retired"),
+    "suspended": ("active", "retired"),
+    "retired": (),
+}
+
+# A batch is one sowing of one lot under one protocol:
+# planned against bench space, sown into trays, pricked out
+# once verified germination counts clear the emergence bar,
+# hardened once transplant survival is checked, ready once
+# hardening has run its minimum days, then dispatched, held,
+# or rejected by a checked decision. Quarantine is the stop
+# button at any growing stage; resuming names the stage the
+# evidence still justifies. Dispatched and rejected return to
+# ready only when their decision is superseded.
+NURSERY_BATCH_STATUSES = tuple(
+    "planned sown pricking hardening ready dispatched" " quarantined rejected cancelled".split()
+)
+NURSERY_BATCH_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "planned": ("sown", "cancelled"),
+    "sown": ("pricking", "quarantined", "cancelled"),
+    "pricking": ("hardening", "quarantined"),
+    "hardening": ("ready", "pricking", "quarantined"),
+    "ready": ("dispatched", "quarantined", "rejected", "hardening"),
+    "dispatched": ("ready",),
+    "quarantined": ("sown", "pricking", "hardening", "ready", "rejected"),
+    "rejected": ("ready",),
+    "cancelled": (),
+}
+NURSERY_BATCH_OPEN_STATUSES = tuple("planned sown pricking hardening ready quarantined".split())
+
+# Stages a quarantined batch may resume into, each earned by
+# evidence already on record: sown by its sowing date,
+# pricking by verified counts, hardening by checked survival,
+# ready by a completed hardening. Resuming is never a free
+# choice of label.
+NURSERY_RESUME_STAGES = tuple("sown pricking hardening ready".split())
+
+# A germination count partitions the cells it checked into
+# healthy, empty, and abnormal, and states the seedlings that
+# emerged. It is recorded, verified by a second person, or
+# superseded by a recount with the reason kept. Only verified
+# counts carry the pricking and dispatch gates.
+NURSERY_COUNT_STATUSES = tuple("recorded verified superseded".split())
+NURSERY_COUNT_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "recorded": ("verified", "superseded"),
+    "verified": ("superseded",),
+    "superseded": (),
+}
+NURSERY_VERDICTS = tuple("pass fail".split())
+
+# A transplant event moves seedlings from the sowing tray to
+# their destination. It stands moved until survival is checked
+# by a second person after the protocol's settling days, or is
+# superseded when the move itself was misrecorded. Hardening
+# waits for every live transplant to be survival-checked.
+NURSERY_TRANSPLANT_STATUSES = tuple("moved survival_checked superseded".split())
+NURSERY_TRANSPLANT_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "moved": ("survival_checked", "superseded"),
+    "survival_checked": ("superseded",),
+    "superseded": (),
+}
+
+# A hardening record is under way from the day seedlings move
+# to the hardening regime, completed once the minimum days
+# have run and a second person checks the count out, or
+# superseded when the record itself is wrong -- which returns
+# the batch to the stage its remaining evidence justifies.
+NURSERY_HARDENING_STATUSES = tuple("under_way completed superseded".split())
+NURSERY_HARDENING_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "under_way": ("completed", "superseded"),
+    "completed": ("superseded",),
+    "superseded": (),
+}
+
+# A dispatch decision sends seedlings to a recipient, holds
+# the batch in quarantine, or rejects it. It stands issued
+# until superseded with a reason, which returns the batch to
+# ready for a fresh decision; there is no quiet edit of a
+# dispatch that already left.
+NURSERY_DISPATCH_DECISIONS = tuple("dispatch hold reject".split())
+NURSERY_DISPATCH_STATUSES = tuple("issued superseded".split())
+NURSERY_DISPATCH_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "issued": ("superseded",),
+    "superseded": (),
+}
+
+# House defaults a new protocol starts from, stated per
+# protocol so a grower can argue with them: emergence of at
+# least seventy percent of sown seed in checked cells, counts
+# covering at least half the sown cells before pricking,
+# abnormal seedlings at most ten percent of checked cells,
+# transplant survival of at least eighty-five percent, and a
+# week of hardening before dispatch.
+NURSERY_DEFAULT_MIN_EMERGENCE_PERCENT = 70.0
+NURSERY_DEFAULT_MIN_COUNT_COVERAGE_PERCENT = 50.0
+NURSERY_DEFAULT_MAX_ABNORMAL_PERCENT = 10.0
+NURSERY_DEFAULT_MIN_SURVIVAL_PERCENT = 85.0
+NURSERY_DEFAULT_MIN_HARDENING_DAYS = 7
+
+# Germination is counted inside a stated window after sowing:
+# a count on day two measures imbibition, a count on day forty
+# measures the bench's weeds. The protocol states its window;
+# these are the defaults it starts from.
+NURSERY_DEFAULT_GERMINATION_MIN_DAYS = 5
+NURSERY_DEFAULT_GERMINATION_MAX_DAYS = 21
+
+# Survival is checked after seedlings have had days to die of
+# the move or recover from it. Checking on the transplant day
+# counts handling, not survival.
+NURSERY_DEFAULT_SURVIVAL_CHECK_DAYS = 3
+
+# A planned batch is owed dispatch inside this window; past it
+# the batch joins the overdue queue, because bench space was
+# reserved against a sowing date, not indefinitely, and
+# seedlings left in cells go leggy and root-bound.
+NURSERY_BATCH_DUE_DAYS = 60
+
+# A dispatch decision runs this long by default, and no
+# protocol may state a longer validity than the cap: seedlings
+# are perishable, and a dispatch approved last month describes
+# plants that have since grown, starved, or died.
+NURSERY_DEFAULT_DISPATCH_VALIDITY_DAYS = 14
+NURSERY_MAX_DISPATCH_VALIDITY_DAYS = 30
+
+# Verified counts older than this are stale for quality
+# grading: last month's emergence does not dispatch this
+# month's seedlings.
+NURSERY_COUNT_STALE_DAYS = 30
+
+# Substrate expiring inside this window joins the expiry queue
+# while a replacement bale is still a purchase order, not a
+# stopped sowing.
+NURSERY_SUBSTRATE_EXPIRY_WARNING_DAYS = 30
+
+# Standing dispatches expiring inside this window join the
+# expiry queue while the recipient can still be told to plant
+# this week rather than next.
+NURSERY_DISPATCH_EXPIRY_WARNING_DAYS = 7
