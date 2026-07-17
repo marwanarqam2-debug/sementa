@@ -55,6 +55,7 @@ from sementa import (
     cli_missions,
     cli_molecular,
     cli_monitoring,
+    cli_nursery,
     cli_operations,
     cli_orchard,
     cli_ordering,
@@ -165,6 +166,7 @@ GROUPS = (
     cli_soil.GROUP,
     cli_certification.GROUP,
     cli_blending.GROUP,
+    cli_nursery.GROUP,
     cli_substrate.GROUP,
 )
 
