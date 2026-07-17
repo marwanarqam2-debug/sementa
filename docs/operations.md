@@ -2439,3 +2439,36 @@ exit 1 while they flag anything. Analysis, planning,
 scenarios, seasonal readiness, CSV register exports, and
 recipe-to-release traces read the blending position with
 denominators stated.
+
+# Nursery transplant production
+
+The nursery raises seedlings from sowing to dispatch. A
+protocol states tray geometry (rows by columns of cells),
+substrate, sowing depth, germination bench conditions,
+pricking-out size, hardening minimum days, and dispatch
+quality bars. A batch sows one seed lot into a stated number
+of trays under one protocol; germination counts record emerged
+seedlings per tray against cells sown, so emergence percent is
+measured, never assumed.
+
+Transplanting pricks seedlings into larger cells and records
+survival at a stated check date; a batch whose survival falls
+under the protocol floor is flagged before more bench space is
+spent on it. Hardening-off moves batches through stated
+stages for at least the protocol minimum days. Dispatch is a
+checked second-person decision against the quality bars
+(height, leaf count, root plug cohesion), with expiry;
+rejected batches return to hardening or are destroyed with the
+reason kept.
+
+```bash
+sementa nursery dashboard  # exits 1 while attention stands
+```
+
+Flagged queues (overdue counts, low survival, hardening
+overdue, expiring dispatches) and `dashboard` exit 1 while
+they flag anything. Analysis, planning, scenarios, seasonal
+readiness, CSV register exports, and protocol-to-dispatch
+traces read the nursery position with denominators stated.
+Economics modules for fleet, substrate, certification, soil,
+blending, and energy price the registers those domains keep.

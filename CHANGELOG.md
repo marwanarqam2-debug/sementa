@@ -7,6 +7,12 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [0.67.0] - 2023-12-26
 
+### Added
+
+- Nursery transplant production and domain economics modules.
+- In-process error tracking and declarative schema validation
+  for tabular imports.
+
 ### Changed
 
 - Split the seven largest guidance modules: glossary and FAQ data
