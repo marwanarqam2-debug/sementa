@@ -22,6 +22,7 @@ from sementa import (
     certification,
     certification_analysis,
     certification_depth,
+    certification_economics,
     certification_export,
     certification_history,
     certification_planning,
@@ -324,9 +325,11 @@ _CERTIFICATION_COMMANDS = (
         "label_batch_id:int",
     ),
     ("appeal-trace", "one appeal whole: freeze to consequence", "appeal_id:int"),
+    ("economics", "certification economics overview"),
 )
 
 _CERTIFICATION_HANDLERS: dict[str, cli.Handler] = {
+    "economics": cli.answer(certification_economics.economics_overview),
     "scheme-add": cli.record(certification.create_scheme),
     "scheme-list": cli.listing(certification.list_schemes),
     "standard-list": cli.listing(certification.list_standards),

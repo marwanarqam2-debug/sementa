@@ -19,6 +19,7 @@ from sementa import (
     substrate,
     substrate_analysis,
     substrate_depth,
+    substrate_economics,
     substrate_export,
     substrate_history,
     substrate_planning,
@@ -250,9 +251,11 @@ _SUBSTRATE_COMMANDS = (
         "every allocation to one destination, standing stated",
         "destination_code --destination-kind@SUBSTRATE_DESTINATION_KINDS",
     ),
+    ("economics", "substrate economics overview"),
 )
 
 _SUBSTRATE_HANDLERS: dict[str, cli.Handler] = {
+    "economics": cli.answer(substrate_economics.economics_overview),
     "recipe-add": cli.record(substrate.create_recipe),
     "recipe-list": cli.listing(substrate.list_recipes),
     "component-add": cli.record(substrate.add_component, by="recipe_id"),
