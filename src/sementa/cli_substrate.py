@@ -255,7 +255,7 @@ _SUBSTRATE_COMMANDS = (
 )
 
 _SUBSTRATE_HANDLERS: dict[str, cli.Handler] = {
-    "economics": cli.answer(substrate_economics.economics_overview),
+    "economics": cli.answer(lambda store: substrate_economics.economics_overview(store, {})),
     "recipe-add": cli.record(substrate.create_recipe),
     "recipe-list": cli.listing(substrate.list_recipes),
     "component-add": cli.record(substrate.add_component, by="recipe_id"),

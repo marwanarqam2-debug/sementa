@@ -18,6 +18,8 @@ INTEGRATION: import this module in ``cli.py`` and add
 ``cli_soil.GROUP``.
 """
 
+import dataclasses
+
 from sementa import (
     certification,
     certification_analysis,
@@ -329,7 +331,9 @@ _CERTIFICATION_COMMANDS = (
 )
 
 _CERTIFICATION_HANDLERS: dict[str, cli.Handler] = {
-    "economics": cli.answer(certification_economics.economics_overview),
+    "economics": cli.answer(
+        lambda store: dataclasses.asdict(certification_economics.economics_overview(store))
+    ),
     "scheme-add": cli.record(certification.create_scheme),
     "scheme-list": cli.listing(certification.list_schemes),
     "standard-list": cli.listing(certification.list_standards),
