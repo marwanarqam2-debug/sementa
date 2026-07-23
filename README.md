@@ -56,7 +56,7 @@ and traces:
 
 ```bash
 sementa --db collection.db nursery dashboard
-sementa --db collection.db fleet economics --json
+sementa --db collection.db --json fleet economics
 sementa --db collection.db analytics errors
 ```
 
