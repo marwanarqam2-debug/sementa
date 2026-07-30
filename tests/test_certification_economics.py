@@ -3,8 +3,8 @@
 import datetime
 
 import pytest
-import test_certification as cert_makers
 
+import test_certification as cert_makers
 from sementa import certification
 from sementa.certification_economics import (
     CostRates,

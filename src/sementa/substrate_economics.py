@@ -127,7 +127,8 @@ def recipe_cost_per_litre(
             breakdown.append(
                 {
                     "ingredient_kind": item.ingredient_kind,
-                    "proportion_percent": item.proportion_percent, "price_cents_per_litre": price,
+                    "proportion_percent": item.proportion_percent,
+                    "price_cents_per_litre": price,
                     "contribution_cents_per_litre": contribution,
                     "cost_share_percent": (
                         _pct(contribution, unit) if contribution is not None and unit else None
@@ -148,11 +149,16 @@ def recipe_cost_per_litre(
         )
         rows.append(
             {
-                "recipe_code": recipe.code, "recipe_name": recipe.name,
-                "crop_group": recipe.crop_group, "status": recipe.status,
-                "components": len(parts), "proportion_total_percent": proportion_total,
-                "priced_coverage_percent": coverage, "unpriced_ingredients": unpriced,
-                "cost_cents_per_litre": unit, "normalised_cents_per_litre": normalised,
+                "recipe_code": recipe.code,
+                "recipe_name": recipe.name,
+                "crop_group": recipe.crop_group,
+                "status": recipe.status,
+                "components": len(parts),
+                "proportion_total_percent": proportion_total,
+                "priced_coverage_percent": coverage,
+                "unpriced_ingredients": unpriced,
+                "cost_cents_per_litre": unit,
+                "normalised_cents_per_litre": normalised,
                 "cost_cents_per_batch": (round(unit * batch_litres) if unit is not None else None),
                 "batch_litres": batch_litres,
                 "dominant_ingredient": (breakdown[0]["ingredient_kind"] if breakdown else None),
@@ -207,13 +213,15 @@ def recipe_price_tornado(
             delta = contribution * shock_percent / 100.0
             rows.append(
                 {
-                    "recipe_code": recipe.code, "ingredient_kind": item.ingredient_kind,
+                    "recipe_code": recipe.code,
+                    "ingredient_kind": item.ingredient_kind,
                     "proportion_percent": item.proportion_percent,
                     "price_cents_per_litre": book[item.ingredient_kind],
                     "shocked_price_cents_per_litre": round(
                         book[item.ingredient_kind] * (1.0 + shock_percent / 100.0), 4
                     ),
-                    "base_cents_per_litre": unit, "shocked_cents_per_litre": round(unit + delta, 4),
+                    "base_cents_per_litre": unit,
+                    "shocked_cents_per_litre": round(unit + delta, 4),
                     "delta_cents_per_litre": round(delta, 4),
                     "delta_percent_of_recipe_cost": _pct(delta, unit),
                     "unpriced_ingredients": unpriced,
@@ -305,14 +313,20 @@ def ingredient_price_exposure(
         shares = proportions.get(kind, [])
         provisional.append(
             {
-                "ingredient_kind": kind, "price_cents_per_litre": price,
-                "priced": price is not None, "usable_stock_litres": round(usable[kind], 2),
-                "held_stock_litres": round(held[kind], 2), "usable_stock_cents": stock_value,
+                "ingredient_kind": kind,
+                "price_cents_per_litre": price,
+                "priced": price is not None,
+                "usable_stock_litres": round(usable[kind], 2),
+                "held_stock_litres": round(held[kind], 2),
+                "usable_stock_cents": stock_value,
                 "drawn_litres_total": round(drawn[kind], 2),
-                "annualised_draw_litres": annual_litres, "annual_spend_cents": annual_spend,
-                "exposure_base_cents": base, "live_recipes_using": len(shares),
+                "annualised_draw_litres": annual_litres,
+                "annual_spend_cents": annual_spend,
+                "exposure_base_cents": base,
+                "live_recipes_using": len(shares),
                 "mean_proportion_percent": (round(statistics.mean(shares), 2) if shares else None),
-                "max_proportion_percent": max(shares) if shares else None, "scenarios": scenarios,
+                "max_proportion_percent": max(shares) if shares else None,
+                "scenarios": scenarios,
             }
         )
     total_base = sum(
@@ -393,17 +407,23 @@ def batch_yield_loss(
         recipe = recipes.get(batch.recipe_id)
         rows.append(
             {
-                "batch_code": batch.code, "recipe_code": recipe.code if recipe else None,
-                "crop_group": recipe.crop_group if recipe else None, "status": batch.status,
+                "batch_code": batch.code,
+                "recipe_code": recipe.code if recipe else None,
+                "crop_group": recipe.crop_group if recipe else None,
+                "status": batch.status,
                 "mixed_date": batch.mixed_date.isoformat(),
                 "expiry_date": batch.expiry_date.isoformat(),
                 "age_days": (as_of - batch.mixed_date).days,
                 "days_to_expiry": (batch.expiry_date - as_of).days,
-                "volume_litres": batch.volume_litres, "used_litres": used,
-                "allocated_litres": allocated, "returned_litres": split["returned"],
-                "cancelled_litres": split["cancelled"], "promised_ever_litres": promised_ever,
+                "volume_litres": batch.volume_litres,
+                "used_litres": used,
+                "allocated_litres": allocated,
+                "returned_litres": split["returned"],
+                "cancelled_litres": split["cancelled"],
+                "promised_ever_litres": promised_ever,
                 "available_litres": buckets["available"],
-                "in_process_litres": buckets["in_process"], "at_risk_litres": buckets["at_risk"],
+                "in_process_litres": buckets["in_process"],
+                "at_risk_litres": buckets["at_risk"],
                 "written_off_litres": buckets["written_off"],
                 "yield_percent": _pct(used, batch.volume_litres),
                 "loss_percent": _pct(buckets["written_off"], batch.volume_litres),
@@ -452,14 +472,18 @@ def batch_yield_by_recipe(store: Store, prices: PriceBook | None = None) -> list
         ]
         rows.append(
             {
-                "recipe_code": recipe_code, "crop_group": members[0]["crop_group"],
-                "batches": len(members), "volume_litres": volume,
-                "used_litres": used, "written_off_litres": written,
+                "recipe_code": recipe_code,
+                "crop_group": members[0]["crop_group"],
+                "batches": len(members),
+                "volume_litres": volume,
+                "used_litres": used,
+                "written_off_litres": written,
                 "at_risk_litres": at_risk,
                 "available_litres": round(
                     sum(float(str(row["available_litres"])) for row in members), 2
                 ),
-                "yield_percent": _pct(used, volume), "loss_percent": _pct(written, volume),
+                "yield_percent": _pct(used, volume),
+                "loss_percent": _pct(written, volume),
                 "written_off_value_cents": (
                     sum(written_values) if len(written_values) == len(members) else None
                 ),
@@ -541,10 +565,13 @@ def allocation_fulfilment_rates(
         promised = round(sum(item.volume_litres for item in members), 2)
         rows.append(
             {
-                "group": key, "group_by": group_by,
-                "allocations": len(members), "promised_litres": promised,
+                "group": key,
+                "group_by": group_by,
+                "allocations": len(members),
+                "promised_litres": promised,
                 "promised_share_percent": _pct(promised, promised_total),
-                "used_litres": litres["used"], "returned_litres": litres["returned"],
+                "used_litres": litres["used"],
+                "returned_litres": litres["returned"],
                 "cancelled_litres": litres["cancelled"],
                 "still_allocated_litres": litres["allocated"],
                 "fulfilment_volume_percent": _pct(litres["used"], closed_litres),
@@ -651,16 +678,23 @@ def expiry_writeoff_value(
     batch_dead_rows, batch_dead_litres, batch_dead_cents = summarise(batch_realised, "recipe_code")
     batch_risk_rows, batch_risk_litres, batch_risk_cents = summarise(batch_at_risk, "recipe_code")
     return {
-        "as_of": as_of.isoformat(), "horizon_days": horizon_days,
-        "horizon_end": horizon_end.isoformat(), "realised_lot_litres": lot_dead_litres,
-        "realised_lot_cents": lot_dead_cents, "realised_batch_litres": batch_dead_litres,
+        "as_of": as_of.isoformat(),
+        "horizon_days": horizon_days,
+        "horizon_end": horizon_end.isoformat(),
+        "realised_lot_litres": lot_dead_litres,
+        "realised_lot_cents": lot_dead_cents,
+        "realised_batch_litres": batch_dead_litres,
         "realised_batch_cents": batch_dead_cents,
         "realised_total_cents": lot_dead_cents + batch_dead_cents,
-        "at_risk_lot_litres": lot_risk_litres, "at_risk_lot_cents": lot_risk_cents,
-        "at_risk_batch_litres": batch_risk_litres, "at_risk_batch_cents": batch_risk_cents,
+        "at_risk_lot_litres": lot_risk_litres,
+        "at_risk_lot_cents": lot_risk_cents,
+        "at_risk_batch_litres": batch_risk_litres,
+        "at_risk_batch_cents": batch_risk_cents,
         "at_risk_total_cents": lot_risk_cents + batch_risk_cents,
-        "realised_by_ingredient": lot_dead_rows, "at_risk_by_ingredient": lot_risk_rows,
-        "realised_by_recipe": batch_dead_rows, "at_risk_by_recipe": batch_risk_rows,
+        "realised_by_ingredient": lot_dead_rows,
+        "at_risk_by_ingredient": lot_risk_rows,
+        "realised_by_recipe": batch_dead_rows,
+        "at_risk_by_recipe": batch_risk_rows,
         "unpriced_ingredients": sorted(unpriced_kinds),
         "unpriced_recipes": sorted(unpriced_recipes),
     }
@@ -705,8 +739,10 @@ def inventory_valuation(
         price = book.get(kind)
         ingredient_rows.append(
             {
-                "ingredient_kind": kind, "price_cents_per_litre": price,
-                "lots": int(entry["lots"]), "usable_litres": round(entry["usable_litres"], 2),
+                "ingredient_kind": kind,
+                "price_cents_per_litre": price,
+                "lots": int(entry["lots"]),
+                "usable_litres": round(entry["usable_litres"], 2),
                 "usable_cents": _value_cents(entry["usable_litres"], price),
                 "quarantined_litres": round(entry["quarantined_litres"], 2),
                 "quarantined_cents": _value_cents(entry["quarantined_litres"], price),
@@ -731,7 +767,8 @@ def inventory_valuation(
         int(str(row["usable_cents"])) for row in ingredient_rows if row["usable_cents"] is not None
     )
     return {
-        "as_of": as_of.isoformat(), "ingredients": ingredient_rows,
+        "as_of": as_of.isoformat(),
+        "ingredients": ingredient_rows,
         "usable_stock_cents": usable_cents,
         "quarantined_cents": sum(
             int(str(row["quarantined_cents"]))
@@ -743,7 +780,8 @@ def inventory_valuation(
             for row in ingredient_rows
             if row["expired_cents"] is not None
         ),
-        "live_batch_litres": round(live_batch_litres, 2), "live_batch_cents": live_batch_cents,
+        "live_batch_litres": round(live_batch_litres, 2),
+        "live_batch_cents": live_batch_cents,
         "unpriced_live_batches": unpriced_batches,
         "media_capital_cents": usable_cents + live_batch_cents,
         "unpriced_ingredients": sorted(
@@ -753,7 +791,8 @@ def inventory_valuation(
         ),
         "usable_by_supplier": [
             {
-                "supplier": name, "usable_litres": round(values[0], 2),
+                "supplier": name,
+                "usable_litres": round(values[0], 2),
                 "usable_cents": round(values[1]),
             }
             for name, values in sorted(suppliers.items(), key=lambda item: -item[1][1])
@@ -780,13 +819,15 @@ def economics_overview(
         int(str(row["hhi_contribution"])) for row in exposure if row["hhi_contribution"] is not None
     )
     return {
-        "as_of": as_of.isoformat(), "dearest_recipe": priced[0]["recipe_code"] if priced else None,
+        "as_of": as_of.isoformat(),
+        "dearest_recipe": priced[0]["recipe_code"] if priced else None,
         "cheapest_recipe": priced[-1]["recipe_code"] if priced else None,
         "unpriced_recipes": [
             row["recipe_code"] for row in recipes if row["cost_cents_per_litre"] is None
         ],
         "largest_price_exposure": (exposure[0]["ingredient_kind"] if exposure else None),
-        "exposure_hhi": hhi, "overall_yield_percent": _pct(total_used, total_volume),
+        "exposure_hhi": hhi,
+        "overall_yield_percent": _pct(total_used, total_volume),
         "overall_loss_percent": _pct(total_written, total_volume),
         "worst_fulfilment_group": (fulfilment[0]["group"] if fulfilment else None),
         "realised_writeoff_cents": writeoff["realised_total_cents"],

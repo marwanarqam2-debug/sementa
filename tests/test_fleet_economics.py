@@ -12,28 +12,55 @@ from sementa.store import Store
 TODAY = datetime.date(2026, 6, 1)
 
 make_vehicle = maker(
-    fleet.create_vehicle, code="VEH-P1", name="Highland pickup", kind="pickup",
-    registration_plate="SB-2001", manufacture_year=2021, passenger_seats=4,
-    payload_kg=800.0, expected_litres_per_100km=10.0, odometer_km=50000,
-    service_interval_km=10000, service_interval_days=180,
-    last_service_odometer_km=45000, last_service_date="2026-01-01"
+    fleet.create_vehicle,
+    code="VEH-P1",
+    name="Highland pickup",
+    kind="pickup",
+    registration_plate="SB-2001",
+    manufacture_year=2021,
+    passenger_seats=4,
+    payload_kg=800.0,
+    expected_litres_per_100km=10.0,
+    odometer_km=50000,
+    service_interval_km=10000,
+    service_interval_days=180,
+    last_service_odometer_km=45000,
+    last_service_date="2026-01-01",
 )
 make_driver = maker(
-    fleet.create_driver, code="DRV-E1", name="Amina Collector",
-    licence_number="LIC-9001", licence_category="b", licence_expiry_date="2027-06-01"
+    fleet.create_driver,
+    code="DRV-E1",
+    name="Amina Collector",
+    licence_number="LIC-9001",
+    licence_category="b",
+    licence_expiry_date="2027-06-01",
 )
 make_inspection = maker(
-    fleet.record_inspection, "vehicle_id", code="INSP-E1", result="pass",
-    inspector="city testing station", inspection_date="2026-04-01",
-    expiry_date="2027-04-01"
+    fleet.record_inspection,
+    "vehicle_id",
+    code="INSP-E1",
+    result="pass",
+    inspector="city testing station",
+    inspection_date="2026-04-01",
+    expiry_date="2027-04-01",
 )
 make_fuel = maker(
-    fleet.record_fuel, "vehicle_id", code="FUEL-E1", odometer_km=50000,
-    litres=50.0, fuel_date="2026-04-30", total_cost="75.00"
+    fleet.record_fuel,
+    "vehicle_id",
+    code="FUEL-E1",
+    odometer_km=50000,
+    litres=50.0,
+    fuel_date="2026-04-30",
+    total_cost="75.00",
 )
 make_job = maker(
-    fleet.report_job, "vehicle_id", code="JOB-E1", kind="brake", priority="high",
-    description="front brake pads thin", reported_date="2026-05-10"
+    fleet.report_job,
+    "vehicle_id",
+    code="JOB-E1",
+    kind="brake",
+    priority="high",
+    description="front brake pads thin",
+    reported_date="2026-05-10",
 )
 
 
@@ -106,7 +133,8 @@ def seed_tired_van(store: Store) -> int:
         fuel_type="petrol",
         odometer_km=280000,
         last_service_odometer_km=275000,
-        last_service_date="2025-01-01", next_service_due_date="2026-12-01",
+        last_service_date="2025-01-01",
+        next_service_due_date="2026-12-01",
     )
     make_fuel(
         store,

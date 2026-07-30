@@ -13,24 +13,40 @@ TODAY = datetime.date(2026, 6, 1)
 PRICES = {"coir": 40.0, "perlite": 90.0, "bark": 25.0, "peat": 30.0}
 
 make_recipe = maker(
-    substrate.create_recipe, code="RCP-E1", name="Seedling coir perlite",
-    crop_group="seedlings", shelf_life_days=90
+    substrate.create_recipe,
+    code="RCP-E1",
+    name="Seedling coir perlite",
+    crop_group="seedlings",
+    shelf_life_days=90,
 )
 make_component = maker(
     substrate.add_component, "recipe_id", ingredient_kind="coir", proportion_percent=60.0
 )
 make_lot = maker(
-    substrate.receive_lot, code="LOT-E-COIR", ingredient_kind="coir",
-    volume_litres=1000.0, expiry_date="2026-12-01", supplier="CoirCo",
-    received_date="2026-05-01", storage_location="Bay 2"
+    substrate.receive_lot,
+    code="LOT-E-COIR",
+    ingredient_kind="coir",
+    volume_litres=1000.0,
+    expiry_date="2026-12-01",
+    supplier="CoirCo",
+    received_date="2026-05-01",
+    storage_location="Bay 2",
 )
 make_batch = maker(
-    substrate.mix_batch, "recipe_id", code="BAT-E1", volume_litres=500.0,
-    mixed_date="2026-05-20", storage_location="Bay 4"
+    substrate.mix_batch,
+    "recipe_id",
+    code="BAT-E1",
+    volume_litres=500.0,
+    mixed_date="2026-05-20",
+    storage_location="Bay 4",
 )
 make_allocation = maker(
-    substrate.allocate_batch, "batch_id", code="ALC-E1", destination_code="BENCH-3",
-    volume_litres=200.0, allocated_date="2026-05-23"
+    substrate.allocate_batch,
+    "batch_id",
+    code="ALC-E1",
+    destination_code="BENCH-3",
+    volume_litres=200.0,
+    allocated_date="2026-05-23",
 )
 
 

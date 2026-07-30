@@ -180,11 +180,14 @@ def kind_cost_per_km(
         )
         rows.append(
             {
-                "kind": kind, "vehicles": len(members),
+                "kind": kind,
+                "vehicles": len(members),
                 "live_vehicles": sum(book.vehicle.live for book in members),
                 "completed_trips": sum(book.completed_trips for book in members),
-                "distance_km": distance, "distance_share_percent": _share(distance, fleet_distance),
-                "fuel_cents": fuel, "workshop_cents": workshop,
+                "distance_km": distance,
+                "distance_share_percent": _share(distance, fleet_distance),
+                "fuel_cents": fuel,
+                "workshop_cents": workshop,
                 "total_cents": fuel + workshop,
                 "cost_share_percent": _share(fuel + workshop, fleet_cents),
                 "fuel_cents_per_km": _rate(fuel, distance),
@@ -272,17 +275,23 @@ def fuel_price_sensitivity(
             scenarios[f"{shock:+.0f}%"] = {
                 "shock_percent": shock,
                 "price_cents_per_litre": _rate(cents * (1.0 + shock / 100.0), litres),
-                "spend_cents": repriced, "delta_cents": repriced - cents,
+                "spend_cents": repriced,
+                "delta_cents": repriced - cents,
                 "fuel_cents_per_km": _rate(repriced, distance),
             }
         rows.append(
             {
-                "fuel_type": fuel, "vehicles": len(vehicles_by_fuel.get(fuel, set())),
-                "fuel_logs": logs_by_fuel[fuel], "litres": litres,
-                "spend_cents": cents, "weighted_price_cents_per_litre": _rate(cents, litres),
-                "completed_distance_km": distance, "fuel_cents_per_km": _rate(cents, distance),
+                "fuel_type": fuel,
+                "vehicles": len(vehicles_by_fuel.get(fuel, set())),
+                "fuel_logs": logs_by_fuel[fuel],
+                "litres": litres,
+                "spend_cents": cents,
+                "weighted_price_cents_per_litre": _rate(cents, litres),
+                "completed_distance_km": distance,
+                "fuel_cents_per_km": _rate(cents, distance),
                 "litres_per_100km": _rate(100.0 * litres, distance),
-                "annualised_spend_cents": round(cents * 365.0 / span_days), "span_days": span_days,
+                "annualised_spend_cents": round(cents * 365.0 / span_days),
+                "span_days": span_days,
                 "scenarios": scenarios,
             }
         )
@@ -427,18 +436,27 @@ def maintenance_cost_forecast(
         )
         rows.append(
             {
-                "vehicle_code": vehicle.code, "kind": vehicle.kind,
-                "status": vehicle.status, "horizon_days": horizon_days,
-                "projected_km": projected_km, "km_per_day": round(pace, 2),
-                "wear_cents_per_km": wear_rate, "recurring_cents": recurring,
-                "services_expected": services, "service_price_cents": service_price,
+                "vehicle_code": vehicle.code,
+                "kind": vehicle.kind,
+                "status": vehicle.status,
+                "horizon_days": horizon_days,
+                "projected_km": projected_km,
+                "km_per_day": round(pace, 2),
+                "wear_cents_per_km": wear_rate,
+                "recurring_cents": recurring,
+                "services_expected": services,
+                "service_price_cents": service_price,
                 "service_price_basis": service_basis if services else None,
-                "service_cents": service_cents, "open_jobs": book.open_jobs,
-                "critical_open_jobs": book.critical_open, "open_work_cents": open_cents,
+                "service_cents": service_cents,
+                "open_jobs": book.open_jobs,
+                "critical_open_jobs": book.critical_open,
+                "open_work_cents": open_cents,
                 "unpriced_open_jobs": unpriced_open,
-                "open_price_bases": dict(sorted(bases.items())), "forecast_cents": total,
+                "open_price_bases": dict(sorted(bases.items())),
+                "forecast_cents": total,
                 "forecast_cents_per_projected_km": _rate(total, projected_km),
-                "costed_jobs_behind_forecast": book.costed_jobs, "confidence": confidence,
+                "costed_jobs_behind_forecast": book.costed_jobs,
+                "confidence": confidence,
             }
         )
     return sorted(rows, key=lambda row: -int(str(row["forecast_cents"])))
@@ -463,12 +481,14 @@ def maintenance_forecast_by_kind(
         total = sum(int(str(row["forecast_cents"])) for row in members)
         rows.append(
             {
-                "kind": kind, "vehicles": len(members),
+                "kind": kind,
+                "vehicles": len(members),
                 "projected_km": round(sum(float(str(row["projected_km"])) for row in members), 1),
                 "recurring_cents": sum(int(str(row["recurring_cents"])) for row in members),
                 "service_cents": sum(int(str(row["service_cents"])) for row in members),
                 "open_work_cents": sum(int(str(row["open_work_cents"])) for row in members),
-                "forecast_cents": total, "forecast_share_percent": _share(total, fleet_total),
+                "forecast_cents": total,
+                "forecast_share_percent": _share(total, fleet_total),
                 "services_expected": sum(int(str(row["services_expected"])) for row in members),
                 "unpriced_open_jobs": sum(int(str(row["unpriced_open_jobs"])) for row in members),
                 "confidence_mix": dict(
@@ -551,9 +571,12 @@ def driver_hours_utilisation(
         hours = round(actual[driver_id], 2)
         rows.append(
             {
-                "driver_code": driver.code, "licence_category": driver.licence_category,
-                "status": driver.status, "window_days": window_days,
-                "completed_trips": completed[driver_id], "actual_hours": hours,
+                "driver_code": driver.code,
+                "licence_category": driver.licence_category,
+                "status": driver.status,
+                "window_days": window_days,
+                "completed_trips": completed[driver_id],
+                "actual_hours": hours,
                 "planned_hours": round(planned[driver_id], 2),
                 "plan_adherence_percent": _share(hours, planned[driver_id]),
                 "contracted_hours": round(contracted, 2),
@@ -592,9 +615,12 @@ _COMPONENTS = (
     "fuel_thirst",
 )
 _DEFAULT_WEIGHTS: dict[str, float] = {
-    "age": 0.15, "odometer": 0.15,
-    "cost_per_km": 0.25, "workshop_burden": 0.15,
-    "inspection_failures": 0.10, "service_overdue": 0.10,
+    "age": 0.15,
+    "odometer": 0.15,
+    "cost_per_km": 0.25,
+    "workshop_burden": 0.15,
+    "inspection_failures": 0.10,
+    "service_overdue": 0.10,
     "fuel_thirst": 0.10,
 }
 
@@ -688,7 +714,8 @@ def replacement_scoring(
             overdue_days = max((as_of - vehicle.next_service_due_date).days, 0)
         thirst, measured_rate = _thirst_score(store, book)
         components = {
-            "age": _saturate(age_years, 15), "odometer": _saturate(vehicle.odometer_km, 300000),
+            "age": _saturate(age_years, 15),
+            "odometer": _saturate(vehicle.odometer_km, 300000),
             "cost_per_km": (_saturate(cost_ratio - 1.0, 1.0) if cost_ratio else 0.0),
             "workshop_burden": _saturate(
                 book.open_jobs
@@ -726,12 +753,18 @@ def replacement_scoring(
             )
         rows.append(
             {
-                "vehicle_code": vehicle.code, "kind": vehicle.kind,
-                "status": vehicle.status, "age_years": age_years,
-                "odometer_km": vehicle.odometer_km, "cents_per_km": rate,
-                "kind_median_cents_per_km": benchmark, "annualised_km": annual_km,
-                "annual_saving_cents": saving, "components": components,
-                "weights": {name: round(applied[name], 4) for name in _COMPONENTS}, "score": score,
+                "vehicle_code": vehicle.code,
+                "kind": vehicle.kind,
+                "status": vehicle.status,
+                "age_years": age_years,
+                "odometer_km": vehicle.odometer_km,
+                "cents_per_km": rate,
+                "kind_median_cents_per_km": benchmark,
+                "annualised_km": annual_km,
+                "annual_saving_cents": saving,
+                "components": components,
+                "weights": {name: round(applied[name], 4) for name in _COMPONENTS},
+                "score": score,
                 "band": ("replace_soon" if score >= 65 else "watch" if score >= 40 else "keep"),
                 "reasons": reasons,
             }
@@ -779,10 +812,14 @@ def trip_unit_economics(store: Store) -> list[Row]:
                 capacity_tonne_km += book.vehicle.payload_kg * (trip.distance_km or 0) / 1000.0
         rows.append(
             {
-                "purpose_kind": purpose, "completed_trips": len(trips),
-                "distance_km": distance, "passenger_km": passenger_km,
-                "tonne_km": round(tonne_km, 2), "charged_cents": round(charged),
-                "unpriced_trips": unpriced, "cents_per_km": _rate(charged, distance),
+                "purpose_kind": purpose,
+                "completed_trips": len(trips),
+                "distance_km": distance,
+                "passenger_km": passenger_km,
+                "tonne_km": round(tonne_km, 2),
+                "charged_cents": round(charged),
+                "unpriced_trips": unpriced,
+                "cents_per_km": _rate(charged, distance),
                 "cents_per_passenger_km": _rate(charged, passenger_km),
                 "cents_per_tonne_km": _rate(charged, tonne_km),
                 "seat_occupancy_percent": _share(passenger_km, seat_km),
@@ -821,7 +858,8 @@ def economics_overview(
     return {
         "as_of": as_of.isoformat(),
         "live_vehicles": sum(book.vehicle.live for book in books.values()),
-        "completed_distance_km": distance, "recorded_cents": cents,
+        "completed_distance_km": distance,
+        "recorded_cents": cents,
         "fleet_cents_per_km": _rate(cents, distance),
         "dearest_kind": priced_kinds[0]["kind"] if priced_kinds else None,
         "cheapest_kind": priced_kinds[-1]["kind"] if priced_kinds else None,

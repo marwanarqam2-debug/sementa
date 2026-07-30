@@ -3,8 +3,8 @@
 import datetime
 
 import pytest
-import test_soil as soil_makers
 
+import test_soil as soil_makers
 from sementa import soil
 from sementa.soil_economics import (
     amendment_kind_unit_costs,
