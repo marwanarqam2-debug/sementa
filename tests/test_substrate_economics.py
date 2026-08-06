@@ -26,11 +26,11 @@ make_lot = maker(
     substrate.receive_lot,
     code="LOT-E-COIR",
     ingredient_kind="coir",
-    volume_litres=900.0,
+    storage_location="Bay 2",
+    volume_litres=1000.0,
+    supplier="CoirCo",
     expiry_date="2026-12-01",
-    supplier="CoirWorks",
     received_date="2026-05-01",
-    storage_location="Bay 4",
 )
 make_batch = maker(
     substrate.mix_batch,
