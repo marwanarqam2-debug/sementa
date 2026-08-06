@@ -421,7 +421,9 @@ def test_certification_analysis_mix_downgrade_age_and_turnaround(store: Store) -
     # trouble state no operation creates) counts in neither span.
     poke(
         store,
-        "UPDATE cert_applications SET submitted_date = NULL, decision_due_date = NULL"
+        "UPDATE cert_applications SET status = 'withdrawn',"
+        " status_reason = 'submission clock lost', submitted_date = NULL,"
+        " decision_due_date = NULL"
         " WHERE id = ?",
         downgrade_id,
     )
