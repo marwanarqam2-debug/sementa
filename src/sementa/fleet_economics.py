@@ -753,10 +753,10 @@ def replacement_scoring(
             )
         rows.append(
             {
-                "vehicle_code": vehicle.code,
-                "kind": vehicle.kind,
                 "status": vehicle.status,
+                "vehicle_code": vehicle.code,
                 "age_years": age_years,
+                "kind": vehicle.kind,
                 "odometer_km": vehicle.odometer_km,
                 "cents_per_km": rate,
                 "kind_median_cents_per_km": benchmark,
