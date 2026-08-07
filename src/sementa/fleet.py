@@ -1535,8 +1535,10 @@ def complete_job(
         due = completed + datetime.timedelta(days=vehicle.service_interval_days)
         for field, value in (
             ("last_service_odometer_km", reading),
-            ("last_service_date", completed.isoformat()),
+            # Due date first: the CHECK next >= last must hold at
+            # every step when a late service jumps past the old due.
             ("next_service_due_date", due.isoformat()),
+            ("last_service_date", completed.isoformat()),
         ):
             store.audited_update(
                 "fleet_vehicles",

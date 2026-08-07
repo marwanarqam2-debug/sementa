@@ -59,14 +59,8 @@ def _dry_run_scope(store: Store, dry_run: bool) -> Iterator[None]:
     Not @transactional: the decorator would wrap the generator
     function and exit the transaction before the body runs.
     """
-    with store.transaction():
-        store.execute("SAVEPOINT import_dry_run")
-        try:
-            yield
-        finally:
-            if dry_run:
-                store.execute("ROLLBACK TO import_dry_run")
-            store.execute("RELEASE import_dry_run")
+    with store.transaction(), store.savepoint("import_dry_run", rollback=dry_run):
+        yield
 
 
 @contextlib.contextmanager
@@ -74,16 +68,13 @@ def _row_scope(
     store: Store, label: str, index: int, errors: list[str]
 ) -> Iterator[dict[str, bool]]:
     """Savepoint per row: a failed row rolls back, the file continues."""
-    store.execute("SAVEPOINT import_row")
     scope = {"ok": True}
     try:
-        yield scope
+        with store.savepoint("import_row"):
+            yield scope
     except SementaError as exc:
         scope["ok"] = False
-        store.execute("ROLLBACK TO import_row")
         errors.append(f"{label} row {index}: {exc.message}")
-    finally:
-        store.execute("RELEASE import_row")
 
 
 def _rows(value: object, label: str, fields: tuple[str, ...]) -> list[dict[str, object]]:

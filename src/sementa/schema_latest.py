@@ -11,8 +11,14 @@ from sementa.schema_migrations_40_46 import MIGRATIONS_40_46
 from sementa.schema_migrations_47_52 import MIGRATIONS_47_52
 from sementa.schema_migrations_53_55 import MIGRATIONS_53_55
 from sementa.schema_migrations_56_58 import MIGRATIONS_56_58
+from sementa.schema_migrations_59 import MIGRATIONS_59
 from sementa.schema_types import Migration
 
 LATEST_MIGRATIONS: tuple[Migration, ...] = (
-    MIGRATIONS_32_39 + MIGRATIONS_40_46 + MIGRATIONS_47_52 + MIGRATIONS_53_55 + MIGRATIONS_56_58
+    MIGRATIONS_32_39
+    + MIGRATIONS_40_46
+    + MIGRATIONS_47_52
+    + MIGRATIONS_53_55
+    + MIGRATIONS_56_58
+    + MIGRATIONS_59
 )

@@ -16,7 +16,7 @@ whoever finds fuel-deliver also finds preview-fuel-delivery.
 """
 
 from sementa import cli_support as cli
-from sementa import energy, energy_analysis, energy_depth, energy_reports
+from sementa import energy, energy_analysis, energy_depth, energy_economics, energy_reports
 
 _ENERGY_COMMANDS = (
     (
@@ -129,9 +129,11 @@ _ENERGY_COMMANDS = (
     ("causes", "closed outages ranked by cause"),
     ("zones", "live capacity by served zone, thinnest first"),
     ("fuel-balance", "delivered against burned fuel by year"),
+    ("economics", "energy economics overview"),
 )
 
 _ENERGY_HANDLERS: dict[str, cli.Handler] = {
+    "economics": cli.answer(energy_economics.power_economics_summary),
     "source-add": cli.record(energy.register_source),
     "source-list": cli.listing(energy.list_sources),
     "source-show": cli.record(energy.get_source, by="source_id"),

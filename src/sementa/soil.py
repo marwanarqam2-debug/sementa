@@ -573,6 +573,30 @@ def latest_verified_panel(store: Store, field_id: int) -> NutrientPanel | None:
     return max(panels, key=lambda row: (row.analysis_date, row.id))
 
 
+def latest_verified_panels(store: Store) -> dict[int, NutrientPanel]:
+    """Latest verified panel per field, one pass over samples/panels.
+
+    Reports judging every field used to call
+    ``latest_verified_panel`` per field (an N+1 shape); this
+    builds the same mapping from two list queries.
+    """
+    field_of_sample = {sample.id: sample.field_id for sample in list_samples(store, limit=10000)}
+    best: dict[int, NutrientPanel] = {}
+    for panel in list_panels(store, limit=10000):
+        if panel.status != "verified":
+            continue
+        field_id = field_of_sample.get(panel.sample_id)
+        if field_id is None:
+            continue
+        current = best.get(field_id)
+        if current is None or (panel.analysis_date, panel.id) > (
+            current.analysis_date,
+            current.id,
+        ):
+            best[field_id] = panel
+    return best
+
+
 def batch_sample_ids(store: Store, batch_id: int) -> list[int]:
     """Sample ids assigned to one batch, bench order."""
     return [row.sample_id for row in batch_assignments(store, batch_id)]
@@ -1730,6 +1754,7 @@ __all__ = [
     "get_schedule_by_code",
     "interpret_values",
     "latest_verified_panel",
+    "latest_verified_panels",
     "line_row",
     "list_batch_samples",
     "list_batches",

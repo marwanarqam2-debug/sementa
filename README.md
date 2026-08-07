@@ -16,6 +16,51 @@ It is built for a small genebank team running a real collection from
 one SQLite file: no server, no runtime dependencies beyond the
 Python 3.10+ standard library, database created owner-only.
 
+## Operations domains
+
+Beyond the collection core, Sementa carries the working
+operations a seed programme runs around it, each as its own
+command group with reports, flagged queues (exit 1 while
+attention stands), analysis, planning, CSV register exports,
+and traces:
+
+- **Production**: regeneration grow-outs, crossing blocks,
+  orchards, glasshouse and substrate growing media, irrigation
+  water, insect pollination, seed lot blending and
+  formulation, and nursery transplant production from sowing
+  trays to dispatch.
+- **Laboratory**: viability and seed-health testing, soil
+  health panels and amendment plans, molecular markers,
+  in-vitro culture, imaging, and chemical store control.
+- **Quality and certification**: seed certification schemes,
+  field inspections, laboratory tests, decisions, labels and
+  appeals; controlled documents, CAPA, safety verification,
+  and equipment calibration.
+- **Logistics**: fleet vehicles, drivers, trips, fuel and
+  maintenance; fulfilment, packaging, distribution under
+  material transfer agreements, and interchange with partner
+  genebanks.
+- **Site and energy**: vault power resilience, energy sources,
+  outages and fuel, climate monitoring, and pest management.
+- **Economics**: every priced register can be read as money —
+  `fleet economics`, `substrate economics`,
+  `certification economics`, `soil economics`,
+  `blending economics`, and `energy economics` summarise cost,
+  exposure, and forecast from the same records the operations
+  commands maintain, with denominators stated.
+- **Observability**: structured JSON or text logging to stderr
+  (`--log-level`, `--log-format`), in-process error tracking
+  (`analytics errors`), and declarative schema validation on
+  tabular imports so a bad spreadsheet reports every problem
+  by line in one pass.
+
+```bash
+sementa --db collection.db nursery dashboard
+sementa --db collection.db --json fleet economics
+sementa --db collection.db analytics errors
+```
+
+
 ## Install
 
 ```bash

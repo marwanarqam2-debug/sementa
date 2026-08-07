@@ -23,6 +23,7 @@ from sementa import (
     blending,
     blending_analysis,
     blending_depth,
+    blending_economics,
     blending_export,
     blending_history,
     blending_planning,
@@ -266,9 +267,11 @@ _BLENDING_COMMANDS = (
     ("draw-trace", "one draw: weighing to consequence", "draw_id:int"),
     ("sample-trace", "one sample: probe to gate", "sample_id:int"),
     ("release-trace", "one decision whole: evidence to expiry", "release_id:int"),
+    ("economics", "blending economics overview"),
 )
 
 _BLENDING_HANDLERS: dict[str, cli.Handler] = {
+    "economics": cli.answer(blending_economics.blend_economics_summary),
     "recipe-add": cli.record(blending.create_recipe),
     "recipe-list": cli.listing(blending.list_recipes),
     "recipe-show": cli.record(blending.get_recipe, by="recipe_id"),

@@ -21,6 +21,7 @@ from sementa import (
     soil,
     soil_analysis,
     soil_depth,
+    soil_economics,
     soil_export,
     soil_history,
     soil_planning,
@@ -278,9 +279,11 @@ _SOIL_COMMANDS = (
     ("panel-trace", "one panel both ways: evidence and spending", "panel_id:int"),
     ("plan-trace", "one plan: evidence, lines, proof, change", "plan_id:int"),
     ("lab-trace", "everything one laboratory judged", "lab_name"),
+    ("economics", "soil economics overview"),
 )
 
 _SOIL_HANDLERS: dict[str, cli.Handler] = {
+    "economics": cli.answer(soil_economics.economics_overview),
     "field-add": cli.record(soil.create_field),
     "field-list": cli.listing(soil.list_fields),
     "field-rest": cli.record(soil.rest_field, by="field_id"),

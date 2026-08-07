@@ -55,6 +55,7 @@ from sementa import (
     cli_missions,
     cli_molecular,
     cli_monitoring,
+    cli_nursery,
     cli_operations,
     cli_orchard,
     cli_ordering,
@@ -80,6 +81,7 @@ from sementa import (
     cli_trials,
     cli_viability,
     diagnostics,
+    error_tracking,
     observability,
 )
 from sementa.cli_support import HandlerResult
@@ -164,6 +166,7 @@ GROUPS = (
     cli_soil.GROUP,
     cli_certification.GROUP,
     cli_blending.GROUP,
+    cli_nursery.GROUP,
     cli_substrate.GROUP,
 )
 
@@ -279,6 +282,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             duration_ms=(time.perf_counter() - started) * 1000,
             error_code=exc.code.value,
         )
+        error_tracking.record_error(exc.code.value, command=args.command, actor=args.actor)
         if args.json:
             print(render_json(exc.as_dict()), file=sys.stderr)
         else:

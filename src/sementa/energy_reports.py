@@ -58,9 +58,10 @@ def outage_queue(store: Store, *, today: datetime.date | None = None) -> list[di
     flagged in place rather than listed twice.
     """
     as_of = validation.resolve_today(today)
+    sources = {source.id: source for source in energy.list_sources(store, limit=10000)}
     rows: list[dict[str, object]] = []
     for event in energy.list_events(store, kind="outage", status="open", limit=10000):
-        source = energy.get_source(store, event.source_id)
+        source = sources[event.source_id]
         age = (as_of - event.event_date).days
         rows.append(
             {

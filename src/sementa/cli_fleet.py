@@ -17,7 +17,7 @@ whoever finds trip-book also finds preview-trip.
 """
 
 from sementa import cli_support as cli
-from sementa import fleet, fleet_analysis, fleet_depth, fleet_reports
+from sementa import fleet, fleet_analysis, fleet_depth, fleet_economics, fleet_reports
 
 _FLEET_COMMANDS = (
     (
@@ -200,9 +200,11 @@ _FLEET_COMMANDS = (
     ("seasonal-demand", "trips and vehicle-days by calendar month"),
     ("cost-per-km", "fuel and workshop cost per completed kilometre"),
     ("licence-coverage", "drivers beside vehicles by licence category"),
+    ("economics", "fleet economics overview"),
 )
 
 _FLEET_HANDLERS: dict[str, cli.Handler] = {
+    "economics": cli.answer(fleet_economics.economics_overview),
     "vehicle-add": cli.record(fleet.create_vehicle),
     "vehicle-list": cli.listing(fleet.list_vehicles),
     "vehicle-show": cli.record(fleet.get_vehicle, by="vehicle_id"),
