@@ -129,6 +129,29 @@ class Store(AccessMixin):
         finally:
             self._depth = 0
 
+    @contextlib.contextmanager
+    def savepoint(self, name: str, *, rollback: bool = False) -> Iterator[None]:
+        """Named savepoint scope: failure rolls back to it, then releases.
+
+        Importers wrap each row so one bad row never sinks the file;
+        ``rollback=True`` rehearses writes and discards them on exit.
+        The name is interpolated (identifiers cannot be bound), so it
+        must be a plain SQL identifier chosen by the caller in code,
+        never by input data.
+        """
+        if not name.isidentifier():
+            raise StoreError(f"invalid savepoint name: {name!r}")
+        self.execute(f"SAVEPOINT {name}")
+        try:
+            yield
+        except BaseException:
+            self.execute(f"ROLLBACK TO {name}")
+            raise
+        finally:
+            if rollback:
+                self.execute(f"ROLLBACK TO {name}")
+            self.execute(f"RELEASE {name}")
+
     def execute(self, sql: str, parameters: Sequence[Any] = ()) -> sqlite3.Cursor:
         try:
             return self.connection.execute(sql, tuple(parameters))

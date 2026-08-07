@@ -91,14 +91,12 @@ def export_accessions_csv(store: Store) -> str:
     return buffer.getvalue()
 
 
-def _parse_optional_float(field: str, value: str) -> float | None:
+def _parse_optional_float(value: str) -> float | None:
+    # The import schema has already rejected non-numeric coordinates
+    # before a row reaches this conversion; blank means unrecorded,
+    # while a stated 0.0 (equator, prime meridian) is a real place.
     text = value.strip()
-    if not text:
-        return None
-    try:
-        return float(text)
-    except ValueError:
-        raise ValidationError(f"{field} must be a number: {text!r}") from None
+    return float(text) if text else None
 
 
 @transactional
@@ -124,44 +122,41 @@ def import_accessions_csv(store: Store, text: str, *, donor_id: int | None = Non
         if not checked.ok:
             errors.extend(str(error) for error in checked.errors)
             continue
-        store.execute("SAVEPOINT import_row")
+        created = False
         try:
-            taxon = find_taxon(store, row["genus"] or "", row["species"] or "")
-            if taxon is None:
-                raise ValidationError(f"unknown taxon: {row['genus']} {row['species']}")
-            existing = find_accession_by_number(store, row["number"] or "")
-            if existing is not None:
-                same = existing.taxon_id == taxon.id and existing.acquisition_date.isoformat() == (
-                    row["acquisition_date"] or ""
-                )
-                if not same:
-                    raise ValidationError(
-                        f"accession {existing.number} already exists for a different "
-                        "taxon or acquisition date; refusing to merge"
+            with store.savepoint("import_row"):
+                taxon = find_taxon(store, row["genus"] or "", row["species"] or "")
+                if taxon is None:
+                    raise ValidationError(f"unknown taxon: {row['genus']} {row['species']}")
+                existing = find_accession_by_number(store, row["number"] or "")
+                if existing is not None:
+                    same = existing.taxon_id == taxon.id and (
+                        existing.acquisition_date.isoformat() == (row["acquisition_date"] or "")
                     )
-                skipped += 1
-                store.execute("RELEASE import_row")
-                continue
-            create_accession(
-                store,
-                number=row["number"] or "",
-                taxon_id=taxon.id,
-                donor_id=donor_id,
-                acquisition_source=(row.get("acquisition_source") or "exchange"),
-                acquisition_date=row["acquisition_date"] or "",
-                origin_country=row.get("origin_country") or "",
-                biological_status=(row.get("biological_status") or "unknown"),
-                collecting_number=row.get("collecting_number") or "",
-                latitude=_parse_optional_float("latitude", row.get("latitude") or ""),
-                longitude=_parse_optional_float("longitude", row.get("longitude") or ""),
-            )
+                    if not same:
+                        raise ValidationError(
+                            f"accession {existing.number} already exists for a different "
+                            "taxon or acquisition date; refusing to merge"
+                        )
+                    skipped += 1
+                else:
+                    create_accession(
+                        store,
+                        number=row["number"] or "",
+                        taxon_id=taxon.id,
+                        donor_id=donor_id,
+                        acquisition_source=(row.get("acquisition_source") or "exchange"),
+                        acquisition_date=row["acquisition_date"] or "",
+                        origin_country=row.get("origin_country") or "",
+                        biological_status=(row.get("biological_status") or "unknown"),
+                        collecting_number=row.get("collecting_number") or "",
+                        latitude=_parse_optional_float(row.get("latitude") or ""),
+                        longitude=_parse_optional_float(row.get("longitude") or ""),
+                    )
+                    created = True
         except SementaError as exc:
-            store.execute("ROLLBACK TO import_row")
-            store.execute("RELEASE import_row")
             errors.append(f"line {line_number}: {exc.message}")
-        else:
-            store.execute("RELEASE import_row")
-            imported += 1
+        imported += created
     return ImportResult(
         imported=imported, skipped=skipped, failed=len(errors), errors=tuple(errors)
     )
