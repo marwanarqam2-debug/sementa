@@ -5,6 +5,12 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.68.0] - 2023-12-27
+
+### Added
+
+- Nursery economics and store savepoint hardening.
+
 ## [0.67.0] - 2023-12-26
 
 ### Added
