@@ -2471,4 +2471,16 @@ they flag anything. Analysis, planning, scenarios, seasonal
 readiness, CSV register exports, and protocol-to-dispatch
 traces read the nursery position with denominators stated.
 Economics modules for fleet, substrate, certification, soil,
-blending, and energy price the registers those domains keep.
+blending, energy, and the nursery price the registers those
+domains keep. Nursery economics follows the seedling funnel:
+money accumulates stage by stage while seedlings shrink, so
+`nursery economics` reports all-in cents per emerged,
+surviving, hardened, and dispatched seedling, with
+`batch-unit-costs`, `germination-loss-cost`,
+`tray-utilisation`, `hardening-attrition`,
+`dispatch-writeoffs` (exit 1 while stranded stock stands),
+and `protocol-comparison` breaking the funnel down. Legs no
+register prices — seedling price, seed value, bench rent,
+hardening day cost — are caller tariffs; an absent tariff
+leaves the money fields empty with the unpriced quantity
+counted, never silently zero.

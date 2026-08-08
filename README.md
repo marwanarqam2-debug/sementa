@@ -45,7 +45,8 @@ and traces:
 - **Economics**: every priced register can be read as money —
   `fleet economics`, `substrate economics`,
   `certification economics`, `soil economics`,
-  `blending economics`, and `energy economics` summarise cost,
+  `blending economics`, `energy economics`, and
+  `nursery economics` summarise cost,
   exposure, and forecast from the same records the operations
   commands maintain, with denominators stated.
 - **Observability**: structured JSON or text logging to stderr

@@ -9,7 +9,12 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ### Added
 
-- Nursery economics and store savepoint hardening.
+- Nursery economics: seedling-funnel unit costs, germination
+  loss, tray utilisation, hardening attrition, dispatch
+  write-offs, and protocol comparison, with caller tariffs for
+  unrecorded legs (absent tariff means unpriced, never zero).
+- Store savepoint names are quoted so SQL keywords work, and
+  the error tracker keeps its seen window ordered.
 
 ## [0.67.0] - 2023-12-26
 
