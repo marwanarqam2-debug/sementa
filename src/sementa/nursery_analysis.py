@@ -492,9 +492,9 @@ def dispatch_turnaround(store: Store) -> nursery.Rows:
             if protocols[batch_by_id[row.batch_id].protocol_id].tray_kind == kind
         ]
         decision_lags = [
-            float((row.decision_date - batch_by_id[row.batch_id].ready_date).days)  # type: ignore[operator]
+            float((row.decision_date - ready_on).days)
             for row in mine_decisions
-            if batch_by_id[row.batch_id].ready_date is not None
+            if (ready_on := batch_by_id[row.batch_id].ready_date) is not None
         ]
         dispatch_turnaround_rows.append(
             {

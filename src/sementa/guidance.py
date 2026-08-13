@@ -211,6 +211,43 @@ class Deductions:
         return quality_payload(code_key, code, self.score, self.findings, **extra)
 
 
+def number_of(value: object) -> float:
+    """Numeric payload entry as float; None reads as zero.
+
+    Sorting report rows by a money or percent entry used to
+    need a type ignore per site because entries are object.
+    A stated number converts; an absent one (None) is zero
+    for ordering; anything else is a programming error.
+    """
+    if value is None:
+        return 0.0
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        raise TypeError(f"expected a numeric payload entry, got {type(value).__name__}")
+    return float(value)
+
+
+def joined(value: object, separator: str = ", ") -> str:
+    """Text payload entries joined, checked element by element."""
+    if not isinstance(value, list | tuple):
+        raise TypeError(f"expected a list payload entry, got {type(value).__name__}")
+    parts: list[str] = []
+    for item in value:
+        if not isinstance(item, str):
+            raise TypeError(f"expected text payload entries, got {type(item).__name__}")
+        parts.append(item)
+    return separator.join(parts)
+
+
+def first_row(value: object) -> dict[str, object]:
+    """First row of a list-of-rows payload entry, checked."""
+    if not isinstance(value, list) or not value:
+        raise TypeError("expected a non-empty list payload entry")
+    row = value[0]
+    if not isinstance(row, dict):
+        raise TypeError(f"expected row payload entries, got {type(row).__name__}")
+    return row
+
+
 class _LotLike(Protocol):
     """The lot attributes lot_facts reads, stated structurally."""
 

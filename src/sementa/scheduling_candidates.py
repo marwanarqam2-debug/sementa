@@ -13,6 +13,7 @@ import datetime
 from sementa import (
     agreements,
     equipment,
+    guidance,
     health_reports,
     inventory_variance,
     permits,
@@ -58,7 +59,7 @@ def task_candidates(store: Store, today: datetime.date, horizon_days: int) -> li
         rows.append(
             (
                 "regeneration",
-                f"Regenerate {row['accession_number']} ({', '.join(row['reasons'])})",  # type: ignore[arg-type]
+                f"Regenerate {row['accession_number']} ({guidance.joined(row['reasons'])})",
                 "accession",
                 int(str(row["accession_id"])),
                 today,

@@ -61,3 +61,29 @@ def test_compartment_facts_block() -> None:
         "compartment_status": "active",
         "bench_count": 14,
     }
+
+
+def test_number_of_reads_numbers_and_absence() -> None:
+    assert guidance.number_of(12) == 12.0
+    assert guidance.number_of(2.5) == 2.5
+    assert guidance.number_of(None) == 0.0
+    for value in ("12", True, [1]):
+        with pytest.raises(TypeError, match="numeric payload entry"):
+            guidance.number_of(value)
+
+
+def test_joined_checks_text_entries() -> None:
+    assert guidance.joined(["RUN-1", "RUN-2"]) == "RUN-1, RUN-2"
+    assert guidance.joined(("a", "b"), separator="; ") == "a; b"
+    assert guidance.joined([]) == ""
+    with pytest.raises(TypeError, match="list payload entry"):
+        guidance.joined("RUN-1")
+    with pytest.raises(TypeError, match="text payload entries"):
+        guidance.joined(["RUN-1", 2])
+
+
+def test_first_row_checks_shape() -> None:
+    assert guidance.first_row([{"week_start": "2026-06-01"}]) == {"week_start": "2026-06-01"}
+    for value in ([], "rows", [7], None):
+        with pytest.raises(TypeError):
+            guidance.first_row(value)
