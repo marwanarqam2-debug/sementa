@@ -46,7 +46,7 @@ and traces:
   `fleet economics`, `substrate economics`,
   `certification economics`, `soil economics`,
   `blending economics`, `energy economics`, and
-  `nursery economics` summarise cost,
+  `nursery economics`, and `irrigation economics` summarise cost,
   exposure, and forecast from the same records the operations
   commands maintain, with denominators stated.
 - **Observability**: structured JSON or text logging to stderr
