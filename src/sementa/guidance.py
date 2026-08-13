@@ -211,7 +211,55 @@ class Deductions:
         return quality_payload(code_key, code, self.score, self.findings, **extra)
 
 
-def lot_facts(lot: object, accession: object) -> dict[str, object]:
+class _LotLike(Protocol):
+    """The lot attributes lot_facts reads, stated structurally."""
+
+    @property
+    def id(self) -> int: ...
+    @property
+    def code(self) -> str: ...
+    @property
+    def status(self) -> str: ...
+    @property
+    def quantity_seeds(self) -> int: ...
+
+
+class _AccessionLike(Protocol):
+    """The accession attribute lot_facts reads."""
+
+    @property
+    def number(self) -> str: ...
+
+
+class _CompartmentLike(Protocol):
+    """The compartment attributes compartment_facts reads."""
+
+    @property
+    def id(self) -> int: ...
+    @property
+    def code(self) -> str: ...
+    @property
+    def climate_zone(self) -> str: ...
+    @property
+    def status(self) -> str: ...
+    @property
+    def bench_count(self) -> int: ...
+
+
+def count_of(value: object) -> int:
+    """Length of a report payload entry, checked not assumed.
+
+    Report dicts are dict[str, object], so len() on an entry
+    needs a type ignore at every call site. Stating the check
+    once here keeps those sites honest: a non-sized entry is a
+    programming error and raises instead of counting wrong.
+    """
+    if isinstance(value, list | tuple | dict | str):
+        return len(value)
+    raise TypeError(f"expected a sized payload entry, got {type(value).__name__}")
+
+
+def lot_facts(lot: _LotLike, accession: _AccessionLike) -> dict[str, object]:
     """The lot identity block lot-scoped reports open with.
 
     Fulfilment availability and treatment history both answer
@@ -220,22 +268,22 @@ def lot_facts(lot: object, accession: object) -> dict[str, object]:
     across reports a curator reads side by side.
     """
     return {
-        "lot_id": lot.id,  # type: ignore[attr-defined]
-        "lot_code": lot.code,  # type: ignore[attr-defined]
-        "lot_status": lot.status,  # type: ignore[attr-defined]
-        "accession_number": accession.number,  # type: ignore[attr-defined]
-        "quantity_seeds": lot.quantity_seeds,  # type: ignore[attr-defined]
+        "lot_id": lot.id,
+        "lot_code": lot.code,
+        "lot_status": lot.status,
+        "accession_number": accession.number,
+        "quantity_seeds": lot.quantity_seeds,
     }
 
 
-def compartment_facts(compartment: object) -> dict[str, object]:
+def compartment_facts(compartment: _CompartmentLike) -> dict[str, object]:
     """The compartment identity block glasshouse reports open with."""
     return {
-        "compartment_id": compartment.id,  # type: ignore[attr-defined]
-        "compartment_code": compartment.code,  # type: ignore[attr-defined]
-        "climate_zone": compartment.climate_zone,  # type: ignore[attr-defined]
-        "compartment_status": compartment.status,  # type: ignore[attr-defined]
-        "bench_count": compartment.bench_count,  # type: ignore[attr-defined]
+        "compartment_id": compartment.id,
+        "compartment_code": compartment.code,
+        "climate_zone": compartment.climate_zone,
+        "compartment_status": compartment.status,
+        "bench_count": compartment.bench_count,
     }
 
 

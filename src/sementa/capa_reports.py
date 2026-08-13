@@ -33,7 +33,7 @@ Reading the numbers honestly:
 
 import datetime
 
-from sementa import capa, declarations, validation
+from sementa import capa, declarations, guidance, validation
 from sementa.store import Store
 
 # Age bands for unverified findings, aligned to the stale
@@ -370,7 +370,7 @@ def capa_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[
             "{n} finding(s) due within" f" {declarations.AUDIT_DUE_WARNING_DAYS} days",
         ),
         (
-            len(ageing["stale_findings"]),  # type: ignore[arg-type]
+            guidance.count_of(ageing["stale_findings"]),
             "{n} finding(s) stale and still unverified",
         ),
         (len(slipped), "{n} planned audit(s) past their scheduled date unstarted"),

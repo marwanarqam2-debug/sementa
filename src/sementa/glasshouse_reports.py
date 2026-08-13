@@ -401,7 +401,7 @@ def glasshouse_dashboard(store: Store, *, today: datetime.date | None = None) ->
             f" {declarations.GLASSHOUSE_BOOKING_WARNING_DAYS} days unconfirmed",
         ),
         (
-            len(upcoming["awaiting_activation"]),  # type: ignore[arg-type]
+            guidance.count_of(upcoming["awaiting_activation"]),
             "{n} confirmed booking(s) past start, not yet activated",
         ),
         (
