@@ -12,7 +12,7 @@ decisions are made with the whole queue in view.
 import datetime
 from collections import defaultdict
 
-from sementa import climate, declarations, validation
+from sementa import climate, declarations, guidance, validation
 from sementa.store import Store
 
 
@@ -145,7 +145,7 @@ def sowing_recommendations(
     check = capacity_check(store, bench_capacity=bench_capacity, today=today)
     advice: list[str] = []
     if check["verdict"] == "over_capacity":
-        first = check["overloaded_weeks"][0]  # type: ignore[index]
+        first = guidance.first_row(check["overloaded_weeks"])
         advice.append(
             f"Delay sowing: week of {first['week_start']} needs"
             f" {first['replicate_plots']} plots against capacity {bench_capacity}"
@@ -165,6 +165,7 @@ def sowing_recommendations(
     season = season_summary(store, today=today)
     if season["overdue_run_codes"]:
         advice.append(
-            "Score off or write off overdue runs first: " + ", ".join(season["overdue_run_codes"])  # type: ignore[arg-type]
+            "Score off or write off overdue runs first: "
+            + guidance.joined(season["overdue_run_codes"])
         )
     return advice

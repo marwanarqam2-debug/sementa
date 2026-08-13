@@ -2471,4 +2471,24 @@ they flag anything. Analysis, planning, scenarios, seasonal
 readiness, CSV register exports, and protocol-to-dispatch
 traces read the nursery position with denominators stated.
 Economics modules for fleet, substrate, certification, soil,
-blending, and energy price the registers those domains keep.
+blending, energy, nursery, and irrigation price the registers those
+domains keep. Nursery economics follows the seedling funnel:
+money accumulates stage by stage while seedlings shrink, so
+`nursery economics` reports all-in cents per emerged,
+surviving, hardened, and dispatched seedling, with
+`batch-unit-costs`, `germination-loss-cost`,
+`tray-utilisation`, `hardening-attrition`,
+`dispatch-writeoffs` (exit 1 while stranded stock stands),
+and `protocol-comparison` breaking the funnel down. Legs no
+register prices — seedling price, seed value, bench rent,
+hardening day cost — are caller tariffs; an absent tariff
+leaves the money fields empty with the unpriced quantity
+counted, never silently zero. Irrigation registers carry no
+cost column at all, so `irrigation economics` prices every leg
+from caller tariffs (water and pumping energy per cubic metre,
+labour per visit): `zone-delivery-costs`,
+`source-cost-comparison`, `schedule-adherence-cost`,
+`leakage-loss-cost`, `maintenance-cost-by-zone`, and
+`seasonal-economics` state cents per cubic metre and per
+hectare-millimetre, with unmeasured leaks and unpriced legs
+kept visible rather than zeroed.

@@ -17,7 +17,7 @@ import datetime
 import statistics
 import typing
 
-from sementa import declarations, substrate, validation
+from sementa import declarations, guidance, substrate, validation
 from sementa.errors import ValidationError
 from sementa.store import Store
 
@@ -177,7 +177,7 @@ def recipe_cost_per_litre(
         rows,
         key=lambda row: (
             row["cost_cents_per_litre"] is None,
-            -(row["cost_cents_per_litre"] or 0.0),  # type: ignore[operator]
+            -guidance.number_of(row["cost_cents_per_litre"]),
             str(row["recipe_code"]),
         ),
     )
@@ -343,7 +343,7 @@ def ingredient_price_exposure(
         provisional,
         key=lambda row: (
             row["exposure_base_cents"] is None,
-            -(row["exposure_base_cents"] or 0),  # type: ignore[operator]
+            -guidance.number_of(row["exposure_base_cents"]),
             str(row["ingredient_kind"]),
         ),
     )

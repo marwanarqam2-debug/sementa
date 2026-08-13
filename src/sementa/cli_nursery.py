@@ -28,6 +28,7 @@ from sementa import (
     nursery,
     nursery_analysis,
     nursery_depth,
+    nursery_economics,
     nursery_export,
     nursery_history,
     nursery_planning,
@@ -214,6 +215,44 @@ _COMMANDS = (
     ("bench-occupancy", "open cells by bench location"),
     ("expiring-dispatches", "dispatches expiring soon (exit 1 if any)"),
     ("cost-summary", "nursery money in cents, by stream"),
+    (
+        "economics",
+        "nursery economics overview: funnel and money",
+        "--seedling-price-cents:int"
+        " --seed-value-cents-per-thousand:int"
+        " --bench-cents-per-thousand-cell-days:int"
+        " --hardening-cents-per-seedling-day:int",
+    ),
+    (
+        "batch-unit-costs",
+        "all-in cents per seedling by batch",
+        "--seedling-price-cents:int",
+    ),
+    (
+        "germination-loss-cost",
+        "what failed germination cost by batch",
+        "--seed-value-cents-per-thousand:int",
+    ),
+    (
+        "tray-utilisation",
+        "bench occupancy and idle cell-days by batch",
+        "--bench-cents-per-thousand-cell-days:int",
+    ),
+    (
+        "hardening-attrition",
+        "hardening losses priced at raising cost",
+        "--hardening-cents-per-seedling-day:int",
+    ),
+    (
+        "dispatch-writeoffs",
+        "stranded seedlings past their window (exit 1 if any)",
+        "--seedling-price-cents:int",
+    ),
+    (
+        "protocol-comparison",
+        "pooled cost per dispatched seedling by protocol",
+        "--seedling-price-cents:int",
+    ),
     ("protocol-summary", "one protocol whole: geometry and batches", "protocol_id:int"),
     ("batch-summary", "one batch whole: counts to dispatch", "batch_id:int"),
     ("dashboard", "nursery health (exit 1 if attention)"),
@@ -353,6 +392,33 @@ _ROUTES: dict[str, _Route] = {
     "bench-occupancy": (cli.answer, nursery_reports.bench_occupancy, ""),
     "expiring-dispatches": (cli.flagged_answer, nursery_reports.expiring_dispatches, ""),
     "cost-summary": (cli.answer, nursery_reports.cost_summary, ""),
+    "economics": (cli.answer, nursery_economics.economics_overview, ""),
+    "batch-unit-costs": (cli.answer, nursery_economics.batch_unit_costs, ""),
+    "germination-loss-cost": (
+        cli.answer,
+        nursery_economics.germination_loss_cost,
+        "",
+    ),
+    "tray-utilisation": (
+        cli.answer,
+        nursery_economics.tray_utilisation_economics,
+        "",
+    ),
+    "hardening-attrition": (
+        cli.answer,
+        nursery_economics.hardening_attrition_cost,
+        "",
+    ),
+    "dispatch-writeoffs": (
+        cli.flagged_answer,
+        nursery_economics.dispatch_expiry_writeoff,
+        "",
+    ),
+    "protocol-comparison": (
+        cli.answer,
+        nursery_economics.protocol_comparison,
+        "",
+    ),
     "protocol-summary": (cli.answer, nursery_reports.protocol_summary, "protocol_id"),
     "batch-summary": (cli.answer, nursery_reports.batch_summary, "batch_id"),
     "briefing": (cli.answer, nursery_depth.briefing, ""),

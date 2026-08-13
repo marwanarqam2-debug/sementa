@@ -5,6 +5,22 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.68.0] - 2023-12-27
+
+### Added
+
+- Nursery economics: seedling-funnel unit costs, germination
+  loss, tray utilisation, hardening attrition, dispatch
+  write-offs, and protocol comparison, with caller tariffs for
+  unrecorded legs (absent tariff means unpriced, never zero).
+- Irrigation economics: delivered-water cost by zone and
+  source, schedule adherence, leakage loss, maintenance by
+  zone, and seasonal money, all from caller tariffs.
+- Typed payload accessors replace most `type: ignore`
+  comments; two remain in CLI plumbing.
+- Store savepoint names are quoted so SQL keywords work, and
+  the error tracker keeps its seen window ordered.
+
 ## [0.67.0] - 2023-12-26
 
 ### Added

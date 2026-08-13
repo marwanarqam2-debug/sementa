@@ -141,16 +141,20 @@ class Store(AccessMixin):
         """
         if not name.isidentifier():
             raise StoreError(f"invalid savepoint name: {name!r}")
-        self.execute(f"SAVEPOINT {name}")
+        # Quoted so SQL keywords ("select", "where") that pass the
+        # identifier check still work; an identifier cannot contain
+        # a quote character, so the quoting cannot be escaped.
+        quoted = f'"{name}"'
+        self.execute(f"SAVEPOINT {quoted}")
         try:
             yield
         except BaseException:
-            self.execute(f"ROLLBACK TO {name}")
+            self.execute(f"ROLLBACK TO {quoted}")
             raise
         finally:
             if rollback:
-                self.execute(f"ROLLBACK TO {name}")
-            self.execute(f"RELEASE {name}")
+                self.execute(f"ROLLBACK TO {quoted}")
+            self.execute(f"RELEASE {quoted}")
 
     def execute(self, sql: str, parameters: Sequence[Any] = ()) -> sqlite3.Cursor:
         try:

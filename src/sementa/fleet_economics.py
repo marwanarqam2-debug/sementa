@@ -25,7 +25,7 @@ import datetime
 import statistics
 import typing
 
-from sementa import declarations, fleet, validation
+from sementa import declarations, fleet, guidance, validation
 from sementa.errors import ValidationError
 from sementa.store import Store
 
@@ -210,7 +210,7 @@ def kind_cost_per_km(
         rows,
         key=lambda row: (
             row["total_cents_per_km"] is None,
-            -(row["total_cents_per_km"] or 0.0),  # type: ignore[operator]
+            -guidance.number_of(row["total_cents_per_km"]),
             str(row["kind"]),
         ),
     )
@@ -599,7 +599,7 @@ def driver_hours_utilisation(
     return sorted(
         rows,
         key=lambda row: (
-            -(row["utilisation_percent"] or 0.0),  # type: ignore[operator]
+            -guidance.number_of(row["utilisation_percent"]),
             str(row["driver_code"]),
         ),
     )

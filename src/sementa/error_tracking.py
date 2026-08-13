@@ -76,8 +76,15 @@ class ErrorTracker:
             self._by_code[error_code] += 1
             self._by_command[command] += 1
             self._by_pair[(command, error_code)] += 1
-            self._first_seen.setdefault(error_code, moment)
-            self._last_seen[error_code] = moment
+            # min/max, not first/last recorded: worker threads may
+            # record with skewed clocks, and the seen window must
+            # never read first_seen after last_seen.
+            first = self._first_seen.get(error_code)
+            if first is None or moment < first:
+                self._first_seen[error_code] = moment
+            last = self._last_seen.get(error_code)
+            if last is None or moment > last:
+                self._last_seen[error_code] = moment
             self._total += 1
         return entry
 

@@ -42,7 +42,7 @@ Reading the numbers honestly:
 
 import datetime
 
-from sementa import declarations, imaging, validation
+from sementa import declarations, guidance, imaging, validation
 from sementa.accessions import get_accession
 from sementa.lots import get_lot
 from sementa.store import Store
@@ -338,11 +338,7 @@ def lot_imaging_history(store: Store, lot_id: int) -> dict[str, object]:
     accepted = [session for session in sessions if session.status == "accepted"]
     latest = accepted[-1] if accepted else None
     return {
-        "lot_id": lot.id,
-        "lot_code": lot.code,
-        "lot_status": lot.status,
-        "accession_number": accession.number,
-        "quantity_seeds": lot.quantity_seeds,
+        **guidance.lot_facts(lot, accession),
         "sessions": [session.as_dict() for session in sessions],
         "session_count": len(sessions),
         "accepted_sessions": len(accepted),

@@ -8,7 +8,7 @@ ended without the observations that justify planting them.
 
 import math
 
-from sementa import declarations, validation
+from sementa import declarations, guidance, validation
 from sementa.accessions import get_accession
 from sementa.store import Store
 from sementa.trials import list_trials, trial_summary
@@ -99,7 +99,7 @@ def trial_dashboard(store: Store) -> dict[str, object]:
     return validation.checked_dashboard(
         (len(unobserved), "{n} planted trial(s) with no observations"),
         (
-            len(pollinators["low_visitation_outcrossers"]),  # type: ignore[arg-type]
+            guidance.count_of(pollinators["low_visitation_outcrossers"]),
             "{n} outcrossing trial(s) with under one pollinator visit per hour",
         ),
         (store.count("field_trials", "status = 'failed'"), "{n} trial(s) failed"),

@@ -17,7 +17,13 @@ whoever finds schedule-add also finds preview-schedule.
 """
 
 from sementa import cli_support as cli
-from sementa import irrigation, irrigation_analysis, irrigation_depth, irrigation_reports
+from sementa import (
+    irrigation,
+    irrigation_analysis,
+    irrigation_depth,
+    irrigation_economics,
+    irrigation_reports,
+)
 
 _IRRIGATION_COMMANDS = (
     (
@@ -153,6 +159,41 @@ _IRRIGATION_COMMANDS = (
     ("methods-use", "schedules and planned volume by method"),
     ("leak-burden", "leaks by severity, worst first"),
     ("moisture-flags", "reading flags by site kind"),
+    (
+        "economics",
+        "irrigation economics overview: delivery and loss money",
+        "--water-cents-per-m3:int --energy-cents-per-m3:int --labour-cents-per-run:int",
+    ),
+    (
+        "zone-delivery-costs",
+        "delivered water cost by zone, dearest cubic metre first",
+        "--water-cents-per-m3:int --energy-cents-per-m3:int --labour-cents-per-run:int",
+    ),
+    (
+        "source-cost-comparison",
+        "sources ranked by delivered cubic metre cost",
+        "--water-cents-per-m3:int --energy-cents-per-m3:int --labour-cents-per-run:int",
+    ),
+    (
+        "schedule-adherence-cost",
+        "promised against delivered water, deviation priced",
+        "--water-cents-per-m3:int --energy-cents-per-m3:int --labour-cents-per-run:int",
+    ),
+    (
+        "leakage-loss-cost",
+        "leak losses and repair labour, worst first",
+        "--water-cents-per-m3:int --energy-cents-per-m3:int --labour-cents-per-run:int",
+    ),
+    (
+        "maintenance-cost-by-zone",
+        "leak losses and repair visits by zone",
+        "--water-cents-per-m3:int --energy-cents-per-m3:int --labour-cents-per-run:int",
+    ),
+    (
+        "seasonal-economics",
+        "delivery and leakage money by calendar quarter",
+        "--water-cents-per-m3:int --energy-cents-per-m3:int --labour-cents-per-run:int",
+    ),
 )
 
 _IRRIGATION_HANDLERS: dict[str, cli.Handler] = {
@@ -201,6 +242,13 @@ _IRRIGATION_HANDLERS: dict[str, cli.Handler] = {
     "methods-use": cli.answer(irrigation_analysis.method_performance),
     "leak-burden": cli.answer(irrigation_analysis.leak_burden),
     "moisture-flags": cli.answer(irrigation_analysis.moisture_flags),
+    "economics": cli.answer(irrigation_economics.economics_overview),
+    "zone-delivery-costs": cli.answer(irrigation_economics.zone_delivery_costs),
+    "source-cost-comparison": cli.answer(irrigation_economics.source_cost_comparison),
+    "schedule-adherence-cost": cli.answer(irrigation_economics.schedule_adherence_cost),
+    "leakage-loss-cost": cli.answer(irrigation_economics.leakage_loss_cost),
+    "maintenance-cost-by-zone": cli.answer(irrigation_economics.maintenance_cost_by_zone),
+    "seasonal-economics": cli.answer(irrigation_economics.seasonal_economics),
 }
 
 GROUP = cli.Group(

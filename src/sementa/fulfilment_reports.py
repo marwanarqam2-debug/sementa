@@ -460,7 +460,7 @@ def fulfilment_dashboard(store: Store, *, today: datetime.date | None = None) ->
             "{n} stock reservation(s) expiring within"
             f" {declarations.FULFILMENT_EXPIRY_WARNING_DAYS} days",
         ),
-        (len(ageing["stale_waits"]), "{n} backorder(s) stale with no fill at all"),  # type: ignore[arg-type]
+        (guidance.count_of(ageing["stale_waits"]), "{n} backorder(s) stale with no fill at all"),
         (
             sum(1 for row in pressure if row["fully_held"]),
             "{n} lot(s) fully held with no free seed",

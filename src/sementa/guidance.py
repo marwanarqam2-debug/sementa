@@ -211,7 +211,92 @@ class Deductions:
         return quality_payload(code_key, code, self.score, self.findings, **extra)
 
 
-def lot_facts(lot: object, accession: object) -> dict[str, object]:
+def number_of(value: object) -> float:
+    """Numeric payload entry as float; None reads as zero.
+
+    Sorting report rows by a money or percent entry used to
+    need a type ignore per site because entries are object.
+    A stated number converts; an absent one (None) is zero
+    for ordering; anything else is a programming error.
+    """
+    if value is None:
+        return 0.0
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        raise TypeError(f"expected a numeric payload entry, got {type(value).__name__}")
+    return float(value)
+
+
+def joined(value: object, separator: str = ", ") -> str:
+    """Text payload entries joined, checked element by element."""
+    if not isinstance(value, list | tuple):
+        raise TypeError(f"expected a list payload entry, got {type(value).__name__}")
+    parts: list[str] = []
+    for item in value:
+        if not isinstance(item, str):
+            raise TypeError(f"expected text payload entries, got {type(item).__name__}")
+        parts.append(item)
+    return separator.join(parts)
+
+
+def first_row(value: object) -> dict[str, object]:
+    """First row of a list-of-rows payload entry, checked."""
+    if not isinstance(value, list) or not value:
+        raise TypeError("expected a non-empty list payload entry")
+    row = value[0]
+    if not isinstance(row, dict):
+        raise TypeError(f"expected row payload entries, got {type(row).__name__}")
+    return row
+
+
+class _LotLike(Protocol):
+    """The lot attributes lot_facts reads, stated structurally."""
+
+    @property
+    def id(self) -> int: ...
+    @property
+    def code(self) -> str: ...
+    @property
+    def status(self) -> str: ...
+    @property
+    def quantity_seeds(self) -> int: ...
+
+
+class _AccessionLike(Protocol):
+    """The accession attribute lot_facts reads."""
+
+    @property
+    def number(self) -> str: ...
+
+
+class _CompartmentLike(Protocol):
+    """The compartment attributes compartment_facts reads."""
+
+    @property
+    def id(self) -> int: ...
+    @property
+    def code(self) -> str: ...
+    @property
+    def climate_zone(self) -> str: ...
+    @property
+    def status(self) -> str: ...
+    @property
+    def bench_count(self) -> int: ...
+
+
+def count_of(value: object) -> int:
+    """Length of a report payload entry, checked not assumed.
+
+    Report dicts are dict[str, object], so len() on an entry
+    needs a type ignore at every call site. Stating the check
+    once here keeps those sites honest: a non-sized entry is a
+    programming error and raises instead of counting wrong.
+    """
+    if isinstance(value, list | tuple | dict | str):
+        return len(value)
+    raise TypeError(f"expected a sized payload entry, got {type(value).__name__}")
+
+
+def lot_facts(lot: _LotLike, accession: _AccessionLike) -> dict[str, object]:
     """The lot identity block lot-scoped reports open with.
 
     Fulfilment availability and treatment history both answer
@@ -220,22 +305,22 @@ def lot_facts(lot: object, accession: object) -> dict[str, object]:
     across reports a curator reads side by side.
     """
     return {
-        "lot_id": lot.id,  # type: ignore[attr-defined]
-        "lot_code": lot.code,  # type: ignore[attr-defined]
-        "lot_status": lot.status,  # type: ignore[attr-defined]
-        "accession_number": accession.number,  # type: ignore[attr-defined]
-        "quantity_seeds": lot.quantity_seeds,  # type: ignore[attr-defined]
+        "lot_id": lot.id,
+        "lot_code": lot.code,
+        "lot_status": lot.status,
+        "accession_number": accession.number,
+        "quantity_seeds": lot.quantity_seeds,
     }
 
 
-def compartment_facts(compartment: object) -> dict[str, object]:
+def compartment_facts(compartment: _CompartmentLike) -> dict[str, object]:
     """The compartment identity block glasshouse reports open with."""
     return {
-        "compartment_id": compartment.id,  # type: ignore[attr-defined]
-        "compartment_code": compartment.code,  # type: ignore[attr-defined]
-        "climate_zone": compartment.climate_zone,  # type: ignore[attr-defined]
-        "compartment_status": compartment.status,  # type: ignore[attr-defined]
-        "bench_count": compartment.bench_count,  # type: ignore[attr-defined]
+        "compartment_id": compartment.id,
+        "compartment_code": compartment.code,
+        "climate_zone": compartment.climate_zone,
+        "compartment_status": compartment.status,
+        "bench_count": compartment.bench_count,
     }
 
 

@@ -130,7 +130,7 @@ def source_quality(
     summary = energy_reports.source_summary(store, source_id, today=as_of)
     events = energy.source_events(store, source_id)
     grade = guidance.Deductions()
-    open_outages = len(summary["open_outages"])  # type: ignore[arg-type]
+    open_outages = guidance.count_of(summary["open_outages"])
     grade.deduct(
         25.0 * open_outages,
         f"{open_outages} outage(s) still open against this source",
