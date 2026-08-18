@@ -58,25 +58,6 @@ SEED_TREATMENT_CONTAMINATION_LIMIT_PERCENT = 5.0
 # finished unrecorded -- all three need a visit, not patience.
 SEED_TREATMENT_STALE_DAYS = 45
 
-# --- Add to __all__ in declarations_operations.py (alphabetical) -----
-#     "SEED_TREATMENT_ACTIVE_STATUSES",
-#     "SEED_TREATMENT_CONTAMINATION_LIMIT_PERCENT",
-#     "SEED_TREATMENT_GERMINATION_REQUIRED_TYPES",
-#     "SEED_TREATMENT_OBSERVATION_KINDS",
-#     "SEED_TREATMENT_RELEASE_FLOOR_PERCENT",
-#     "SEED_TREATMENT_STALE_DAYS",
-#     "SEED_TREATMENT_STATUSES",
-#     "SEED_TREATMENT_TERMINAL_STATUSES",
-#     "SEED_TREATMENT_TRANSITIONS",
-#     "SEED_TREATMENT_TYPES",
-#
-# Integration notes (not declarations): declarations.py must re-export
-# the SEED_TREATMENT_* names the way it re-exports the FULFILMENT_* ones,
-# because validation.field_values and cli_support resolve vocabularies
-# as attributes of sementa.declarations. store_tables.KNOWN_TABLES
-# gains "treatment_batches" and "treatment_observations" (both carry
-# created_at, so TIMESTAMPED_TABLES needs no exception entry).
-
 # Glasshouse compartments and bench bookings: the growing space a
 # seed bank actually has, divided into climate-controlled rooms
 # whose benches are promised by the day. A compartment is a physical

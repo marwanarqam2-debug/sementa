@@ -5,6 +5,13 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.69.0] - 2023-12-27
+
+### Changed
+
+- Removed stale integration working notes from CLI and
+  declarations modules; hygiene tests now refuse them.
+
 ## [0.68.0] - 2023-12-27
 
 ### Added

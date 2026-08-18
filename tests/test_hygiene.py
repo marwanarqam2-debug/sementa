@@ -59,7 +59,15 @@ def test_no_todo_or_debug_markers_in_source() -> None:
     offenders = []
     for path in (REPO / "src").rglob("*.py"):
         text = path.read_text()
-        for marker in ("TODO", "FIXME", "breakpoint(", "pdb.set_trace"):
+        for marker in (
+            "TODO",
+            "FIXME",
+            "breakpoint(",
+            "pdb.set_trace",
+            "INTEGRATION:",
+            "Integration notes",
+            "Add to __all__",
+        ):
             if marker in text:
                 offenders.append(f"{path.name}: {marker}")
     assert offenders == []

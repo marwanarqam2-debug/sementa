@@ -13,10 +13,6 @@ still cheap. Guidance commands answer without any recipe on
 record. Preview commands sit beside the gated operations they
 rehearse.
 
-INTEGRATION: import this module in ``cli.py`` (alphabetical:
-after ``cli_budget``, before ``cli_capa`` -- re-check) and add
-``cli_blending.GROUP`` to the group tuple beside
-``cli_certification.GROUP``.
 """
 
 from sementa import (

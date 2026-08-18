@@ -14,10 +14,6 @@ failures, expiring substrate and dispatches, and an unhealthy
 dashboard fail loudly in cron while remedies are still cheap.
 Preview commands sit beside the gated operations they rehearse.
 
-INTEGRATION: import this module in ``cli.py`` (alphabetical:
-after ``cli_monitoring``, before ``cli_operations`` -- re-check)
-and add ``cli_nursery.GROUP`` to the group tuple beside
-``cli_coating.GROUP``.
 """
 
 import argparse
