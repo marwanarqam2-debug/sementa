@@ -20,7 +20,12 @@ checklists available on a fresh checkout for training.
 """
 
 from sementa import cli_support as cli
-from sementa import glasshouse, glasshouse_depth, glasshouse_reports
+from sementa import (
+    glasshouse,
+    glasshouse_depth,
+    glasshouse_economics,
+    glasshouse_reports,
+)
 
 _GLASSHOUSE_COMMANDS = (
     (
@@ -70,6 +75,47 @@ _GLASSHOUSE_COMMANDS = (
     ("overdue", "active bookings past end (exit 1 if any)"),
     ("purpose-mix", "committed bench-days by purpose"),
     ("requester-load", "open benches and bench-days per requester"),
+    (
+        "economics",
+        "glasshouse economics overview: bench-days and money",
+        "--start-date --end-date --bench-cents-per-bench-day:int --heating-cents-per-m2-day:int"
+        " --handling-cents-per-booking:int --plants-per-bench:int --trays-per-bench:int",
+    ),
+    (
+        "compartment-costs",
+        "room cost and idle benches over a window, emptiest first",
+        "--start-date! --end-date! --bench-cents-per-bench-day:int --heating-cents-per-m2-day:int",
+    ),
+    (
+        "booking-unit-costs",
+        "each booking priced to cents per plant and tray",
+        "--bench-cents-per-bench-day:int --heating-cents-per-m2-day:int"
+        " --handling-cents-per-booking:int --plants-per-bench:int --trays-per-bench:int",
+    ),
+    (
+        "purpose-cost-mix",
+        "committed bench-days and money by purpose",
+        "--bench-cents-per-bench-day:int --heating-cents-per-m2-day:int"
+        " --handling-cents-per-booking:int --plants-per-bench:int",
+    ),
+    (
+        "accession-costs",
+        "growing cost pooled by accession, unattributed last",
+        "--bench-cents-per-bench-day:int --heating-cents-per-m2-day:int"
+        " --handling-cents-per-booking:int --plants-per-bench:int",
+    ),
+    (
+        "unmet-demand",
+        "requested asks at quoted value, fittable or not",
+        "--bench-cents-per-bench-day:int --heating-cents-per-m2-day:int"
+        " --handling-cents-per-booking:int",
+    ),
+    (
+        "seasonal-economics",
+        "committed bench money by calendar quarter",
+        "--bench-cents-per-bench-day:int --heating-cents-per-m2-day:int"
+        " --handling-cents-per-booking:int",
+    ),
     ("contention", "requests that cannot confirm (exit 1 if any)"),
     ("dashboard", "glasshouse health (exit 1 if attention)"),
     ("briefing", "the house, or one room, as managers read it", "--compartment-id:int"),
@@ -121,6 +167,13 @@ _GLASSHOUSE_HANDLERS: dict[str, cli.Handler] = {
     "overdue": cli.flagged_answer(glasshouse_reports.overdue_active),
     "purpose-mix": cli.answer(glasshouse_reports.purpose_mix),
     "requester-load": cli.answer(glasshouse_reports.requester_load),
+    "economics": cli.answer(glasshouse_economics.economics_overview),
+    "compartment-costs": cli.answer(glasshouse_economics.compartment_bench_costs),
+    "booking-unit-costs": cli.answer(glasshouse_economics.booking_unit_costs),
+    "purpose-cost-mix": cli.answer(glasshouse_economics.purpose_cost_mix),
+    "accession-costs": cli.answer(glasshouse_economics.accession_costs),
+    "unmet-demand": cli.answer(glasshouse_economics.unmet_demand_value),
+    "seasonal-economics": cli.answer(glasshouse_economics.seasonal_economics),
     "contention": cli.flagged_answer(glasshouse_reports.contention_queue),
     "dashboard": cli.dashboard(glasshouse_reports.glasshouse_dashboard),
     "briefing": cli.answer(

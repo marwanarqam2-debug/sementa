@@ -17,7 +17,13 @@ finds preview-assign.
 """
 
 from sementa import cli_support as cli
-from sementa import pollination, pollination_analysis, pollination_depth, pollination_reports
+from sementa import (
+    pollination,
+    pollination_analysis,
+    pollination_depth,
+    pollination_economics,
+    pollination_reports,
+)
 
 _POLLINATION_COMMANDS = (
     (
@@ -101,6 +107,45 @@ _POLLINATION_COMMANDS = (
     ("trend", "seed set by flowering year"),
     ("species", "completed work ranked by pollinator species"),
     ("load", "live colonies ranked by open assignment load"),
+    (
+        "economics",
+        "pollination economics overview: season, fleet, and hands",
+        "--colony-purchase-cents:int --colony-cents-per-day:int --cage-cents-per-day:int"
+        " --handling-cents-per-assignment:int --hand-cents-per-flower:int"
+        " --hand-cents-per-event:int",
+    ),
+    (
+        "assignment-visit-costs",
+        "one flowering window priced per visit and seed set",
+        "--colony-cents-per-day:int --cage-cents-per-day:int --handling-cents-per-assignment:int",
+    ),
+    (
+        "colony-seed-set-costs",
+        "one colony's bill spread over its seed set",
+        "--colony-purchase-cents:int --colony-cents-per-day:int"
+        " --handling-cents-per-assignment:int",
+    ),
+    (
+        "cage-utilisation",
+        "cage span rented against occupied flowering days",
+        "--cage-cents-per-day:int --colony-cents-per-day:int --handling-cents-per-assignment:int",
+    ),
+    (
+        "species-costs",
+        "pollinator species pooled by visit and seed set",
+        "--handling-cents-per-assignment:int --colony-cents-per-day:int --cage-cents-per-day:int",
+    ),
+    (
+        "wasted-cost",
+        "windows that produced nothing countable, priced",
+        "--colony-cents-per-day:int --cage-cents-per-day:int --handling-cents-per-assignment:int",
+    ),
+    (
+        "hand-vs-insect",
+        "hand pollination against insect assignments, own units",
+        "--hand-cents-per-flower:int --hand-cents-per-event:int --colony-cents-per-day:int"
+        " --cage-cents-per-day:int --handling-cents-per-assignment:int",
+    ),
 )
 
 _POLLINATION_HANDLERS: dict[str, cli.Handler] = {
@@ -141,6 +186,13 @@ _POLLINATION_HANDLERS: dict[str, cli.Handler] = {
     "trend": cli.answer(pollination_analysis.seed_set_trend),
     "species": cli.answer(pollination_analysis.species_performance),
     "load": cli.answer(pollination_analysis.colony_load),
+    "economics": cli.answer(pollination_economics.seasonal_overview),
+    "assignment-visit-costs": cli.answer(pollination_economics.assignment_visit_costs),
+    "colony-seed-set-costs": cli.answer(pollination_economics.colony_seed_set_costs),
+    "cage-utilisation": cli.answer(pollination_economics.cage_utilisation_costs),
+    "species-costs": cli.answer(pollination_economics.species_cost_comparison),
+    "wasted-cost": cli.answer(pollination_economics.wasted_pollination_cost),
+    "hand-vs-insect": cli.answer(pollination_economics.hand_vs_insect_comparison),
 }
 
 GROUP = cli.Group(

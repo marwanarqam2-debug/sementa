@@ -9,6 +9,11 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ### Changed
 
+- Pollination economics (visit and seed-set cost, cage
+  utilisation, wasted windows, hand versus insect) and
+  glasshouse economics (bench-day, idle room, per-plant and
+  per-tray booking cost, unmet demand), caller tariffs only.
+- Count filter clauses are checked at the store seam.
 - Removed stale integration working notes from CLI and
   declarations modules; hygiene tests now refuse them.
 
