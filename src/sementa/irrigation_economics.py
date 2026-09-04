@@ -93,11 +93,7 @@ def _known(*legs: int | None) -> int:
     return sum(leg for leg in legs if leg is not None)
 
 
-def _over(cents: int | None, quantity: float) -> float | None:
-    """Cents carried by each unit of quantity, None over no quantity."""
-    if cents is None or quantity <= 0:
-        return None
-    return round(cents / quantity, 2)
+_over = validation.unit_rate
 
 
 def _percent(part: float, whole: float) -> float | None:

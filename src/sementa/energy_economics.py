@@ -20,7 +20,6 @@ per-source ledgers and leaves forward-looking ones.
 
 import collections
 import datetime
-import math
 import typing
 
 from sementa import declarations, energy, validation
@@ -117,9 +116,7 @@ def _life_years(tariff: PowerTariff, kind: str) -> int:
     }.get(kind, 1)
 
 
-def _cents(quantity: float, unit_cents: float) -> int:
-    """A quantity priced into whole cents, halves away from zero."""
-    return math.floor(quantity * unit_cents + 0.5)
+_cents = validation.priced_cents
 
 
 _rate = validation.unit_rate

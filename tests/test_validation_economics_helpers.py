@@ -82,3 +82,19 @@ def test_percent_still_rounds_as_before() -> None:
     assert validation.percent(1, 4) == 25.0
     assert validation.percent(1, 3, digits=2) == 33.33
     assert validation.percent(5, 0) is None
+
+
+def test_priced_cents_rounds_halves_up() -> None:
+    assert validation.priced_cents(2.5, 100) == 250
+    assert validation.priced_cents(0.005, 100) == 1
+    assert validation.priced_cents(0.004, 100) == 0
+    assert validation.priced_cents(3, 33) == 99
+    assert validation.priced_cents(0, 500) == 0
+
+
+def test_median_or_none_empty_and_odd_and_even() -> None:
+    assert validation.median_or_none([]) is None
+    assert validation.median_or_none([7.0]) == 7.0
+    assert validation.median_or_none([1.0, 9.0, 4.0]) == 4.0
+    assert validation.median_or_none([1.0, 2.0, 4.0, 8.0]) == 3.0
+    assert validation.median_or_none((5.0, 1.0), digits=1) == 3.0

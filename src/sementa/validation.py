@@ -8,7 +8,9 @@ fails loudly with :class:`ValidationError` naming the field.
 import datetime
 import decimal
 import hashlib
+import math
 import re
+import statistics
 import typing
 
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
@@ -567,6 +569,17 @@ def sum_legs(legs: typing.Iterable[int | None]) -> int | None:
     if any(leg is None for leg in stated):
         return None
     return sum(leg for leg in stated if leg is not None)
+
+
+def priced_cents(quantity: float, unit_cents: float) -> int:
+    """A quantity priced into whole cents, halves rounded up."""
+    return math.floor(quantity * unit_cents + 0.5)
+
+
+def median_or_none(values: typing.Iterable[float], *, digits: int = 2) -> float | None:
+    """Median of a possibly empty sample, rounded for display."""
+    sample = sorted(values)
+    return round(statistics.median(sample), digits) if sample else None
 
 
 def status_counts(
