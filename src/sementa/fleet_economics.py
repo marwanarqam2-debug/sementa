@@ -33,11 +33,7 @@ Row = dict[str, object]
 Shock = float
 
 
-def _rate(numerator: float, denominator: float, digits: int = 2) -> float | None:
-    """Numerator per denominator unit, or None over no denominator."""
-    if not denominator:
-        return None
-    return round(numerator / denominator, digits)
+_rate = validation.unit_rate
 
 
 def _share(part: float, whole: float) -> float | None:

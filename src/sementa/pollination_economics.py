@@ -86,9 +86,7 @@ class _HandWork(typing.NamedTuple):
         return validation.percent(self.flowers_set, self.flowers_assessed, digits=2)
 
 
-def _checked(name: str, value: Tariff) -> Tariff:
-    """One caller tariff: absent stays absent, negative refuses."""
-    return None if value is None else validation.require_int(name, value, minimum=0)
+_checked = validation.tariff
 
 
 def _day_tariffs(colony: Tariff, cage: Tariff, handling: Tariff) -> tuple[Tariff, Tariff, Tariff]:
@@ -135,18 +133,10 @@ def _money(
     }
 
 
-def _sum_legs(legs: tuple[int | None, ...]) -> int | None:
-    """Sum of the legs, or None while any leg remains unpriced."""
-    if any(leg is None for leg in legs):
-        return None
-    return sum(leg for leg in legs if leg is not None)
+_sum_legs = validation.sum_legs
 
 
-def _rate(cents: int | None, quantity: float) -> float | None:
-    """Cents per unit of quantity; None when there is no quantity."""
-    if cents is None or quantity <= 0:
-        return None
-    return round(cents / quantity, 2)
+_rate = validation.unit_rate
 
 
 def _total(row: Row) -> int | None:

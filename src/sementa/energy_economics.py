@@ -122,11 +122,7 @@ def _cents(quantity: float, unit_cents: float) -> int:
     return math.floor(quantity * unit_cents + 0.5)
 
 
-def _rate(numerator: float, denominator: float) -> float | None:
-    """A ratio at two places, None where the base is absent."""
-    if denominator <= 0:
-        return None
-    return round(numerator / denominator, 2)
+_rate = validation.unit_rate
 
 
 class _Fold(typing.NamedTuple):

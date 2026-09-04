@@ -52,21 +52,15 @@ Rows = list[Row]
 Tariff = int | None
 
 
-def _per(cents: int, seedlings: int) -> float | None:
-    """Cents carried by each seedling, None when there are none."""
-    return round(cents / seedlings, 2) if seedlings > 0 else None
+_per = validation.unit_rate
 
 
 def _pct(part: float, whole: float) -> float | None:
     """One funnel step as a percentage of the step before it."""
-    return round(100.0 * part / whole, 2) if whole else None
+    return validation.percent(part, whole, digits=2)
 
 
-def _tariff(name: str, value: Tariff) -> Tariff:
-    """A caller tariff: absent stays absent, negative refuses."""
-    if value is None:
-        return None
-    return validation.require_int(name, value, minimum=0, maximum=100000000)
+_tariff = validation.tariff
 
 
 @dataclasses.dataclass

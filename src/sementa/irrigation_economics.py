@@ -59,9 +59,7 @@ _LITRES_PER_HECTARE_MM = 10000.0
 _LIMIT = 10000
 
 
-def _stated(field: str, value: Tariff) -> Tariff:
-    """One caller tariff checked: absent stays absent, negative refuses."""
-    return None if value is None else validation.require_int(field, value, minimum=0)
+_stated = validation.tariff
 
 
 def _tariffs(water: Tariff, energy: Tariff, labour: Tariff) -> tuple[Tariff, Tariff, Tariff]:

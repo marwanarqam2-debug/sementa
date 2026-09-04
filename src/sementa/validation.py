@@ -537,6 +537,38 @@ def percent(part: float, whole: float, *, digits: int = 1) -> float | None:
     return round(100.0 * part / whole, digits)
 
 
+def tariff(field: str, value: int | None) -> int | None:
+    """A caller tariff in cents: absent stays absent, negative refuses.
+
+    Economics modules price legs no register records from
+    caller tariffs; unstated must remain distinguishable from
+    a stated zero, so None passes through and only a stated
+    value is range-checked (with a sanity ceiling).
+    """
+    if value is None:
+        return None
+    return require_int(field, value, minimum=0, maximum=100000000)
+
+
+def unit_rate(numerator: float | None, denominator: float, *, digits: int = 2) -> float | None:
+    """Numerator per denominator unit, None over no denominator.
+
+    A rate over zero quantity is not assessed, never zero;
+    an unpriced numerator likewise stays None.
+    """
+    if numerator is None or denominator <= 0:
+        return None
+    return round(numerator / denominator, digits)
+
+
+def sum_legs(legs: typing.Iterable[int | None]) -> int | None:
+    """Total of priced legs, None while any leg remains unpriced."""
+    stated = list(legs)
+    if any(leg is None for leg in stated):
+        return None
+    return sum(leg for leg in stated if leg is not None)
+
+
 def status_counts(
     statuses: tuple[str, ...], records: typing.Iterable[typing.Any]
 ) -> dict[str, int]:

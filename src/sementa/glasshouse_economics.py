@@ -113,18 +113,10 @@ def _density(field: str, value: int | None) -> int | None:
     return validation.require_int(field, value, minimum=0, maximum=100000)
 
 
-def _unit(cents: int | None, quantity: float) -> float | None:
-    """Cents carried by each unit of quantity, None over none of it."""
-    if cents is None or quantity <= 0:
-        return None
-    return round(cents / quantity, 2)
+_unit = validation.unit_rate
 
 
-def _all_in(legs: list[int | None]) -> int | None:
-    """A total only when every leg is priced; otherwise honestly None."""
-    if any(leg is None for leg in legs):
-        return None
-    return sum(leg or 0 for leg in legs)
+_all_in = validation.sum_legs
 
 
 def _money_block(
