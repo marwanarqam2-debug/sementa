@@ -30,10 +30,7 @@ import datetime
 from sementa import certification, declarations, validation
 from sementa.store import Store
 
-
-def _mean(values: list[float], digits: int = 2) -> float | None:
-    """Mean of stated values, or None when nothing was measured."""
-    return round(sum(values) / len(values), digits) if values else None
+_mean = validation.mean_or_none
 
 
 def _median(values: list[float]) -> float | None:

@@ -576,10 +576,16 @@ def priced_cents(quantity: float, unit_cents: float) -> int:
     return math.floor(quantity * unit_cents + 0.5)
 
 
-def median_or_none(values: typing.Iterable[float], *, digits: int = 2) -> float | None:
+def median_or_none(values: typing.Iterable[float], digits: int = 2) -> float | None:
     """Median of a possibly empty sample, rounded for display."""
     sample = sorted(values)
     return round(statistics.median(sample), digits) if sample else None
+
+
+def mean_or_none(values: typing.Iterable[float], digits: int = 2) -> float | None:
+    """Mean of stated values, or None when nothing was measured."""
+    sample = list(values)
+    return round(sum(sample) / len(sample), digits) if sample else None
 
 
 def status_counts(

@@ -203,8 +203,7 @@ def record_observation(
     return next(row for row in rows if row.id == observation_id)
 
 
-def _mean(values: list[float]) -> float | None:
-    return round(sum(values) / len(values), 2) if values else None
+_mean = validation.mean_or_none
 
 
 def trial_summary(store: Store, trial_id: int) -> dict[str, object]:

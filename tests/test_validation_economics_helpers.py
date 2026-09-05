@@ -98,3 +98,10 @@ def test_median_or_none_empty_and_odd_and_even() -> None:
     assert validation.median_or_none([1.0, 9.0, 4.0]) == 4.0
     assert validation.median_or_none([1.0, 2.0, 4.0, 8.0]) == 3.0
     assert validation.median_or_none((5.0, 1.0), digits=1) == 3.0
+
+
+def test_mean_or_none_empty_and_values() -> None:
+    assert validation.mean_or_none([]) is None
+    assert validation.mean_or_none([10.0]) == 10.0
+    assert validation.mean_or_none([1.0, 2.0, 4.0]) == 2.33
+    assert validation.mean_or_none([1.0, 2.0], digits=1) == 1.5
