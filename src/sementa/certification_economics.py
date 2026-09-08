@@ -254,7 +254,7 @@ _per_unit_fraction = validation.unit_rate
 
 
 def _median_or_none(values: list[float]) -> float | None:
-    return round(statistics.median(values), 1) if values else None
+    return validation.median_or_none(values, digits=1)
 
 
 class _Register:

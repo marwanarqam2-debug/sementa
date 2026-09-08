@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import run_json
+from conftest import run, run_json
 
 GROUPS = ("fleet", "substrate", "certification", "soil", "blending", "energy")
 
@@ -28,3 +28,135 @@ def test_analytics_errors_empty(db, capsys) -> None:  # type: ignore[no-untyped-
     code, payload = run_json(db, capsys, "analytics", "errors")
     assert code == 0
     assert payload["total"] == 0
+
+
+ECONOMICS_COMMANDS = (
+    ("nursery", "economics"),
+    ("nursery", "batch-unit-costs"),
+    ("nursery", "germination-loss-cost"),
+    ("nursery", "tray-utilisation"),
+    ("nursery", "hardening-attrition"),
+    ("nursery", "protocol-comparison"),
+    ("irrigation", "economics"),
+    ("irrigation", "zone-delivery-costs"),
+    ("irrigation", "source-cost-comparison"),
+    ("irrigation", "schedule-adherence-cost"),
+    ("irrigation", "leakage-loss-cost"),
+    ("irrigation", "maintenance-cost-by-zone"),
+    ("irrigation", "seasonal-economics"),
+    ("pollination", "economics"),
+    ("pollination", "assignment-visit-costs"),
+    ("pollination", "colony-seed-set-costs"),
+    ("pollination", "cage-utilisation"),
+    ("pollination", "species-costs"),
+    ("pollination", "wasted-cost"),
+    ("pollination", "hand-vs-insect"),
+    ("glasshouse", "economics"),
+    ("glasshouse", "booking-unit-costs"),
+    ("glasshouse", "purpose-cost-mix"),
+    ("glasshouse", "accession-costs"),
+    ("glasshouse", "unmet-demand"),
+    ("glasshouse", "seasonal-economics"),
+)
+
+
+@pytest.mark.parametrize("args", ECONOMICS_COMMANDS)
+def test_economics_commands_answer_empty(db, capsys, args) -> None:  # type: ignore[no-untyped-def]
+    code, payload = run_json(db, capsys, *args)
+    assert code == 0
+    assert payload is not None
+
+
+def test_nursery_economics_accepts_tariffs(db, capsys) -> None:  # type: ignore[no-untyped-def]
+    code, payload = run_json(
+        db,
+        capsys,
+        "nursery",
+        "economics",
+        "--seedling-price-cents",
+        "55",
+        "--seed-value-cents-per-thousand",
+        "9000",
+        "--bench-cents-per-thousand-cell-days",
+        "120",
+        "--hardening-cents-per-seedling-day",
+        "3",
+    )
+    assert code == 0
+    assert payload["seedling_price_cents"] == 55
+    assert payload["batches"] == 0
+    assert payload["cents_per_dispatched_seedling"] is None
+
+
+def test_irrigation_economics_accepts_tariffs(db, capsys) -> None:  # type: ignore[no-untyped-def]
+    code, payload = run_json(
+        db,
+        capsys,
+        "irrigation",
+        "economics",
+        "--water-cents-per-m3",
+        "210",
+        "--energy-cents-per-m3",
+        "35",
+        "--labour-cents-per-run",
+        "4200",
+    )
+    assert code == 0
+    assert isinstance(payload, dict)
+
+
+def test_pollination_economics_accepts_tariffs(db, capsys) -> None:  # type: ignore[no-untyped-def]
+    code, payload = run_json(
+        db,
+        capsys,
+        "pollination",
+        "economics",
+        "--colony-purchase-cents",
+        "18000",
+        "--colony-cents-per-day",
+        "140",
+        "--cage-cents-per-day",
+        "260",
+        "--handling-cents-per-assignment",
+        "900",
+        "--hand-cents-per-flower",
+        "12",
+        "--hand-cents-per-event",
+        "300",
+    )
+    assert code == 0
+    assert isinstance(payload, dict)
+
+
+def test_glasshouse_economics_accepts_tariffs(db, capsys) -> None:  # type: ignore[no-untyped-def]
+    code, payload = run_json(
+        db,
+        capsys,
+        "glasshouse",
+        "economics",
+        "--bench-cents-per-bench-day",
+        "85",
+        "--heating-cents-per-m2-day",
+        "6",
+        "--handling-cents-per-booking",
+        "1500",
+        "--plants-per-bench",
+        "24",
+        "--trays-per-bench",
+        "6",
+    )
+    assert code == 0
+    assert isinstance(payload, dict)
+
+
+def test_glasshouse_compartment_costs_needs_window(db) -> None:  # type: ignore[no-untyped-def]
+    assert run(db, "glasshouse", "compartment-costs") != 0
+    window = ("--start-date", "2026-06-01", "--end-date", "2026-06-30")
+    assert run(db, "glasshouse", "compartment-costs", *window) == 0
+
+
+def test_negative_tariff_refuses_at_cli(db) -> None:  # type: ignore[no-untyped-def]
+    assert run(db, "nursery", "economics", "--seedling-price-cents", "-5") != 0
+    assert run(db, "irrigation", "economics", "--water-cents-per-m3", "-1") != 0
+    assert run(db, "pollination", "economics", "--cage-cents-per-day", "-9") != 0
+    assert run(db, "glasshouse", "economics", "--bench-cents-per-bench-day", "-2") != 0
