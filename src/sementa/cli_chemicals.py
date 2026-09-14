@@ -16,7 +16,13 @@ beside the gated operations they rehearse, so whoever finds
 consume also finds preview-consume.
 """
 
-from sementa import chemicals, chemicals_analysis, chemicals_depth, chemicals_reports
+from sementa import (
+    chemicals,
+    chemicals_analysis,
+    chemicals_depth,
+    chemicals_economics,
+    chemicals_reports,
+)
 from sementa import cli_support as cli
 
 _CHEMICALS_COMMANDS = (
@@ -102,6 +108,50 @@ _CHEMICALS_COMMANDS = (
     ("trend", "received and consumed quantity by receipt year"),
     ("hazard-risk", "expired and quarantined weight by hazard class"),
     ("cover", "usable cover against reorder level, thinnest first"),
+    (
+        "economics",
+        "chemical economics overview: fates and money legs",
+        "--overview-value-cents-per-unit:int"
+        " --overview-disposal-cents-per-batch:int"
+        " --overview-storage-cents-per-batch-day:int"
+        " --overview-review-cents-per-batch:int"
+        " --overview-restock-handling-cents-per-order:int",
+    ),
+    (
+        "shelf-valuation",
+        "shelf value per product, fate by fate",
+        "--shelf-value-cents-per-unit:int",
+    ),
+    (
+        "batch-fates",
+        "every batch as a fate ledger line",
+        "--fate-value-cents-per-unit:int --fate-disposal-cents-per-batch:int",
+    ),
+    (
+        "expiry-waste",
+        "expiry waste value and disposal handling per product",
+        "--waste-value-cents-per-unit:int --waste-disposal-cents-per-batch:int",
+    ),
+    (
+        "cabinet-occupancy",
+        "cabinet batch-days, occupancy, and commitment",
+        "--cabinet-cents-per-batch-day:int --cabinet-value-cents-per-unit:int",
+    ),
+    (
+        "quarantine-hold",
+        "money paused in quarantine per product",
+        "--hold-value-cents-per-unit:int --hold-review-cents-per-batch:int",
+    ),
+    (
+        "reorder-exposure",
+        "cost of restoring cover to the reorder level",
+        "--restock-cents-per-unit:int --restock-handling-cents-per-order:int",
+    ),
+    (
+        "draw-economics",
+        "bench consumption priced, stale bottles named",
+        "--drawn-value-cents-per-unit:int",
+    ),
 )
 
 _CHEMICALS_HANDLERS: dict[str, cli.Handler] = {
@@ -151,6 +201,14 @@ _CHEMICALS_HANDLERS: dict[str, cli.Handler] = {
     "trend": cli.answer(chemicals_analysis.consumption_trend),
     "hazard-risk": cli.answer(chemicals_analysis.hazard_risk),
     "cover": cli.answer(chemicals_analysis.cover_forecast),
+    "economics": cli.answer(chemicals_economics.economics_overview),
+    "shelf-valuation": cli.answer(chemicals_economics.shelf_valuation),
+    "batch-fates": cli.answer(chemicals_economics.batch_fate_ledger),
+    "expiry-waste": cli.answer(chemicals_economics.expiry_waste_cost),
+    "cabinet-occupancy": cli.answer(chemicals_economics.cabinet_occupancy_cost),
+    "quarantine-hold": cli.answer(chemicals_economics.quarantine_hold_cost),
+    "reorder-exposure": cli.answer(chemicals_economics.reorder_exposure),
+    "draw-economics": cli.answer(chemicals_economics.draw_economics),
 }
 
 GROUP = cli.Group(
