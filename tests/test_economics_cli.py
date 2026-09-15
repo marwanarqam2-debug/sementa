@@ -57,6 +57,14 @@ ECONOMICS_COMMANDS = (
     ("glasshouse", "accession-costs"),
     ("glasshouse", "unmet-demand"),
     ("glasshouse", "seasonal-economics"),
+    ("chemicals", "economics"),
+    ("chemicals", "shelf-valuation"),
+    ("chemicals", "batch-fates"),
+    ("chemicals", "expiry-waste"),
+    ("chemicals", "cabinet-occupancy"),
+    ("chemicals", "quarantine-hold"),
+    ("chemicals", "reorder-exposure"),
+    ("chemicals", "draw-economics"),
 )
 
 
@@ -160,3 +168,29 @@ def test_negative_tariff_refuses_at_cli(db) -> None:  # type: ignore[no-untyped-
     assert run(db, "irrigation", "economics", "--water-cents-per-m3", "-1") != 0
     assert run(db, "pollination", "economics", "--cage-cents-per-day", "-9") != 0
     assert run(db, "glasshouse", "economics", "--bench-cents-per-bench-day", "-2") != 0
+    assert run(db, "chemicals", "draw-economics", "--drawn-value-cents-per-unit", "-1") != 0
+
+
+def test_chemicals_economics_accepts_tariffs(db, capsys) -> None:  # type: ignore[no-untyped-def]
+    code, payload = run_json(
+        db,
+        capsys,
+        "chemicals",
+        "economics",
+        "--overview-value-cents-per-unit",
+        "10",
+        "--overview-disposal-cents-per-batch",
+        "700",
+        "--overview-storage-cents-per-batch-day",
+        "2",
+        "--overview-review-cents-per-batch",
+        "150",
+        "--overview-restock-handling-cents-per-order",
+        "300",
+    )
+    assert code == 0
+    assert payload["products"] == 0
+    assert payload["unpriced_legs"] == []
+    code, payload = run_json(db, capsys, "chemicals", "shelf-valuation")
+    assert code == 0
+    assert payload == []
