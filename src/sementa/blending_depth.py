@@ -188,60 +188,68 @@ def run_quality(
         f"run is {run.status}; grading is for the record",
         when=not run.open,
     )
-    grade.deduct(
-        25.0,
-        f"{len(unrecorded)} component draw(s) unrecorded in round"
-        f" {run.blend_round}; proportions are asserted, not weighed",
-        when=run.status in ("in_progress", "blended") and bool(unrecorded),
-    )
-    grade.deduct(
-        25.0,
-        f"{len(samples)} verified sample(s) against a minimum of"
-        f" {recipe.min_samples}; homogeneity is asserted, not measured",
-        when=run.status == "blended" and len(samples) < recipe.min_samples,
-    )
-    grade.deduct(
-        15.0,
-        f"{int(str(stats['failed_samples']))} verified sample(s) failed" " the marker standard",
-        when=int(str(stats["failed_samples"])) > 0,
-    )
-    grade.deduct(
-        15.0,
-        f"marker CV {cv}% over the {recipe.max_cv_percent:g}% ceiling;"
-        " the blend alternates rich and lean",
-        when=cv is not None and float(str(cv)) > recipe.max_cv_percent,
-    )
-    grade.deduct(
-        10.0,
-        f"verified samples older than {stale_days} days; last"
-        " season's uniformity does not release this run",
-        when=bool(samples) and max((as_of - row.sample_date).days for row in samples) > stale_days,
-    )
-    grade.deduct(
-        15.0,
-        f"run overdue since {run.due_date}; component lots were"
-        " reserved against a date, not indefinitely",
-        when=run.open and run.due_date < as_of,
-    )
-    grade.deduct(
-        5.0,
-        f"{len(unverified)} sample(s) awaiting verification",
-        when=bool(unverified),
-    )
-    grade.deduct(
-        5.0,
-        "no equipment recorded; a homogeneity failure cannot be" " traced to a mixer nobody named",
-        when=run.open and not run.equipment,
-    )
-    grade.deduct(
-        5.0,
-        "no output lot code stated; bags cannot be labelled" " against a lot that has no name",
-        when=run.status == "blended" and not run.output_lot_code,
-    )
-    grade.deduct(
-        5.0,
-        "no notes; formulation reasoning and run deviations unrecorded",
-        when=not run.notes,
+    grade.deduct_all(
+        (
+            (
+                25.0,
+                f"{len(unrecorded)} component draw(s) unrecorded in round"
+                f" {run.blend_round}; proportions are asserted, not weighed",
+                run.status in ("in_progress", "blended") and bool(unrecorded),
+            ),
+            (
+                25.0,
+                f"{len(samples)} verified sample(s) against a minimum of"
+                f" {recipe.min_samples}; homogeneity is asserted, not measured",
+                run.status == "blended" and len(samples) < recipe.min_samples,
+            ),
+            (
+                15.0,
+                f"{int(str(stats['failed_samples']))} verified sample(s) failed"
+                " the marker standard",
+                int(str(stats["failed_samples"])) > 0,
+            ),
+            (
+                15.0,
+                f"marker CV {cv}% over the {recipe.max_cv_percent:g}% ceiling;"
+                " the blend alternates rich and lean",
+                cv is not None and float(str(cv)) > recipe.max_cv_percent,
+            ),
+            (
+                10.0,
+                f"verified samples older than {stale_days} days; last"
+                " season's uniformity does not release this run",
+                bool(samples)
+                and max((as_of - row.sample_date).days for row in samples) > stale_days,
+            ),
+            (
+                15.0,
+                f"run overdue since {run.due_date}; component lots were"
+                " reserved against a date, not indefinitely",
+                run.open and run.due_date < as_of,
+            ),
+            (
+                5.0,
+                f"{len(unverified)} sample(s) awaiting verification",
+                bool(unverified),
+            ),
+            (
+                5.0,
+                "no equipment recorded; a homogeneity failure cannot be"
+                " traced to a mixer nobody named",
+                run.open and not run.equipment,
+            ),
+            (
+                5.0,
+                "no output lot code stated; bags cannot be labelled"
+                " against a lot that has no name",
+                run.status == "blended" and not run.output_lot_code,
+            ),
+            (
+                5.0,
+                "no notes; formulation reasoning and run deviations unrecorded",
+                not run.notes,
+            ),
+        )
     )
     return grade.payload(
         "run_code",

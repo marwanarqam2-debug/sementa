@@ -200,42 +200,47 @@ def field_quality(
         when=low_count > 0,
     )
     high_count = len(panel.high_analytes) if panel else 0
-    grade.deduct(
-        min(3.0 * high_count, 12.0),
-        f"in excess in {', '.join(panel.high_analytes) if panel else ''};"
-        " withholding, leaching, or drainage argued",
-        when=high_count > 0,
-    )
-    grade.deduct(
-        15.0,
-        f"{len(overdue)} resampling schedule(s) overdue;" " the field owes the laboratory a sample",
-        when=bool(overdue),
-    )
-    grade.deduct(
-        10.0,
-        f"{len(overdue_plans)} approved plan(s) past target unapplied",
-        when=bool(overdue_plans),
-    )
-    grade.deduct(
-        5.0,
-        f"{len(empty_drafts)} draft plan(s) with no amendment lines",
-        when=bool(empty_drafts),
-    )
-    grade.deduct(
-        5.0,
-        f"{len(thin)} sample(s) built from fewer than"
-        f" {declarations.SOIL_MIN_CORES_RECOMMENDED} cores",
-        when=bool(thin),
-    )
-    grade.deduct(
-        5.0,
-        "no location recorded; a field nobody can find cannot be" " sampled on schedule",
-        when=field.live and not field.location,
-    )
-    grade.deduct(
-        5.0,
-        "no notes; rotation, inputs, and history unrecorded",
-        when=not field.notes,
+    grade.deduct_all(
+        (
+            (
+                min(3.0 * high_count, 12.0),
+                f"in excess in {', '.join(panel.high_analytes) if panel else ''};"
+                " withholding, leaching, or drainage argued",
+                high_count > 0,
+            ),
+            (
+                15.0,
+                f"{len(overdue)} resampling schedule(s) overdue;"
+                " the field owes the laboratory a sample",
+                bool(overdue),
+            ),
+            (
+                10.0,
+                f"{len(overdue_plans)} approved plan(s) past target unapplied",
+                bool(overdue_plans),
+            ),
+            (
+                5.0,
+                f"{len(empty_drafts)} draft plan(s) with no amendment lines",
+                bool(empty_drafts),
+            ),
+            (
+                5.0,
+                f"{len(thin)} sample(s) built from fewer than"
+                f" {declarations.SOIL_MIN_CORES_RECOMMENDED} cores",
+                bool(thin),
+            ),
+            (
+                5.0,
+                "no location recorded; a field nobody can find cannot be" " sampled on schedule",
+                field.live and not field.location,
+            ),
+            (
+                5.0,
+                "no notes; rotation, inputs, and history unrecorded",
+                not field.notes,
+            ),
+        )
     )
     return grade.payload(
         "field_code",

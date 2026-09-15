@@ -159,27 +159,31 @@ def zone_quality(
         f"zone is {zone.status}; grading is for the record, not the roster",
         when=zone.status == "retired",
     )
-    grade.deduct(
-        25.0,
-        "latest reading dry below the band; water it or record why it waits",
-        when=zone.status == "active" and flag == "dry",
-    )
-    grade.deduct(
-        10.0,
-        "latest reading wet above the band; roots and tank both object",
-        when=zone.status == "active" and flag == "wet",
-    )
-    grade.deduct(
-        15.0,
-        "no moisture reading on record; unmeasured is not moist",
-        when=zone.status == "active" and flag == "unmeasured",
-    )
-    grade.deduct(
-        10.0,
-        f"latest reading {days_since} day(s) old, past the stale window",
-        when=zone.status == "active"
-        and days_since is not None
-        and int(str(days_since)) > declarations.IRRIGATION_MOISTURE_STALE_DAYS,
+    grade.deduct_all(
+        (
+            (
+                25.0,
+                "latest reading dry below the band; water it or record why it waits",
+                zone.status == "active" and flag == "dry",
+            ),
+            (
+                10.0,
+                "latest reading wet above the band; roots and tank both object",
+                zone.status == "active" and flag == "wet",
+            ),
+            (
+                15.0,
+                "no moisture reading on record; unmeasured is not moist",
+                zone.status == "active" and flag == "unmeasured",
+            ),
+            (
+                10.0,
+                f"latest reading {days_since} day(s) old, past the stale window",
+                zone.status == "active"
+                and days_since is not None
+                and int(str(days_since)) > declarations.IRRIGATION_MOISTURE_STALE_DAYS,
+            ),
+        )
     )
     missed = [row for row in schedules if row.status == "planned" and row.end_date < as_of]
     grade.deduct(
@@ -206,25 +210,29 @@ def zone_quality(
         when=bool(serious),
     )
     minor = [row for row in leaks if row.open and row.severity in ("low", "medium")]
-    grade.deduct(
-        5.0 * len(minor),
-        f"{len(minor)} low or medium leak(s) still open",
-        when=bool(minor),
-    )
-    grade.deduct(
-        8.0,
-        "active zone with no open schedule; nobody has promised it water",
-        when=zone.status == "active" and not any(row.open for row in schedules),
-    )
-    grade.deduct(
-        5.0,
-        "no location recorded; a zone nobody can find cannot be watered",
-        when=zone.live and not zone.location,
-    )
-    grade.deduct(
-        5.0,
-        "no notes; crop, band, and source context unrecorded",
-        when=not zone.notes,
+    grade.deduct_all(
+        (
+            (
+                5.0 * len(minor),
+                f"{len(minor)} low or medium leak(s) still open",
+                bool(minor),
+            ),
+            (
+                8.0,
+                "active zone with no open schedule; nobody has promised it water",
+                zone.status == "active" and not any(row.open for row in schedules),
+            ),
+            (
+                5.0,
+                "no location recorded; a zone nobody can find cannot be watered",
+                zone.live and not zone.location,
+            ),
+            (
+                5.0,
+                "no notes; crop, band, and source context unrecorded",
+                not zone.notes,
+            ),
+        )
     )
     return grade.payload(
         "zone_code",

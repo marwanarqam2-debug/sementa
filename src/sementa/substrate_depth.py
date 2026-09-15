@@ -154,38 +154,42 @@ def batch_quality(
         f"batch is {batch.status}; grading is for the record, not the shelf",
         when=batch.status in ("expired", "disposed"),
     )
-    grade.deduct(
-        30.0,
-        f"quarantined: {batch.status_reason}",
-        when=batch.status == "quarantined",
-    )
-    grade.deduct(
-        20.0,
-        f"past expiry {batch.expiry_date} while still {batch.status}",
-        when=batch.live and batch.expiry_date < as_of,
-    )
-    grade.deduct(
-        15.0,
-        "mixed and untreated; no passing heat run on record",
-        when=batch.status == "mixed",
-    )
-    grade.deduct(
-        15.0,
-        "treated but untested; no pH/EC judgement on record",
-        when=batch.status == "treated",
-    )
-    grade.deduct(
-        10.0,
-        "latest quality test failed; adjustment evidence, not a pass",
-        when=latest is not None and not latest.passed,
-    )
-    grade.deduct(
-        10.0,
-        f"latest quality test {days_since_test} day(s) old, past the"
-        " stale window; retest before allocating",
-        when=batch.status == "ready"
-        and days_since_test is not None
-        and int(str(days_since_test)) > declarations.SUBSTRATE_QUALITY_STALE_DAYS,
+    grade.deduct_all(
+        (
+            (
+                30.0,
+                f"quarantined: {batch.status_reason}",
+                batch.status == "quarantined",
+            ),
+            (
+                20.0,
+                f"past expiry {batch.expiry_date} while still {batch.status}",
+                batch.live and batch.expiry_date < as_of,
+            ),
+            (
+                15.0,
+                "mixed and untreated; no passing heat run on record",
+                batch.status == "mixed",
+            ),
+            (
+                15.0,
+                "treated but untested; no pH/EC judgement on record",
+                batch.status == "treated",
+            ),
+            (
+                10.0,
+                "latest quality test failed; adjustment evidence, not a pass",
+                latest is not None and not latest.passed,
+            ),
+            (
+                10.0,
+                f"latest quality test {days_since_test} day(s) old, past the"
+                " stale window; retest before allocating",
+                batch.status == "ready"
+                and days_since_test is not None
+                and int(str(days_since_test)) > declarations.SUBSTRATE_QUALITY_STALE_DAYS,
+            ),
+        )
     )
     failed_runs = [row for row in treatments if row.status == "failed"]
     grade.deduct(
@@ -195,20 +199,24 @@ def batch_quality(
         when=bool(failed_runs),
     )
     days_left = (batch.expiry_date - as_of).days
-    grade.deduct(
-        8.0,
-        f"expires in {days_left} day(s), inside the warning window",
-        when=batch.live and 0 <= days_left <= declarations.SUBSTRATE_EXPIRY_WARNING_DAYS,
-    )
-    grade.deduct(
-        5.0,
-        "no storage location recorded; a batch nobody can find" " cannot be allocated",
-        when=batch.live and not batch.storage_location,
-    )
-    grade.deduct(
-        5.0,
-        "no notes; recipe, treatment, and test context unrecorded",
-        when=not batch.notes,
+    grade.deduct_all(
+        (
+            (
+                8.0,
+                f"expires in {days_left} day(s), inside the warning window",
+                batch.live and 0 <= days_left <= declarations.SUBSTRATE_EXPIRY_WARNING_DAYS,
+            ),
+            (
+                5.0,
+                "no storage location recorded; a batch nobody can find" " cannot be allocated",
+                batch.live and not batch.storage_location,
+            ),
+            (
+                5.0,
+                "no notes; recipe, treatment, and test context unrecorded",
+                not batch.notes,
+            ),
+        )
     )
     return grade.payload(
         "batch_code",
