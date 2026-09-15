@@ -142,20 +142,24 @@ def colony_quality(
         f"colony is {colony.status}; grading is for the record, not the roster",
         when=colony.terminal,
     )
-    grade.deduct(
-        25.0,
-        "inspected weak; swap, support, or expect poor seed set",
-        when=colony.status in ("installed", "active") and colony.strength == "weak",
-    )
-    grade.deduct(
-        8.0,
-        "inspected only moderate; watch visit counts closely",
-        when=colony.status in ("installed", "active") and colony.strength == "moderate",
-    )
-    grade.deduct(
-        12.0,
-        "no location recorded; a colony nobody can find cannot be checked",
-        when=colony.status in ("installed", "active") and not colony.location,
+    grade.deduct_all(
+        (
+            (
+                25.0,
+                "inspected weak; swap, support, or expect poor seed set",
+                colony.status in ("installed", "active") and colony.strength == "weak",
+            ),
+            (
+                8.0,
+                "inspected only moderate; watch visit counts closely",
+                colony.status in ("installed", "active") and colony.strength == "moderate",
+            ),
+            (
+                12.0,
+                "no location recorded; a colony nobody can find cannot be checked",
+                colony.status in ("installed", "active") and not colony.location,
+            ),
+        )
     )
     overdue = [row for row in assignments if row.status == "active" and row.flowering_end < as_of]
     grade.deduct(
@@ -170,15 +174,19 @@ def colony_quality(
         when=bool(missed),
     )
     stranded = [row for row in assignments if row.open] if colony.terminal else []
-    grade.deduct(
-        15.0 * len(stranded),
-        f"{len(stranded)} open assignment(s) stranded on a {colony.status} colony",
-        when=bool(stranded),
-    )
-    grade.deduct(
-        10.0,
-        "active colony with no open assignment; insects idle while cages wait",
-        when=colony.status == "active" and not any(row.open for row in assignments),
+    grade.deduct_all(
+        (
+            (
+                15.0 * len(stranded),
+                f"{len(stranded)} open assignment(s) stranded on a {colony.status} colony",
+                bool(stranded),
+            ),
+            (
+                10.0,
+                "active colony with no open assignment; insects idle while cages wait",
+                colony.status == "active" and not any(row.open for row in assignments),
+            ),
+        )
     )
     low = [
         row
@@ -187,16 +195,20 @@ def colony_quality(
         and row.seed_set_percent is not None
         and row.seed_set_percent < declarations.POLLINATION_LOW_SEED_SET_PERCENT
     ]
-    grade.deduct(
-        12.0,
-        f"{len(low)} completed assignment(s) below the low seed-set line;"
-        " change species, timing, or supplier before repeating",
-        when=bool(low),
-    )
-    grade.deduct(
-        5.0,
-        "no notes; supplier promises and inspection context unrecorded",
-        when=not colony.notes,
+    grade.deduct_all(
+        (
+            (
+                12.0,
+                f"{len(low)} completed assignment(s) below the low seed-set line;"
+                " change species, timing, or supplier before repeating",
+                bool(low),
+            ),
+            (
+                5.0,
+                "no notes; supplier promises and inspection context unrecorded",
+                not colony.notes,
+            ),
+        )
     )
     return grade.payload(
         "colony_code",

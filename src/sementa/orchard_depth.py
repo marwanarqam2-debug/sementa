@@ -110,30 +110,34 @@ def block_quality(
     unwell = sum(health.get(key, 0) for key in ("diseased", "dead", "missing"))
     share = 100.0 * unwell / living if living else 0.0
     standing = block.status in ("planted", "bearing")
-    grade.deduct(
-        20.0 if block.status == "bearing" else 10.0,
-        "isolation missing or inside the floor",
-        when=standing
-        and (block.isolation_distance_m is None or block.isolation_distance_m < floor),
-    )
-    grade.deduct(
-        20.0,
-        f"occupancy {occupancy}% under the floor",
-        when=standing
-        and occupancy is not None
-        and float(str(occupancy)) < declarations.ORCHARD_LOW_OCCUPANCY_PERCENT,
-    )
-    grade.deduct(
-        10.0,
-        f"occupancy {occupancy}% thinning",
-        when=standing
-        and occupancy is not None
-        and declarations.ORCHARD_LOW_OCCUPANCY_PERCENT <= float(str(occupancy)) < 75.0,
-    )
-    grade.deduct(
-        15.0 if share > 10.0 else 5.0,
-        f"{unwell} unwell tree(s) standing ({share:.1f}%)",
-        when=bool(living and unwell),
+    grade.deduct_all(
+        (
+            (
+                20.0 if block.status == "bearing" else 10.0,
+                "isolation missing or inside the floor",
+                standing
+                and (block.isolation_distance_m is None or block.isolation_distance_m < floor),
+            ),
+            (
+                20.0,
+                f"occupancy {occupancy}% under the floor",
+                standing
+                and occupancy is not None
+                and float(str(occupancy)) < declarations.ORCHARD_LOW_OCCUPANCY_PERCENT,
+            ),
+            (
+                10.0,
+                f"occupancy {occupancy}% thinning",
+                standing
+                and occupancy is not None
+                and declarations.ORCHARD_LOW_OCCUPANCY_PERCENT <= float(str(occupancy)) < 75.0,
+            ),
+            (
+                15.0 if share > 10.0 else 5.0,
+                f"{unwell} unwell tree(s) standing ({share:.1f}%)",
+                bool(living and unwell),
+            ),
+        )
     )
     grade.deduct(5.0, "no named manager", when=not block.manager)
     cutoff = day - datetime.timedelta(days=declarations.ORCHARD_UNTESTED_HARVEST_DAYS)
@@ -143,18 +147,22 @@ def block_quality(
         (block_id, cutoff.isoformat()),
     )
     grade.deduct(min(20.0, stale * 10.0), f"{stale} stale untested harvest(s)", when=bool(stale))
-    grade.deduct(
-        10.0,
-        "bearing two seasons with nothing banked",
-        when=block.status == "bearing"
-        and block.first_bearing_year is not None
-        and day.year - block.first_bearing_year >= 2
-        and not float(str(summary["banked_kg"])),
-    )
-    grade.deduct(
-        10.0,
-        "past its planting year, still planned",
-        when=block.status == "planned" and block.planting_year < day.year,
+    grade.deduct_all(
+        (
+            (
+                10.0,
+                "bearing two seasons with nothing banked",
+                block.status == "bearing"
+                and block.first_bearing_year is not None
+                and day.year - block.first_bearing_year >= 2
+                and not float(str(summary["banked_kg"])),
+            ),
+            (
+                10.0,
+                "past its planting year, still planned",
+                block.status == "planned" and block.planting_year < day.year,
+            ),
+        )
     )
     return grade.payload("block_code", block.code, status=block.status)
 

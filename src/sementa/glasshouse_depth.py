@@ -194,26 +194,31 @@ def compartment_quality(
     horizon = as_of + datetime.timedelta(days=30)
     peak = glasshouse.peak_occupancy(store, compartment_id, as_of, horizon)
     peak_percent = peak["peak_percent"]
-    grade.deduct(
-        10.0,
-        f"peak occupancy {peak_percent:.0f}% of benches in the next"
-        " 30 days leaves no slack for overruns or isolation"
-        if isinstance(peak_percent, float)
-        else "",
-        when=(
-            isinstance(peak_percent, float)
-            and peak_percent >= declarations.GLASSHOUSE_CROWDED_PERCENT
-        ),
-    )
-    grade.deduct(
-        10.0,
-        f"area per bench {compartment.area_per_bench_m2} m2 is implausible; re-measure the room",
-        when=not 0.5 <= compartment.area_per_bench_m2 <= 10.0,
-    )
-    grade.deduct(
-        5.0,
-        "no compartment notes; obstructions and quirks unrecorded",
-        when=bool(mine) and not compartment.notes,
+    grade.deduct_all(
+        (
+            (
+                10.0,
+                f"peak occupancy {peak_percent:.0f}% of benches in the next"
+                " 30 days leaves no slack for overruns or isolation"
+                if isinstance(peak_percent, float)
+                else "",
+                (
+                    isinstance(peak_percent, float)
+                    and peak_percent >= declarations.GLASSHOUSE_CROWDED_PERCENT
+                ),
+            ),
+            (
+                10.0,
+                f"area per bench {compartment.area_per_bench_m2} m2 is implausible; "
+                "re-measure the room",
+                not 0.5 <= compartment.area_per_bench_m2 <= 10.0,
+            ),
+            (
+                5.0,
+                "no compartment notes; obstructions and quirks unrecorded",
+                bool(mine) and not compartment.notes,
+            ),
+        )
     )
     return grade.payload(
         "compartment_code",

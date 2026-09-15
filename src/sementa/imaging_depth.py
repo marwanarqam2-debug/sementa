@@ -128,15 +128,19 @@ def session_quality(
     grade = guidance.Deductions()
     age = (as_of - session.session_date).days
     stale = age > declarations.IMAGING_STALE_DAYS
-    grade.deduct(
-        30.0,
-        f"{age} days old and still {session.status}; context is going stale",
-        when=session.status in ("planned", "captured") and stale,
-    )
-    grade.deduct(
-        10.0,
-        f"analysed {age} days ago with no verdict recorded",
-        when=session.status == "analysed" and stale,
+    grade.deduct_all(
+        (
+            (
+                30.0,
+                f"{age} days old and still {session.status}; context is going stale",
+                session.status in ("planned", "captured") and stale,
+            ),
+            (
+                10.0,
+                f"analysed {age} days ago with no verdict recorded",
+                session.status == "analysed" and stale,
+            ),
+        )
     )
     measurements = imaging.list_measurements(store, session_id)
     grade.deduct(
@@ -162,15 +166,19 @@ def session_quality(
     )
     flagged = summary["uniformity_flagged_traits"]
     flagged_list = flagged if isinstance(flagged, list) else []
-    grade.deduct(
-        min(20.0, 10.0 * len(flagged_list)),
-        f"non-uniform trait(s) unexamined: {', '.join(str(t) for t in flagged_list)}",
-        when=bool(flagged_list),
-    )
-    grade.deduct(
-        10.0,
-        f"only {session.seeds_imaged} seeds imaged; means rest on a thin sample",
-        when=session.seeds_imaged < declarations.IMAGING_SMALL_SAMPLE_SEEDS,
+    grade.deduct_all(
+        (
+            (
+                min(20.0, 10.0 * len(flagged_list)),
+                f"non-uniform trait(s) unexamined: {', '.join(str(t) for t in flagged_list)}",
+                bool(flagged_list),
+            ),
+            (
+                10.0,
+                f"only {session.seeds_imaged} seeds imaged; means rest on a thin sample",
+                session.seeds_imaged < declarations.IMAGING_SMALL_SAMPLE_SEEDS,
+            ),
+        )
     )
     thin = [
         row.trait
