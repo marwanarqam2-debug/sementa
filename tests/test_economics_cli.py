@@ -158,7 +158,9 @@ def test_glasshouse_economics_accepts_tariffs(db, capsys) -> None:  # type: igno
 
 
 def test_glasshouse_compartment_costs_needs_window(db) -> None:  # type: ignore[no-untyped-def]
-    assert run(db, "glasshouse", "compartment-costs") != 0
+    with pytest.raises(SystemExit) as exit_info:
+        run(db, "glasshouse", "compartment-costs")
+    assert exit_info.value.code == 2
     window = ("--start-date", "2026-06-01", "--end-date", "2026-06-30")
     assert run(db, "glasshouse", "compartment-costs", *window) == 0
 
