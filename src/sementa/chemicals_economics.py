@@ -166,6 +166,16 @@ def _held_days(batch: chemicals.ChemicalBatch, day: datetime.date) -> int | None
     return max(0, (day - batch.received_date).days)
 
 
+def _product_head(product: chemicals.ChemicalProduct, received_qty: float) -> dict[str, object]:
+    """Identity columns every per-product economics row opens with."""
+    return {
+        "product_id": product.id,
+        "product_code": product.code,
+        "unit": product.unit,
+        "quantity_received": received_qty,
+    }
+
+
 def shelf_valuation(
     store: Store,
     *,
@@ -355,10 +365,7 @@ def expiry_waste_cost(
         ]
         rows.append(
             {
-                "product_id": product.id,
-                "product_code": product.code,
-                "unit": product.unit,
-                "quantity_received": received_qty,
+                **_product_head(product, received_qty),
                 "expired_on_shelf_quantity": expired_qty,
                 "disposed_quantity": binned_qty,
                 "waste_quantity": waste_qty,
@@ -619,10 +626,7 @@ def draw_economics(
         ]
         rows.append(
             {
-                "product_id": product.id,
-                "product_code": product.code,
-                "unit": product.unit,
-                "quantity_received": received_qty,
+                **_product_head(product, received_qty),
                 "drawn_quantity": drawn_qty,
                 "drawn_value_cents": drawn_cents,
                 "unpriced_drawn_quantity": _unpriced_quantity(drawn_qty, unit_tariff),

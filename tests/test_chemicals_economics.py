@@ -18,15 +18,23 @@ from sementa.store import Store
 
 make_product = maker(
     chemicals.register_product,
-    code="CHEM-TTC",
-    name="Tetrazolium chloride",
-    cas_number="298-96-4",
-    hazard_class="irritant",
-    storage_zone="desiccator",
     unit="g",
     reorder_level=80.0,
     sds_reference="SDS-TTC-2026",
+    storage_zone="desiccator",
+    hazard_class="irritant",
+    cas_number="298-96-4",
+    name="Tetrazolium chloride",
+    code="CHEM-TTC",
 )
+
+OVERVIEW_TARIFFS = {
+    "overview_value_cents_per_unit": 10,
+    "overview_disposal_cents_per_batch": 700,
+    "overview_storage_cents_per_batch_day": 2,
+    "overview_review_cents_per_batch": 150,
+    "overview_restock_handling_cents_per_order": 300,
+}
 
 make_batch = maker(
     chemicals.receive_batch,
@@ -80,13 +88,13 @@ def seed_shelf(store: Store) -> dict[str, int]:
     ethanol = int(  # type: ignore[arg-type]
         make_product(
             store,
-            code="CHEM-ETOH",
-            name="Ethanol 96%",
-            cas_number="64-17-5",
-            hazard_class="flammable",
-            storage_zone="flammables_cabinet",
             unit="ml",
             reorder_level=1000.0,
+            storage_zone="flammables_cabinet",
+            hazard_class="flammable",
+            cas_number="64-17-5",
+            name="Ethanol 96%",
+            code="CHEM-ETOH",
         )
     )
     spirit = int(  # type: ignore[arg-type]
@@ -104,14 +112,14 @@ def seed_shelf(store: Store) -> dict[str, int]:
     agar = int(  # type: ignore[arg-type]
         make_product(
             store,
-            code="CHEM-AGAR",
-            name="Agar powder",
-            cas_number="",
-            hazard_class="none",
-            storage_zone="general_store",
             unit="kg",
             reorder_level=0.0,
             sds_reference="",
+            storage_zone="general_store",
+            hazard_class="none",
+            cas_number="",
+            name="Agar powder",
+            code="CHEM-AGAR",
         )
     )
     return {"ttc": ttc, "ethanol": ethanol, "agar": agar, "expired": expired}
@@ -286,14 +294,7 @@ def test_draw_economics_prices_consumption_and_stale_tail(store: Store) -> None:
 
 def test_overview_composes_priced_legs_without_grand_total(store: Store) -> None:
     seed_shelf(store)
-    overview = chemicals_economics.economics_overview(
-        store,
-        overview_value_cents_per_unit=10,
-        overview_disposal_cents_per_batch=700,
-        overview_storage_cents_per_batch_day=2,
-        overview_review_cents_per_batch=150,
-        overview_restock_handling_cents_per_order=300,
-    )
+    overview = chemicals_economics.economics_overview(store, **OVERVIEW_TARIFFS)
     assert overview["as_of"] == "2026-06-01" and overview["products"] == 3
     assert overview["batches"] == 5 and overview["batches_on_shelf"] == 4
     assert overview["expired_batches_on_shelf"] == 1
@@ -385,14 +386,7 @@ def test_empty_store_reports_zeroes_and_none_rates(store: Store) -> None:
         store, cabinet_cents_per_batch_day=2, cabinet_value_cents_per_unit=10
     )
     assert all(row["cabinet_commitment_cents"] == 0 for row in priced)
-    overview = chemicals_economics.economics_overview(
-        store,
-        overview_value_cents_per_unit=10,
-        overview_disposal_cents_per_batch=700,
-        overview_storage_cents_per_batch_day=2,
-        overview_review_cents_per_batch=150,
-        overview_restock_handling_cents_per_order=300,
-    )
+    overview = chemicals_economics.economics_overview(store, **OVERVIEW_TARIFFS)
     assert overview["products"] == 0 and overview["fresh_value_cents"] == 0
     assert overview["mean_shelf_life_days"] is None and overview["unpriced_legs"] == []
 
