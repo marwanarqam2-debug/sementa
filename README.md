@@ -47,7 +47,8 @@ and traces:
   `certification economics`, `soil economics`,
   `blending economics`, `energy economics`, and
   `nursery economics`, `irrigation economics`,
-  `pollination economics`, and `glasshouse economics` summarise cost,
+  `pollination economics`, `glasshouse economics`, and
+  `chemicals economics` summarise cost,
   exposure, and forecast from the same records the operations
   commands maintain, with denominators stated.
 - **Observability**: structured JSON or text logging to stderr

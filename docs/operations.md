@@ -2497,4 +2497,9 @@ flowering windows per visit and seed-set point, cage idle
 days, wasted windows, and hand against insect work in their
 own units; glasshouse economics prices bench-days, idle
 rooms, booking cost per plant and tray, purpose and accession
-mix, and unmet demand at quoted value.
+mix, and unmet demand at quoted value. Chemicals economics
+partitions every received unit by fate (drawn, fresh,
+expired, quarantined, disposed) and prices shelf value,
+expiry waste, cabinet batch-days, quarantine holds,
+reorder exposure, and bench draws at caller tariffs,
+quantities never summed across units.
