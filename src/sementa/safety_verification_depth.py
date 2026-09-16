@@ -167,24 +167,24 @@ def site_quality(
     )
     for row in cast("list[dict[str, object]]", briefing["open_cases"]):
         age = int(str(row["age_days"]))
-    grade.deduct_all(
-        (
+        grade.deduct_all(
             (
-                15.0 if age > 30 else 10.0,
-                f"critical case on {row['deposit_code']} open {age} day(s)",
-                row["severity"] == "critical",
-            ),
-            (
-                5.0,
-                f"major case on {row['deposit_code']} ageing past 90 days",
-                row["severity"] == "major" and age > 90,
-            ),
-            (
-                10.0,
-                f"site agreement is {coverage['agreement_status']}, not signed",
-                coverage["agreement_status"] != "signed",
-            ),
+                (
+                    15.0 if age > 30 else 10.0,
+                    f"critical case on {row['deposit_code']} open {age} day(s)",
+                    row["severity"] == "critical",
+                ),
+                (
+                    5.0,
+                    f"major case on {row['deposit_code']} ageing past 90 days",
+                    row["severity"] == "major" and age > 90,
+                ),
+            )
         )
+    grade.deduct(
+        10.0,
+        f"site agreement is {coverage['agreement_status']}, not signed",
+        when=coverage["agreement_status"] != "signed",
     )
     return grade.payload("site_code", str(coverage["site_code"]), coverage_percent=percent)
 
