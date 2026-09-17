@@ -193,9 +193,10 @@ class Store(AccessMixin):
         needing those belongs in a named report query instead.
         """
         lowered = where.lower()
-        for marker in (";", "--", "/*", " union ", " select ", " attach ", " pragma "):
-            if marker in lowered:
-                raise StoreError(f"filter clause is not allowed: {where}")
+        if any(marker in lowered for marker in (";", "--", "/*")) or re.search(
+            r"\b(select|union|attach|pragma)\b", lowered
+        ):
+            raise StoreError(f"filter clause is not allowed: {where}")
         return f" WHERE {where}" if where else ""
 
     def count(self, table: str, where: str = "", parameters: Sequence[Any] = ()) -> int:

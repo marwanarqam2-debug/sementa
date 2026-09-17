@@ -221,10 +221,10 @@ def batch_quality(
     return grade.payload(
         "batch_code",
         batch.code,
+        failed_treatments=len(failed_runs),
         status=batch.status,
         available_litres=summary["available_litres"],
         latest_test_passed=latest.passed if latest else None,
-        failed_treatments=len(failed_runs),
     )
 
 
