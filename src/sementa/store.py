@@ -211,6 +211,24 @@ class Store(AccessMixin):
         row = self.fetch_one(f"SELECT COUNT(*) AS n FROM {table}{clause}", parameters)
         return int(row["n"]) if row is not None else 0
 
+    def count_query(self, sql: str, parameters: Sequence[Any] = ()) -> int:
+        """Count from a named report query that needs a subquery.
+
+        ``count`` refuses subqueries in its filter fragment, so a
+        caller whose count genuinely joins or probes another table
+        states the whole ``SELECT COUNT...`` here instead, where it
+        can be read and audited as one query. Values stay bound
+        parameters; statement separators and comments are refused
+        exactly as in the fragment seam.
+        """
+        lowered = sql.lower().lstrip()
+        if not lowered.startswith("select count") or any(
+            marker in lowered for marker in (";", "--", "/*")
+        ):
+            raise StoreError(f"count query is not allowed: {sql}")
+        row = self.fetch_one(sql, parameters)
+        return int(row[0]) if row is not None else 0
+
     def grouped_counts(
         self, table: str, column: str, where: str = "", parameters: Sequence[Any] = ()
     ) -> dict[str, int]:

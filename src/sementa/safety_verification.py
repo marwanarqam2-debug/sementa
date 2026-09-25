@@ -388,9 +388,9 @@ def round_blockers(store: Store, round_id: int) -> list[str]:
     pending = [item for item in items if item.verdict == "pending"]
     if pending:
         blockers.append(f"{len(pending)} item(s) still pending observation")
-    critical = store.count(
-        "discrepancy_cases",
-        "severity = 'critical' AND status IN ('open','investigating')"
+    critical = store.count_query(
+        "SELECT COUNT(*) FROM discrepancy_cases"
+        " WHERE severity = 'critical' AND status IN ('open','investigating')"
         " AND item_id IN (SELECT id FROM verification_items WHERE round_id = ?)",
         (round_id,),
     )

@@ -35,9 +35,9 @@ def node_summary(
         "packages_by_direction": store.grouped_counts(
             "sync_packages", "direction", "node_id = ?", (node_id,)
         ),
-        "unresolved_conflicts": store.count(
-            "sync_conflicts",
-            "state = 'unresolved' AND package_id IN"
+        "unresolved_conflicts": store.count_query(
+            "SELECT COUNT(*) FROM sync_conflicts"
+            " WHERE state = 'unresolved' AND package_id IN"
             " (SELECT id FROM sync_packages WHERE node_id = ?)",
             (node_id,),
         ),
