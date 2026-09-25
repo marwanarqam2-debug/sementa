@@ -304,25 +304,30 @@ def vehicle_quality(
         f"vehicle is {vehicle.status}; grading is for the record, not the roster",
         when=vehicle.status == "retired",
     )
-    grade.deduct(
-        25.0,
-        f"roadworthiness standing is {standing}; inspect or repair before it carries anyone",
-        when=vehicle.live and standing in ("failed", "expired", "never_inspected"),
-    )
-    grade.deduct(
-        8.0,
-        "roadworthiness expires inside the warning window; book the test",
-        when=vehicle.live and standing == "expiring",
-    )
-    grade.deduct(
-        20.0,
-        f"service overdue ({vehicle.km_since_service} km since service); book the workshop",
-        when=vehicle.live and overdue,
-    )
-    grade.deduct(
-        8.0,
-        f"service due soon ({vehicle.km_to_service} km in hand); plan the booking",
-        when=vehicle.live and due_soon,
+    grade.deduct_all(
+        (
+            (
+                25.0,
+                f"roadworthiness standing is {standing}; "
+                "inspect or repair before it carries anyone",
+                vehicle.live and standing in ("failed", "expired", "never_inspected"),
+            ),
+            (
+                8.0,
+                "roadworthiness expires inside the warning window; book the test",
+                vehicle.live and standing == "expiring",
+            ),
+            (
+                20.0,
+                f"service overdue ({vehicle.km_since_service} km since service); book the workshop",
+                vehicle.live and overdue,
+            ),
+            (
+                8.0,
+                f"service due soon ({vehicle.km_to_service} km in hand); plan the booking",
+                vehicle.live and due_soon,
+            ),
+        )
     )
     critical = [job for job in jobs if job.open and job.priority == "critical"]
     grade.deduct(
@@ -338,26 +343,30 @@ def vehicle_quality(
         if (trip.status in ("booked", "approved") and trip.start_date < as_of)
         or (trip.status == "in_progress" and trip.end_date < as_of)
     ]
-    grade.deduct(
-        8.0 * len(overdue_trips),
-        f"{len(overdue_trips)} trip(s) past their promise still open",
-        when=bool(overdue_trips),
-    )
-    grade.deduct(
-        10.0 * len(anomalies),
-        f"{len(anomalies)} fuel segment(s) burning far above expected;"
-        " check for leaks, siphoning, or a mislogged fill",
-        when=bool(anomalies),
-    )
-    grade.deduct(
-        5.0,
-        "no fuel log on record; consumption is unmeasured, not economical",
-        when=vehicle.live and not fleet.vehicle_fuel_logs(store, vehicle_id),
-    )
-    grade.deduct(
-        5.0,
-        "no notes; quirks, keys, and workshop history unrecorded",
-        when=not vehicle.notes,
+    grade.deduct_all(
+        (
+            (
+                8.0 * len(overdue_trips),
+                f"{len(overdue_trips)} trip(s) past their promise still open",
+                bool(overdue_trips),
+            ),
+            (
+                10.0 * len(anomalies),
+                f"{len(anomalies)} fuel segment(s) burning far above expected;"
+                " check for leaks, siphoning, or a mislogged fill",
+                bool(anomalies),
+            ),
+            (
+                5.0,
+                "no fuel log on record; consumption is unmeasured, not economical",
+                vehicle.live and not fleet.vehicle_fuel_logs(store, vehicle_id),
+            ),
+            (
+                5.0,
+                "no notes; quirks, keys, and workshop history unrecorded",
+                not vehicle.notes,
+            ),
+        )
     )
     return grade.payload(
         "vehicle_code",

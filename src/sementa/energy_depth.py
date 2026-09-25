@@ -131,31 +131,35 @@ def source_quality(
     events = energy.source_events(store, source_id)
     grade = guidance.Deductions()
     open_outages = guidance.count_of(summary["open_outages"])
-    grade.deduct(
-        25.0 * open_outages,
-        f"{open_outages} outage(s) still open against this source",
-        when=bool(open_outages),
-    )
-    grade.deduct(
-        15.0,
-        f"held in maintenance ({source.status_reason})",
-        when=source.status == "maintenance",
-    )
     overdue = summary["test_overdue_days"]
-    grade.deduct(
-        15.0,
-        f"generator test {overdue} day(s) overdue",
-        when=overdue is not None and int(str(overdue)) > 0,
-    )
-    grade.deduct(
-        10.0,
-        "generator never tested on the record",
-        when=source.kind == "generator" and source.last_test_date is None,
-    )
-    grade.deduct(
-        10.0,
-        f"last generator test failed ({source.last_test_date})",
-        when=source.last_test_result == "fail",
+    grade.deduct_all(
+        (
+            (
+                25.0 * open_outages,
+                f"{open_outages} outage(s) still open against this source",
+                bool(open_outages),
+            ),
+            (
+                15.0,
+                f"held in maintenance ({source.status_reason})",
+                source.status == "maintenance",
+            ),
+            (
+                15.0,
+                f"generator test {overdue} day(s) overdue",
+                overdue is not None and int(str(overdue)) > 0,
+            ),
+            (
+                10.0,
+                "generator never tested on the record",
+                source.kind == "generator" and source.last_test_date is None,
+            ),
+            (
+                10.0,
+                f"last generator test failed ({source.last_test_date})",
+                source.last_test_result == "fail",
+            ),
+        )
     )
     tests = [event for event in events if event.kind == "generator_test"]
     if tests:
@@ -220,20 +224,16 @@ def source_quality(
         for event in events
         if event.kind == "outage" and event.status == "closed" and event.cause == "unknown"
     ]
-    grade.deduct(
-        3.0 * len(unknown),
-        f"{len(unknown)} closed outage(s) with unknown cause",
-        when=bool(unknown),
-    )
-    grade.deduct(
-        3.0,
-        "no location recorded; plant room walk cannot find it",
-        when=not source.location,
-    )
-    grade.deduct(
-        3.0,
-        "no notes; access, supplier, and quirks unrecorded",
-        when=not source.notes,
+    grade.deduct_all(
+        (
+            (
+                3.0 * len(unknown),
+                f"{len(unknown)} closed outage(s) with unknown cause",
+                bool(unknown),
+            ),
+            (3.0, "no location recorded; plant room walk cannot find it", not source.location),
+            (3.0, "no notes; access, supplier, and quirks unrecorded", not source.notes),
+        )
     )
     return grade.payload(
         "source_code",

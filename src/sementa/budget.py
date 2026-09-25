@@ -262,14 +262,16 @@ def transition_grant(
     if checked == "closed":
         # Literal WHERE fragments only: the store contract is that no
         # caller assembles SQL from parts, even constant ones.
-        pending = store.count(
-            "expenditures",
-            "status = 'pending' AND line_id IN" " (SELECT id FROM budget_lines WHERE grant_id = ?)",
+        pending = store.count_query(
+            "SELECT COUNT(*) FROM expenditures"
+            " WHERE status = 'pending' AND line_id IN"
+            " (SELECT id FROM budget_lines WHERE grant_id = ?)",
             (grant_id,),
         )
-        open_held = store.count(
-            "commitments",
-            "status = 'open' AND line_id IN" " (SELECT id FROM budget_lines WHERE grant_id = ?)",
+        open_held = store.count_query(
+            "SELECT COUNT(*) FROM commitments"
+            " WHERE status = 'open' AND line_id IN"
+            " (SELECT id FROM budget_lines WHERE grant_id = ?)",
             (grant_id,),
         )
         if pending or open_held:

@@ -207,32 +207,32 @@ def kpi_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[s
     live_lots = store.count("seed_lots", "status IN ('available','reserved')")
     measured: dict[str, float | None] = {
         "safety_duplication": validation.percent(
-            store.count(
-                "accessions",
+            store.count_query(
+                "SELECT COUNT(*) FROM accessions WHERE "
                 "status = 'active' AND EXISTS (SELECT 1 FROM safety_deposits"
                 " WHERE accession_id = accessions.id)",
             ),
             active,
         ),
         "viability_tested": validation.percent(
-            store.count(
-                "seed_lots",
+            store.count_query(
+                "SELECT COUNT(*) FROM seed_lots WHERE "
                 "status IN ('available','reserved') AND EXISTS"
                 " (SELECT 1 FROM viability_tests WHERE lot_id = seed_lots.id)",
             ),
             live_lots,
         ),
         "environment_profiled": validation.percent(
-            store.count(
-                "accessions",
+            store.count_query(
+                "SELECT COUNT(*) FROM accessions WHERE "
                 "status = 'active' AND EXISTS (SELECT 1 FROM site_profiles"
                 " WHERE accession_id = accessions.id)",
             ),
             active,
         ),
         "orderable": validation.percent(
-            store.count(
-                "accessions",
+            store.count_query(
+                "SELECT COUNT(*) FROM accessions WHERE "
                 "status = 'active' AND EXISTS (SELECT 1 FROM seed_lots AS lot"
                 " JOIN viability_tests AS test ON test.lot_id = lot.id"
                 " WHERE lot.accession_id = accessions.id"
@@ -242,8 +242,8 @@ def kpi_dashboard(store: Store, *, today: datetime.date | None = None) -> dict[s
             active,
         ),
         "characterised": validation.percent(
-            store.count(
-                "accessions",
+            store.count_query(
+                "SELECT COUNT(*) FROM accessions WHERE "
                 "status = 'active' AND EXISTS (SELECT 1 FROM"
                 " characterization_observations WHERE accession_id = accessions.id)",
             ),

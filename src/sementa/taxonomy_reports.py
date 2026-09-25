@@ -73,7 +73,7 @@ def taxonomy_dashboard(store: Store) -> dict[str, object]:
     """Synonymy health: coverage, unreviewed duplicate signals."""
     taxa = store.count("taxa")
     synonyms = store.count("taxon_synonyms")
-    with_synonyms = store.count("taxa", "id IN (SELECT taxon_id FROM taxon_synonyms)")
+    with_synonyms = store.count_query("SELECT COUNT(DISTINCT taxon_id) FROM taxon_synonyms")
     duplicates = synonym_duplicates(store)
     return validation.checked_dashboard(
         (len(duplicates), "{n} possible duplicate/synonym signal(s) to review"),

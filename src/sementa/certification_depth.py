@@ -189,66 +189,75 @@ def application_quality(
         f"application is {application.status}; grading is for the record",
         when=not application.open,
     )
-    grade.deduct(
-        25.0,
-        "no verified field inspection; the crop's purity is asserted, not seen",
-        when=application.open and inspection is None,
-    )
-    grade.deduct(
-        25.0,
-        "no verified laboratory test; purity and germination are asserted, not measured",
-        when=application.open and lab_test is None,
-    )
-    grade.deduct(
-        15.0,
-        f"field inspection failed: {inspection.failure_reasons if inspection else ''}",
-        when=inspection is not None and not inspection.passed,
-    )
-    grade.deduct(
-        15.0,
-        f"laboratory test failed: {lab_test.failure_reasons if lab_test else ''}",
-        when=lab_test is not None and not lab_test.passed,
+    grade.deduct_all(
+        (
+            (
+                25.0,
+                "no verified field inspection; the crop's purity is asserted, not seen",
+                application.open and inspection is None,
+            ),
+            (
+                25.0,
+                "no verified laboratory test; purity and germination are asserted, not measured",
+                application.open and lab_test is None,
+            ),
+            (
+                15.0,
+                f"field inspection failed: {inspection.failure_reasons if inspection else ''}",
+                inspection is not None and not inspection.passed,
+            ),
+            (
+                15.0,
+                f"laboratory test failed: {lab_test.failure_reasons if lab_test else ''}",
+                lab_test is not None and not lab_test.passed,
+            ),
+        )
     )
     stale_days = declarations.CERT_EVIDENCE_STALE_DAYS
-    grade.deduct(
-        10.0,
-        f"verified inspection older than {stale_days} days; last season's"
-        " field does not certify this season's lot",
-        when=inspection is not None and (as_of - inspection.inspection_date).days > stale_days,
-    )
-    grade.deduct(
-        10.0,
-        f"verified lab test older than {stale_days} days; germination"
-        " moves in store, retest before deciding",
-        when=lab_test is not None and (as_of - lab_test.test_date).days > stale_days,
-    )
-    grade.deduct(
-        15.0,
-        f"decision overdue since {application.decision_due_date};"
-        " a late yes costs a sowing season like a no",
-        when=application.open
-        and application.decision_due_date is not None
-        and application.decision_due_date < as_of,
-    )
-    grade.deduct(
-        5.0,
-        f"{len(unverified)} evidence record(s) awaiting verification",
-        when=bool(unverified),
-    )
-    grade.deduct(
-        5.0,
-        "no field location recorded; an inspector cannot walk a field" " nobody can find",
-        when=application.open and not application.field_location,
-    )
-    grade.deduct(
-        5.0,
-        "no declared quantity; labels cannot be capped against seed" " that was never weighed",
-        when=application.open and application.declared_quantity_kg <= 0,
-    )
-    grade.deduct(
-        5.0,
-        "no notes; parent seed source and field history unrecorded",
-        when=not application.notes,
+    grade.deduct_all(
+        (
+            (
+                10.0,
+                f"verified inspection older than {stale_days} days; last season's"
+                " field does not certify this season's lot",
+                inspection is not None and (as_of - inspection.inspection_date).days > stale_days,
+            ),
+            (
+                10.0,
+                f"verified lab test older than {stale_days} days; germination"
+                " moves in store, retest before deciding",
+                lab_test is not None and (as_of - lab_test.test_date).days > stale_days,
+            ),
+            (
+                15.0,
+                f"decision overdue since {application.decision_due_date};"
+                " a late yes costs a sowing season like a no",
+                application.open
+                and application.decision_due_date is not None
+                and application.decision_due_date < as_of,
+            ),
+            (
+                5.0,
+                f"{len(unverified)} evidence record(s) awaiting verification",
+                bool(unverified),
+            ),
+            (
+                5.0,
+                "no field location recorded; an inspector cannot walk a field" " nobody can find",
+                application.open and not application.field_location,
+            ),
+            (
+                5.0,
+                "no declared quantity; labels cannot be capped against seed"
+                " that was never weighed",
+                application.open and application.declared_quantity_kg <= 0,
+            ),
+            (
+                5.0,
+                "no notes; parent seed source and field history unrecorded",
+                not application.notes,
+            ),
+        )
     )
     return grade.payload(
         "application_code",

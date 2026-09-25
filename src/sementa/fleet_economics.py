@@ -22,7 +22,6 @@ invented at report time.  Three conventions hold throughout:
 import collections
 import dataclasses
 import datetime
-import statistics
 import typing
 
 from sementa import declarations, fleet, guidance, validation
@@ -33,22 +32,13 @@ Row = dict[str, object]
 Shock = float
 
 
-def _rate(numerator: float, denominator: float, digits: int = 2) -> float | None:
-    """Numerator per denominator unit, or None over no denominator."""
-    if not denominator:
-        return None
-    return round(numerator / denominator, digits)
+_rate = validation.unit_rate
 
 
-def _share(part: float, whole: float) -> float | None:
-    """Percentage share at one decimal, None over an empty whole."""
-    return validation.percent(part, whole)
+_share = validation.percent
 
 
-def _median(values: typing.Iterable[float]) -> float | None:
-    """Median of a possibly empty sample, rounded for display."""
-    sample = sorted(values)
-    return round(statistics.median(sample), 2) if sample else None
+_median = validation.median_or_none
 
 
 def _check_window(since: datetime.date | None, until: datetime.date | None) -> None:

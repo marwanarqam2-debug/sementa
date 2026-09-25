@@ -164,3 +164,34 @@ def test_sequential_reuse_of_one_name_after_release(store: Store) -> None:
             with store.savepoint("import_row"):
                 _plant(store, f"SP-84{index}-SEQ", country)
     assert _planted(store) == tuple(f"SP-84{index}-SEQ" for index in range(len(countries)))
+
+
+def test_count_filter_clause_seam_is_checked(store: Store) -> None:
+    assert store.count("accessions", "status = ?", ("active",)) == 0
+    assert store.grouped_counts("accessions", "status", "status != 'gone'") == {}
+    for clause in (
+        "status = 'active'; DROP TABLE accessions",
+        "status = 'active' -- comment",
+        "id IN (SELECT id FROM seed_lots)",
+        "status = 'a' UNION SELECT 1",
+    ):
+        with pytest.raises(StoreError, match="filter clause"):
+            store.count("accessions", clause)
+        with pytest.raises(StoreError, match="filter clause"):
+            store.grouped_counts("accessions", "status", clause)
+
+
+def test_count_query_states_whole_subquery_count(store: Store) -> None:
+    assert (
+        store.count_query(
+            "SELECT COUNT(*) FROM accessions" " WHERE id IN (SELECT accession_id FROM seed_lots)"
+        )
+        == 0
+    )
+    for sql in (
+        "DELETE FROM accessions",
+        "SELECT COUNT(*) FROM accessions; DROP TABLE accessions",
+        "SELECT COUNT(*) FROM accessions -- comment",
+    ):
+        with pytest.raises(StoreError, match="count query"):
+            store.count_query(sql)

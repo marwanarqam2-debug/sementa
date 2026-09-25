@@ -2471,7 +2471,8 @@ they flag anything. Analysis, planning, scenarios, seasonal
 readiness, CSV register exports, and protocol-to-dispatch
 traces read the nursery position with denominators stated.
 Economics modules for fleet, substrate, certification, soil,
-blending, energy, nursery, and irrigation price the registers those
+blending, energy, nursery, irrigation, pollination, and
+glasshouse price the registers those
 domains keep. Nursery economics follows the seedling funnel:
 money accumulates stage by stage while seedlings shrink, so
 `nursery economics` reports all-in cents per emerged,
@@ -2491,4 +2492,14 @@ labour per visit): `zone-delivery-costs`,
 `leakage-loss-cost`, `maintenance-cost-by-zone`, and
 `seasonal-economics` state cents per cubic metre and per
 hectare-millimetre, with unmeasured leaks and unpriced legs
-kept visible rather than zeroed.
+kept visible rather than zeroed. Pollination economics prices
+flowering windows per visit and seed-set point, cage idle
+days, wasted windows, and hand against insect work in their
+own units; glasshouse economics prices bench-days, idle
+rooms, booking cost per plant and tray, purpose and accession
+mix, and unmet demand at quoted value. Chemicals economics
+partitions every received unit by fate (drawn, fresh,
+expired, quarantined, disposed) and prices shelf value,
+expiry waste, cabinet batch-days, quarantine holds,
+reorder exposure, and bench draws at caller tariffs,
+quantities never summed across units.

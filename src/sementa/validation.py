@@ -8,7 +8,9 @@ fails loudly with :class:`ValidationError` naming the field.
 import datetime
 import decimal
 import hashlib
+import math
 import re
+import statistics
 import typing
 
 from sementa.errors import ConflictError, RuleRefusedError, ValidationError
@@ -535,6 +537,55 @@ def percent(part: float, whole: float, *, digits: int = 1) -> float | None:
     if not whole:
         return None
     return round(100.0 * part / whole, digits)
+
+
+def tariff(field: str, value: int | None) -> int | None:
+    """A caller tariff in cents: absent stays absent, negative refuses.
+
+    Economics modules price legs no register records from
+    caller tariffs; unstated must remain distinguishable from
+    a stated zero, so None passes through and only a stated
+    value is range-checked (with a sanity ceiling).
+    """
+    if value is None:
+        return None
+    return require_int(field, value, minimum=0, maximum=100000000)
+
+
+def unit_rate(numerator: float | None, denominator: float, *, digits: int = 2) -> float | None:
+    """Numerator per denominator unit, None over no denominator.
+
+    A rate over zero quantity is not assessed, never zero;
+    an unpriced numerator likewise stays None.
+    """
+    if numerator is None or denominator <= 0:
+        return None
+    return round(numerator / denominator, digits)
+
+
+def sum_legs(legs: typing.Iterable[int | None]) -> int | None:
+    """Total of priced legs, None while any leg remains unpriced."""
+    stated = list(legs)
+    if any(leg is None for leg in stated):
+        return None
+    return sum(leg for leg in stated if leg is not None)
+
+
+def priced_cents(quantity: float, unit_cents: float) -> int:
+    """A quantity priced into whole cents, halves rounded up."""
+    return math.floor(quantity * unit_cents + 0.5)
+
+
+def median_or_none(values: typing.Iterable[float], digits: int = 2) -> float | None:
+    """Median of a possibly empty sample, rounded for display."""
+    sample = sorted(values)
+    return round(statistics.median(sample), digits) if sample else None
+
+
+def mean_or_none(values: typing.Iterable[float], digits: int = 2) -> float | None:
+    """Mean of stated values, or None when nothing was measured."""
+    sample = list(values)
+    return round(sum(sample) / len(sample), digits) if sample else None
 
 
 def status_counts(

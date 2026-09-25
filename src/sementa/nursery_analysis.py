@@ -29,19 +29,16 @@ Reading the numbers honestly:
 """
 
 import collections
-import statistics
 import typing
 
 from sementa import declarations, nursery, validation
 from sementa.store import Store
 
-
-def _mean(values: list[float], digits: int = 2) -> float | None:
-    return round(sum(values) / len(values), digits) if values else None
+_mean = validation.mean_or_none
 
 
 def _median(values: list[float]) -> float | None:
-    return round(statistics.median(values), 1) if values else None
+    return validation.median_or_none(values, digits=1)
 
 
 def _protocols(store: Store) -> dict[int, nursery.NurseryProtocol]:

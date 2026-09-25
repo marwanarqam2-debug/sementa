@@ -52,21 +52,13 @@ def _checked_tariff(tariff: ReworkTariff | None) -> ReworkTariff:
     return chosen
 
 
-def _per_kg(cents: float, kilograms: float) -> float | None:
-    """Cents per kilogram at two places, None over no kilograms."""
-    if kilograms <= 0:
-        return None
-    return round(cents / kilograms, 2)
+_per_kg = validation.unit_rate
 
 
-def _share(part: float, whole: float) -> float | None:
-    """Percentage share at one place, None over an empty whole."""
-    return validation.percent(part, whole)
+_share = validation.percent
 
 
-def _money(quantity_kg: float, cents_per_kg: float) -> int:
-    """A kilogram quantity priced into whole cents, half up."""
-    return math.floor(quantity_kg * cents_per_kg + 0.5)
+_money = validation.priced_cents
 
 
 class _Snapshot(typing.NamedTuple):

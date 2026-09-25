@@ -40,14 +40,10 @@ def _checked_prices(prices: PriceBook) -> dict[str, float]:
     return book
 
 
-def _pct(part: float, whole: float) -> float | None:
-    """One-decimal percentage, None when the whole is empty."""
-    return validation.percent(part, whole)
+_pct = validation.percent
 
 
-def _per(numerator: float, denominator: float, digits: int = 2) -> float | None:
-    """A unit rate, or None over a zero denominator."""
-    return round(numerator / denominator, digits) if denominator else None
+_per = validation.unit_rate
 
 
 def _value_cents(litres: float, price: float | None) -> int | None:

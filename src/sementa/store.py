@@ -182,6 +182,23 @@ class Store(AccessMixin):
         """
         return [dict(row) for row in self.fetch_all(sql, parameters)]
 
+    @staticmethod
+    def _require_where(where: str) -> str:
+        """Refuse filter fragments that could reshape the query.
+
+        Callers write fixed clauses with bound parameters, but
+        the seam is string-shaped, so it is checked like the
+        table and column seams: no statement separators, no
+        comments, no subqueries or set operations. A clause
+        needing those belongs in a named report query instead.
+        """
+        lowered = where.lower()
+        if any(marker in lowered for marker in (";", "--", "/*")) or re.search(
+            r"\b(select|union|attach|pragma)\b", lowered
+        ):
+            raise StoreError(f"filter clause is not allowed: {where}")
+        return f" WHERE {where}" if where else ""
+
     def count(self, table: str, where: str = "", parameters: Sequence[Any] = ()) -> int:
         """Row count for a known table, optionally filtered.
 
@@ -190,9 +207,27 @@ class Store(AccessMixin):
         never user input.
         """
         self._require_table(table)
-        clause = f" WHERE {where}" if where else ""
+        clause = self._require_where(where)
         row = self.fetch_one(f"SELECT COUNT(*) AS n FROM {table}{clause}", parameters)
         return int(row["n"]) if row is not None else 0
+
+    def count_query(self, sql: str, parameters: Sequence[Any] = ()) -> int:
+        """Count from a named report query that needs a subquery.
+
+        ``count`` refuses subqueries in its filter fragment, so a
+        caller whose count genuinely joins or probes another table
+        states the whole ``SELECT COUNT...`` here instead, where it
+        can be read and audited as one query. Values stay bound
+        parameters; statement separators and comments are refused
+        exactly as in the fragment seam.
+        """
+        lowered = sql.lower().lstrip()
+        if not lowered.startswith("select count") or any(
+            marker in lowered for marker in (";", "--", "/*")
+        ):
+            raise StoreError(f"count query is not allowed: {sql}")
+        row = self.fetch_one(sql, parameters)
+        return int(row[0]) if row is not None else 0
 
     def grouped_counts(
         self, table: str, column: str, where: str = "", parameters: Sequence[Any] = ()
@@ -201,7 +236,7 @@ class Store(AccessMixin):
         self._require_table(table)
         if not re.fullmatch(r"[a-z_]+", column):
             raise StoreError(f"grouping column is not allowed: {column}")
-        clause = f" WHERE {where}" if where else ""
+        clause = self._require_where(where)
         rows = self.fetch_all(
             f"SELECT {column} AS key, COUNT(*) AS n FROM {table}{clause} GROUP BY {column}",
             parameters,

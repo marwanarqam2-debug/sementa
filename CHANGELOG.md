@@ -5,6 +5,21 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.69.0] - 2023-12-27
+
+### Changed
+
+- Pollination economics (visit and seed-set cost, cage
+  utilisation, wasted windows, hand versus insect) and
+  glasshouse economics (bench-day, idle room, per-plant and
+  per-tray booking cost, unmet demand), caller tariffs only.
+- Chemicals economics (shelf valuation, batch fate ledger,
+  expiry waste, cabinet occupancy, quarantine hold, reorder
+  exposure, draw economics), caller tariffs only.
+- Count filter clauses are checked at the store seam.
+- Removed stale integration working notes from CLI and
+  declarations modules; hygiene tests now refuse them.
+
 ## [0.68.0] - 2023-12-27
 
 ### Added

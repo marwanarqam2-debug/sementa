@@ -103,47 +103,56 @@ def batch_quality(
         when=bool(summary["flagged"]),
     )
     running = (as_of - batch.started_date).days if batch.started_date is not None else 0
-    grade.deduct(
-        30.0,
-        f"running {running} days, past the {declarations.SEED_TREATMENT_STALE_DAYS}-day"
-        " stale ceiling",
-        when=batch.status == "in_progress" and running > declarations.SEED_TREATMENT_STALE_DAYS,
-    )
-    grade.deduct(
-        15.0,
-        f"planned for {batch.planned_date} and still unstarted",
-        when=batch.status == "planned" and batch.planned_date < as_of,
+    grade.deduct_all(
+        (
+            (
+                30.0,
+                f"running {running} days, past the {declarations.SEED_TREATMENT_STALE_DAYS}-day"
+                " stale ceiling",
+                batch.status == "in_progress" and running > declarations.SEED_TREATMENT_STALE_DAYS,
+            ),
+            (
+                15.0,
+                f"planned for {batch.planned_date} and still unstarted",
+                batch.status == "planned" and batch.planned_date < as_of,
+            ),
+        )
     )
     waiting = (as_of - batch.completed_date).days if batch.completed_date is not None else 0
     germination = batch.post_germination_percent
-    grade.deduct(
-        20.0,
-        f"completed {waiting} days ago with no release decision",
-        when=batch.awaiting_decision and waiting > _DECISION_GRACE_DAYS,
-    )
-    grade.deduct(
-        15.0,
-        f"germination {germination:.1f}% under the release floor; waiver or rejection is owed"
-        if germination is not None
-        else "",
-        when=(
-            batch.awaiting_decision
-            and germination is not None
-            and germination < declarations.SEED_TREATMENT_RELEASE_FLOOR_PERCENT
-        ),
-    )
-    grade.deduct(
-        5.0,
-        "no germination figure; release rests on other evidence",
-        when=batch.awaiting_decision and germination is None and not batch.germination_required,
-    )
-    grade.deduct(
-        15.0,
-        "no observations recorded; the batch is unmonitored",
-        when=(
-            batch.status in ("in_progress", "completed")
-            and not treatment.list_observations(store, batch_id)
-        ),
+    grade.deduct_all(
+        (
+            (
+                20.0,
+                f"completed {waiting} days ago with no release decision",
+                batch.awaiting_decision and waiting > _DECISION_GRACE_DAYS,
+            ),
+            (
+                15.0,
+                f"germination {germination:.1f}% under the release floor; "
+                "waiver or rejection is owed"
+                if germination is not None
+                else "",
+                (
+                    batch.awaiting_decision
+                    and germination is not None
+                    and germination < declarations.SEED_TREATMENT_RELEASE_FLOOR_PERCENT
+                ),
+            ),
+            (
+                5.0,
+                "no germination figure; release rests on other evidence",
+                batch.awaiting_decision and germination is None and not batch.germination_required,
+            ),
+            (
+                15.0,
+                "no observations recorded; the batch is unmonitored",
+                (
+                    batch.status in ("in_progress", "completed")
+                    and not treatment.list_observations(store, batch_id)
+                ),
+            ),
+        )
     )
     grade.deduct(5.0, "no notes; deviations and context unrecorded", when=not batch.notes)
     return grade.payload(

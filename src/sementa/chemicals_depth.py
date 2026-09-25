@@ -141,16 +141,20 @@ def product_quality(
         when=bool(expired),
     )
     usable = float(str(summary["usable_quantity"]))
-    grade.deduct(
-        20.0,
-        f"withdrawn product still holding {usable} {product.unit} usable stock",
-        when=product.withdrawn and usable > 0,
-    )
-    grade.deduct(
-        15.0,
-        f"usable stock {usable} {product.unit} at or below reorder"
-        f" level {product.reorder_level}",
-        when=bool(summary["low_stock"]),
+    grade.deduct_all(
+        (
+            (
+                20.0,
+                f"withdrawn product still holding {usable} {product.unit} usable stock",
+                product.withdrawn and usable > 0,
+            ),
+            (
+                15.0,
+                f"usable stock {usable} {product.unit} at or below reorder"
+                f" level {product.reorder_level}",
+                bool(summary["low_stock"]),
+            ),
+        )
     )
     expiring = int(str(summary["expiring_soon_batches"]))
     grade.deduct(
@@ -172,31 +176,35 @@ def product_quality(
         and batch.opened_date is not None
         and (as_of - batch.opened_date).days > declarations.CHEMICAL_OPENED_STALE_DAYS
     ]
-    grade.deduct(
-        6.0 * len(stale_open),
-        f"{len(stale_open)} opened batch(es) on the bench over"
-        f" {declarations.CHEMICAL_OPENED_STALE_DAYS} days",
-        when=bool(stale_open),
-    )
-    grade.deduct(
-        10.0,
-        "hazardous product without an SDS reference on file",
-        when=product.hazard_class != "none" and not product.sds_reference,
-    )
-    grade.deduct(
-        5.0,
-        "no CAS number recorded; identity rests on the name alone",
-        when=not product.cas_number,
-    )
-    grade.deduct(
-        5.0,
-        "active product with no batches ever received",
-        when=product.status == "active" and not batches,
-    )
-    grade.deduct(
-        3.0,
-        "no notes; grade, supplier, and bench quirks unrecorded",
-        when=not product.notes,
+    grade.deduct_all(
+        (
+            (
+                6.0 * len(stale_open),
+                f"{len(stale_open)} opened batch(es) on the bench over"
+                f" {declarations.CHEMICAL_OPENED_STALE_DAYS} days",
+                bool(stale_open),
+            ),
+            (
+                10.0,
+                "hazardous product without an SDS reference on file",
+                product.hazard_class != "none" and not product.sds_reference,
+            ),
+            (
+                5.0,
+                "no CAS number recorded; identity rests on the name alone",
+                not product.cas_number,
+            ),
+            (
+                5.0,
+                "active product with no batches ever received",
+                product.status == "active" and not batches,
+            ),
+            (
+                3.0,
+                "no notes; grade, supplier, and bench quirks unrecorded",
+                not product.notes,
+            ),
+        )
     )
     return grade.payload(
         "product_code",

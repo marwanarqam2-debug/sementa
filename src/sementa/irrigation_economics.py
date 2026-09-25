@@ -59,9 +59,7 @@ _LITRES_PER_HECTARE_MM = 10000.0
 _LIMIT = 10000
 
 
-def _stated(field: str, value: Tariff) -> Tariff:
-    """One caller tariff checked: absent stays absent, negative refuses."""
-    return None if value is None else validation.require_int(field, value, minimum=0)
+_stated = validation.tariff
 
 
 def _tariffs(water: Tariff, energy: Tariff, labour: Tariff) -> tuple[Tariff, Tariff, Tariff]:
@@ -95,11 +93,7 @@ def _known(*legs: int | None) -> int:
     return sum(leg for leg in legs if leg is not None)
 
 
-def _over(cents: int | None, quantity: float) -> float | None:
-    """Cents carried by each unit of quantity, None over no quantity."""
-    if cents is None or quantity <= 0:
-        return None
-    return round(cents / quantity, 2)
+_over = validation.unit_rate
 
 
 def _percent(part: float, whole: float) -> float | None:

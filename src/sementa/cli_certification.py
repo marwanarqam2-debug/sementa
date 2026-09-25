@@ -13,9 +13,6 @@ unhealthy dashboard fail loudly in cron while remedies are still
 cheap. Guidance commands answer without any scheme on record.
 Preview commands sit beside the gated operations they rehearse.
 
-INTEGRATION: import this module in ``cli.py`` and add
-``cli_certification.GROUP`` to the group tuple beside
-``cli_soil.GROUP``.
 """
 
 import dataclasses

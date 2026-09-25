@@ -21,7 +21,6 @@ zero denominator; cents stay integers until a division.
 """
 
 import datetime
-import statistics
 from collections import defaultdict
 
 from sementa import declarations, soil, validation
@@ -40,11 +39,11 @@ def _divide(cents: int, units: float, places: int = 0) -> float | int | None:
 
 
 def _average(values: list[float], places: int = 1) -> float | None:
-    return round(statistics.mean(values), places) if values else None
+    return validation.mean_or_none(values, digits=places)
 
 
 def _middle(values: list[float]) -> float | None:
-    return round(statistics.median(values), 1) if values else None
+    return validation.median_or_none(values, digits=1)
 
 
 class _Books:

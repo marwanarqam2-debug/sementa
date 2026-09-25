@@ -26,20 +26,15 @@ Reading the numbers honestly:
 """
 
 import datetime
-import statistics
 
 from sementa import certification, declarations, validation
 from sementa.store import Store
 
-
-def _mean(values: list[float], digits: int = 2) -> float | None:
-    """Mean of stated values, or None when nothing was measured."""
-    return round(sum(values) / len(values), digits) if values else None
+_mean = validation.mean_or_none
 
 
-def _median(values: list[float], digits: int = 1) -> float | None:
-    """Median beside the mean: one late decision drags an average."""
-    return round(statistics.median(values), digits) if values else None
+def _median(values: list[float]) -> float | None:
+    return validation.median_or_none(values, digits=1)
 
 
 def _applications(store: Store) -> list[certification.CertApplication]:

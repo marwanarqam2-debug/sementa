@@ -146,32 +146,40 @@ def site_quality(
     never = cast("list[str]", coverage["never_confirmed"])
     overdue = cast("list[dict[str, object]]", briefing["overdue_rounds"])
     grade.deduct(40.0, "site holds no eligible deposits to verify", when=eligible == 0)
-    grade.deduct(
-        round((100.0 - float(str(percent))) * 0.4, 1) if percent is not None else 0.0,
-        f"verification coverage is {percent}% inside the interval",
-        when=percent is not None and float(str(percent)) < 100.0,
-    )
-    grade.deduct(
-        min(20.0, 4.0 * len(never)),
-        f"{len(never)} deposit(s) never confirmed since storage",
-        when=bool(never),
-    )
-    grade.deduct(
-        min(15.0, 5.0 * len(overdue)),
-        f"{len(overdue)} round(s) overdue at this site",
-        when=bool(overdue),
+    grade.deduct_all(
+        (
+            (
+                round((100.0 - float(str(percent))) * 0.4, 1) if percent is not None else 0.0,
+                f"verification coverage is {percent}% inside the interval",
+                percent is not None and float(str(percent)) < 100.0,
+            ),
+            (
+                min(20.0, 4.0 * len(never)),
+                f"{len(never)} deposit(s) never confirmed since storage",
+                bool(never),
+            ),
+            (
+                min(15.0, 5.0 * len(overdue)),
+                f"{len(overdue)} round(s) overdue at this site",
+                bool(overdue),
+            ),
+        )
     )
     for row in cast("list[dict[str, object]]", briefing["open_cases"]):
         age = int(str(row["age_days"]))
-        grade.deduct(
-            15.0 if age > 30 else 10.0,
-            f"critical case on {row['deposit_code']} open {age} day(s)",
-            when=row["severity"] == "critical",
-        )
-        grade.deduct(
-            5.0,
-            f"major case on {row['deposit_code']} ageing past 90 days",
-            when=row["severity"] == "major" and age > 90,
+        grade.deduct_all(
+            (
+                (
+                    15.0 if age > 30 else 10.0,
+                    f"critical case on {row['deposit_code']} open {age} day(s)",
+                    row["severity"] == "critical",
+                ),
+                (
+                    5.0,
+                    f"major case on {row['deposit_code']} ageing past 90 days",
+                    row["severity"] == "major" and age > 90,
+                ),
+            )
         )
     grade.deduct(
         10.0,

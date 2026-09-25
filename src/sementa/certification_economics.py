@@ -250,15 +250,11 @@ def _per_unit_cents(total_cents: int, units: float) -> int | None:
     return round(total_cents / units)
 
 
-def _per_unit_fraction(total_cents: int, units: float) -> float | None:
-    """Cents per unit to two places, for per-kilogram figures."""
-    if units <= 0:
-        return None
-    return round(total_cents / units, 2)
+_per_unit_fraction = validation.unit_rate
 
 
 def _median_or_none(values: list[float]) -> float | None:
-    return round(statistics.median(values), 1) if values else None
+    return validation.median_or_none(values, digits=1)
 
 
 class _Register:
