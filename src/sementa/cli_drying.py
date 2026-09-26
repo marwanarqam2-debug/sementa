@@ -12,7 +12,7 @@ gated moves they rehearse.
 """
 
 from sementa import cli_support as cli
-from sementa import drying, drying_analysis, drying_depth, drying_reports
+from sementa import drying, drying_analysis, drying_depth, drying_economics, drying_reports
 
 _DRYING_COMMANDS = (
     (
@@ -78,6 +78,49 @@ _DRYING_COMMANDS = (
     ("forecast", "active batches by forecast, stalled first"),
     ("exposure", "room humidity a batch dried in", "batch_id:int"),
     ("season", "one season's drying record", "--year!:int"),
+    (
+        "economics",
+        "drying economics overview: sessions and money legs",
+        "--overview-cents-per-session-day:int"
+        " --overview-reading-cents-each:int"
+        " --overview-cents-per-kg-water:int"
+        " --overview-cents-per-climb:int"
+        " --overview-holding-cents-per-day:int"
+        " --overview-handling-cents-per-batch:int",
+    ),
+    (
+        "room-occupancy",
+        "session-days and rent per drying method",
+        "--occupancy-cents-per-session-day:int" " --occupancy-reading-cents-each:int",
+    ),
+    (
+        "moisture-removal",
+        "water shed priced per kilogram and per point",
+        "--removal-cents-per-kg-water:int --removal-cents-per-point:int",
+    ),
+    (
+        "climb-rework",
+        "sessions that climbed back over target, priced",
+        "--rework-cents-per-climb:int"
+        " --rework-cents-per-regained-point:int"
+        " --rework-cents-per-extra-reading:int",
+    ),
+    (
+        "proof-holding",
+        "equilibrated seed awaiting release, priced by day",
+        "--holding-cents-per-day:int --holding-release-handling-cents:int",
+    ),
+    (
+        "closed-sunk-cost",
+        "failed and cancelled sessions, sunk legs apart",
+        "--sunk-cents-per-session-day:int --sunk-reading-cents-each:int"
+        " --sunk-handling-cents-per-batch:int",
+    ),
+    (
+        "method-economics",
+        "every drying method at one tariff, failures carried",
+        "--method-cents-per-session-day:int --method-reading-cents-each:int",
+    ),
 )
 
 _DRYING_HANDLERS: dict[str, cli.Handler] = {
@@ -112,6 +155,13 @@ _DRYING_HANDLERS: dict[str, cli.Handler] = {
     "forecast": cli.answer(drying_analysis.forecast_queue),
     "exposure": cli.answer(drying_analysis.humidity_exposure, by="batch_id"),
     "season": cli.answer(drying_analysis.season_summary),
+    "economics": cli.answer(drying_economics.economics_overview),
+    "room-occupancy": cli.answer(drying_economics.room_occupancy_cost),
+    "moisture-removal": cli.answer(drying_economics.moisture_removal_cost),
+    "climb-rework": cli.answer(drying_economics.climb_back_rework_cost),
+    "proof-holding": cli.answer(drying_economics.proof_holding_cost),
+    "closed-sunk-cost": cli.answer(drying_economics.closed_without_release_cost),
+    "method-economics": cli.answer(drying_economics.method_economics_comparison),
 }
 
 GROUP = cli.Group(
