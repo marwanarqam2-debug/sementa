@@ -2471,8 +2471,8 @@ they flag anything. Analysis, planning, scenarios, seasonal
 readiness, CSV register exports, and protocol-to-dispatch
 traces read the nursery position with denominators stated.
 Economics modules for fleet, substrate, certification, soil,
-blending, energy, nursery, irrigation, pollination, and
-glasshouse price the registers those
+blending, energy, nursery, irrigation, pollination,
+glasshouse, chemicals, and drying price the registers those
 domains keep. Nursery economics follows the seedling funnel:
 money accumulates stage by stage while seedlings shrink, so
 `nursery economics` reports all-in cents per emerged,
@@ -2502,4 +2502,11 @@ partitions every received unit by fate (drawn, fresh,
 expired, quarantined, disposed) and prices shelf value,
 expiry waste, cabinet batch-days, quarantine holds,
 reorder exposure, and bench draws at caller tariffs,
-quantities never summed across units.
+quantities never summed across units. Drying economics prices
+evidenced session-days by method, water shed per kilogram (a
+lot-mass proxy, absent where no thousand-seed weight exists)
+and per moisture point, climb-backs over target as rework,
+equilibrated seed held awaiting release, and failed or
+cancelled sessions as sunk cost, at caller tariffs; sessions
+closed without a recorded end date contribute an evidenced
+floor of days, labelled as a floor.

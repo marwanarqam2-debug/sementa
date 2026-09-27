@@ -5,6 +5,16 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.70.0] - 2023-12-27
+
+### Added
+
+- Drying economics: room occupancy by method, moisture
+  removal per kilogram and per point, climb-back rework, proof
+  holding, closed-session sunk cost, and method comparison,
+  caller tariffs only (absent tariff means unpriced, never
+  zero).
+
 ## [0.69.0] - 2023-12-27
 
 ### Changed
