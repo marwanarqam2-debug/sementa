@@ -3,7 +3,7 @@
 import argparse
 
 from sementa import cli_support as cli
-from sementa import herbarium, herbarium_export, herbarium_reports
+from sementa import herbarium, herbarium_economics, herbarium_export, herbarium_reports
 from sementa.store import Store
 
 _VOUCHER_COMMANDS = (
@@ -74,6 +74,47 @@ _VOUCHER_COMMANDS = (
         "--title! --creator! --contact-email! --abstract= --licence=CC_BY_4.0",
     ),
     ("dashboard", "herbarium health (exit 1 if attention)"),
+    (
+        "economics",
+        "herbarium economics overview: custody and money legs",
+        "--overview-cents-per-sheet-year:int"
+        " --overview-mounting-cents-per-sheet:int"
+        " --overview-imaging-cents-per-sheet:int"
+        " --overview-determination-cents-each:int"
+        " --overview-loan-handling-cents-each:int"
+        " --overview-overdue-cents-per-sheet-day:int"
+        " --overview-replacement-cents-per-sheet:int",
+    ),
+    (
+        "shelf-occupancy",
+        "cabinet sheet-years and occupancy per herbarium",
+        "--shelf-cents-per-sheet-year:int --shelf-type-cents-per-sheet-year:int",
+    ),
+    (
+        "mounting-cost",
+        "mounting labour by type status, sunk and backlog",
+        "--mounting-cents-per-sheet:int --mounting-handling-cents-per-voucher:int",
+    ),
+    (
+        "imaging-cost",
+        "digitisation imaging by country, captured and backlog",
+        "--imaging-cents-per-sheet:int --imaging-type-cents-per-sheet:int",
+    ),
+    (
+        "determination-cost",
+        "determination labour per botanist, revisions priced",
+        "--determination-cents-each:int --determination-revision-cents-each:int",
+    ),
+    (
+        "loan-custody",
+        "loan handling and overdue sheet-days per borrower",
+        "--loan-handling-cents-each:int --loan-overdue-cents-per-sheet-day:int",
+    ),
+    (
+        "writeoff-cost",
+        "damaged, lost, and deaccessioned sheets priced to replace",
+        "--writeoff-replacement-cents-per-sheet:int" " --writeoff-handling-cents-per-voucher:int",
+    ),
 )
 
 
@@ -147,6 +188,13 @@ _VOUCHER_HANDLERS: dict[str, cli.Handler] = {
         "title creator contact_email abstract licence",
     ),
     "dashboard": cli.dashboard(herbarium_reports.herbarium_dashboard),
+    "economics": cli.answer(herbarium_economics.economics_overview),
+    "shelf-occupancy": cli.answer(herbarium_economics.shelf_occupancy_cost),
+    "mounting-cost": cli.answer(herbarium_economics.mounting_preparation_cost),
+    "imaging-cost": cli.answer(herbarium_economics.digitisation_imaging_cost),
+    "determination-cost": cli.answer(herbarium_economics.determination_labour_cost),
+    "loan-custody": cli.answer(herbarium_economics.loan_custody_cost),
+    "writeoff-cost": cli.answer(herbarium_economics.writeoff_sunk_cost),
 }
 
 
