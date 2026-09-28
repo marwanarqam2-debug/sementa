@@ -48,7 +48,8 @@ and traces:
   `blending economics`, `energy economics`, and
   `nursery economics`, `irrigation economics`,
   `pollination economics`, `glasshouse economics`, and
-  `chemicals economics`, and `drying economics`
+  `chemicals economics`, `drying economics`, and
+  `voucher economics`
   summarise cost,
   exposure, and forecast from the same records the operations
   commands maintain, with denominators stated.

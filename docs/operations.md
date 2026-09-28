@@ -2472,7 +2472,7 @@ readiness, CSV register exports, and protocol-to-dispatch
 traces read the nursery position with denominators stated.
 Economics modules for fleet, substrate, certification, soil,
 blending, energy, nursery, irrigation, pollination,
-glasshouse, chemicals, and drying price the registers those
+glasshouse, chemicals, drying, and herbarium price the registers those
 domains keep. Nursery economics follows the seedling funnel:
 money accumulates stage by stage while seedlings shrink, so
 `nursery economics` reports all-in cents per emerged,
@@ -2509,4 +2509,10 @@ and per moisture point, climb-backs over target as rework,
 equilibrated seed held awaiting release, and failed or
 cancelled sessions as sunk cost, at caller tariffs; sessions
 closed without a recorded end date contribute an evidenced
-floor of days, labelled as a floor.
+floor of days, labelled as a floor. Herbarium economics prices
+custody of the voucher sheets — cabinet sheet-years per holding
+herbarium, mounting and imaging sunk against backlog,
+determination labour per botanist, loan handling and overdue
+sheet-days per borrower, and damaged, lost, and deaccessioned
+sheets priced to replace — at caller tariffs, quantities never
+summed across units.

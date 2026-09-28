@@ -14,6 +14,10 @@ Keep a Changelog, and versions follow semantic versioning.
   holding, closed-session sunk cost, and method comparison,
   caller tariffs only (absent tariff means unpriced, never
   zero).
+- Herbarium economics (shelf occupancy sheet-years, mounting
+  and imaging sunk/backlog, determination labour, loan custody
+  and overdue sheet-days, write-off replacement), caller
+  tariffs only.
 
 ## [0.69.0] - 2023-12-27
 
