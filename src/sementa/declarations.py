@@ -191,3 +191,4 @@ from sementa.declarations_operations import *  # noqa: E402,F403
 from sementa.declarations_operations_b import *  # noqa: E402,F403
 from sementa.declarations_operations_c import *  # noqa: E402,F403
 from sementa.declarations_operations_d import *  # noqa: E402,F403
+from sementa.declarations_operations_e import *  # noqa: E402,F403
