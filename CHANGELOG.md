@@ -19,6 +19,12 @@ Keep a Changelog, and versions follow semantic versioning.
   and overdue sheet-days, write-off replacement), caller
   tariffs only.
 
+### Changed
+
+- Split declarations operations vocabularies part e and the
+  pollination glossary/questions reference module out of their
+  oversized parents; no vocabulary or wording changed.
+
 ## [0.69.0] - 2023-12-27
 
 ### Changed
