@@ -1,7 +1,7 @@
 """CLI handlers for cryopreservation units and their events."""
 
 from sementa import cli_support as cli
-from sementa import cryo, cryo_reports
+from sementa import cryo, cryo_economics, cryo_reports
 
 _CRYO_COMMANDS = (
     (
@@ -29,6 +29,47 @@ _CRYO_COMMANDS = (
     ("due", "viability checks due soon (exit 1 if any)", "--within-days=180:int"),
     ("vessels", "stored contents per vessel"),
     ("dashboard", "cryo collection health (exit 1 if attention)"),
+    (
+        "economics",
+        "cryo economics overview: thermal budget and money legs",
+        "--overview-cents-per-vial-year:int"
+        " --overview-preparation-cents-per-initial-vial:int"
+        " --overview-viability-cents-per-check:int"
+        " --overview-thaw-cents-per-vial:int"
+        " --overview-audit-cents-per-inventory:int"
+        " --overview-replacement-cents-per-stranded-vial:int",
+    ),
+    (
+        "vessel-ledger",
+        "thermal vial-years and intake per vessel",
+        "--vessel-cents-per-vial-year:int --vessel-intake-cents-per-unit:int",
+    ),
+    (
+        "material-preparation",
+        "preparation cost per material, initial vials and propagules",
+        "--preparation-cents-per-initial-vial:int" " --preparation-cents-per-propagule:int",
+    ),
+    (
+        "viability-cost",
+        "viability checks sunk and overdue per material",
+        "--viability-cents-per-check:int --viability-cents-per-vial-consumed:int",
+    ),
+    (
+        "thaw-withdrawals",
+        "thaw events and vials withdrawn per accession",
+        "--thaw-cents-per-event:int --thaw-cents-per-vial:int",
+    ),
+    (
+        "audit-transfers",
+        "inventories, variance, and transfers per performer",
+        "--audit-cents-per-inventory:int --audit-cents-per-transfer:int",
+    ),
+    (
+        "closure-writeoffs",
+        "thawed, discarded, and lost units priced to replace",
+        "--closure-replacement-cents-per-stranded-vial:int"
+        " --closure-handling-cents-per-unit:int",
+    ),
 )
 
 _CRYO_HANDLERS: dict[str, cli.Handler] = {
@@ -49,6 +90,13 @@ _CRYO_HANDLERS: dict[str, cli.Handler] = {
     "due": cli.flagged_answer(cryo_reports.checks_due, "within_days"),
     "vessels": cli.answer(cryo_reports.vessel_contents),
     "dashboard": cli.dashboard(cryo_reports.cryo_dashboard),
+    "economics": cli.answer(cryo_economics.economics_overview),
+    "vessel-ledger": cli.answer(cryo_economics.vessel_thermal_ledger),
+    "material-preparation": cli.answer(cryo_economics.material_preparation_cost),
+    "viability-cost": cli.answer(cryo_economics.viability_check_cost),
+    "thaw-withdrawals": cli.answer(cryo_economics.thaw_withdrawal_cost),
+    "audit-transfers": cli.answer(cryo_economics.audit_transfer_cost),
+    "closure-writeoffs": cli.answer(cryo_economics.closure_writeoff_cost),
 }
 
 GROUP = cli.Group(

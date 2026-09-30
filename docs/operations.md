@@ -2472,7 +2472,7 @@ readiness, CSV register exports, and protocol-to-dispatch
 traces read the nursery position with denominators stated.
 Economics modules for fleet, substrate, certification, soil,
 blending, energy, nursery, irrigation, pollination,
-glasshouse, chemicals, drying, and herbarium price the registers those
+glasshouse, chemicals, drying, herbarium, and cryo price the registers those
 domains keep. Nursery economics follows the seedling funnel:
 money accumulates stage by stage while seedlings shrink, so
 `nursery economics` reports all-in cents per emerged,
@@ -2516,3 +2516,10 @@ determination labour per botanist, loan handling and overdue
 sheet-days per borrower, and damaged, lost, and deaccessioned
 sheets priced to replace — at caller tariffs, quantities never
 summed across units.
+Cryo economics keeps a thermal-budget ledger: each unit's vial
+level steps down on dated thaws and checks, carrying prices
+the vial-day integral per vessel, and preparation, viability
+checking, thaw withdrawals, inventory audits, and stranded
+replacement price at caller tariffs, with the unmeasured tail
+of discarded and lost units named as a closure gap rather
+than priced.
