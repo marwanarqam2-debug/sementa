@@ -5,6 +5,26 @@ Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.70.0] - 2023-12-27
+
+### Added
+
+- Drying economics: room occupancy by method, moisture
+  removal per kilogram and per point, climb-back rework, proof
+  holding, closed-session sunk cost, and method comparison,
+  caller tariffs only (absent tariff means unpriced, never
+  zero).
+- Herbarium economics (shelf occupancy sheet-years, mounting
+  and imaging sunk/backlog, determination labour, loan custody
+  and overdue sheet-days, write-off replacement), caller
+  tariffs only.
+
+### Changed
+
+- Split declarations operations vocabularies part e and the
+  pollination glossary/questions reference module out of their
+  oversized parents; no vocabulary or wording changed.
+
 ## [0.69.0] - 2023-12-27
 
 ### Changed

@@ -65,6 +65,20 @@ ECONOMICS_COMMANDS = (
     ("chemicals", "quarantine-hold"),
     ("chemicals", "reorder-exposure"),
     ("chemicals", "draw-economics"),
+    ("drying", "economics"),
+    ("drying", "room-occupancy"),
+    ("drying", "moisture-removal"),
+    ("drying", "climb-rework"),
+    ("drying", "proof-holding"),
+    ("drying", "closed-sunk-cost"),
+    ("drying", "method-economics"),
+    ("voucher", "economics"),
+    ("voucher", "shelf-occupancy"),
+    ("voucher", "mounting-cost"),
+    ("voucher", "imaging-cost"),
+    ("voucher", "determination-cost"),
+    ("voucher", "loan-custody"),
+    ("voucher", "writeoff-cost"),
 )
 
 
@@ -171,6 +185,8 @@ def test_negative_tariff_refuses_at_cli(db) -> None:  # type: ignore[no-untyped-
     assert run(db, "pollination", "economics", "--cage-cents-per-day", "-9") != 0
     assert run(db, "glasshouse", "economics", "--bench-cents-per-bench-day", "-2") != 0
     assert run(db, "chemicals", "draw-economics", "--drawn-value-cents-per-unit", "-1") != 0
+    assert run(db, "drying", "economics", "--overview-cents-per-climb", "-1") != 0
+    assert run(db, "voucher", "loan-custody", "--loan-overdue-cents-per-sheet-day", "-1") != 0
 
 
 def test_chemicals_economics_accepts_tariffs(db, capsys) -> None:  # type: ignore[no-untyped-def]
@@ -194,5 +210,61 @@ def test_chemicals_economics_accepts_tariffs(db, capsys) -> None:  # type: ignor
     assert payload["products"] == 0
     assert payload["unpriced_legs"] == []
     code, payload = run_json(db, capsys, "chemicals", "shelf-valuation")
+    assert code == 0
+    assert payload == []
+
+
+def test_drying_economics_accepts_tariffs(db, capsys) -> None:  # type: ignore[no-untyped-def]
+    code, payload = run_json(
+        db,
+        capsys,
+        "drying",
+        "economics",
+        "--overview-handling-cents-per-batch",
+        "250",
+        "--overview-cents-per-session-day",
+        "40",
+        "--overview-reading-cents-each",
+        "15",
+        "--overview-cents-per-kg-water",
+        "900",
+        "--overview-cents-per-climb",
+        "600",
+        "--overview-holding-cents-per-day",
+        "25",
+    )
+    assert code == 0
+    assert payload["sessions"] == 0
+    assert payload["unpriced_legs"] == []
+    code, payload = run_json(db, capsys, "drying", "moisture-removal")
+    assert code == 0
+    assert payload == []
+
+
+def test_voucher_economics_accepts_tariffs(db, capsys) -> None:  # type: ignore[no-untyped-def]
+    code, payload = run_json(
+        db,
+        capsys,
+        "voucher",
+        "economics",
+        "--overview-replacement-cents-per-sheet",
+        "9000",
+        "--overview-cents-per-sheet-year",
+        "36525",
+        "--overview-overdue-cents-per-sheet-day",
+        "50",
+        "--overview-mounting-cents-per-sheet",
+        "1200",
+        "--overview-loan-handling-cents-each",
+        "2000",
+        "--overview-imaging-cents-per-sheet",
+        "2500",
+        "--overview-determination-cents-each",
+        "4000",
+    )
+    assert code == 0
+    assert payload["vouchers"] == 0
+    assert payload["unpriced_legs"] == []
+    code, payload = run_json(db, capsys, "voucher", "shelf-occupancy")
     assert code == 0
     assert payload == []

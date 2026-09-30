@@ -4,7 +4,7 @@ Append-only like every era before it: this module carries the
 single migration that adds the nursery_ tables, and
 schema_latest assembles it after MIGRATIONS_56_58 so versions
 stay contiguous 1..59. CHECK constraints mirror the
-NURSERY_* vocabularies in declarations_operations_d exactly,
+NURSERY_* vocabularies in declarations_operations_e exactly,
 and the tray arithmetic -- cells sown is trays times cells
 per tray, seed sown is cells times seeds per cell, a count
 partitions the cells it checked -- is stated in the schema as
