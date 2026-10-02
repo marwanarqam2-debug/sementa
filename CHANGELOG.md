@@ -13,6 +13,11 @@ Keep a Changelog, and versions follow semantic versioning.
   performer, closure write-offs), caller tariffs only (absent
   tariff means unpriced, never zero).
 
+### Changed
+
+- Split the CAPA glossary/questions reference module out of
+  its oversized guidance parent; no wording changed.
+
 ## [0.70.0] - 2023-12-27
 
 ### Added
