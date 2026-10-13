@@ -3,7 +3,20 @@
 All notable changes to Sementa are recorded here. The format follows
 Keep a Changelog, and versions follow semantic versioning.
 
-## [Unreleased]
+## [0.71.0] - 2023-12-27
+
+### Added
+
+- Cryo economics (vessel thermal-budget ledger in vial-years,
+  material preparation, viability checking sunk and overdue,
+  thaw withdrawals per accession, audit/transfer handling per
+  performer, closure write-offs), caller tariffs only (absent
+  tariff means unpriced, never zero).
+
+### Changed
+
+- Split the CAPA glossary/questions reference module out of
+  its oversized guidance parent; no wording changed.
 
 ## [0.70.0] - 2023-12-27
 

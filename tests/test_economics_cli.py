@@ -79,6 +79,13 @@ ECONOMICS_COMMANDS = (
     ("voucher", "determination-cost"),
     ("voucher", "loan-custody"),
     ("voucher", "writeoff-cost"),
+    ("cryo", "economics"),
+    ("cryo", "vessel-ledger"),
+    ("cryo", "material-preparation"),
+    ("cryo", "viability-cost"),
+    ("cryo", "thaw-withdrawals"),
+    ("cryo", "audit-transfers"),
+    ("cryo", "closure-writeoffs"),
 )
 
 
@@ -187,6 +194,7 @@ def test_negative_tariff_refuses_at_cli(db) -> None:  # type: ignore[no-untyped-
     assert run(db, "chemicals", "draw-economics", "--drawn-value-cents-per-unit", "-1") != 0
     assert run(db, "drying", "economics", "--overview-cents-per-climb", "-1") != 0
     assert run(db, "voucher", "loan-custody", "--loan-overdue-cents-per-sheet-day", "-1") != 0
+    assert run(db, "cryo", "economics", "--overview-cents-per-vial-year", "-1") != 0
 
 
 def test_chemicals_economics_accepts_tariffs(db, capsys) -> None:  # type: ignore[no-untyped-def]
@@ -266,5 +274,32 @@ def test_voucher_economics_accepts_tariffs(db, capsys) -> None:  # type: ignore[
     assert payload["vouchers"] == 0
     assert payload["unpriced_legs"] == []
     code, payload = run_json(db, capsys, "voucher", "shelf-occupancy")
+    assert code == 0
+    assert payload == []
+
+
+def test_cryo_economics_accepts_tariffs(db, capsys) -> None:  # type: ignore[no-untyped-def]
+    code, payload = run_json(
+        db,
+        capsys,
+        "cryo",
+        "economics",
+        "--overview-replacement-cents-per-stranded-vial",
+        "4000",
+        "--overview-audit-cents-per-inventory",
+        "2500",
+        "--overview-thaw-cents-per-vial",
+        "1500",
+        "--overview-viability-cents-per-check",
+        "5000",
+        "--overview-preparation-cents-per-initial-vial",
+        "300",
+        "--overview-cents-per-vial-year",
+        "36525",
+    )
+    assert code == 0
+    assert payload["units_on_record"] == 0
+    assert payload["unpriced_legs"] == []
+    code, payload = run_json(db, capsys, "cryo", "vessel-ledger")
     assert code == 0
     assert payload == []
