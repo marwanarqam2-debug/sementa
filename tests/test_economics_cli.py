@@ -86,6 +86,13 @@ ECONOMICS_COMMANDS = (
     ("cryo", "thaw-withdrawals"),
     ("cryo", "audit-transfers"),
     ("cryo", "closure-writeoffs"),
+    ("disposal", "economics"),
+    ("disposal", "method-route"),
+    ("disposal", "reason-writeoff"),
+    ("disposal", "witness-chain"),
+    ("disposal", "queue-holding"),
+    ("disposal", "certificate-proof"),
+    ("disposal", "spared-seed"),
 )
 
 
@@ -195,6 +202,7 @@ def test_negative_tariff_refuses_at_cli(db) -> None:  # type: ignore[no-untyped-
     assert run(db, "drying", "economics", "--overview-cents-per-climb", "-1") != 0
     assert run(db, "voucher", "loan-custody", "--loan-overdue-cents-per-sheet-day", "-1") != 0
     assert run(db, "cryo", "economics", "--overview-cents-per-vial-year", "-1") != 0
+    assert run(db, "disposal", "economics", "--overview-cents-per-certificate", "-1") != 0
 
 
 def test_chemicals_economics_accepts_tariffs(db, capsys) -> None:  # type: ignore[no-untyped-def]
@@ -301,5 +309,32 @@ def test_cryo_economics_accepts_tariffs(db, capsys) -> None:  # type: ignore[no-
     assert payload["units_on_record"] == 0
     assert payload["unpriced_legs"] == []
     code, payload = run_json(db, capsys, "cryo", "vessel-ledger")
+    assert code == 0
+    assert payload == []
+
+
+def test_disposal_economics_accepts_tariffs(db, capsys) -> None:  # type: ignore[no-untyped-def]
+    code, payload = run_json(
+        db,
+        capsys,
+        "disposal",
+        "economics",
+        "--overview-cents-per-spared-order",
+        "900",
+        "--overview-cents-per-certificate",
+        "1500",
+        "--overview-cents-per-thousand-seed-days-held",
+        "10",
+        "--overview-cents-per-witnessed-order",
+        "4000",
+        "--overview-cents-per-thousand-seeds-written-off",
+        "2500",
+        "--overview-cents-per-destroyed-order",
+        "12000",
+    )
+    assert code == 0
+    assert payload["orders_on_record"] == 0
+    assert payload["unpriced_legs"] == []
+    code, payload = run_json(db, capsys, "disposal", "witness-chain")
     assert code == 0
     assert payload == []
