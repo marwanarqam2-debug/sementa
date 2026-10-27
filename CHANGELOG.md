@@ -13,6 +13,11 @@ Keep a Changelog, and versions follow semantic versioning.
   against owing, spared-seed sunk paperwork), caller tariffs
   only (absent tariff means unpriced, never zero).
 
+### Changed
+
+- Split the safety-verification questions module out of its
+  oversized guidance parent; no wording changed.
+
 ## [0.71.0] - 2023-12-27
 
 ### Added
