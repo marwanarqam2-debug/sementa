@@ -17,6 +17,8 @@ Keep a Changelog, and versions follow semantic versioning.
 
 - Split the safety-verification questions module out of its
   oversized guidance parent; no wording changed.
+- Split declarations operations vocabularies part f out of
+  part b; no vocabulary changed.
 
 ## [0.71.0] - 2023-12-27
 
