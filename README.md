@@ -49,7 +49,8 @@ and traces:
   `nursery economics`, `irrigation economics`,
   `pollination economics`, `glasshouse economics`, and
   `chemicals economics`, `drying economics`, and
-  `voucher economics`, and `cryo economics`
+  `voucher economics`, `cryo economics`, and
+  `disposal economics`
   summarise cost,
   exposure, and forecast from the same records the operations
   commands maintain, with denominators stated.

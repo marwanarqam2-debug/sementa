@@ -3,6 +3,23 @@
 All notable changes to Sementa are recorded here. The format follows
 Keep a Changelog, and versions follow semantic versioning.
 
+## [0.72.0] - 2023-12-27
+
+### Added
+
+- Disposal economics (method route in orders and evidenced
+  kilograms, reason write-off, witness chain with segregation
+  overlaps, queue holding per gate, certificate proof filed
+  against owing, spared-seed sunk paperwork), caller tariffs
+  only (absent tariff means unpriced, never zero).
+
+### Changed
+
+- Split the safety-verification questions module out of its
+  oversized guidance parent; no wording changed.
+- Split declarations operations vocabularies part f out of
+  part b; no vocabulary changed.
+
 ## [0.71.0] - 2023-12-27
 
 ### Added

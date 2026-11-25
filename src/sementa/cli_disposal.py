@@ -15,7 +15,13 @@ beside the gated operations they rehearse.
 """
 
 from sementa import cli_support as cli
-from sementa import disposal, disposal_analysis, disposal_depth, disposal_reports
+from sementa import (
+    disposal,
+    disposal_analysis,
+    disposal_depth,
+    disposal_economics,
+    disposal_reports,
+)
 
 _DISPOSAL_COMMANDS = (
     (
@@ -94,6 +100,47 @@ _DISPOSAL_COMMANDS = (
     ("requesters", "who asks for destruction and how requests end"),
     ("adherence", "executions against their scheduled dates"),
     ("backlog", "open orders by wait, longest-stuck first"),
+    (
+        "economics",
+        "disposal economics overview: witness chain and money legs",
+        "--overview-cents-per-destroyed-order:int"
+        " --overview-cents-per-thousand-seeds-written-off:int"
+        " --overview-cents-per-witnessed-order:int"
+        " --overview-cents-per-thousand-seed-days-held:int"
+        " --overview-cents-per-certificate:int"
+        " --overview-cents-per-spared-order:int",
+    ),
+    (
+        "method-route",
+        "destruction route cost per method, orders and evidenced kilograms",
+        "--method-cents-per-destroyed-order:int" " --method-cents-per-kilogram-destroyed:int",
+    ),
+    (
+        "reason-writeoff",
+        "seed value written off per destruction reason",
+        "--reason-cents-per-thousand-seeds-written-off:int"
+        " --reason-cents-per-destroyed-order:int",
+    ),
+    (
+        "witness-chain",
+        "watching priced per witness, segregation overlaps counted",
+        "--witness-cents-per-order:int --witness-cents-per-thousand-seeds:int",
+    ),
+    (
+        "queue-holding",
+        "condemned seed waiting at each gate, priced by the wait",
+        "--holding-cents-per-thousand-seed-days:int" " --holding-cents-per-open-order:int",
+    ),
+    (
+        "certificate-proof",
+        "proof filed against proof owing, forward closing priced",
+        "--certificate-cents-per-order:int" " --certificate-cents-per-thousand-seeds:int",
+    ),
+    (
+        "spared-seed",
+        "refused and cancelled destructions: paperwork sunk, seed kept",
+        "--spared-cents-per-order:int --spared-cents-per-manifest-item:int",
+    ),
 )
 
 _DISPOSAL_HANDLERS: dict[str, cli.Handler] = {
@@ -131,6 +178,13 @@ _DISPOSAL_HANDLERS: dict[str, cli.Handler] = {
     "requesters": cli.answer(disposal_analysis.requester_summary),
     "adherence": cli.answer(disposal_analysis.schedule_adherence),
     "backlog": cli.answer(disposal_analysis.backlog_forecast),
+    "economics": cli.answer(disposal_economics.economics_overview),
+    "method-route": cli.answer(disposal_economics.method_route_cost),
+    "reason-writeoff": cli.answer(disposal_economics.reason_writeoff_cost),
+    "witness-chain": cli.answer(disposal_economics.witness_chain_cost),
+    "queue-holding": cli.answer(disposal_economics.queue_holding_cost),
+    "certificate-proof": cli.answer(disposal_economics.certificate_proof_cost),
+    "spared-seed": cli.answer(disposal_economics.spared_seed_cost),
 }
 
 GROUP = cli.Group(

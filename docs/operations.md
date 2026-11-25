@@ -2472,7 +2472,7 @@ readiness, CSV register exports, and protocol-to-dispatch
 traces read the nursery position with denominators stated.
 Economics modules for fleet, substrate, certification, soil,
 blending, energy, nursery, irrigation, pollination,
-glasshouse, chemicals, drying, herbarium, and cryo price the registers those
+glasshouse, chemicals, drying, herbarium, cryo, and disposal price the registers those
 domains keep. Nursery economics follows the seedling funnel:
 money accumulates stage by stage while seedlings shrink, so
 `nursery economics` reports all-in cents per emerged,
@@ -2523,3 +2523,11 @@ checking, thaw withdrawals, inventory audits, and stranded
 replacement price at caller tariffs, with the unmeasured tail
 of discarded and lost units named as a closure gap rather
 than priced.
+Disposal economics follows the witness chain: the method
+route prices destroyed orders and evidenced kilograms, the
+reason prices seed written off, witness rows price the
+watching with segregation overlaps counted, queue rows price
+condemned seed waiting at each gate in held and unproven
+seed-days kept apart, certificate rows price proof filed
+against proof owing, and spared rows price paperwork sunk
+into refusals and cancellations, at caller tariffs.
